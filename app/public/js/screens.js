@@ -103,7 +103,7 @@ function salesmanHome(d) {
 /* =============================== BILLS =============================== */
 let billKind = 'sale';
 route(/^bills(?:\/(sale|purchase|returns))?$/, async (v, k) => {
-  if (UI === 'web') return go('register');
+  if (UI === 'web') return location.replace('#register?kind=' + (k === 'purchase' || k === 'returns' ? k : 'sale'));
   if (k) billKind = k;
   if (!can.staff()) billKind = 'sale';
   const body = page(v, { title: 'Bills', right: `<button class="nbtn" data-table aria-label="Table">${ic('list')}</button><button class="nbtn" data-new aria-label="New">${ic('plus')}</button>` });
@@ -715,7 +715,7 @@ export function passwordForm(forced = false) {
   });
 }
 
-function settingsForm() {
+export function settingsForm() {
   const c = S.boot.company;
   sheet({ title: 'Company & Invoice', right: 'Save', body: `<div class="list">
     ${[['name', 'Name'], ['address', 'Address'], ['phone', 'Phone'], ['ntn', 'NTN'], ['strn', 'STRN'], ['email', 'Email'], ['footer', 'Invoice footer']].map(([k, l]) => `<div class="row"><label>${l}</label><input class="fld" data-f="${k}" value="${esc(c[k] || '')}"></div>`).join('')}
@@ -727,7 +727,7 @@ function settingsForm() {
     onRight: async sh => { const body = {}; $$('[data-f]', sh.el).forEach(i => { body[i.dataset.f] = i.value; }); try { await api('/api/settings', { method: 'PUT', body }); await reloadBoot(); hud('Saved'); sh.close(); } catch (e) { fail(e); } } });
 }
 
-async function downloadBackup() {
+export async function downloadBackup() {
   try {
     const res = await fetch('/api/admin/backup', { headers: { authorization: 'Bearer ' + auth.token } });
     if (!res.ok) throw new Error('Backup failed');

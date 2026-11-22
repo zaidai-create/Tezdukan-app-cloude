@@ -1,4 +1,5 @@
 import { $, $$, esc, ic, api, auth, S, render, go, reloadBoot, hud, UI, nice, can, ROLE_LABEL } from './core.js';
+import './webpages.js';
 import { newBill, passwordForm } from './screens.js';
 import { openVoice } from './voice.js';
 import { quickAdd } from './finance.js';
@@ -74,30 +75,60 @@ function shell() {
 
 function webShell() {
   const staff = can.staff(), boss = can.boss();
-  const N = [['home', 'Dashboard', 'home'], ...(boss ? [['approvals', 'Approvals', 'checkc']] : [['myrequests', 'My approval requests', 'clock']]),
-    ['#', 'Sales & recovery'], ['bills', 'Invoices', 'doc'], ['recovery', 'Recovery & reminders', 'bell'], ['parties', staff ? 'Customers & suppliers' : 'Customers', 'people'], ['aging', 'Outstanding (ageing)', 'clock'],
-    ...(staff ? [['#', 'Khata'], ['ledgers', 'Ledgers (khata)', 'list'], ['cashbook', 'Cash book', 'book'], ['moneyreg', 'Payments & vouchers', 'wallet'], ['payables', 'Payables', 'clock'],
-      ['#', 'Finance & banking'], ['finance', 'Money in / out', 'swap'], ['loans', 'Loans', 'wallet'], ['bankrec', 'Bank reconciliation', 'bank'], ['assets', 'Fixed assets', 'cube'], ['payroll', 'Payroll & staff', 'person']] : []),
-    ['#', 'Stock'], ['products', 'Stock & products', 'cube'], ['stock', 'Stock report', 'list'],
-    ...(staff ? [['#', 'Accounts'], ['reports', 'Reports', 'chart'], ['gl', 'General ledger', 'book'], ['accounts', 'Chart of accounts', 'list']] : []), ...(boss ? [['#', can.owner() ? 'Owner' : 'Admin'], ['users', 'Team & roles', 'person'], ['audit', 'Activity log', 'clock']] : []), ['more', 'More', 'more']];
-  const alias = { bills: 'bill register', parties: 'party', accounts: '', reports: 'report itemsales partysum expenses loanrec', products: 'product', moneyreg: 'voucher', ledgers: 'account', loans: 'loan', payroll: 'employee', finance: '' };
+  // Sidebar in the order the owner asked for: headings with their pages underneath; everything else under "More".
+  const G = [
+    ['home', 'Dashboard', 'grid'],
+    [boss ? 'approvals' : 'myrequests', 'Worker Orders', 'cart'],
+    { k: 'products', l: 'Products', i: 'cube', items: [['products', 'Products & Stock'], ['reorder', 'Reorder List'], ...(boss ? [['productprofit', 'Product Profit']] : [])] },
+    { k: 'sales', l: 'Sales', i: 'cart', items: [['bills', 'Sales Invoices'], ['parties/C', 'Customers'], ['ledgers/C', 'Party Statement'], ...(staff ? [['bills/returns', 'Sales Returns']] : [])] },
+    ...(staff ? [{ k: 'purchases', l: 'Purchases', i: 'bag', items: [['bills/purchase', 'Purchase Bills'], ['parties/V', 'Vendors']] },
+      { k: 'accounts', l: 'Accounts', i: 'ledger', items: [['vouchers/bp', 'Bank Payment Vouchers'], ['vouchers/br', 'Bank Receipt Vouchers'], ['vouchers/cp', 'Cash Payment Vouchers'], ['vouchers/cr', 'Cash Receipt Vouchers'], ['vouchers/jv', 'Journal Vouchers'],
+        ['ledgers/expense', 'Expenses'], ['ledgers/cash', 'Bank Accounts'], ['cheques', 'Bank Cheques'], ['cheques/cancelled', 'Cancel Bank Cheques'], ['accounts', 'Chart Of Accounts']] },
+      { k: 'reports', l: 'Reports', i: 'chart', items: [['report/tb', 'Trial Balance'], ['report/pl', 'Profit & Loss'], ['report/bs', 'Balance Sheet'], ['report/cashflow', 'Cash Flow'], ['gl', 'General Ledger'], ['aging', 'Receivables Ageing'],
+        ['stock', 'Stock Valuation'], ['expiry', 'Expiry Report'], ['report/daybook', 'Day Book'], ['partysum', 'Customer Sales']] }] : []),
+    { k: 'more', l: 'More', i: 'more', items: [['recovery', 'Recovery & Reminders'], ...(staff ? [['finance', 'Money In / Out & Transfer'], ['loans', 'Loans'], ['bankrec', 'Bank Reconciliation'], ['assets', 'Fixed Assets'], ['payroll', 'Payroll & Staff'],
+      ['ledgers', 'All Ledgers (Khata)'], ['cashbook', 'Cash Book'], ['moneyreg', 'Payments Register'], ['payables', 'Payables'], ['aging/V', 'Payables Ageing'], ['ledgers/staff', 'Staff Ledgers'], ['ledgers/commission', 'Commission Ledgers'], ['ledgers/partners', 'Partners (Capital / Drawings)']] : []),
+      ['register', 'Invoices Register'], ['itemsales', 'Item-wise Sales'], ...(staff ? [['partysum/V', 'Supplier Summary'], ['expenses', 'Expense Report'], ['loanrec', 'Loan Recovery'], ['report/insights', 'What Moved This Month'], ['report/tax', 'Sales Tax & FBR'], ['reports', 'All Reports']] : []),
+      ['notices', 'Notifications'], ...(boss ? [['users', 'Team & Roles'], ['audit', 'Activity Log']] : []), ['more', 'App Settings & Profile']] },
+  ];
+  let open = new Set(); try { open = new Set(JSON.parse(localStorage.getItem('qt.wg') || '[]')); } catch {}
+  const item = ([h, l, i]) => `<button class="wl" data-wl="${h}" data-go="${h}">${ic(i)}<span>${l}</span></button>`;
+  const group = g => `<div class="wg ${open.has(g.k) ? 'open' : ''}" data-g="${g.k}"><button class="wgh" data-gt="${g.k}">${ic(g.i)}<span>${g.l}</span><i class="pm"></i></button>
+    <div class="wgi">${g.items.map(([h, l]) => `<button class="wl sub" data-wl="${h}" data-go="${h}">${l}</button>`).join('')}</div></div>`;
   const first = String(S.user.name).split(' ')[0];
   $('#app').innerHTML = `<div class="wshell"><aside class="wside"><div class="wbrand">${LOGO}<div><b>${esc(nice(S.boot.company.name))}</b><small>Dairy distribution ERP</small></div></div>
-      <nav class="wnav">${N.map(([k, l, i]) => k === '#' ? `<div class="sec">${l}</div>` : `<button data-tab="${k}" data-alias="${alias[k] || ''}" data-go="${k}">${ic(i)}${l}</button>`).join('')}</nav>
+      <nav class="wnav">${G.map(g => (Array.isArray(g) ? item(g) : group(g))).join('')}</nav>
+      <div class="wsecure">${item(['security', 'Backup & Security', 'lock'])}</div>
       <div class="wfoot"><span class="av">${esc(first.slice(0, 1))}</span><div><b>${esc(S.user.name)}</b><small>${esc(ROLE_LABEL[S.user.role] || S.user.role)}</small></div></div></aside>
     <div class="wmain"><header class="wtop"><button class="wsearch" data-gsearch>${ic('search')}<span>Kuch bhi dhoondein — product, barcode, customer, bill, voucher, loan…</span><kbd>Ctrl K</kbd></button><span style="flex:1"></span>
       <button class="wicon bellw" data-go="notices" aria-label="Notifications" title="Notifications">${ic('bell')}<span class="dot" data-dot hidden></span></button><button class="wicon" data-voiceside aria-label="Voice entry" title="Voice entry">${ic('mic')}</button><button class="wbtn" data-newside>${ic('plus')}New</button></header>
       <main id="view"></main></div></div>
     <nav class="tabbar" aria-label="Tabs"><div class="tabbar-in">${[['home', 'Home', 'home'], ['bills', 'Bills', 'doc'], ['+', '', 'plus'], ['parties', 'Parties', 'people'], ['more', 'More', 'more']].map(([k, l, i]) => k === '+' ? `<button class="tab plus" data-plus aria-label="Add new"><span class="pl">${ic(i)}</span></button>` : `<button class="tab" data-tab="${k}" data-go="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</div></nav>`;
   document.body.onclick = e => {
+    const g = e.target.closest('[data-gt]');
+    if (g) { const w = g.parentElement, on = !w.classList.contains('open'); w.classList.toggle('open', on); if (on) open.add(g.dataset.gt); else open.delete(g.dataset.gt); try { localStorage.setItem('qt.wg', JSON.stringify([...open])); } catch {} return; }
     const t = e.target.closest('[data-go],[data-plus],[data-newside],[data-voiceside]');
     if (!t || t.closest('.page,.sheet,.acts')) return;
     if (t.dataset.plus !== undefined || t.dataset.newside !== undefined) quickAdd();
     else if (t.dataset.voiceside !== undefined) openVoice();
     else go(t.dataset.go);
   };
-  F();
+  markNav();
 }
+// highlight the page you are on (exact link first, then its parent page) and open its section
+const NAV_ALIAS = { bill: 'bills', party: 'parties/C', parties: 'parties/C', product: 'products', account: 'accounts', voucher: 'moneyreg', loan: 'loans', employee: 'payroll', 'report/stock': 'stock', 'report/aging': 'aging', report: 'reports' };
+function markNav() {
+  if (UI !== 'web' || !$('.wnav')) return;
+  const raw = location.hash.slice(1) || 'home', kind = (raw.match(/^register\?.*kind=(\w+)/) || [])[1];
+  const h = kind ? ({ sale: 'bills', purchase: 'bills/purchase', returns: 'bills/returns' }[kind] || 'register') : raw.split('?')[0], base = h.split('/')[0];
+  const links = $$('[data-wl]'); links.forEach(x => x.classList.toggle('on', false));
+  const hit = links.find(x => x.dataset.wl === h) || links.find(x => x.dataset.wl === NAV_ALIAS[h]) || links.find(x => x.dataset.wl === NAV_ALIAS[base]) || links.find(x => x.dataset.wl.split('/')[0] === base);
+  if (!hit) return;
+  hit.classList.add('on');
+  const g = hit.closest('.wg'); if (g) g.classList.add('open');
+  const r = hit.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) hit.scrollIntoView({ block: 'nearest' });
+}
+addEventListener('hashchange', markNav);
 function F() {}
 
 async function start() {

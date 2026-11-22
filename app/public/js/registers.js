@@ -86,7 +86,8 @@ route(/^register(?:\?(.*))?$/, async (v, query) => {
   const o = qs(query);
   if (!billF || query) billF = initF({ kind: o.kind || (can.staff() ? 'sale' : 'sale'), party: o.party || '', from: o.from, to: o.to }, o.party ? 'all' : 'year');
   const F = billF;
-  const body = page(v, { title: 'Bills register', back: UI === 'web' ? 'home' : 'bills', backLabel: UI === 'web' ? 'Dashboard' : 'Bills', sub: 'Har bill ek table mein: kab, kis ko, kitna' });
+  const webTitle = { sale: 'Sales Invoices', purchase: 'Purchase Bills', returns: 'Sales & Purchase Returns' }[F.kind] || 'Bills register';
+  const body = page(v, { title: UI === 'web' ? webTitle : 'Bills register', back: UI === 'web' ? 'home' : 'bills', backLabel: UI === 'web' ? 'Dashboard' : 'Bills', sub: 'Har bill ek table mein: kab, kis ko, kitna' });
   const kinds = can.staff() ? [['sale', 'Sales'], ['purchase', 'Purchases'], ['returns', 'Returns'], ['all', 'Sab']] : null;
   const cols = [
     ['date', 'Date', { fmt: x => fd(x) }], ['no', 'Bill no', { fmt: (x, r) => `<b>${esc(x)}</b>${r.edited_at ? ' <span class="badge gray">edited</span>' : ''}` }],

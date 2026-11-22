@@ -348,3 +348,37 @@ create table if not exists payroll_runs (
   created_by  int references users(id),
   created_at  timestamptz not null default now()
 );
+
+-- ---------- cheques: received from customers / issued to suppliers; posted to the bank when cleared ----------
+create table if not exists cheques (
+  id          serial primary key,
+  direction   char(1) not null check (direction in ('R','I')),      -- R received, I issued
+  cheque_no   text not null,
+  bank_name   text not null default '',                              -- the cheque's bank (for received cheques)
+  account     text not null references accounts(code),               -- our bank account it goes into / comes out of
+  party_id    int references parties(id),
+  amount      numeric(14,2) not null check (amount > 0),
+  cheque_date date not null,
+  status      text not null default 'pending' check (status in ('pending','approval','cleared','bounced','cancelled')),
+  cleared_on  date,
+  journal_id  int references journals(id) on delete set null,
+  approval_id int,
+  reason      text not null default '',
+  note        text not null default '',
+  created_by  int references users(id),
+  created_at  timestamptz not null default now()
+);
+create index if not exists cheques_status on cheques(status, cheque_date);
+
+-- ---------- batches with expiry (expiry report) ----------
+create table if not exists product_batches (
+  id          serial primary key,
+  product_id  int not null references products(id) on delete cascade,
+  batch       text not null default '',
+  qty         numeric(14,3) not null default 0,
+  expiry      date not null,
+  note        text not null default '',
+  created_by  int references users(id),
+  created_at  timestamptz not null default now()
+);
+create index if not exists batches_expiry on product_batches(expiry);

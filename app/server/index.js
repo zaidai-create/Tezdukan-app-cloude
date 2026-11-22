@@ -494,6 +494,15 @@ app.post('/api/payroll/pay', guard(...STAFF), ah(async (req, res) => res.json(aw
 app.get('/api/reports/general-ledger', guard(...STAFF), ah(async (req, res) => { const { from, to } = range(req); res.json(await F2.generalLedger(from, to, req.query.account ? String(req.query.account) : null)); }));
 app.get('/api/reports/expenses', guard(...STAFF), ah(async (req, res) => { const { from, to } = range(req); res.json(await F2.expenseReport(from, to)); }));
 
+app.get('/api/vouchers', guard(...STAFF), ah(async (req, res) => { const { from, to } = range(req); res.json(await F2.vouchersByType(String(req.query.type || ''), from, to, req.query.q)); }));
+app.get('/api/cheques', guard(...STAFF), ah(async (req, res) => res.json(await F2.listCheques(req.query.status ? String(req.query.status) : null))));
+app.post('/api/cheques', guard(...STAFF), ah(async (req, res) => res.json(await F2.addCheque(req.user, req.body))));
+app.post('/api/cheques/:id/clear', guard(...STAFF), ah(async (req, res) => res.json(await F2.clearCheque(req.user, +req.params.id, req.body.date, submit))));
+app.post('/api/cheques/:id/cancel', guard(...BOSS), ah(async (req, res) => res.json(await F2.cancelCheque(req.user, +req.params.id, req.body.kind, String(req.body.reason || '')))));
+app.get('/api/batches', guard(), ah(async (req, res) => res.json(await F2.listBatches())));
+app.post('/api/batches', guard(...STAFF), ah(async (req, res) => res.json(await F2.saveBatch(req.user, req.body))));
+app.put('/api/batches/:id', guard(...STAFF), ah(async (req, res) => res.json(await F2.saveBatch(req.user, req.body, +req.params.id))));
+
 app.get('/api/health', ah(async (req, res) => { await q('select 1'); res.json({ ok: true, time: new Date().toISOString() }); }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 

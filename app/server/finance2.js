@@ -445,3 +445,81 @@ export async function recent(user, limit = 12) {
 
 // entries that can wait for an owner's approval
 Object.assign(RUN, { money, transfer, note, loan: createLoan, loan_txn: loanTxn, asset: createAsset, payroll: payrollRun, salary: salaryPay });
+
+/* ======================= voucher lists by type ======================= */
+export async function vouchersByType(type, from, to, qs) {
+  need(JTYPES.includes(type), 'Unknown voucher type.');
+  const p = [type, from, to]; let extra = '';
+  if (qs) { p.push('%' + String(qs).toLowerCase() + '%'); extra = ` and (lower(j.no) like $4 or lower(j.memo) like $4)`; }
+  const rows = await all(`select j.id, j.no, j.date, j.memo, j.ref_invoice, j.reversed_by, j.reverses, u.name by_name,
+      (select sum(debit) from journal_lines where journal_id = j.id) amount,
+      (select string_agg(distinct pt.name, ', ') from journal_lines x join parties pt on pt.id = x.party_id where x.journal_id = j.id) party,
+      (select string_agg(distinct a.name, ', ') from journal_lines x join accounts a on a.code = x.account where x.journal_id = j.id and a.grp = 'Cash & Bank') bank
+    from journals j left join users u on u.id = j.created_by where j.type = $1 and j.date between $2 and $3${extra} order by j.date desc, j.id desc limit 2000`, p);
+  return { type, from, to, rows: rows.map(r => ({ ...r, amount: +r.amount })), total: r2(rows.reduce((s, r) => s + (r.reversed_by || r.reverses ? 0 : +r.amount), 0)) };
+}
+const JTYPES = ['Bank Payment', 'Bank Receipt', 'Cash Payment', 'Cash Receipt', 'Journal', 'Contra', 'Credit Note', 'Debit Note'];
+
+/* ======================= cheques ======================= */
+export async function listCheques(status) {
+  // cheques whose clearing waited for an owner: pick up the posted voucher once approved
+  const wait = await all(`select c.id, a.status, a.result from cheques c left join approvals a on a.id = c.approval_id where c.status = 'approval'`);
+  for (const w of wait) {
+    if (w.status === 'approved' && w.result?.id) await q(`update cheques set status='cleared', journal_id=$2 where id=$1`, [w.id, w.result.id]);
+    else if (w.status !== 'pending') await q(`update cheques set status='pending', approval_id=null, cleared_on=null where id=$1`, [w.id]);   // rejected
+  }
+  const rows = await all(`select c.*, p.name party, a.name account_name, j.no voucher from cheques c left join parties p on p.id = c.party_id left join accounts a on a.code = c.account left join journals j on j.id = c.journal_id
+    where ($1::text is null or c.status = any(string_to_array($1, ','))) order by (c.status in ('pending','approval')) desc, c.cheque_date, c.id desc limit 1000`, [status || null]);
+  return rows.map(r => ({ ...r, amount: +r.amount }));
+}
+export async function addCheque(user, b) {
+  const dir = b.direction === 'I' ? 'I' : 'R', amt = r2(b.amount); need(amt > 0, 'Enter the cheque amount.');
+  const no = String(b.cheque_no || '').trim(); need(no, 'Enter the cheque number.');
+  const acc = await one(`select code from accounts where code=$1 and grp='Cash & Bank'`, [String(b.account || '')]); need(acc, 'Choose our bank account.');
+  const p = await one('select id, kind from parties where id=$1 and active', [+b.party_id]); need(p, 'Choose the customer or supplier.');
+  need(dir === 'R' ? p.kind === 'C' : p.kind === 'V', dir === 'R' ? 'A received cheque comes from a customer.' : 'An issued cheque goes to a supplier.');
+  const r = await one(`insert into cheques(direction, cheque_no, bank_name, account, party_id, amount, cheque_date, note, created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+    [dir, no.slice(0, 30), String(b.bank_name || '').slice(0, 60), acc.code, p.id, amt, isDate(b.cheque_date) ? b.cheque_date : today(), String(b.note || '').slice(0, 200), user.id]);
+  audit(user.id, 'create', 'cheque', r.id, { dir, no, amt });
+  return r;
+}
+// cleared: the money really moved, so the receipt / payment voucher is posted now (with the approval rule)
+export async function clearCheque(user, id, date, submit) {
+  return tx(async c => {
+    const ch = (await c.query(`select * from cheques where id=$1 for update`, [+id])).rows[0]; need(ch, 'Cheque not found.'); need(ch.status === 'pending', 'Only a pending cheque can be cleared.');
+    const d = isDate(date) ? date : today();
+    const body = { party_id: ch.party_id, amount: +ch.amount, account: ch.account, date: d, note: `Cheque #${ch.cheque_no}${ch.bank_name ? ' · ' + ch.bank_name : ''}` };
+    const r = await submit(c, user, ch.direction === 'R' ? 'receipt' : 'payment', body);
+    if (r.pending) await c.query(`update cheques set status='approval', approval_id=$2, cleared_on=$3 where id=$1`, [ch.id, r.approval_id, d]);
+    else await c.query(`update cheques set status='cleared', journal_id=$2, cleared_on=$3 where id=$1`, [ch.id, r.id, d]);
+    audit(user.id, 'clear', 'cheque', ch.id, { no: ch.cheque_no, voucher: r.no, pending: !!r.pending });
+    return { ...r, cheque: ch.id };
+  });
+}
+// bounced / cancelled: a cleared cheque's voucher is reversed so the party balance comes back
+export async function cancelCheque(user, id, kind, reason) {
+  const ch = await one(`select * from cheques where id=$1`, [+id]); need(ch, 'Cheque not found.');
+  need(['pending', 'cleared'].includes(ch.status), 'This cheque cannot be cancelled now.');
+  let rev = null;
+  if (ch.status === 'cleared' && ch.journal_id) rev = await reverseJournal(user, ch.journal_id, `Cheque #${ch.cheque_no} ${kind === 'bounced' ? 'bounced' : 'cancelled'}${reason ? ' · ' + reason : ''}`);
+  await q(`update cheques set status=$2, reason=$3 where id=$1`, [ch.id, kind === 'bounced' ? 'bounced' : 'cancelled', String(reason || '').slice(0, 200)]);
+  audit(user.id, kind === 'bounced' ? 'bounce' : 'cancel', 'cheque', ch.id, { no: ch.cheque_no, reversal: rev?.no });
+  return { ok: true, reversal: rev?.no };
+}
+
+/* ======================= batches & expiry ======================= */
+export async function listBatches() {
+  const rows = await all(`select b.*, p.name product, p.unit, p.cost, (b.expiry - current_date) days from product_batches b join products p on p.id = b.product_id where b.qty > 0 order by b.expiry, p.name`);
+  return rows.map(r => ({ ...r, qty: +r.qty, value: r2(+r.qty * +r.cost), days: +r.days }));
+}
+export async function saveBatch(user, b, id = null) {
+  if (id) {
+    const old = await one('select id from product_batches where id=$1', [+id]); need(old, 'Batch not found.');
+    await q('update product_batches set qty=$2, expiry=coalesce($3::date, expiry), batch=coalesce($4, batch) where id=$1', [+id, Math.max(+b.qty || 0, 0), isDate(b.expiry) ? b.expiry : null, b.batch != null ? String(b.batch).slice(0, 40) : null]);
+    audit(user.id, 'update', 'batch', id, { qty: b.qty }); return { ok: true };
+  }
+  const p = await one('select id from products where id=$1', [+b.product_id]); need(p, 'Choose the product.');
+  need(isDate(b.expiry), 'Choose the expiry date.'); const qty = +b.qty; need(qty > 0, 'Enter the quantity.');
+  const r = await one('insert into product_batches(product_id, batch, qty, expiry, note, created_by) values($1,$2,$3,$4,$5,$6) returning id', [p.id, String(b.batch || '').slice(0, 40), qty, b.expiry, String(b.note || '').slice(0, 200), user.id]);
+  audit(user.id, 'create', 'batch', r.id, { product: p.id, qty, expiry: b.expiry }); return r;
+}
