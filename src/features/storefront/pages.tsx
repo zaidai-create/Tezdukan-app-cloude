@@ -1,8 +1,24 @@
-import { ChevronRight, CircleAlert, Heart, PackageSearch, Store, Truck } from "lucide-react";
+import {
+  ChevronRight,
+  CircleAlert,
+  Coffee,
+  CookingPot,
+  Heart,
+  Moon,
+  PackageSearch,
+  Store,
+  Sunrise,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
+import Image from "next/image";
 import { Suspense } from "react";
 import { cn } from "cn";
+import type { CategoryTint } from "@/components/commerce/category-tile";
+import { categoryTint } from "@/features/ordering/category-style";
+import { storageUrl } from "@/features/ordering/images";
 import { EmptyState } from "@/components/states/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -228,6 +244,8 @@ async function HomeContent() {
 
       <CategorySpotlights categories={spotlights} locale={locale} />
 
+      <MomentRow products={allProducts} />
+
       {buyAgain.length > 0 ? (
         <section className="flex flex-col gap-3">
           <SectionHeader title={t("storefront.buyAgainTitle")} />
@@ -247,12 +265,7 @@ async function HomeContent() {
       ) : null}
 
       {shelves.slice(0, 2).map(({ category, products }) => (
-        <Shelf
-          key={category.id}
-          title={categoryName(category, locale)}
-          href={`/categories?c=${category.id}`}
-          products={products}
-        />
+        <Shelf key={category.id} category={category} locale={locale} products={products} />
       ))}
 
       {brands.length > 0 ? (
@@ -278,12 +291,7 @@ async function HomeContent() {
       ) : null}
 
       {shelves.slice(2).map(({ category, products }) => (
-        <Shelf
-          key={category.id}
-          title={categoryName(category, locale)}
-          href={`/categories?c=${category.id}`}
-          products={products}
-        />
+        <Shelf key={category.id} category={category} locale={locale} products={products} />
       ))}
 
       {location && shops.length > 0 && allProducts.length === 0 ? (
@@ -325,18 +333,109 @@ async function HomeContent() {
 }
 
 /** One aisle on the home feed: two rows of its products, then the way to the rest. */
-function Shelf({
-  title,
-  href,
+type Moment = "morning" | "lunch" | "evening" | "night";
+
+/** What a household shops for at this hour in Hyderabad, as aisles of the store. */
+const moments: Record<Moment, { icon: LucideIcon; aisles: readonly string[] }> = {
+  morning: { icon: Sunrise, aisles: ["dairy", "tea-coffee"] },
+  lunch: { icon: CookingPot, aisles: ["atta-rice-sugar", "cooking-oil-ghee", "spices-salt"] },
+  evening: { icon: Coffee, aisles: ["tea-coffee", "snacks"] },
+  night: { icon: Moon, aisles: ["snacks", "beverages"] },
+};
+
+function momentNow(): Moment {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone: "Asia/Karachi",
+    }).format(new Date()),
+  );
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 16) return "lunch";
+  if (hour >= 16 && hour < 20) return "evening";
+  return "night";
+}
+
+/** A row picked for the hour: nashta in the morning, chai and snacks in the evening. */
+async function MomentRow({ products }: { products: StorefrontProduct[] }) {
+  const t = await getTranslations("storefront.moment");
+  const moment = momentNow();
+  const { icon: Icon, aisles } = moments[moment];
+  const picks = products
+    .filter((product) => product.in_stock && aisles.includes(product.category_slug ?? ""))
+    .slice(0, 10);
+  if (picks.length < 4) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-awning-soft text-awning-ink">
+          <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0">
+          <h2 className="font-heading text-xl leading-tight font-bold text-ink">
+            {t(`${moment}.title`)}
+          </h2>
+          <p className="text-sm text-muted">{t(`${moment}.hint`)}</p>
+        </div>
+      </div>
+      <ProductRail products={picks} label={t(`${moment}.title`)} />
+    </section>
+  );
+}
+
+const aisleBand: Record<CategoryTint, string> = {
+  green: "bg-tint-green",
+  amber: "bg-tint-amber",
+  peach: "bg-tint-peach",
+  teal: "bg-tint-teal",
+  sand: "bg-tint-sand",
+  sky: "bg-tint-sky",
+};
+
+/**
+ * One aisle of the store: a band in the aisle's own soft colour, headed by its name, a real
+ * photo from the aisle and "See all", then its products. Colour bands, not boxed cards, so the
+ * product tiles never sit in a card inside a card.
+ */
+async function Shelf({
+  category,
+  locale,
   products,
 }: {
-  title: string;
-  href: string;
+  category: StorefrontCategory;
+  locale: string;
   products: StorefrontProduct[];
 }) {
+  const t = await getTranslations("storefront");
+  const href = `/categories?c=${category.id}`;
+  const image = storageUrl(category.image_path);
   return (
-    <section className="flex flex-col gap-4">
-      <SectionHeader title={title} />
+    <section
+      className={cn(
+        "-mx-4 flex flex-col gap-4 px-4 pt-4 pb-5 sm:mx-0 sm:rounded-[22px]",
+        aisleBand[categoryTint(category.tint)],
+      )}
+    >
+      <Link href={href} className="flex items-center gap-3">
+        {image ? (
+          <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-surface shadow-card">
+            <Image src={image} alt="" fill sizes="56px" className="object-contain p-1" />
+          </span>
+        ) : null}
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-semibold tracking-wide text-muted uppercase">
+            {t("aisle.eyebrow")}
+          </span>
+          <h2 className="font-heading text-xl leading-tight font-bold text-ink">
+            {categoryName(category, locale)}
+          </h2>
+        </span>
+        <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-full bg-surface ps-3.5 pe-2.5 text-sm font-semibold text-primary shadow-card">
+          {t("seeAll")}
+          <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+        </span>
+      </Link>
       <ProductGrid products={products.slice(0, 6)} />
       {products.length > 6 ? <SeeAllPill href={href} products={products.slice(6, 9)} /> : null}
     </section>

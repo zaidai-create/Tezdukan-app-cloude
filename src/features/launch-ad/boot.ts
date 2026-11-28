@@ -1,11 +1,16 @@
-/** Session flag: the opening ad has been shown in this tab. */
+/** Session flag: the opening screen has been shown in this tab. */
 export const LAUNCH_AD_KEY = "td-launch-ad";
-/** Class on <html> that hides the opening ad (seen this session, or an automated browser). */
+/** Kept for good: the full intro (the poster with Skip) has been seen once on this phone. */
+export const LAUNCH_INTRO_KEY = "td-launch-intro";
+/** Class on <html> that hides the opening screen (seen this session, or an automated browser). */
 export const LAUNCH_AD_SEEN_CLASS = "td-ad-seen";
+/** Class on <html> for a returning shopper: the short brand splash instead of the intro. */
+export const LAUNCH_SPLASH_CLASS = "td-launch-splash";
 
 /**
- * Runs before first paint, just before the ad in the server HTML: hides it when it was already
- * shown in this tab, so a reload never flashes it. Automated browsers (tests, crawlers) skip it
- * unless the address asks for it with ?launchAd=1.
+ * Runs before first paint, just before the opening screen in the server HTML: hides it when it
+ * was already shown in this tab, so a reload never flashes it, and picks the short splash once
+ * the intro has been seen on this phone. Automated browsers (tests, crawlers) skip it unless the
+ * address asks for it with ?launchAd=1 (or ?launchAd=splash).
  */
-export const launchAdBootScript = `(function(){var h=document.documentElement;try{var f=location.search.indexOf("launchAd=1")>-1;if(!f&&(navigator.webdriver||sessionStorage.getItem("${LAUNCH_AD_KEY}")))h.classList.add("${LAUNCH_AD_SEEN_CLASS}")}catch(e){h.classList.add("${LAUNCH_AD_SEEN_CLASS}")}})();`;
+export const launchAdBootScript = `(function(){var h=document.documentElement;try{var q=location.search,f=q.indexOf("launchAd=")>-1;if(!f&&(navigator.webdriver||sessionStorage.getItem("${LAUNCH_AD_KEY}"))){h.classList.add("${LAUNCH_AD_SEEN_CLASS}");return}if(q.indexOf("launchAd=splash")>-1||(q.indexOf("launchAd=1")<0&&localStorage.getItem("${LAUNCH_INTRO_KEY}")))h.classList.add("${LAUNCH_SPLASH_CLASS}")}catch(e){h.classList.add("${LAUNCH_AD_SEEN_CLASS}")}})();`;

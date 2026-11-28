@@ -12,7 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: brand.surface,
+    // The phone's own opening splash (icon on this colour) leads straight into the app's.
+    background_color: brand.iconGreen,
     theme_color: brand.surface,
     lang: "en",
     dir: "auto",

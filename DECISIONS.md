@@ -80,6 +80,17 @@ section. Format: **decision** — reason (date).
   same dukan so they arrive in one delivery. Without such pairs the row is titled "Add to the
   same delivery" and shows the dukan's best sellers from other aisles, and the one-tap bundle is
   hidden. (2026-11-28)
+- **The poster intro shows once per phone; later openings get a short splash** — the owner
+  compared opening TezDukan with Foran: our 2.6-second intro played on every launch (a phone
+  starts a new session each time), so it was the slowest part of opening the app. The intro now
+  shows the first time only (`td-launch-intro` in localStorage). Later launches show the brand
+  splash (icon, wordmark, tagline on the icon's green) that leaves 650 ms after the app is live.
+  The manifest's `background_color` is the icon green so the phone's own splash flows into it.
+  (2026-11-28)
+- **Home aisles are colour bands, plus one row for the hour** — each category shelf on home is
+  a full-width band in the category's tint (not a card, so tiles never sit in a card inside a
+  card), and one row picks aisles for the hour in Asia/Karachi (morning, lunch, evening, night).
+  (2026-11-28)
 - **No generated images, anywhere** — the owner asked for real product photos only. Seed
   categories, banners and products use real pack photos (Open Food Facts family, CC BY-SA 3.0,
   listed in `scripts/seed-images/products/CREDITS.md`); a product without one shows its category

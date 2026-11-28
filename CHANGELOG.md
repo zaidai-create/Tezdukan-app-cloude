@@ -4,6 +4,17 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Opens faster than before; a home that feels like a store (2026-11-28)
+
+- Opening the app: the poster intro (with Skip) now shows only the first time on a phone. After
+  that a short green brand splash, the same as the new icon, covers the first paint and leaves as
+  soon as the app is ready (about half a second to a second), instead of 2.6 seconds every time.
+  The installed web app's own opening screen is green too, so the two run into each other.
+- Home has a row picked for the hour: nashta (doodh, chai) in the morning, atta, rice, oil and
+  masala at lunch, chai and snacks in the evening, snacks and cold drinks late at night.
+- Each aisle on home is now a soft band in its own colour, with a real photo from the aisle and
+  a "See all" button, so the page reads like walking through a store.
+
 ### Dukan page error fixed; welcome screens retaken (2026-11-28)
 
 - Some visits to a dukan's page showed "This page couldn't load": the hosted database still had

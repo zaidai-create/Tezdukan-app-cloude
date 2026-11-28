@@ -15,6 +15,8 @@ export const brand = {
   black: "#0A0F0D",
   white: "#FFFFFF",
   darkSurface: "#121A17",
+  /** The app icon's green: the splash phones show while the app opens matches the icon. */
+  iconGreen: "#0B5D3B",
 } as const;
 
 export const themeColor = { light: brand.surface, dark: brand.black } as const;

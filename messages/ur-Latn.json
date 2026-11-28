@@ -1537,6 +1537,27 @@
       "view": "Dekhein",
       "removed": "Saved se hata diya",
       "error": "Save nahi ho saka. Dobara koshish karein."
+    },
+    "aisle": {
+      "eyebrow": "Shelf par"
+    },
+    "moment": {
+      "morning": {
+        "title": "Nashte ka waqt",
+        "hint": "Subah ke liye doodh, chai aur bohat kuch"
+      },
+      "lunch": {
+        "title": "Aaj ke khane ke liye",
+        "hint": "Atta, chawal, tel aur masala ek saath"
+      },
+      "evening": {
+        "title": "Shaam ki chai",
+        "hint": "Chai aur saath mein kuch mazedaar"
+      },
+      "night": {
+        "title": "Raat ki bhook",
+        "hint": "Snacks aur thande mashroobat, abhi bhi waqt par"
+      }
     }
   },
   "customerOrders": {
