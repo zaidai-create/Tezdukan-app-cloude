@@ -1496,7 +1496,12 @@
       "otherDukans": "یہ چیز دوسری دکانوں پر",
       "otherDukansHint": "قیمت اور ڈیلیوری کا وقت ملا کر دیکھیں۔",
       "previousProduct": "پچھلی: {name}",
-      "nextProduct": "اگلی: {name}"
+      "nextProduct": "اگلی: {name}",
+      "together": "اکثر ساتھ خریدے جاتے ہیں",
+      "sameDelivery": "اسی ڈلیوری میں شامل کریں",
+      "sameDeliveryHint": "{shop} سے، اسی ڈلیوری میں۔",
+      "addAll": "سب {count, number} شامل کریں · {price}",
+      "addedTogether": "{count, number} چیزیں شامل ہو گئیں"
     },
     "sort": {
       "label": "ترتیب",

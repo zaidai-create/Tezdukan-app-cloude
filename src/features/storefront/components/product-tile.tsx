@@ -39,8 +39,8 @@ export function ProductStars({
 }
 
 /**
- * A product the way a shelf shows it: the photo first, ADD on its corner, then size, price
- * and name. Three fit across a phone, so a shopper sees a whole shelf at once. Tapping the
+ * A product the way a shelf shows it: the photo first and in full, then size, price, name
+ * and ADD at the bottom. Three fit across a phone, so a shopper sees a whole shelf at once. Tapping the
  * tile opens the product; a product with several sizes asks which one before adding.
  */
 export function ProductTile({
@@ -94,37 +94,9 @@ export function ProductTile({
           name={name}
           className="absolute end-1.5 top-1.5 z-10"
         />
-        <div className="absolute end-1.5 -bottom-2 z-10">
-          {unavailable ? (
-            // Saved items keep products that ran out or whose dukan does not deliver here.
-            <span className="flex h-9 items-center rounded-full border border-border bg-surface px-2.5 text-xs font-semibold text-muted shadow-card">
-              {product.in_stock ? t("notHere") : t("outOfStock")}
-            </span>
-          ) : askSize ? (
-            <button
-              type="button"
-              onClick={() => {
-                haptic("tap");
-                onOpen();
-              }}
-              aria-label={t("chooseSizeNamed", { name })}
-              className="relative flex h-9 w-[72px] items-center justify-center rounded-full border-[1.5px] border-primary bg-surface text-sm font-bold tracking-wide text-primary-strong shadow-card after:absolute after:inset-x-0 after:-inset-y-1.5"
-            >
-              {tProduct("add")}
-            </button>
-          ) : (
-            <AddToCart
-              size="sm"
-              quantity={quantity}
-              onQuantityChange={(next) => setQuantity(product, next)}
-              productName={name}
-              className="shadow-card"
-            />
-          )}
-        </div>
       </div>
 
-      <div className="mt-3.5 flex flex-1 flex-col gap-0.5 px-0.5">
+      <div className="mt-2.5 flex flex-1 flex-col gap-0.5 px-0.5">
         <p className="num truncate text-xs text-muted">
           {product.pack_size_label ?? " "}
           {sizes > 1 ? <span> · {t("sizesCount", { count: sizes })}</span> : null}
@@ -137,7 +109,7 @@ export function ProductTile({
             <span className="text-xs text-muted line-through">{formatRs(product.mrp_paisa)}</span>
           ) : null}
         </p>
-        <h3 className="line-clamp-3 text-sm leading-[1.3] font-medium text-pretty text-ink">
+        <h3 className="line-clamp-2 text-sm leading-[1.3] font-medium text-pretty text-ink">
           {/* One control for details: the name, with its tap area stretched over the whole tile
               (photo included). ADD sits above it. */}
           <button
@@ -166,6 +138,36 @@ export function ProductTile({
             )}
           </p>
         ) : null}
+        {/* Below the photo, never on it, so the whole product stays in view; mt-auto lines the
+            buttons up along a row of tiles. Above the name's stretched tap area. */}
+        <div className="relative z-10 mt-auto pt-2.5">
+          {unavailable ? (
+            // Saved items keep products that ran out or whose dukan does not deliver here.
+            <span className="flex h-9 w-full items-center justify-center rounded-full border border-border bg-surface px-2.5 text-xs font-semibold text-muted">
+              {product.in_stock ? t("notHere") : t("outOfStock")}
+            </span>
+          ) : askSize ? (
+            <button
+              type="button"
+              onClick={() => {
+                haptic("tap");
+                onOpen();
+              }}
+              aria-label={t("chooseSizeNamed", { name })}
+              className="relative flex h-9 w-full items-center justify-center rounded-full border-[1.5px] border-primary bg-surface text-sm font-bold tracking-wide text-primary-strong after:absolute after:inset-x-0 after:-inset-y-1.5"
+            >
+              {tProduct("add")}
+            </button>
+          ) : (
+            <AddToCart
+              size="sm"
+              quantity={quantity}
+              onQuantityChange={(next) => setQuantity(product, next)}
+              productName={name}
+              className="w-full"
+            />
+          )}
+        </div>
       </div>
     </article>
   );

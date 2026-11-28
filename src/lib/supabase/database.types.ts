@@ -9456,6 +9456,10 @@ export type Database = {
       shop_sales_report: { Args: { p_range?: string; p_shop_id: string }; Returns: Json };
       shop_starter_pack: { Args: { p_limit?: number; p_shop_id: string }; Returns: Json };
       shop_storefront: { Args: { p_shop_id: string }; Returns: Json };
+      storefront_bought_together: {
+        Args: { p_id: string; p_lat?: number; p_lng?: number };
+        Returns: Json;
+      };
       storefront_brands: { Args: { p_lat?: number; p_lng?: number }; Returns: Json };
       storefront_categories:
         | { Args: Record<PropertyKey, never>; Returns: Json }

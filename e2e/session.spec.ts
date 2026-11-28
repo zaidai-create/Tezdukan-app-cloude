@@ -95,7 +95,8 @@ test.describe("sign up", () => {
   });
 
   test("a new number signs up, verifies with the Sandbox code and lands home", async ({ page }) => {
-    await page.goto("/signup");
+    // Wait for the form to hydrate: typing earlier can be reset when React takes over.
+    await page.goto("/signup", { waitUntil: "networkidle" });
     await page.getByLabel(auth.nameLabel).fill("Bilal Qureshi");
     await page.getByLabel(auth.phoneLabel).fill(phone);
     await page.getByLabel(auth.newPasswordLabel).fill("dukan-e2e-123");
@@ -153,11 +154,13 @@ test.describe("password reset", () => {
 test("Ctrl+K opens the command palette and jumps to a page", async ({ page }) => {
   await signIn(page, "0300 0000002");
   await expect(page).toHaveURL(/\/dukan$/);
-  // The shortcut listener attaches on hydration; a key pressed before it is simply lost.
-  await page.waitForLoadState("networkidle");
-  await page.keyboard.press("Control+k");
+  // The shortcut listener attaches on hydration; a key pressed before it is simply lost, so
+  // press it again, as a person would, until the palette opens.
   const palette = page.getByRole("dialog", { name: messages.en.command.title });
-  await expect(palette).toBeVisible();
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(palette).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await palette.getByRole("combobox").fill(messages.en.nav.account);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/dukan\/account$/);
@@ -166,13 +169,14 @@ test("Ctrl+K opens the command palette and jumps to a page", async ({ page }) =>
 test("a question typed into the palette goes to Munshi", async ({ page }) => {
   await signIn(page, "0300 0000002");
   await expect(page).toHaveURL(/\/dukan$/);
-  // The shortcut listener attaches on hydration; a key pressed before it is simply lost.
-  await page.waitForLoadState("networkidle");
-  await page.keyboard.press("Control+k");
-  await page
-    .getByRole("dialog", { name: messages.en.command.title })
-    .getByRole("combobox")
-    .fill("aaj ki sale");
+  // The shortcut listener attaches on hydration; a key pressed before it is simply lost, so
+  // press it again, as a person would, until the palette opens.
+  const palette = page.getByRole("dialog", { name: messages.en.command.title });
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(palette).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await palette.getByRole("combobox").fill("aaj ki sale");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: messages.en.nav.munshi })).toBeVisible();
   await expect(page.getByRole("textbox", { name: messages.en.munshi.inputLabel })).toHaveValue(

@@ -1496,7 +1496,12 @@
       "otherDukans": "Yeh cheez doosri dukanon par",
       "otherDukansHint": "Qeemat aur delivery ka waqt mila kar dekhein.",
       "previousProduct": "Pichli: {name}",
-      "nextProduct": "Agli: {name}"
+      "nextProduct": "Agli: {name}",
+      "together": "Aksar saath liye jaate hain",
+      "sameDelivery": "Isi delivery mein add karein",
+      "sameDeliveryHint": "{shop} se, isi delivery mein.",
+      "addAll": "Sab {count, number} add karein · {price}",
+      "addedTogether": "{count, number} cheezein add ho gayin"
     },
     "sort": {
       "label": "Tarteeb",

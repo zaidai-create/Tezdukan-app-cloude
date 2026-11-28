@@ -71,6 +71,18 @@ section. Format: **decision** — reason (date).
   `scripts/gen-icons.ts` from `iconPaint` and `iconTile` in `logo-art.ts`. The mark takes 66%
   of the tile, less on the maskable and adaptive icons so it stays inside the launcher's safe
   circle; the script refuses to write an adaptive icon that would leave it. (2026-11-28)
+- **ADD sits below a tile's photo, never on it** — on a three-across phone grid the ADD pill and
+  the stepper covered a third of the photo (the owner's feedback). The control is now the last
+  line of the tile, full width and pushed to the bottom (`mt-auto`), so buttons line up across a
+  row; names clamp to two lines. (2026-11-28)
+- **"Often bought together" is honest about its data** — pairs come from real baskets (cancelled
+  and rejected ones excluded), need two baskets before they count, and are offered only from the
+  same dukan so they arrive in one delivery. Without such pairs the row is titled "Add to the
+  same delivery" and shows the dukan's best sellers from other aisles, and the one-tap bundle is
+  hidden. (2026-11-28)
+- **The `rtl:`/`ltr:` variants follow the `dir` attribute only** — Tailwind's default `rtl:`
+  also matches `:lang(ur)`, which includes `ur-Latn`, so Roman Urdu (left to right) got mirrored
+  chevrons. `globals.css` redefines both variants. (2026-11-28)
 - **The awning motif uses the logo's amber and orange stripes**, with the orange stripes hanging
   shorter as they do in the logo. Earlier builds used amber and white. (2026-10-26)
 - **Spec brand colours stay; AA-safe shades are derived for text and fills** — white on the spec

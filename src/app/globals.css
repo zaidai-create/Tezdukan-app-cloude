@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/*
+ * Direction follows the dir attribute only. Tailwind's own rtl variant also matches :lang(ur),
+ * which flips arrows and offsets in Roman Urdu (lang="ur-Latn"), a left-to-right language.
+ */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+@custom-variant ltr (&:where([dir="ltr"], [dir="ltr"] *));
 
 /*
  * TezDukan design tokens.

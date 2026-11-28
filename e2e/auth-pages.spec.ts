@@ -111,7 +111,8 @@ test.describe("code entry", () => {
 
 test.describe("phone field", () => {
   test("spaces the number while typing and accepts pasted +92 numbers", async ({ page }) => {
-    await page.goto("/login");
+    // Wait for the form to hydrate: typing earlier can be reset when React takes over.
+    await page.goto("/login", { waitUntil: "networkidle" });
     const phone = page.getByLabel(auth.phoneLabel);
     await phone.pressSequentially("03001234567");
     await expect(phone).toHaveValue("0300 1234567");
@@ -121,7 +122,8 @@ test.describe("phone field", () => {
 });
 
 test("warns when Caps Lock is on", async ({ page }) => {
-  await page.goto("/login");
+  // The key listener attaches on hydration.
+  await page.goto("/login", { waitUntil: "networkidle" });
   const password = page.getByLabel(auth.passwordLabel, { exact: true });
   await password.focus();
   await password.dispatchEvent("keydown", { key: "A", modifierCapsLock: true });

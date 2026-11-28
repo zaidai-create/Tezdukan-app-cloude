@@ -25,7 +25,8 @@ async function signIn(page: Page, baseURL: string | undefined, phone: string, va
     { name: "td_theme", value: variant.theme, url: baseURL ?? "" },
   ]);
   const t = variant.locale === "ur" ? ur.auth : auth;
-  await page.goto("/login");
+  // Wait for the form to hydrate: typing earlier can be reset when React takes over.
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByLabel(t.phoneLabel).fill(phone);
   await page.getByLabel(t.passwordLabel, { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: t.signIn }).click();

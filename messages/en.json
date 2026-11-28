@@ -1496,7 +1496,12 @@
       "otherDukans": "Other dukans with this",
       "otherDukansHint": "Compare the price and the delivery time.",
       "previousProduct": "Previous: {name}",
-      "nextProduct": "Next: {name}"
+      "nextProduct": "Next: {name}",
+      "together": "Often bought together",
+      "sameDelivery": "Add to the same delivery",
+      "sameDeliveryHint": "From {shop}, in the same delivery.",
+      "addAll": "Add all {count, number} · {price}",
+      "addedTogether": "{count, number} items added"
     },
     "sort": {
       "label": "Sort by",

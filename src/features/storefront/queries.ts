@@ -5,9 +5,11 @@ import { z } from "zod";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { LOCATION_COOKIE, parseLocation } from "./location-cookie";
 import {
+  boughtTogetherSchema,
   productDetailSchema,
   storefrontProductSchema,
   storefrontShopSchema,
+  type BoughtTogether,
   type ProductDetail,
   type StorefrontProduct,
 } from "./schemas";
@@ -43,6 +45,26 @@ export function useProductDetail(id: string | null) {
     queryFn: () => fetchProductDetail(id ?? ""),
     enabled: id !== null,
     staleTime: 60_000,
+  });
+}
+
+async function fetchBoughtTogether(id: string): Promise<BoughtTogether> {
+  const point = readDeliveryPoint();
+  const { data, error } = await getSupabaseBrowserClient().rpc("storefront_bought_together", {
+    p_id: id,
+    p_lat: point?.lat,
+    p_lng: point?.lng,
+  });
+  if (error) throw new Error(error.message);
+  return boughtTogetherSchema.parse(data);
+}
+
+/** What other shoppers buy with a product, from the same dukan. */
+export function useBoughtTogether(id: string) {
+  return useQuery({
+    queryKey: ["storefront", "bought-together", id],
+    queryFn: () => fetchBoughtTogether(id),
+    staleTime: 5 * 60_000,
   });
 }
 

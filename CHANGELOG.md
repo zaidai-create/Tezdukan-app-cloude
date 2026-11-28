@@ -4,6 +4,19 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### ADD below the photo, and "Often bought together" (2026-11-28)
+
+- Product tiles show the whole photo: the ADD button (and the − 1 + stepper) now sits below
+  the name, full width, lined up across each row, instead of covering the bottom of the picture.
+  Names show on up to two lines.
+- A product's page has a new row from the same dukan, for the same delivery: "Often bought
+  together" when two or more other baskets had them together (counted across dukans for the
+  same catalogue product), otherwise "Add to the same delivery" with the dukan's best sellers
+  from other aisles. With basket data, one button adds the product and its top two partners,
+  with Undo.
+- Roman Urdu no longer shows arrows and chevrons pointing the wrong way: right-to-left styling
+  now follows the page direction only.
+
 ### A new, professional app icon (2026-11-28)
 
 - The TezDukan mark now sits in white on a brand-green tile with a soft light from the top

@@ -50,6 +50,12 @@ test("a shopper searches, orders, and rates what the dukandar delivered", async 
   await found.getByRole("heading").getByRole("button").click();
   const sheet = shopper.getByRole("dialog");
   await expect(sheet.getByRole("button", { name: storefront.product.addToCart })).toBeVisible();
+  // What goes with it from the same dukan, for the same delivery (with baskets behind it, the
+  // "often bought together" title).
+  const { together, sameDelivery } = storefront.product;
+  await expect(
+    sheet.getByRole("heading", { name: new RegExp(`^(${together}|${sameDelivery})$`) }),
+  ).toBeVisible();
   await expectAccessible(shopper);
   await sheet.getByRole("button", { name: storefront.product.close }).click();
   await expect(sheet).toBeHidden();

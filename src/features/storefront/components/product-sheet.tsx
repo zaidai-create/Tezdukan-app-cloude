@@ -37,6 +37,7 @@ import { discountPercent, formatRs } from "@/lib/money";
 import { useCustomerCart, useLineQuantity } from "../cart-store";
 import { useProductDetail } from "../queries";
 import type { ProductDetail, StorefrontProduct } from "../schemas";
+import { BoughtTogether } from "./bought-together";
 import { ProductStars, ProductTile } from "./product-tile";
 import { SaveButton } from "./save-button";
 
@@ -544,6 +545,8 @@ export function ProductSheet({
                       className="size-5 shrink-0 text-muted rtl:-scale-x-100"
                     />
                   </Link>
+
+                  <BoughtTogether product={product} blocked={blocked} onOpen={show} />
 
                   {detail.similar.length > 0 ? (
                     <section className="flex flex-col gap-3 pt-2">

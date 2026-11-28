@@ -64,6 +64,17 @@ export const productDetailSchema = z.object({
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 
+/**
+ * What goes with a product, from the same dukan so it comes in the same delivery. The first
+ * `from_baskets` items are what other shoppers bought with it; the rest are the dukan's best
+ * sellers from other aisles.
+ */
+export const boughtTogetherSchema = z.object({
+  items: z.array(storefrontProductSchema),
+  from_baskets: z.number().int().nonnegative(),
+});
+export type BoughtTogether = z.infer<typeof boughtTogetherSchema>;
+
 export const storefrontBrandSchema = z.object({
   id: z.uuid(),
   name: z.string(),
