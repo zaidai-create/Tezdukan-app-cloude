@@ -4,6 +4,13 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### A new, professional app icon (2026-11-28)
+
+- The TezDukan mark now sits in white on a brand-green tile with a soft light from the top
+  corner, and the awning keeps its amber and orange. It reads clearly at small sizes and on any
+  wallpaper. The same icon is used on Android (adaptive, so it fits round, squircle and square
+  launchers), iPhone, the installed web app, the browser tab and inside the app.
+
 ### Smoother app: swipe between products, search inside a dukan, lighter on low-end phones (2026-11-28)
 
 - Product quick view: swipe sideways (or tap the arrows on the photo) to see the next or

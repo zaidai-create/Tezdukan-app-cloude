@@ -58,11 +58,19 @@ section. Format: **decision** — reason (date).
   module, `src/lib/brand/logo-art.ts`, which feeds the in-app logo and `scripts/gen-icons.ts`
   (favicon, PWA and Apple icons). Vector exports of the full lockup and the mark sit next to the
   original. The mark keeps the logo's own colours, flat mint plus its two shaded gradients (the
-  flag's fold and the awning). It appears on its black rounded tile (`LogoMark`, like the app
-  icon) or bare on black surfaces only. The lettering is traced too, so the wordmark matches
+  flag's fold and the awning) when it sits bare on black surfaces. The lettering is traced too, so the wordmark matches
   the logo without loading another font weight. On light surfaces "Dukan" uses a deeper shade
   of the logo's mint (`--wordmark-dukan`, 3.5:1 on white); the logo's own mint is 1.7:1 there.
   Brand artwork is not mirrored in RTL. (2026-10-26)
+- **The app icon is the mark in white on a brand-green tile** — the earlier icon (mint mark on
+  black) blended into dark wallpapers and the black icons around it, and its mint thinned out
+  at 32 px. The tile is the brand green (`#159A65` to `#0B5D3B` to `#063422`, lit from the
+  top-left) with the mark in white and the awning in its own amber and orange; the mark has a
+  soft drop shadow. The same tile is the in-app `LogoMark`, the favicon, the PWA, Apple and
+  maskable icons and the Android adaptive icon (background and foreground layers), all made by
+  `scripts/gen-icons.ts` from `iconPaint` and `iconTile` in `logo-art.ts`. The mark takes 66%
+  of the tile, less on the maskable and adaptive icons so it stays inside the launcher's safe
+  circle; the script refuses to write an adaptive icon that would leave it. (2026-11-28)
 - **The awning motif uses the logo's amber and orange stripes**, with the orange stripes hanging
   shorter as they do in the logo. Earlier builds used amber and white. (2026-10-26)
 - **Spec brand colours stay; AA-safe shades are derived for text and fills** — white on the spec

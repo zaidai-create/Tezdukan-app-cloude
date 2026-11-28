@@ -1,7 +1,17 @@
 import { cn } from "cn";
 import { useId } from "react";
 import type * as React from "react";
-import { type Gradient, logoColors, mark, markPaint, tile, wordmark } from "@/lib/brand/logo-art";
+import {
+  type Gradient,
+  iconPaint,
+  iconTile,
+  logoColors,
+  type MarkPaint,
+  mark,
+  markPaint,
+  tile,
+  wordmark,
+} from "@/lib/brand/logo-art";
 
 function GradientDef({ id, paint }: { id: string; paint: Gradient }) {
   return (
@@ -25,7 +35,7 @@ function GradientDef({ id, paint }: { id: string; paint: Gradient }) {
  * `data-part` names the pieces the logo reveal animates (see `[data-logo-reveal]` in
  * globals.css); outside a reveal they are plain groups.
  */
-function MarkArt() {
+function MarkArt({ paint = markPaint }: { paint?: MarkPaint }) {
   const uid = useId().replace(/[^\w-]/g, "");
   const fold = `${uid}-fold`;
   const awning = `${uid}-awning`;
@@ -33,23 +43,23 @@ function MarkArt() {
   return (
     <>
       <defs>
-        <GradientDef id={fold} paint={markPaint.fold} />
-        <GradientDef id={awning} paint={markPaint.awning} />
-        <GradientDef id={stripes} paint={markPaint.stripes} />
+        <GradientDef id={fold} paint={paint.fold} />
+        <GradientDef id={awning} paint={paint.awning} />
+        <GradientDef id={stripes} paint={paint.stripes} />
       </defs>
       {mark.speedLines.map((d, index) => (
         <path
           key={d}
           data-part="speed"
           style={{ "--i": index } as React.CSSProperties}
-          fill={markPaint.body}
+          fill={paint.body}
           d={d}
         />
       ))}
       <g data-part="cart">
-        <path fill={markPaint.body} d={mark.frame} />
+        <path fill={paint.body} d={mark.frame} />
         {mark.wheels.map((d) => (
-          <path key={d} fill={markPaint.body} d={d} />
+          <path key={d} fill={paint.body} d={d} />
         ))}
         <path data-part="fold" fill={`url(#${fold})`} d={mark.fold} />
       </g>
@@ -61,12 +71,38 @@ function MarkArt() {
   );
 }
 
+/** The app icon: brand-green tile, a soft top-left light and the white mark. */
+function IconTile() {
+  const uid = useId().replace(/[^\w-]/g, "");
+  const { color, cx, cy, r, opacity } = iconTile.light;
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
+          {iconTile.background.map((stop) => (
+            <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
+          ))}
+        </linearGradient>
+        <radialGradient id={`${uid}-light`} cx={cx} cy={cy} r={r}>
+          <stop offset="0" stopColor={color} stopOpacity={opacity} />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={tile.size} height={tile.size} rx={tile.radius} fill={`url(#${uid}-bg)`} />
+      <rect width={tile.size} height={tile.size} rx={tile.radius} fill={`url(#${uid}-light)`} />
+      <g transform={`translate(${tile.x} ${tile.y})`}>
+        <MarkArt paint={iconPaint} />
+      </g>
+    </>
+  );
+}
+
 type LogoMarkProps = Omit<React.ComponentProps<"svg">, "children"> & {
   /** Accessible name. Leave it out when the wordmark or a labelled link already names it. */
   title?: string;
   /**
-   * `tile`: the mark on its black rounded tile, like the app icon (any surface).
-   * `bare`: the mark alone, for black surfaces such as the brand panel.
+   * `tile`: the white mark on its green rounded tile, the app icon itself (any surface).
+   * `bare`: the mark alone in its own colours, for black surfaces such as the brand panel.
    */
   variant?: "tile" | "bare";
 };
@@ -83,16 +119,7 @@ function LogoMark({ className, title, variant = "tile", ...props }: LogoMarkProp
       {...props}
     >
       {title ? <title>{title}</title> : null}
-      {onTile ? (
-        <>
-          <rect width={tile.size} height={tile.size} rx={tile.radius} fill={logoColors.black} />
-          <g transform={`translate(${tile.x} ${tile.y})`}>
-            <MarkArt />
-          </g>
-        </>
-      ) : (
-        <MarkArt />
-      )}
+      {onTile ? <IconTile /> : <MarkArt />}
     </svg>
   );
 }

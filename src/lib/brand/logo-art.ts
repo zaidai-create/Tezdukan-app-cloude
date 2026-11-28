@@ -2,8 +2,8 @@
  * The official TezDukan logo as vector paths, traced from the owner's artwork
  * (`docs/brand/tezdukan-logo.png`). One drawing feeds the in-app logo
  * (`src/components/brand/logo.tsx`) and the generated icons (`scripts/gen-icons.ts`).
- * Colours are the logo's own and are never themed: the mark always sits on black, either its
- * own tile or the brand panel.
+ * Colours are the logo's own and are never themed. The mark sits in its own colours on black
+ * (the brand panel), or in white on the brand-green app icon tile.
  */
 
 /** The mark: speed lines, the italic T with its curled flag, the cart and the shop awning. */
@@ -42,13 +42,37 @@ export type Gradient = {
   y2: number;
 };
 
+export type MarkPaint = { body: string; fold: Gradient; awning: Gradient; stripes: Gradient };
+
 export const markPaint = {
   body: "#02E3AC",
   /** Dark where the flag turns under, fading to the body colour at its tip. */
   fold: { from: "#02483A", to: "#00D39C", x1: 406, y1: 0, x2: 552, y2: 0 },
   awning: { from: "#FD7202", to: "#E54402", x1: 0, y1: 119, x2: 0, y2: 231 },
   stripes: { from: "#FECB29", to: "#FEA104", x1: 0, y1: 119, x2: 0, y2: 239 },
-} as const satisfies { body: string; fold: Gradient; awning: Gradient; stripes: Gradient };
+} as const satisfies MarkPaint;
+
+/**
+ * The app icon: the mark in white on the brand green, so it reads at 32 px on any wallpaper and
+ * stands apart from the black and white icons around it. The awning keeps the logo's colours.
+ */
+export const iconPaint = {
+  body: "#FFFFFF",
+  fold: { from: "#9FE9D2", to: "#FFFFFF", x1: 406, y1: 0, x2: 552, y2: 0 },
+  awning: markPaint.awning,
+  stripes: markPaint.stripes,
+} as const satisfies MarkPaint;
+
+/** The icon tile: brand green lit from the top-left corner, deepening to forest. */
+export const iconTile = {
+  background: [
+    { offset: 0, color: "#159A65" },
+    { offset: 0.5, color: "#0B5D3B" },
+    { offset: 1, color: "#063422" },
+  ],
+  /** A soft highlight from the top-left, like light on glass. */
+  light: { color: "#FFFFFF", cx: 0.2, cy: 0.05, r: 0.85, opacity: 0.18 },
+} as const;
 
 /** "TezDukan" in the logo's lettering, split so each half can take its own colour. */
 export const wordmark = {
@@ -66,7 +90,7 @@ export const logoColors = { black: "#0A0F0D", mint: "#02E3AC", white: "#FFFFFF" 
  * Lays the mark out on a square tile: `fraction` of the tile's width, nudged down by `lift` of
  * its height, which balances the heavy T bar against the small wheels.
  */
-export function tileLayout(fraction = 0.8, lift = 0.02) {
+export function tileLayout(fraction = 0.66, lift = 0.012) {
   const size = Math.round(mark.width / fraction);
   return {
     size,
@@ -76,7 +100,7 @@ export function tileLayout(fraction = 0.8, lift = 0.02) {
   };
 }
 
-/** The mark on its black rounded tile: the app icon and the in-app mark. */
+/** The mark on its rounded green tile: the app icon and the in-app mark. */
 export const tile = tileLayout();
 
 function gradient(id: string, paint: Gradient): string {
@@ -87,12 +111,12 @@ function gradient(id: string, paint: Gradient): string {
 }
 
 /** The mark's SVG elements (no outer `<svg>`), in mark units, for files built outside React. */
-export function markMarkup(idPrefix = "td"): string {
+export function markMarkup(idPrefix = "td", paint: MarkPaint = markPaint): string {
   return (
-    `<defs>${gradient(`${idPrefix}-fold`, markPaint.fold)}${gradient(`${idPrefix}-awning`, markPaint.awning)}` +
-    `${gradient(`${idPrefix}-stripes`, markPaint.stripes)}</defs>` +
+    `<defs>${gradient(`${idPrefix}-fold`, paint.fold)}${gradient(`${idPrefix}-awning`, paint.awning)}` +
+    `${gradient(`${idPrefix}-stripes`, paint.stripes)}</defs>` +
     [mark.frame, ...mark.speedLines, ...mark.wheels]
-      .map((d) => `<path fill="${markPaint.body}" d="${d}"/>`)
+      .map((d) => `<path fill="${paint.body}" d="${d}"/>`)
       .join("") +
     `<path fill="url(#${idPrefix}-fold)" d="${mark.fold}"/>` +
     `<path fill="url(#${idPrefix}-awning)" d="${mark.awning}"/>` +
