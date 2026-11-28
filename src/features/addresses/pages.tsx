@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getDeliveryZones } from "@/features/storefront/data";
 import { getCustomerLocation } from "@/features/storefront/location";
 import { Link } from "@/i18n/navigation";
 import { safeNextPath } from "@/lib/auth/safe-next";
@@ -102,11 +103,12 @@ async function EditorContent({
 }) {
   await connection();
   await requireSession();
-  const [query, route, addresses, location] = await Promise.all([
+  const [query, route, addresses, location, zones] = await Promise.all([
     searchParams,
     params,
     getMyAddresses(),
     getCustomerLocation(),
+    getDeliveryZones().catch(() => []),
   ]);
   const next = safeNextPath(first(query.next), "/addresses");
   const address = route ? (addresses.find((candidate) => candidate.id === route.id) ?? null) : null;
@@ -143,6 +145,7 @@ async function EditorContent({
       startKnown={Boolean(pinned) || location !== null}
       selected={address !== null && location?.addressId === address.id}
       next={next}
+      zones={zones}
     />
   );
 }

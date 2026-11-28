@@ -2433,7 +2433,8 @@
     },
     "sandbox": "Sandbox",
     "sandboxHint": "Street names are off in Sandbox, so the nearest area is used. Type your street.",
-    "offline": "The map needs the internet. You can still type your address."
+    "offline": "The map needs the internet. You can still type your address.",
+    "areas": "Or pick your area, then move the pin to your door"
   },
   "applications": {
     "title": "Registration status",

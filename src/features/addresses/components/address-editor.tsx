@@ -12,7 +12,7 @@ import {
   Store,
   Trash2,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useOffline } from "next/offline";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { Textarea } from "@/components/ui/textarea";
+import type { DeliveryZone } from "@/features/storefront/schemas";
 import { rememberDeliveryPoint } from "@/features/storefront/use-delivery-point";
 import { Link, useRouter } from "@/i18n/navigation";
 import { GeolocationProblem, getPosition } from "@/lib/geolocation";
@@ -69,6 +70,7 @@ export function AddressEditor({
   startKnown,
   selected,
   next,
+  zones,
 }: {
   /** The saved address being changed; null for a new one. */
   address: SavedAddress | null;
@@ -80,8 +82,13 @@ export function AddressEditor({
   selected: boolean;
   /** Where to go once the address is saved. */
   next: string;
+  /** The city's delivery areas: a quick way to bring the map near when GPS is off. */
+  zones: DeliveryZone[];
 }) {
   const t = useTranslations("addresses");
+  const locale = useLocale();
+  const mapBox = useRef<HTMLDivElement>(null);
+  const line1Box = useRef<HTMLTextAreaElement>(null);
   const tLabels = useTranslations("storefront.cart.labels");
   const router = useRouter();
   const offline = useOffline();
@@ -197,12 +204,19 @@ export function AddressEditor({
     });
   };
 
-  const canSave = pinned && line1.trim().length >= 5;
-
+  // Save stays tappable and says what is missing: a greyed-out button that never explains
+  // itself left people stuck (location off, so the pin was never placed).
   const save = () => {
     if (!pinned) {
       haptic("warning");
       toast.error(t("pinFirst"));
+      mapBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (line1.trim().length < 5) {
+      haptic("warning");
+      toast.error(t("errors.invalid"));
+      line1Box.current?.focus();
       return;
     }
     startSaving(async () => {
@@ -335,7 +349,7 @@ export function AddressEditor({
         )
       ) : null}
 
-      <div className="flex flex-col gap-2">
+      <div ref={mapBox} className="flex scroll-mt-4 flex-col gap-2">
         <PinMap
           ref={map}
           initial={start}
@@ -369,6 +383,29 @@ export function AddressEditor({
             {problem === "denied" ? t("denied") : t("failed")}
           </p>
         ) : null}
+        {(!pinned || problem) && zones.length > 0 ? (
+          // Without GPS the map opens on the whole city: one tap brings it to the right area,
+          // then a small slide puts the pin on the door.
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold text-muted">{t("areas")}</p>
+            <div className="flex flex-wrap gap-2">
+              {zones.map((zone) => (
+                <button
+                  key={zone.id}
+                  type="button"
+                  onClick={() => {
+                    haptic("tap");
+                    setProblem(null);
+                    goTo({ lat: zone.lat, lng: zone.lng });
+                  }}
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-150 ease-out active:bg-primary-soft"
+                >
+                  {(locale === "ur" || locale === "sd") && zone.name_ur ? zone.name_ur : zone.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <Coverage pinned={pinned} looking={looking} info={info} />
       </div>
 
@@ -383,6 +420,7 @@ export function AddressEditor({
             ) : null}
           </div>
           <Textarea
+            ref={line1Box}
             id="address-line1"
             rows={2}
             dir="auto"
@@ -462,7 +500,7 @@ export function AddressEditor({
       ) : null}
 
       <StickyActionBar className="bottom-[calc(var(--safe-bottom)+12px)]">
-        <Button size="lg" block loading={saving} disabled={!canSave} onClick={save}>
+        <Button size="lg" block loading={saving} onClick={save}>
           <Check aria-hidden />
           {t("save")}
         </Button>

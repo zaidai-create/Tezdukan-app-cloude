@@ -43,9 +43,15 @@ test.describe("addresses", () => {
     await expect(page.getByRole("heading", { name: storefront.location.title })).toBeVisible();
     await page.getByRole("link", { name: addresses.add }).click();
     await expect(page.getByRole("heading", { name: addresses.addTitle })).toBeVisible();
-    // The bare city centre is nobody's address: saving waits for a pin.
-    await expect(page.getByRole("button", { name: addresses.save })).toBeDisabled();
+    // The bare city centre is nobody's address: Save says to place the pin first, and the
+    // delivery areas bring the map near in one tap (for phones with location off).
+    await page.getByRole("button", { name: addresses.save }).click();
+    await expect(page.getByText(addresses.pinFirst).first()).toBeVisible();
+    await expect(page.getByText(addresses.areas)).toBeVisible();
     await expectAccessible(page);
+    await page.getByRole("button", { name: "Hirabad", exact: true }).click();
+    await expect(page.getByText(/dukans? delivers? here/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(addresses.areas)).toBeHidden();
 
     await page.getByRole("button", { name: addresses.useCurrent }).click();
     await expect(page.getByText(/dukans? delivers? here/)).toBeVisible({ timeout: 20_000 });

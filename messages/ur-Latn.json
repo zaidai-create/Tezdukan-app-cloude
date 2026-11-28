@@ -2433,7 +2433,8 @@
     },
     "sandbox": "Sandbox",
     "sandboxHint": "Sandbox mein galiyon ke naam band hain, is liye qareebi ilaqa lagaya gaya hai. Apni gali khud likhein.",
-    "offline": "Naqshe ko internet chahiye. Aap pata phir bhi likh sakte hain."
+    "offline": "Naqshe ko internet chahiye. Aap pata phir bhi likh sakte hain.",
+    "areas": "Ya apna ilaqa chunein, phir pin apne darwaze par rakhein"
   },
   "applications": {
     "title": "Registration ki surat-e-haal",

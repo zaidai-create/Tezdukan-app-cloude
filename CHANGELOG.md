@@ -4,6 +4,14 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Adding a delivery address no longer gets stuck (2026-11-28)
+
+- On the address screen, Save could stay grey without saying why: with the phone's location
+  off, the map opened on the whole city and the pin was never placed. Save now always answers:
+  it shows "Put the pin on your place" and scrolls to the map, or asks for the address text.
+- When the location is off or not yet placed, the screen lists the delivery areas: one tap brings
+  the map to the area, then a small slide puts the pin on the door.
+
 ### ADD below the photo, and "Often bought together" (2026-11-28)
 
 - Product tiles show the whole photo: the ADD button (and the − 1 + stepper) now sits below
