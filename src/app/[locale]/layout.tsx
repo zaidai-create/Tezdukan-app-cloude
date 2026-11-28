@@ -9,6 +9,7 @@ import { localeDir } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { themeColor } from "@/lib/brand/colors";
 import { publicEnv } from "@/lib/env";
+import { liteBootScript } from "@/lib/device";
 import { themeBootScript } from "@/lib/theme/theme";
 import "../globals.css";
 
@@ -80,6 +81,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <head>
         {/* Runs before first paint, so dark mode never flashes white. */}
         <ServerOnlyScript code={themeBootScript} />
+        <ServerOnlyScript code={liteBootScript} />
       </head>
       <body>
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"}>

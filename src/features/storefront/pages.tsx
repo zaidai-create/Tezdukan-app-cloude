@@ -673,7 +673,12 @@ async function ShopContent({
         </div>
       )}
       {shop.is_live && shop.products.length > 0 ? (
-        <ShopShelf products={shop.products} categories={aisles} openId={first(query.p)} />
+        <ShopShelf
+          products={shop.products}
+          categories={aisles}
+          shopName={shop.name}
+          openId={first(query.p)}
+        />
       ) : (
         <EmptyState
           icon={PackageSearch}

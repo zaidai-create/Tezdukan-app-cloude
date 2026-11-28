@@ -4,6 +4,18 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Smoother app: swipe between products, search inside a dukan, lighter on low-end phones (2026-11-28)
+
+- Product quick view: swipe sideways (or tap the arrows on the photo) to see the next or
+  previous product from the same list, without closing it.
+- Every dukan page has "Search in <dukan>": typing filters its products at once, by English or
+  Urdu name, brand or size.
+- Moving between pages fades quickly instead of jumping; the header and the nav dock stay put.
+- Phones with little memory, few cores or Data Saver get a lighter mode: solid bars instead of
+  frosted glass, and no page fades. The frosted blur is also a little lighter everywhere.
+- Security: Next.js 16.4.6 (fixes cache and header advisories in 16.4.3) and Zod 4.6.7 for the
+  service worker build.
+
 ### Saved items (wishlist) (2026-11-28)
 
 - A heart on every product (on its tile and on its page) saves it for later; tapping again takes

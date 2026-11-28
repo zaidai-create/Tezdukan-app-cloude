@@ -1332,7 +1332,10 @@
       "emptyHint": "Call or WhatsApp the dukan to order.",
       "notFound": "This dukan isn't on TezDukan",
       "outOfArea": "This dukan does not deliver to your address.",
-      "outOfAreaHint": "You can look around, but choose a dukan near you to order."
+      "outOfAreaHint": "You can look around, but choose a dukan near you to order.",
+      "searchIn": "Search in {shop}",
+      "clearSearch": "Clear search",
+      "noMatch": "Nothing called “{query}” here"
     },
     "cart": {
       "title": "Cart",
@@ -1491,7 +1494,9 @@
       "addToCart": "Add to cart",
       "loadFailed": "Could not load the details. Check your internet and open it again.",
       "otherDukans": "Other dukans with this",
-      "otherDukansHint": "Compare the price and the delivery time."
+      "otherDukansHint": "Compare the price and the delivery time.",
+      "previousProduct": "Previous: {name}",
+      "nextProduct": "Next: {name}"
     },
     "sort": {
       "label": "Sort by",

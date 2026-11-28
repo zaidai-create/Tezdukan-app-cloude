@@ -552,8 +552,14 @@
      backdrop blur is unsupported or the user asked for less transparency. */
   .material {
     background-color: var(--material);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+  }
+  /* Low-end phones (see src/lib/device.ts): blur behind bars repaints on every scrolled frame. */
+  .lite .material {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--surface);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .material {
@@ -603,4 +609,31 @@
 /* The opening ad, once a session: the boot script marks <html> when it was already shown. */
 html.td-ad-seen [data-launch-ad] {
   display: none;
+}
+
+/* Page changes fade quickly instead of jumping (React <ViewTransition> around the page, see
+   app-shell.tsx). Short, so a tap never feels slow; taps go through to the new page at once. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 160ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-group(*) {
+  animation-duration: 160ms;
+}
+html.lite::view-transition-old(*),
+html.lite::view-transition-new(*),
+html.lite::view-transition-group(*) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

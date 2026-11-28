@@ -48,7 +48,14 @@ export function ProductGrid({
           />
         ))}
       </div>
-      {open ? <ProductSheet key={open.id} product={open} onClose={() => setOpen(null)} /> : null}
+      {open ? (
+        <ProductSheet
+          key={open.id}
+          product={open}
+          siblings={products}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </>
   );
 }
@@ -77,7 +84,14 @@ export function ProductRail({
           </li>
         ))}
       </ul>
-      {open ? <ProductSheet key={open.id} product={open} onClose={() => setOpen(null)} /> : null}
+      {open ? (
+        <ProductSheet
+          key={open.id}
+          product={open}
+          siblings={products}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </>
   );
 }

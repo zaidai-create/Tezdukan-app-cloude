@@ -427,6 +427,23 @@ section. Format: **decision** — reason (date).
 - **The dukan sees the customer's record at its own dukan only** — delivered and
   self-cancelled counts from its own orders (RLS), not across dukans. (2026-11-12)
 
+## Smoothness
+
+- **Low-end phones get a lighter app, decided before first paint** — `src/lib/device.ts` adds
+  `lite` to <html> when the phone has 2 GB or less, 4 GB with 4 cores or fewer, or Data Saver
+  on. `lite` turns the frosted `material` bars solid and skips page fades: backdrop blur is
+  repainted on every scrolled frame and was the main source of stutter. (2026-11-28)
+- **Page changes use React's <ViewTransition>, kept short** — one boundary around the page
+  content in the app shell (160 ms fade, taps pass through, none with reduced motion). No
+  directional slides: the browser back gesture carries no direction. (2026-11-28)
+- **Quick view swipes through the list it was opened from** — the product sheet takes the
+  grid's products as `siblings`; a sideways swipe (touch events, so vertical scrolling is never
+  blocked) or the arrows move to the neighbour. A gallery with several photos keeps its own
+  swipe for photos. (2026-11-28)
+- **Owner's reference app** — the owner likes Foran Delivery (Hyderabad and Karachi). We study
+  its public listing for patterns (quick view with swipe, search inside a store, lighter on
+  low-memory phones, open stores first) and never copy its name, look or assets. (2026-11-28)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on
