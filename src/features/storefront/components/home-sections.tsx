@@ -94,14 +94,14 @@ export async function CategorySpotlights({
                 </span>
               </span>
               {image ? (
-                <span className="absolute end-3 top-1/2 size-32 -translate-y-1/2 overflow-hidden rounded-2xl shadow-raised ring-2 ring-surface/40">
+                <span className="absolute end-3 top-1/2 size-32 -translate-y-1/2 overflow-hidden rounded-2xl bg-surface shadow-raised ring-2 ring-surface/40">
                   <Image
                     src={image}
                     alt=""
                     fill
                     sizes="128px"
                     priority={index === 0}
-                    className="object-cover"
+                    className="object-contain p-1.5"
                   />
                 </span>
               ) : null}

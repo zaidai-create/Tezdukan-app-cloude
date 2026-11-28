@@ -78,21 +78,17 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
                 <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
               </span>
             </div>
-            <div className="absolute inset-y-0 end-0 w-[52%]">
+            {/* A real product photo, whole and on white, as on a shelf: never cropped. */}
+            <span className="absolute end-3 top-1/2 size-32 -translate-y-1/2 overflow-hidden rounded-2xl bg-surface shadow-raised ring-2 ring-surface/40">
               <Image
                 src={storageUrl(banner.image_path) ?? ""}
                 alt=""
                 fill
-                sizes="(min-width: 640px) 360px, 50vw"
+                sizes="128px"
                 priority={index === 0}
-                className="object-cover"
+                className="object-contain p-1.5"
               />
-              {/* Fade the photo into the card so the text side stays readable. */}
-              <span
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(90deg,var(--forest)_0%,transparent_45%)] rtl:bg-[linear-gradient(270deg,var(--forest)_0%,transparent_45%)]"
-              />
-            </div>
+            </span>
           </Link>
         ))}
       </div>

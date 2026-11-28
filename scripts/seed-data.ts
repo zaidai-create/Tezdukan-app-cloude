@@ -208,7 +208,10 @@ export const KEY_ACCOUNT_TIER_ID = seedId("price-tier:indus-traders:key-account"
 
 /** Folder in the product-images bucket that holds the seed photos (from scripts/seed-images). */
 export const SEED_IMAGE_DIR = "seed";
-/** Categories and products that have a photo in scripts/seed-images. */
+/**
+ * Categories and products that have a photo in scripts/seed-images. Real photos only: a
+ * product without one shows its category icon and brand name instead.
+ */
 const categoryImages: readonly string[] = [
   "tea-coffee",
   "dairy",
@@ -222,8 +225,6 @@ const categoryImages: readonly string[] = [
 ];
 const productImages: readonly string[] = [
   "tapal-danedar-950g",
-  "dalda-oil-1l",
-  "dalda-oil-5l",
   "shan-biryani-50g",
   "olpers-1l",
   "surf-excel-1kg",

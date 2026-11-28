@@ -4,6 +4,14 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Real photos only (2026-11-28)
+
+- Every generated (AI) picture is gone. Category pictures, the dukan-home banners and six
+  product photos now use real pack photos from Open Food Facts, Open Beauty Facts and Open
+  Products Facts (credited on the Terms page). The two Dalda oil packs had no real photo and
+  now show their category icon and brand name instead.
+- Banner and category spotlight photos show the whole pack on white, never cropped.
+
 ### Adding a delivery address no longer gets stuck (2026-11-28)
 
 - On the address screen, Save could stay grey without saying why: with the phone's location

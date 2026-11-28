@@ -80,6 +80,11 @@ section. Format: **decision** — reason (date).
   same dukan so they arrive in one delivery. Without such pairs the row is titled "Add to the
   same delivery" and shows the dukan's best sellers from other aisles, and the one-tap bundle is
   hidden. (2026-11-28)
+- **No generated images, anywhere** — the owner asked for real product photos only. Seed
+  categories, banners and products use real pack photos (Open Food Facts family, CC BY-SA 3.0,
+  listed in `scripts/seed-images/products/CREDITS.md`); a product without one shows its category
+  icon and brand name. Banners and category spotlights show the photo whole on a white card
+  (`object-contain`), the way product photos are shown everywhere else. (2026-11-28)
 - **The `rtl:`/`ltr:` variants follow the `dir` attribute only** — Tailwind's default `rtl:`
   also matches `:lang(ur)`, which includes `ur-Latn`, so Roman Urdu (left to right) got mirrored
   chevrons. `globals.css` redefines both variants. (2026-11-28)
