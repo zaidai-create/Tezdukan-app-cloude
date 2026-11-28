@@ -4,6 +4,14 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Dukan page error fixed; welcome screens retaken (2026-11-28)
+
+- Some visits to a dukan's page showed "This page couldn't load": the hosted database still had
+  an old copy of the product search beside the new one, so the call could not tell them apart.
+  The old copies (also of Buy again and of placing an order) are out of the way, and a migration
+  removes them for good.
+- The welcome screens and posters show new pictures of the app, with real product photos only.
+
 ### Real photos only (2026-11-28)
 
 - Every generated (AI) picture is gone. Category pictures, the dukan-home banners and six
