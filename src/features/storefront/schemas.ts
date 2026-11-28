@@ -30,6 +30,8 @@ export const storefrontProductSchema = z.object({
   category_slug: z.string().nullable().optional(),
   /** How many dukans that deliver here have it (lists across dukans show the best offer). */
   offers: z.number().int().nonnegative().optional(),
+  /** Saved items only: whether its dukan delivers to the shopper's point (others always do). */
+  delivers_here: z.boolean().optional(),
 });
 export type StorefrontProduct = z.infer<typeof storefrontProductSchema>;
 

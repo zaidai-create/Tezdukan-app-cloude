@@ -158,3 +158,40 @@ test("checkout shows the bill and the cancel rule; the shopper cancels from the 
 
   await shopper.context().close();
 });
+
+test("a shopper saves a product with the heart and finds it in Saved items", async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const base = baseURL ?? "";
+  const shopper = await signedIn(browser, base, "03000000006");
+  await shopper.goto(`${base}/shops/tezdukan`, { waitUntil: "networkidle" });
+  // Phone and desktop runs share the demo shopper: each saves a different product.
+  const tile = shopper
+    .locator('[data-slot="product-tile"]')
+    .nth(testInfo.project.name === "mobile" ? 0 : 1);
+  const name = (await tile.getAttribute("aria-label")) ?? "";
+  const heart = tile.getByRole("button", { name: /^(Save|Remove) / });
+  // Start from "not saved" whatever an earlier run left behind.
+  if ((await heart.getAttribute("aria-pressed")) === "true") {
+    await heart.click();
+    await expect(heart).toHaveAttribute("aria-pressed", "false");
+  }
+  await heart.click();
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await expect(shopper.getByText(storefront.saved.added, { exact: true })).toBeVisible();
+
+  await shopper.goto(`${base}/saved`, { waitUntil: "networkidle" });
+  await expect(
+    shopper.getByRole("heading", { level: 1, name: storefront.saved.title }),
+  ).toBeVisible();
+  const saved = shopper.locator(`[data-slot="product-tile"][aria-label="${name}"]`);
+  await expect(saved).toBeVisible();
+  await expectAccessible(shopper);
+
+  // Taking it off the list offers Undo.
+  await saved.getByRole("button", { name: /^Remove / }).click();
+  await expect(shopper.getByText(storefront.saved.removed)).toBeVisible();
+  await shopper.context().close();
+});

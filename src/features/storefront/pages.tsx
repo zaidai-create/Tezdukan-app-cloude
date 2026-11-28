@@ -1,9 +1,10 @@
-import { ChevronRight, CircleAlert, PackageSearch, Store, Truck } from "lucide-react";
+import { ChevronRight, CircleAlert, Heart, PackageSearch, Store, Truck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { cn } from "cn";
 import { EmptyState } from "@/components/states/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
@@ -36,6 +37,7 @@ import {
   getStorefrontProducts,
   getStorefrontShop,
   getBuyAgain,
+  getSavedProducts,
   shopDeliversHere,
 } from "./data";
 import {
@@ -727,6 +729,51 @@ export function CustomerCartPage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <CartContent />
+    </Suspense>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------
+// Saved items
+// ------------------------------------------------------------------------------------------------
+
+async function SavedContent() {
+  await connection();
+  await requireRole("customer", "/saved");
+  const [t, products] = await Promise.all([
+    getTranslations("storefront.saved"),
+    getSavedProducts(),
+  ]);
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-5">
+      <header>
+        <h1 className="font-heading text-2xl font-bold text-ink lg:text-3xl">{t("title")}</h1>
+        <p className="text-sm text-muted">{t("hint")}</p>
+      </header>
+      {products.length === 0 ? (
+        <EmptyState
+          icon={Heart}
+          title={t("empty")}
+          description={t("emptyHint")}
+          action={
+            <Link href="/" className={buttonVariants({ size: "lg" })}>
+              {t("browse")}
+            </Link>
+          }
+        />
+      ) : (
+        <ProductGrid products={products} />
+      )}
+      <CustomerCartBar />
+    </div>
+  );
+}
+
+/** Products the shopper saved with the heart, to order again in one tap. */
+export function SavedPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <SavedContent />
     </Suspense>
   );
 }

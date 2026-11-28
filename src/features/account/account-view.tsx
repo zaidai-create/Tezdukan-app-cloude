@@ -1,19 +1,20 @@
 "use client";
 
 import {
-  FileWarning,
-  Clock3,
   Bike,
   BookOpen,
   Boxes,
   ChevronRight,
+  Clock3,
   FileText,
+  FileWarning,
+  Heart,
   Home,
   Languages,
   LifeBuoy,
   LogOut,
-  MapPinned,
   type LucideIcon,
+  MapPinned,
   MessageCircle,
   MessageSquareShare,
   Moon,
@@ -363,6 +364,13 @@ function AccountView({
 
       {role === "customer" ? (
         <Group title={t("account.groups.delivery")}>
+          <LinkRow
+            href="/saved"
+            icon={Heart}
+            tone="primary"
+            label={t("account.saved")}
+            hint={t("account.savedHint")}
+          />
           <LinkRow
             href="/addresses?next=%2Faccount"
             icon={MapPinned}

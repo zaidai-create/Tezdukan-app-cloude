@@ -6005,6 +6005,59 @@ export type Database = {
           },
         ];
       };
+      saved_products: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          inventory_id: string;
+          saved_at: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          inventory_id: string;
+          saved_at?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          inventory_id?: string;
+          saved_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "saved_products_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_products_inventory_id_fkey";
+            columns: ["inventory_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_inventory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_products_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       scheme_products: {
         Row: {
           created_at: string;
@@ -8761,6 +8814,7 @@ export type Database = {
           status: string;
         }[];
       };
+      my_saved_products: { Args: { p_lat?: number; p_lng?: number }; Returns: Json };
       nearby_dukans: { Args: { p_lat?: number; p_limit?: number; p_lng?: number }; Returns: Json };
       next_counter: { Args: { p_scope: string }; Returns: number };
       open_conversation: {
@@ -9426,6 +9480,7 @@ export type Database = {
         Args: { p_context_id?: string; p_role: Database["public"]["Enums"]["app_role"] };
         Returns: undefined;
       };
+      toggle_saved_product: { Args: { p_inventory_id: string }; Returns: boolean };
       unregister_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       update_customer_order_status: {
         Args: {

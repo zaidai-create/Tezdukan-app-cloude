@@ -138,3 +138,15 @@ export async function getBuyAgain(limit = 12): Promise<StorefrontProduct[]> {
   if (error) throw new Error(error.message);
   return z.array(storefrontProductSchema).parse(data);
 }
+
+/** The shopper's saved items, newest first, including ones that ran out or are out of reach. */
+export async function getSavedProducts(): Promise<StorefrontProduct[]> {
+  const location = await getCustomerLocation();
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase.rpc("my_saved_products", {
+    p_lat: location?.lat,
+    p_lng: location?.lng,
+  });
+  if (error) throw new Error(error.message);
+  return z.array(storefrontProductSchema).parse(data);
+}

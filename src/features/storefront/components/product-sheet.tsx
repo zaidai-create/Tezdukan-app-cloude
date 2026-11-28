@@ -36,6 +36,7 @@ import { useCustomerCart, useLineQuantity } from "../cart-store";
 import { useProductDetail } from "../queries";
 import type { ProductDetail, StorefrontProduct } from "../schemas";
 import { ProductStars, ProductTile } from "./product-tile";
+import { SaveButton } from "./save-button";
 
 const card = "rounded-2xl border border-border/50 bg-surface p-4 shadow-card";
 
@@ -318,14 +319,17 @@ export function ProductSheet({
             >
               <ChevronDown aria-hidden className="size-6" strokeWidth={1.75} />
             </button>
-            <button
-              type="button"
-              onClick={() => void share()}
-              aria-label={tp("share")}
-              className="absolute end-3 top-3 flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink shadow-raised"
-            >
-              <Share2 aria-hidden className="size-5" strokeWidth={1.75} />
-            </button>
+            <div className="absolute end-3 top-3 flex gap-2">
+              <SaveButton inventoryId={product.id} name={name} size="lg" />
+              <button
+                type="button"
+                onClick={() => void share()}
+                aria-label={tp("share")}
+                className="flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink shadow-raised"
+              >
+                <Share2 aria-hidden className="size-5" strokeWidth={1.75} />
+              </button>
+            </div>
             {off > 0 ? (
               <span className="num absolute start-0 bottom-4 rounded-e-full bg-awning py-1 ps-3 pe-3.5 text-sm font-extrabold text-on-awning shadow-card">
                 {tProduct("percentOff", { percent: off })}

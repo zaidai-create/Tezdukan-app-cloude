@@ -11,6 +11,7 @@ import { haptic } from "@/lib/haptics";
 import { discountPercent, formatRs } from "@/lib/money";
 import { useCustomerCart, useLineQuantity } from "../cart-store";
 import type { StorefrontProduct } from "../schemas";
+import { SaveButton } from "./save-button";
 
 /** "4.6 (12)" with one filled star; nothing at all until somebody has rated the product. */
 export function ProductStars({
@@ -65,6 +66,7 @@ export function ProductTile({
   const sizes = product.sizes ?? 1;
   // Which size? The product page lists them, each with its own ADD.
   const askSize = sizes > 1 && quantity === 0;
+  const unavailable = !product.in_stock || product.delivers_here === false;
 
   return (
     <article
@@ -87,8 +89,18 @@ export function ProductTile({
             {tProduct("percentOff", { percent: off })}
           </span>
         ) : null}
+        <SaveButton
+          inventoryId={product.id}
+          name={name}
+          className="absolute end-1.5 top-1.5 z-10"
+        />
         <div className="absolute end-1.5 -bottom-2 z-10">
-          {askSize ? (
+          {unavailable ? (
+            // Saved items keep products that ran out or whose dukan does not deliver here.
+            <span className="flex h-9 items-center rounded-full border border-border bg-surface px-2.5 text-xs font-semibold text-muted shadow-card">
+              {product.in_stock ? t("notHere") : t("outOfStock")}
+            </span>
+          ) : askSize ? (
             <button
               type="button"
               onClick={() => {

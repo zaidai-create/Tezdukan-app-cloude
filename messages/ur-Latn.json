@@ -276,7 +276,9 @@
     "application": {
       "pending": "Registration check ho rahi hai",
       "rejected": "Registration mein tabdeeli chahiye"
-    }
+    },
+    "saved": "Saved cheezein",
+    "savedHint": "Baad ke liye rakhi gayi cheezein"
   },
   "command": {
     "title": "Talaash aur commands",
@@ -1510,6 +1512,21 @@
       "snacks": "Snacks aur Mashroobat",
       "home": "Ghar aur Zaati Safai",
       "more": "Mazeed"
+    },
+    "outOfStock": "Khatam ho gaya",
+    "notHere": "Yahan nahi",
+    "saved": {
+      "title": "Saved cheezein",
+      "hint": "Dil wale button se save ki gayi cheezein, order ke liye tayyar",
+      "empty": "Abhi kuch save nahi",
+      "emptyHint": "Kisi bhi cheez par dil ka nishan dabayein, wo agli baar ke liye yahan rahegi.",
+      "browse": "Shopping shuru karein",
+      "save": "{name} save karein",
+      "unsave": "{name} saved se hatayein",
+      "added": "Save ho gaya",
+      "view": "Dekhein",
+      "removed": "Saved se hata diya",
+      "error": "Save nahi ho saka. Dobara koshish karein."
     }
   },
   "customerOrders": {

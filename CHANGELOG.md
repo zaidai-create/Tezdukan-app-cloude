@@ -4,6 +4,13 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Saved items (wishlist) (2026-11-28)
+
+- A heart on every product (on its tile and on its page) saves it for later; tapping again takes
+  it off, with Undo. Account > Saved items lists them newest first, ready to add to the cart.
+- Saved products that ran out, or whose dukan does not deliver to the current address, stay on
+  the list marked "Out of stock" or "Not here" instead of disappearing.
+
 ### Support chat answers show even when sent the moment the chat opens (2026-11-15)
 
 - A question sent before the chat's live connection was ready got its answer on the server

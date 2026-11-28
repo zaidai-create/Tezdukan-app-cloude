@@ -276,7 +276,9 @@
     "application": {
       "pending": "Registration being checked",
       "rejected": "Registration needs changes"
-    }
+    },
+    "saved": "Saved items",
+    "savedHint": "Products you saved for later"
   },
   "command": {
     "title": "Search and commands",
@@ -1510,6 +1512,21 @@
       "snacks": "Snacks & Drinks",
       "home": "Home & Personal Care",
       "more": "More"
+    },
+    "outOfStock": "Out of stock",
+    "notHere": "Not here",
+    "saved": {
+      "title": "Saved items",
+      "hint": "Things you saved with the heart, ready to order",
+      "empty": "Nothing saved yet",
+      "emptyHint": "Tap the heart on any product to keep it here for next time.",
+      "browse": "Start shopping",
+      "save": "Save {name}",
+      "unsave": "Remove {name} from saved",
+      "added": "Saved",
+      "view": "View",
+      "removed": "Removed from saved",
+      "error": "Couldn't save. Please try again."
     }
   },
   "customerOrders": {
