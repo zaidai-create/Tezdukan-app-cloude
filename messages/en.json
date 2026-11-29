@@ -1318,10 +1318,21 @@
       "brandTitle": "{brand} products"
     },
     "shops": {
-      "title": "Nearby shops",
-      "subtitle": "Dukans that deliver to you",
+      "title": "Stores near you",
+      "subtitle": "One order, one dukan. Pick your favourite.",
       "empty": "No dukans near you yet",
-      "emptyHint": "Tell your local dukandar about TezDukan."
+      "emptyHint": "Tell your local dukandar about TezDukan.",
+      "sortLabel": "Sort and filter dukans",
+      "noMatch": "No dukan matches this filter",
+      "km": "{km} km",
+      "min": "Min {amount}",
+      "sort": {
+        "nearest": "Nearest",
+        "topRated": "Top rated",
+        "openNow": "Open now",
+        "freeDelivery": "Free delivery",
+        "fastest": "Fastest"
+      }
     },
     "shop": {
       "products": "Products",
@@ -1539,7 +1550,9 @@
       "error": "Couldn't save. Please try again."
     },
     "aisle": {
-      "eyebrow": "On the shelf"
+      "eyebrow": "On the shelf",
+      "count": "{count, number} products",
+      "viewAll": "View all {count, number}"
     },
     "moment": {
       "morning": {

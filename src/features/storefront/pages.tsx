@@ -30,18 +30,14 @@ import { CartView } from "./components/cart-view";
 import { CategoryDirectory } from "./components/category-directory";
 import { CategoryTabs } from "./components/category-tabs";
 import { CustomerCartBar } from "./components/customer-cart-bar";
-import {
-  BrandShowcase,
-  CategorySpotlights,
-  SeeAllPill,
-  type BrandShelf,
-} from "./components/home-sections";
+import { BrandShowcase, CategorySpotlights, type BrandShelf } from "./components/home-sections";
 import { ProductGrid, ProductRail } from "./components/product-grid";
 import { DeliveryPill } from "./components/checkout/address-section";
 import { LocationPrompt } from "./components/location-picker";
 import { getCustomerLocation } from "./location";
 import { SearchScreen } from "./components/search-screen";
 import { ShopCard } from "./components/shop-card";
+import { ShopDirectory } from "./components/shop-directory";
 import { ShopHeader } from "./components/shop-header";
 import { ShopReviews } from "./components/shop-reviews";
 import { ShopShelf } from "./components/shop-shelf";
@@ -208,7 +204,7 @@ async function HomeContent() {
     }))
     .filter((shelf) => shelf.products.length >= 3)
     .sort((a, b) => b.products.length - a.products.length)
-    .slice(0, 5);
+    .slice(0, 8);
   const brands = brandShelves(allProducts);
   const spotlights = [...stocked]
     .filter((category) => category.image_path)
@@ -384,19 +380,19 @@ async function MomentRow({ products }: { products: StorefrontProduct[] }) {
   );
 }
 
-const aisleBand: Record<CategoryTint, string> = {
-  green: "bg-tint-green",
-  amber: "bg-tint-amber",
-  peach: "bg-tint-peach",
-  teal: "bg-tint-teal",
-  sand: "bg-tint-sand",
-  sky: "bg-tint-sky",
+const aisleCard: Record<CategoryTint, string> = {
+  green: "bg-aisle-green",
+  amber: "bg-aisle-amber",
+  peach: "bg-aisle-brick",
+  teal: "bg-aisle-teal",
+  sand: "bg-aisle-plum",
+  sky: "bg-aisle-ocean",
 };
 
 /**
- * One aisle of the store: a band in the aisle's own soft colour, headed by its name, a real
- * photo from the aisle and "See all", then its products. Colour bands, not boxed cards, so the
- * product tiles never sit in a card inside a card.
+ * One aisle of the store, as a deep-coloured card of its own: the aisle's name, how much is in
+ * it and a real photo from it, then a white shelf of its products that swipes sideways, and
+ * "See all". Each aisle keeps its colour everywhere, so a shopper learns them like signboards.
  */
 async function Shelf({
   category,
@@ -413,31 +409,51 @@ async function Shelf({
   return (
     <section
       className={cn(
-        "-mx-4 flex flex-col gap-4 px-4 pt-4 pb-5 sm:mx-0 sm:rounded-[22px]",
-        aisleBand[categoryTint(category.tint)],
+        "relative flex flex-col gap-3 overflow-hidden rounded-[22px] p-3 pt-4 text-on-forest shadow-raised",
+        aisleCard[categoryTint(category.tint)],
       )}
     >
-      <Link href={href} className="flex items-center gap-3">
-        {image ? (
-          <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-surface shadow-card">
-            <Image src={image} alt="" fill sizes="56px" className="object-contain p-1" />
-          </span>
-        ) : null}
+      {/* Light falls from the top corner, like the app icon. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.16),transparent_60%)]"
+      />
+      <Link href={href} className="relative flex items-center gap-3 px-1">
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold tracking-wide text-muted uppercase">
+          <span className="block text-[11px] font-bold tracking-[0.12em] text-on-forest/70 uppercase">
             {t("aisle.eyebrow")}
           </span>
-          <h2 className="font-heading text-xl leading-tight font-bold text-ink">
+          <h2 className="font-heading text-[22px] leading-tight font-bold">
             {categoryName(category, locale)}
           </h2>
+          <span className="num mt-1 inline-flex items-center gap-0.5 text-sm font-semibold text-on-forest/85">
+            {t("aisle.count", { count: products.length })}
+            <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+          </span>
         </span>
-        <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-full bg-surface ps-3.5 pe-2.5 text-sm font-semibold text-primary shadow-card">
-          {t("seeAll")}
-          <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
-        </span>
+        {image ? (
+          <span className="relative size-[72px] shrink-0 rotate-3 overflow-hidden rounded-2xl bg-surface shadow-float ring-2 ring-on-forest/40">
+            <Image src={image} alt="" fill sizes="72px" className="object-contain p-1.5" />
+          </span>
+        ) : null}
       </Link>
-      <ProductGrid products={products.slice(0, 6)} />
-      {products.length > 6 ? <SeeAllPill href={href} products={products.slice(6, 9)} /> : null}
+      <div className="relative rounded-[18px] bg-surface px-2.5 pt-2.5 pb-3 text-ink">
+        <ProductRail
+          products={products.slice(0, 10)}
+          label={categoryName(category, locale)}
+          showShop
+          inset="panel"
+        />
+        {products.length > 3 ? (
+          <Link
+            href={href}
+            className="mx-auto mt-3 flex h-10 w-fit items-center gap-1 rounded-full bg-subtle px-4 text-sm font-semibold text-ink active:scale-[0.98]"
+          >
+            <span className="num">{t("aisle.viewAll", { count: products.length })}</span>
+            <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+          </Link>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -702,11 +718,7 @@ async function ShopsContent() {
         etaMinutes={null}
       />
       {shops.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          {shops.map((shop) => (
-            <ShopCard key={shop.id} shop={shop} />
-          ))}
-        </div>
+        <ShopDirectory shops={shops} />
       ) : (
         <EmptyState
           icon={Store}

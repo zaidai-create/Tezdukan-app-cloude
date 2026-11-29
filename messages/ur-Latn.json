@@ -1319,9 +1319,20 @@
     },
     "shops": {
       "title": "Qareebi dukanein",
-      "subtitle": "Jo dukanein aap tak delivery karti hain",
+      "subtitle": "Ek order, ek dukan. Apni pasand ki dukan chunein.",
       "empty": "Abhi aap ke qareeb koi dukan nahi",
-      "emptyHint": "Apne dukandar ko TezDukan ke baare mein batayein."
+      "emptyHint": "Apne dukandar ko TezDukan ke baare mein batayein.",
+      "sortLabel": "Dukanein tarteeb dein",
+      "noMatch": "Is filter par koi dukan nahi",
+      "km": "{km} km",
+      "min": "Kam az kam {amount}",
+      "sort": {
+        "nearest": "Qareeb tareen",
+        "topRated": "Behtareen rating",
+        "openNow": "Abhi khuli",
+        "freeDelivery": "Muft delivery",
+        "fastest": "Sab se tez"
+      }
     },
     "shop": {
       "products": "Products",
@@ -1539,7 +1550,9 @@
       "error": "Save nahi ho saka. Dobara koshish karein."
     },
     "aisle": {
-      "eyebrow": "Shelf par"
+      "eyebrow": "Shelf par",
+      "count": "{count, number} cheezein",
+      "viewAll": "Sab {count, number} dekhein"
     },
     "moment": {
       "morning": {

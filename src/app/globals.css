@@ -3,6 +3,25 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+@utility bg-aisle-green {
+  background-image: var(--aisle-green);
+}
+@utility bg-aisle-amber {
+  background-image: var(--aisle-amber);
+}
+@utility bg-aisle-brick {
+  background-image: var(--aisle-brick);
+}
+@utility bg-aisle-teal {
+  background-image: var(--aisle-teal);
+}
+@utility bg-aisle-plum {
+  background-image: var(--aisle-plum);
+}
+@utility bg-aisle-ocean {
+  background-image: var(--aisle-ocean);
+}
 /*
  * Direction follows the dir attribute only. Tailwind's own rtl variant also matches :lang(ur),
  * which flips arrows and offsets in Roman Urdu (lang="ur-Latn"), a left-to-right language.
@@ -72,6 +91,13 @@
   --material-edge: rgb(255 255 255 / 0.7);
 
   /* Category tile tints (soft, photo-friendly) */
+  /* Aisle cards on home: one deep colour per aisle, white text, the same in dark mode. */
+  --aisle-green: linear-gradient(145deg, #12784c, #0b4f33);
+  --aisle-amber: linear-gradient(145deg, #c9761a, #8e4a0c);
+  --aisle-brick: linear-gradient(145deg, #c2482f, #7f2a1a);
+  --aisle-teal: linear-gradient(145deg, #12817c, #0a5250);
+  --aisle-plum: linear-gradient(145deg, #7d3a74, #4c2048);
+  --aisle-ocean: linear-gradient(145deg, #1b6fa8, #0f4468);
   --tint-green: #e6f4ec;
   --tint-amber: #fff2d6;
   --tint-peach: #ffe9dc;
@@ -633,4 +659,3 @@ html.td-launch-splash [data-launch-ad] [data-launch-splash] {
     transform: scale(1);
   }
 }
-

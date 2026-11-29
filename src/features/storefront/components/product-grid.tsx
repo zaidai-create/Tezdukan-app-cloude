@@ -65,10 +65,13 @@ export function ProductRail({
   products,
   label,
   showShop = true,
+  inset = "page",
 }: {
   products: StorefrontProduct[];
   label: string;
   showShop?: boolean;
+  /** "page": runs to the screen edges; "panel": runs to the edges of the white aisle shelf. */
+  inset?: "page" | "panel";
 }) {
   const [open, setOpen] = useState<StorefrontProduct | null>(null);
   return (
@@ -76,7 +79,10 @@ export function ProductRail({
       {/* relative: the tiles' stretched tap areas are clipped by this row too. */}
       <ul
         aria-label={label}
-        className="relative -mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] gap-2.5 overflow-x-auto px-4 pb-1"
+        className={cn(
+          "relative flex snap-x [scrollbar-width:none] gap-2.5 overflow-x-auto pb-1",
+          inset === "page" ? "-mx-4 scroll-px-4 px-4" : "-mx-2.5 scroll-px-2.5 px-2.5",
+        )}
       >
         {products.map((product) => (
           <li key={product.id} className="w-[29vw] max-w-32 min-w-26 shrink-0 snap-start">
