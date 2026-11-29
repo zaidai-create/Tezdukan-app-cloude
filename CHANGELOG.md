@@ -4,6 +4,16 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Smooth again; a small + on every product; only products with a photo (2026-11-29)
+
+- Moving between tabs no longer flashes grey skeletons or fades the whole screen: the page fade
+  is gone, and tabs seen in the last 30 seconds open straight from memory.
+- Product tiles are compact again: a small round + on the photo's corner adds the product, and
+  becomes a small − 1 + once added. No more big ADD row under each product.
+- Customers only see products that have a real photo; the dukandar still sells the rest from
+  their own app. Real pack photos were added for 14 products that had none, and 30 new products
+  (drinks, masalas, sauces, biscuits, dairy, soaps) with real photos are on the demo dukans.
+
 ### Opens faster than before; a home that feels like a store (2026-11-28)
 
 - Opening the app: the poster intro (with Skip) now shows only the first time on a phone. After

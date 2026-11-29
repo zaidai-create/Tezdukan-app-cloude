@@ -10,7 +10,7 @@ import {
   type ProductSort,
   storefrontBrandSchema,
   storefrontCategorySchema,
-  storefrontProductSchema,
+  shelfSchema,
   storefrontShopSchema,
   type NearbyShop,
   type StorefrontBrand,
@@ -69,10 +69,7 @@ export async function getStorefrontProducts(options: {
   });
   if (error) throw new Error(error.message);
   // Customers only see what they can buy now.
-  return z
-    .array(storefrontProductSchema)
-    .parse(data)
-    .filter((product) => product.in_stock);
+  return shelfSchema.parse(data).filter((product) => product.in_stock);
 }
 
 /**
@@ -136,7 +133,7 @@ export async function getBuyAgain(limit = 12): Promise<StorefrontProduct[]> {
     p_lng: location.lng,
   });
   if (error) throw new Error(error.message);
-  return z.array(storefrontProductSchema).parse(data);
+  return shelfSchema.parse(data);
 }
 
 /** The shopper's saved items, newest first, including ones that ran out or are out of reach. */
@@ -148,5 +145,5 @@ export async function getSavedProducts(): Promise<StorefrontProduct[]> {
     p_lng: location?.lng,
   });
   if (error) throw new Error(error.message);
-  return z.array(storefrontProductSchema).parse(data);
+  return shelfSchema.parse(data);
 }

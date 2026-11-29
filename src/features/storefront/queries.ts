@@ -1,13 +1,12 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { z } from "zod";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { LOCATION_COOKIE, parseLocation } from "./location-cookie";
 import {
   boughtTogetherSchema,
   productDetailSchema,
-  storefrontProductSchema,
+  shelfSchema,
   storefrontShopSchema,
   type BoughtTogether,
   type ProductDetail,
@@ -79,10 +78,7 @@ async function searchProducts(query: string): Promise<StorefrontProduct[]> {
     p_lng: point.lng,
   });
   if (error) throw new Error(error.message);
-  return z
-    .array(storefrontProductSchema)
-    .parse(data)
-    .filter((product) => product.in_stock);
+  return shelfSchema.parse(data).filter((product) => product.in_stock);
 }
 
 /** Products matching what is typed, from dukans that deliver to the shopper. */

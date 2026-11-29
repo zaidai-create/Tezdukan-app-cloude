@@ -634,29 +634,3 @@ html.td-launch-splash [data-launch-ad] [data-launch-splash] {
   }
 }
 
-/* Page changes fade quickly instead of jumping (React <ViewTransition> around the page, see
-   app-shell.tsx). Short, so a tap never feels slow; taps go through to the new page at once. */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-old(*),
-::view-transition-new(*) {
-  animation-duration: 160ms;
-  animation-timing-function: ease-out;
-}
-::view-transition-group(*) {
-  animation-duration: 160ms;
-}
-html.lite::view-transition-old(*),
-html.lite::view-transition-new(*),
-html.lite::view-transition-group(*) {
-  animation: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}

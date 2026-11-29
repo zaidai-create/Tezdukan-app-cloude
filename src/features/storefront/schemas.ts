@@ -35,6 +35,15 @@ export const storefrontProductSchema = z.object({
 });
 export type StorefrontProduct = z.infer<typeof storefrontProductSchema>;
 
+/**
+ * A list of products as customers see it: only products with a real photo. A product without
+ * one is not shown at all (the owner's rule: no photo, no product on the shelf). The dukandar
+ * still sees and sells it in their own app.
+ */
+export const shelfSchema = z
+  .array(storefrontProductSchema)
+  .transform((products) => products.filter((product) => Boolean(product.image_path)));
+
 export const productSorts = ["relevance", "price_asc", "price_desc", "discount", "rating"] as const;
 export type ProductSort = (typeof productSorts)[number];
 
@@ -57,10 +66,10 @@ export const productDetailSchema = z.object({
     rating_count: z.number().int().nonnegative(),
     delivers_here: z.boolean(),
   }),
-  sizes: z.array(storefrontProductSchema),
+  sizes: shelfSchema,
   /** The same product at other dukans that deliver here, cheapest first. */
-  offers: z.array(storefrontProductSchema),
-  similar: z.array(storefrontProductSchema),
+  offers: shelfSchema,
+  similar: shelfSchema,
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 
@@ -70,7 +79,7 @@ export type ProductDetail = z.infer<typeof productDetailSchema>;
  * sellers from other aisles.
  */
 export const boughtTogetherSchema = z.object({
-  items: z.array(storefrontProductSchema),
+  items: shelfSchema,
   from_baskets: z.number().int().nonnegative(),
 });
 export type BoughtTogether = z.infer<typeof boughtTogetherSchema>;
@@ -140,7 +149,7 @@ export const storefrontShopSchema = z.object({
   area_name_ur: z.string().nullable(),
   pickup_enabled: z.boolean(),
   reviews: z.array(shopReviewSchema),
-  products: z.array(storefrontProductSchema),
+  products: shelfSchema,
   ...shopTerms,
 });
 export type StorefrontShop = z.infer<typeof storefrontShopSchema>;

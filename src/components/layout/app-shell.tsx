@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
-import { Suspense, ViewTransition, type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { MunshiFab } from "@/components/munshi/munshi-fab";
 import { MunshiSheet } from "@/components/munshi/munshi-sheet";
 import { AppUpdatePrompt } from "@/components/pwa/app-update-prompt";
@@ -50,8 +50,7 @@ async function AppShell({ role, children }: { role: AppRole; children: ReactNode
             tabs ? "pb-[calc(var(--bottom-nav-space)+24px)] lg:pb-10" : "pb-24",
           )}
         >
-          {/* Moving between pages fades the content; the header and nav dock stay put. */}
-          <ViewTransition>{children}</ViewTransition>
+          {children}
         </main>
       </div>
       {tabs ? (

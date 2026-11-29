@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     useOffline: true,
+    // Tabs a shopper has just seen open at once from memory instead of flashing a skeleton
+    // while the server answers again; saves and actions still refresh what they change.
+    staleTimes: { dynamic: 30 },
     // Requests outside any locale (unknown files, API paths) get a branded 404.
     globalNotFound: true,
   },
