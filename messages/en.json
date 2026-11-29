@@ -819,7 +819,8 @@
       "quickAdd": "Add product",
       "quickChat": "Chat",
       "quickAccount": "Account",
-      "quickLabel": "Quick actions"
+      "quickLabel": "Quick actions",
+      "quickBrand": "My brand"
     },
     "inbox": {
       "title": "Orders",
@@ -1373,7 +1374,8 @@
       "outOfAreaHint": "You can look around, but choose a dukan near you to order.",
       "searchIn": "Search in {shop}",
       "clearSearch": "Clear search",
-      "noMatch": "Nothing called “{query}” here"
+      "noMatch": "Nothing called “{query}” here",
+      "picks": "Our picks"
     },
     "cart": {
       "title": "Cart",
@@ -2159,7 +2161,9 @@
       "logoSaved": "Logo saved",
       "uploadFailed": "Could not upload the photo. Try again.",
       "failed": "Could not save. Please try again."
-    }
+    },
+    "designTitle": "Design my store",
+    "designHint": "Theme colour, announcement, photos and your picks."
   },
   "admin": {
     "status": {
@@ -2601,5 +2605,53 @@
       "generic": "Could not save. Check your internet and try again."
     },
     "currency": "Rs"
+  },
+  "storeDesign": {
+    "title": "Design my store",
+    "subtitle": "Make your dukan's page look like yours. Changes show in the preview first.",
+    "brandTitle": "My brand",
+    "brandSubtitle": "How dukandars see your company when they order stock.",
+    "back": "Back",
+    "viewStore": "View my store",
+    "preview": "Preview: how shoppers see it",
+    "previewDistributor": "Preview: how dukandars see it",
+    "theme": "Theme colour",
+    "themeHint": "Used for your announcement, logo and page header.",
+    "themeHintDistributor": "Used for your page header and logo.",
+    "themes": {
+      "green": "Green",
+      "amber": "Amber",
+      "ocean": "Blue",
+      "brick": "Red",
+      "teal": "Teal",
+      "plum": "Purple"
+    },
+    "announcement": "Announcement",
+    "announcementHint": "A short line at the top of your page: an offer, timings or news.",
+    "announcementPlaceholder": "e.g. Eid offer: free delivery on orders above Rs 1,000",
+    "gallery": "Photos of your dukan",
+    "galleryHint": "Up to {count, number} photos: your shop front, shelves, fresh stock.",
+    "addPhoto": "Add photo",
+    "removePhoto": "Remove photo",
+    "picks": "Our picks",
+    "picksHint": "Choose up to {count, number} products to show first ({chosen, number} chosen).",
+    "picksLimit": "You can choose up to {count, number} picks.",
+    "noProducts": "Add products with photos to choose your picks.",
+    "banner": "Banner photo",
+    "logo": "Logo",
+    "about": "About your company",
+    "aboutPlaceholderDistributor": "e.g. Wholesale grocery for Hyderabad since 2005. Next-day delivery.",
+    "save": "Save design",
+    "saved": "Design saved",
+    "noAccess": "You don't have access to change the design.",
+    "errors": {
+      "invalid": "Check your changes and try again.",
+      "invalid_photo": "That photo could not be used. Add it again.",
+      "too_many": "Up to 8 photos and 8 picks.",
+      "not_allowed": "You don't have access to change the design.",
+      "rate_limited": "Too many saves at once. Wait a minute.",
+      "generic": "Could not save. Check your internet and try again.",
+      "upload": "The photo could not be uploaded. Try again."
+    }
   }
 }

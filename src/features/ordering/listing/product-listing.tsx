@@ -92,6 +92,7 @@ export async function ProductListing({
   params,
   browse,
   visual,
+  hero,
 }: {
   shopId: string;
   title: string;
@@ -102,6 +103,8 @@ export async function ProductListing({
   browse: Omit<BrowseOptions, "sort" | "inStock" | "hasScheme">;
   /** Optional artwork beside the title (a category photo). */
   visual?: ReactNode;
+  /** Optional banner under the title (a distributor's brand). */
+  hero?: ReactNode;
 }) {
   const t = await getTranslations("ordering");
   const tCommon = await getTranslations("common");
@@ -133,6 +136,7 @@ export async function ProductListing({
           </div>
           {visual}
         </header>
+        {hero ? <div className="px-4">{hero}</div> : null}
 
         <nav
           className="flex scroll-px-4 scrollbar-none gap-2 overflow-x-auto px-4 py-1"

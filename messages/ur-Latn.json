@@ -819,7 +819,8 @@
       "quickAdd": "Product add karein",
       "quickChat": "Chat",
       "quickAccount": "Account",
-      "quickLabel": "Fori kaam"
+      "quickLabel": "Fori kaam",
+      "quickBrand": "Mera brand"
     },
     "inbox": {
       "title": "Orders",
@@ -1373,7 +1374,8 @@
       "outOfAreaHint": "Aap dekh sakte hain, lekin order ke liye apne qareeb ki dukan chunein.",
       "searchIn": "{shop} mein talash karein",
       "clearSearch": "Talash saaf karein",
-      "noMatch": "Yahan “{query}” naam ki koi cheez nahi"
+      "noMatch": "Yahan “{query}” naam ki koi cheez nahi",
+      "picks": "Hamari pasand"
     },
     "cart": {
       "title": "Cart",
@@ -2159,7 +2161,9 @@
       "logoSaved": "Logo save ho gaya",
       "uploadFailed": "Tasveer upload nahi ho saki. Dobara koshish karein.",
       "failed": "Save nahi ho saka. Dobara koshish karein."
-    }
+    },
+    "designTitle": "Apni dukan sajayein",
+    "designHint": "Theme ka rang, announcement, tasveerein aur aap ki pasand."
   },
   "admin": {
     "status": {
@@ -2601,5 +2605,53 @@
       "generic": "Save nahi ho saka. Internet check kar ke dobara koshish karein."
     },
     "currency": "Rs"
+  },
+  "storeDesign": {
+    "title": "Apni dukan sajayein",
+    "subtitle": "Apni dukan ka page apne andaaz mein banayein. Tabdeeli pehle preview mein dikhti hai.",
+    "brandTitle": "Mera brand",
+    "brandSubtitle": "Dukandar stock mangwate waqt aap ki company ko kaise dekhte hain.",
+    "back": "Wapas",
+    "viewStore": "Apni dukan dekhein",
+    "preview": "Preview: gahak kaise dekhenge",
+    "previewDistributor": "Preview: dukandar kaise dekhenge",
+    "theme": "Theme ka rang",
+    "themeHint": "Announcement, logo aur page ke upar istemal hota hai.",
+    "themeHintDistributor": "Page ke upar aur logo mein istemal hota hai.",
+    "themes": {
+      "green": "Hara",
+      "amber": "Narangi",
+      "ocean": "Neela",
+      "brick": "Laal",
+      "teal": "Firozi",
+      "plum": "Jamni"
+    },
+    "announcement": "Announcement",
+    "announcementHint": "Page ke upar ek chhoti line: offer, timings ya khabar.",
+    "announcementPlaceholder": "Maslan Eid offer: Rs 1,000 se zyada par muft delivery",
+    "gallery": "Dukan ki tasveerein",
+    "galleryHint": "Zyada se zyada {count, number} tasveerein: dukan ka saamna, shelves, taaza maal.",
+    "addPhoto": "Tasveer add karein",
+    "removePhoto": "Tasveer hatayein",
+    "picks": "Hamari pasand",
+    "picksHint": "Sab se pehle dikhane ke liye {count, number} tak products chunein ({chosen, number} chune).",
+    "picksLimit": "Aap {count, number} tak chun sakte hain.",
+    "noProducts": "Pasand chunne ke liye tasveer wale products add karein.",
+    "banner": "Banner tasveer",
+    "logo": "Logo",
+    "about": "Aap ki company ke baare mein",
+    "aboutPlaceholderDistributor": "Maslan 2005 se Hyderabad ke liye wholesale grocery. Agle din delivery.",
+    "save": "Design save karein",
+    "saved": "Design save ho gaya",
+    "noAccess": "Aap ko design badalne ki ijazat nahi.",
+    "errors": {
+      "invalid": "Tabdeeliyan check kar ke dobara koshish karein.",
+      "invalid_photo": "Yeh tasveer istemal nahi ho saki. Dobara add karein.",
+      "too_many": "Zyada se zyada 8 tasveerein aur 8 pasand.",
+      "not_allowed": "Aap ko design badalne ki ijazat nahi.",
+      "rate_limited": "Ek saath bohat zyada. Ek minute rukein.",
+      "generic": "Save nahi ho saka. Internet check kar ke dobara koshish karein.",
+      "upload": "Tasveer upload nahi ho saki. Dobara koshish karein."
+    }
   }
 }

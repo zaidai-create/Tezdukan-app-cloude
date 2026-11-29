@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { getMyAddresses } from "@/features/addresses/data";
+import { getStorefrontDesign } from "@/features/store-design/data";
 import { BackToTop } from "./components/back-to-top";
 import { CartView } from "./components/cart-view";
 import { CategoryDirectory } from "./components/category-directory";
@@ -749,11 +750,12 @@ async function ShopContent({
   await connection();
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   await requireRole("customer", `/shops/${slug}`);
-  const [t, locale, shop, categories] = await Promise.all([
+  const [t, locale, shop, categories, design] = await Promise.all([
     getTranslations("storefront"),
     getLocale(),
     getStorefrontShop(slug),
     getStorefrontCategories(),
+    getStorefrontDesign(slug),
   ]);
   if (!shop) {
     return (
@@ -770,7 +772,7 @@ async function ShopContent({
     .map((category) => ({ id: category.id, name: categoryName(category, locale) }));
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-5">
-      <ShopHeader shop={shop} />
+      <ShopHeader shop={shop} design={design} />
       {deliversHere ? null : (
         <div
           role="status"
@@ -783,6 +785,16 @@ async function ShopContent({
           </div>
         </div>
       )}
+      {shop.is_live && shop.products.some((product) => product.is_favourite) ? (
+        <section className="flex flex-col gap-3">
+          <SectionHeader title={t("shop.picks")} />
+          <ProductRail
+            products={shop.products.filter((product) => product.is_favourite)}
+            label={t("shop.picks")}
+            showShop={false}
+          />
+        </section>
+      ) : null}
       {shop.is_live && shop.products.length > 0 ? (
         <ShopShelf
           products={shop.products}

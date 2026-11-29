@@ -1,9 +1,11 @@
-import { Bike, Clock3, MessageSquareShare, Phone, ShoppingBag } from "lucide-react";
+import { cn } from "cn";
+import { Bike, Clock3, Megaphone, MessageSquareShare, Phone, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Awning } from "@/components/brand/awning";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { storageUrl } from "@/features/ordering/images";
+import { themeClass, type StorefrontDesign } from "@/features/store-design/schemas";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { formatRs } from "@/lib/money";
 import type { StorefrontShop } from "../schemas";
@@ -12,14 +14,33 @@ import { RatingBadge } from "./rating-badge";
 const pill = "num inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold";
 
 /** A dukan's storefront header: signboard, delivery terms and contact. */
-export async function ShopHeader({ shop }: { shop: StorefrontShop }) {
+export async function ShopHeader({
+  shop,
+  design,
+}: {
+  shop: StorefrontShop;
+  /** The dukan's own theme colour, announcement and gallery, set in "Design my store". */
+  design?: StorefrontDesign;
+}) {
+  const theme = themeClass[design?.theme ?? "green"];
   const [t, locale] = await Promise.all([getTranslations("storefront"), getLocale()]);
   const area = locale === "ur" && shop.area_name_ur ? shop.area_name_ur : shop.area_name;
   const tel = telHref(shop.phone);
   const wa = whatsappHref(shop.whatsapp ?? shop.phone);
 
   return (
-    <header className="overflow-hidden rounded-xl border border-border/60 bg-surface shadow-raised">
+    <header className="overflow-hidden rounded-[22px] border border-border/60 bg-surface shadow-raised">
+      {design?.announcement ? (
+        <p
+          className={cn(
+            "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-on-forest",
+            theme,
+          )}
+        >
+          <Megaphone aria-hidden className="size-4 shrink-0" />
+          <span dir="auto">{design.announcement}</span>
+        </p>
+      ) : null}
       {shop.cover_path ? (
         <div className="relative aspect-[16/7] w-full bg-subtle">
           <Image
@@ -31,6 +52,10 @@ export async function ShopHeader({ shop }: { shop: StorefrontShop }) {
             className="object-cover"
           />
         </div>
+      ) : design ? (
+        <div className={cn("relative h-24 w-full", theme)}>
+          <Awning className="absolute inset-x-0 top-0" height={16} />
+        </div>
       ) : (
         <Awning className="text-awning" height={16} />
       )}
@@ -40,7 +65,10 @@ export async function ShopHeader({ shop }: { shop: StorefrontShop }) {
             {shop.photo_path ? (
               <AvatarImage src={storageUrl(shop.photo_path, "shop-media") ?? undefined} alt="" />
             ) : null}
-            <AvatarFallback name={shop.name} className="rounded-lg text-lg" />
+            <AvatarFallback
+              name={shop.name}
+              className={cn("rounded-lg text-lg", design && cn(theme, "text-on-forest"))}
+            />
           </Avatar>
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-heading text-2xl font-bold text-ink">{shop.name}</h1>
@@ -55,6 +83,24 @@ export async function ShopHeader({ shop }: { shop: StorefrontShop }) {
           <p dir="auto" className="text-sm whitespace-pre-line text-muted">
             {shop.description}
           </p>
+        ) : null}
+        {design && design.gallery_paths.length > 0 ? (
+          <div className="-mx-4 flex snap-x [scrollbar-width:none] gap-2 overflow-x-auto px-4">
+            {design.gallery_paths.map((path) => (
+              <span
+                key={path}
+                className="relative aspect-[4/3] w-40 shrink-0 snap-start overflow-hidden rounded-2xl bg-subtle"
+              >
+                <Image
+                  src={storageUrl(path, "shop-media") ?? ""}
+                  alt=""
+                  fill
+                  sizes="160px"
+                  className="object-cover"
+                />
+              </span>
+            ))}
+          </div>
         ) : null}
         {shop.is_live ? (
           <div className="flex flex-wrap gap-1.5">

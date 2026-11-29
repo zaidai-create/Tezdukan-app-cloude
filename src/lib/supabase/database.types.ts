@@ -3790,6 +3790,7 @@ export type Database = {
           status: Database["public"]["Enums"]["approval_status"];
           strn: string | null;
           submitted_at: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           updated_at: string;
         };
         ComputedFields: never;
@@ -3822,6 +3823,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["approval_status"];
           strn?: string | null;
           submitted_at?: string | null;
+          theme?: Database["public"]["Enums"]["brand_theme"];
           updated_at?: string;
         };
         Update: {
@@ -3853,6 +3855,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["approval_status"];
           strn?: string | null;
           submitted_at?: string | null;
+          theme?: Database["public"]["Enums"]["brand_theme"];
           updated_at?: string;
         };
         Relationships: [
@@ -7355,6 +7358,7 @@ export type Database = {
           serves_all_city: boolean;
           shop_id: string;
           tagline: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           timings: NonNullable<Json>;
           updated_at: string;
         };
@@ -7378,6 +7382,7 @@ export type Database = {
           serves_all_city?: boolean;
           shop_id: string;
           tagline?: string | null;
+          theme?: Database["public"]["Enums"]["brand_theme"];
           timings?: NonNullable<Json>;
           updated_at?: string;
         };
@@ -7400,6 +7405,7 @@ export type Database = {
           serves_all_city?: boolean;
           shop_id?: string;
           tagline?: string | null;
+          theme?: Database["public"]["Enums"]["brand_theme"];
           timings?: NonNullable<Json>;
           updated_at?: string;
         };
@@ -8673,6 +8679,7 @@ export type Database = {
           status: Database["public"]["Enums"]["approval_status"];
           strn: string | null;
           submitted_at: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           updated_at: string;
         };
         SetofOptions: {
@@ -8918,6 +8925,7 @@ export type Database = {
       };
       order_delivery_code: { Args: { p_order_id: string }; Returns: string };
       order_item_replacements: { Args: { p_item_id: string }; Returns: Json };
+      org_brand: { Args: { p_org_id: string }; Returns: Json };
       org_catalog: {
         Args: {
           p_filter?: string;
@@ -9043,6 +9051,7 @@ export type Database = {
           status: Database["public"]["Enums"]["approval_status"];
           strn: string | null;
           submitted_at: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           updated_at: string;
         };
         SetofOptions: {
@@ -9140,6 +9149,7 @@ export type Database = {
           status: Database["public"]["Enums"]["approval_status"];
           strn: string | null;
           submitted_at: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           updated_at: string;
         };
         SetofOptions: {
@@ -9349,6 +9359,7 @@ export type Database = {
           status: Database["public"]["Enums"]["approval_status"];
           strn: string | null;
           submitted_at: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           updated_at: string;
         };
         SetofOptions: {
@@ -9464,6 +9475,7 @@ export type Database = {
           status: Database["public"]["Enums"]["approval_status"];
           strn: string | null;
           submitted_at: string | null;
+          theme: Database["public"]["Enums"]["brand_theme"];
           updated_at: string;
         };
         SetofOptions: {
@@ -9522,6 +9534,7 @@ export type Database = {
         Args: { p_lat: number; p_lng: number; p_shop_id: string };
         Returns: boolean;
       };
+      shop_design: { Args: { p_shop_id: string }; Returns: Json };
       shop_distributors: {
         Args: { p_shop_id: string };
         Returns: {
@@ -9571,6 +9584,7 @@ export type Database = {
         Returns: Json;
       };
       storefront_shop: { Args: { p_slug: string }; Returns: Json };
+      storefront_shop_design: { Args: { p_slug: string }; Returns: Json };
       support_assistant_unavailable: { Args: { p_conversation_id: string }; Returns: boolean };
       switch_active_context: {
         Args: { p_context_id?: string; p_role: Database["public"]["Enums"]["app_role"] };
@@ -9636,6 +9650,26 @@ export type Database = {
         };
         Returns: Json;
       };
+      update_org_brand: {
+        Args: {
+          p_cover_path?: string;
+          p_description: string;
+          p_logo_path?: string;
+          p_org_id: string;
+          p_theme: Database["public"]["Enums"]["brand_theme"];
+        };
+        Returns: undefined;
+      };
+      update_shop_design: {
+        Args: {
+          p_announcement: string;
+          p_featured: string[];
+          p_gallery_paths: string[];
+          p_shop_id: string;
+          p_theme: Database["public"]["Enums"]["brand_theme"];
+        };
+        Returns: undefined;
+      };
       update_shop_location: {
         Args: { p_lat: number; p_lng: number; p_shop_id: string };
         Returns: Json;
@@ -9674,6 +9708,7 @@ export type Database = {
       area_kind: "city" | "zone";
       banner_placement: "customer_home" | "dukan_home" | "distributor_dashboard" | "storefront";
       billing_interval: "monthly" | "yearly";
+      brand_theme: "green" | "amber" | "ocean" | "brick" | "teal" | "plum";
       broadcast_audience: "customers" | "dukandars" | "distributors" | "everyone" | "one";
       campaign_channel: "whatsapp" | "sms" | "push" | "in_app";
       campaign_status: "draft" | "scheduled" | "sending" | "sent" | "cancelled";
@@ -9959,6 +9994,7 @@ export const Constants = {
       area_kind: ["city", "zone"],
       banner_placement: ["customer_home", "dukan_home", "distributor_dashboard", "storefront"],
       billing_interval: ["monthly", "yearly"],
+      brand_theme: ["green", "amber", "ocean", "brick", "teal", "plum"],
       broadcast_audience: ["customers", "dukandars", "distributors", "everyone", "one"],
       campaign_channel: ["whatsapp", "sms", "push", "in_app"],
       campaign_status: ["draft", "scheduled", "sending", "sent", "cancelled"],

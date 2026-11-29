@@ -11,7 +11,7 @@ import {
   PackagePlus,
   PhoneCall,
   Store,
-  UserRound,
+  Palette,
   Wallet,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -133,7 +133,7 @@ async function DashboardContent() {
             ["/distributor/catalog", t("quickCatalog"), BookOpen, "bg-aisle-green", 0],
             ["/distributor/catalog/new", t("quickAdd"), PackagePlus, "bg-aisle-amber", 0],
             ["/distributor/chat", t("quickChat"), MessageCircle, "bg-aisle-teal", 0],
-            ["/distributor/account", t("quickAccount"), UserRound, "bg-aisle-plum", 0],
+            ["/distributor/brand", t("quickBrand"), Palette, "bg-aisle-plum", 0],
           ] as const
         ).map(([href, label, Icon, tone, badge]) => (
           <Link

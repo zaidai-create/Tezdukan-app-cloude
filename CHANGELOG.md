@@ -4,6 +4,17 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Design your store, the Shopify way (2026-11-29)
+
+- Dukandars get "Design my store" (My store > Design my store): pick a theme colour, write an
+  announcement for the top of the page, add up to 8 photos of the dukan and choose up to 8
+  "Our picks". A live preview shows the page as shoppers will see it before saving.
+- Shoppers see it on the dukan's page: the announcement strip, the theme colour in the header and
+  logo when there is no banner, the photo strip, and an "Our picks" row first.
+- Distributors get "My brand": banner, logo, theme colour and an about line, shown at the top of
+  their page in the dukandar's wholesale catalogue.
+- "View my store" now opens the dukan's own page instead of landing on the shopper home.
+
 ### Udhaar khata for dukandars; a sharper dukandar and distributor home (2026-11-29)
 
 - New Udhaar khata (Dukan > Udhaar): add a customer, note "Gave" (goods on udhaar) and "Got"

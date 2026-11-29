@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight, Palette } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { headers } from "next/headers";
@@ -54,6 +54,21 @@ async function OnlineDukanContent() {
           <p className="truncate text-sm text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      {store.can_edit ? (
+        <Link
+          href="/dukan/store/design"
+          className="sheen relative flex items-center gap-4 overflow-hidden rounded-[22px] bg-aisle-plum p-4 text-on-forest shadow-raised"
+        >
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-on-forest/15">
+            <Palette aria-hidden className="size-7" strokeWidth={1.75} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-heading text-lg font-bold">{t("designTitle")}</span>
+            <span className="block text-sm text-on-forest/85">{t("designHint")}</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 rtl:-scale-x-100" />
+        </Link>
+      ) : null}
       <ShopProfile store={store} />
       <StoreStatus store={store} />
       <DeliveryArea store={store} />
