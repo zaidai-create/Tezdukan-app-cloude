@@ -1,11 +1,14 @@
 import {
   BookOpen,
+  BookUser,
   Boxes,
   ChartColumn,
   ChevronRight,
   type LucideIcon,
+  MessageSquareShare,
   PackageOpen,
   ShoppingBag,
+  Store,
   TriangleAlert,
   Truck,
 } from "lucide-react";
@@ -18,7 +21,10 @@ import { NotificationPrompt } from "@/features/notifications/components/notifica
 import { GoOnlineCard } from "@/features/online-dukan/components/go-online-card";
 import { DukanPosters } from "@/features/posters/posters";
 import { getShopDistributors, requireDukan } from "@/features/ordering/data";
+import { getKhataBook } from "@/features/udhaar/data";
+import { KhataTotals } from "@/features/udhaar/pages";
 import { Link } from "@/i18n/navigation";
+import { whatsappHref } from "@/lib/contact";
 import { formatRs } from "@/lib/money";
 import { QueueCard } from "./components/queue-card";
 import { getShopDashboard } from "./data";
@@ -40,19 +46,32 @@ function DashboardSkeleton() {
 
 type Tile = { href: string; label: string; icon: LucideIcon; tone: string; badge?: number };
 
+// The quick actions wear the aisle colours, so each one is recognisable at a glance.
+const tones = {
+  green: "bg-aisle-green",
+  amber: "bg-aisle-amber",
+  ocean: "bg-aisle-ocean",
+  brick: "bg-aisle-brick",
+  teal: "bg-aisle-teal",
+  plum: "bg-aisle-plum",
+} as const;
+
 async function DashboardContent() {
   await connection();
   const { session, shopId } = await requireDukan("/dukan");
-  const [t, tHome, dash, distributors] = await Promise.all([
+  const [t, tHome, tKhata, dash, distributors, book] = await Promise.all([
     getTranslations("shopDash"),
     getTranslations("home"),
+    getTranslations("udhaar"),
     getShopDashboard(shopId),
     // Staff without khata access (a cashier, a stock helper) still get the rest of Home.
     getShopDistributors(shopId).catch((error: unknown) => {
       if (error instanceof Error && error.message === "not_allowed") return null;
       throw error;
     }),
+    getKhataBook(shopId),
   ]);
+  const debtors = book ? book.customers.filter((c) => c.balance_paisa > 0).slice(0, 4) : [];
   const firstName = session.fullName.split(" ")[0] ?? "";
   const owed = distributors
     ? distributors.reduce((sum, d) => sum + Math.max(d.balance_paisa, 0), 0)
@@ -61,25 +80,19 @@ async function DashboardContent() {
 
   const tiles: Tile[] = [
     {
-      href: "/dukan/products",
-      label: t("tiles.products"),
-      icon: Boxes,
-      tone: "bg-primary-soft text-primary-strong",
-    },
-    {
-      href: "/dukan/wholesale",
-      label: t("tiles.wholesale"),
-      icon: Truck,
-      tone: "bg-awning-soft text-awning-ink",
-    },
-    {
       href: "/dukan/customer-orders",
       label: t("tiles.orders"),
       icon: ShoppingBag,
-      tone: "bg-subtle text-ink",
+      tone: tones.brick,
       badge: dash.counts.new,
     },
-    { href: "/dukan/ledger", label: t("tiles.khata"), icon: BookOpen, tone: "bg-subtle text-ink" },
+    { href: "/dukan/udhaar", label: t("tiles.udhaar"), icon: BookUser, tone: tones.green },
+    { href: "/dukan/products", label: t("tiles.products"), icon: Boxes, tone: tones.ocean },
+    { href: "/dukan/wholesale", label: t("tiles.wholesale"), icon: Truck, tone: tones.amber },
+    { href: "/dukan/reports", label: t("tiles.reports"), icon: ChartColumn, tone: tones.plum },
+    { href: "/dukan/ledger", label: t("tiles.khata"), icon: BookOpen, tone: tones.teal },
+    { href: "/dukan/orders", label: t("tiles.stockOrders"), icon: PackageOpen, tone: tones.amber },
+    { href: "/dukan/store", label: t("tiles.store"), icon: Store, tone: tones.green },
   ];
 
   return (
@@ -142,31 +155,93 @@ async function DashboardContent() {
             ))}
           </div>
         </div>
+        {book ? (
+          <Link href="/dukan/udhaar" className="mt-4 block" aria-label={tKhata("title")}>
+            <KhataTotals toGet={book.to_get_paisa} toGive={book.to_give_paisa} />
+          </Link>
+        ) : null}
       </section>
 
       {dash.shop.is_live ? null : <GoOnlineCard hasProducts={dash.stock.products > 0} />}
 
       <NotificationPrompt audience="dukandar" />
 
-      <nav aria-label={t("quick")} className="grid grid-cols-4 gap-3">
+      <nav aria-label={t("quick")} className="grid grid-cols-4 gap-x-2 gap-y-4">
         {tiles.map((tile) => (
           <Link
             key={tile.href}
             href={tile.href}
-            className="relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-border/60 bg-surface p-2 text-center shadow-card transition-transform duration-150 ease-out active:scale-[0.97]"
+            className="relative flex flex-col items-center gap-1.5 text-center transition-transform duration-150 ease-out active:scale-[0.95]"
           >
-            <span className={cn("flex size-11 items-center justify-center rounded-md", tile.tone)}>
-              <tile.icon aria-hidden className="size-5" strokeWidth={1.75} />
+            <span
+              className={cn(
+                "relative flex size-15 items-center justify-center overflow-hidden rounded-[18px] text-on-forest shadow-raised",
+                tile.tone,
+              )}
+            >
+              <span
+                aria-hidden
+                className="absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.22),transparent_60%)]"
+              />
+              <tile.icon aria-hidden className="relative size-7" strokeWidth={1.75} />
             </span>
-            <span className="text-sm leading-tight font-semibold text-ink">{tile.label}</span>
+            <span className="text-xs leading-tight font-semibold text-ink">{tile.label}</span>
             {tile.badge ? (
-              <span className="num absolute end-2 top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-bold text-on-danger">
+              <span className="num absolute end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-bold text-on-danger ring-2 ring-canvas">
                 {tile.badge}
               </span>
             ) : null}
           </Link>
         ))}
       </nav>
+
+      {debtors.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-heading text-lg font-bold text-ink">{t("collectTitle")}</h2>
+            <Link
+              href="/dukan/udhaar"
+              className="inline-flex min-h-12 items-center gap-0.5 text-sm font-semibold text-primary"
+            >
+              {t("seeAll")}
+              <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </Link>
+          </div>
+          <ul className="divide-y divide-border/70 overflow-hidden rounded-[18px] border border-border/60 bg-surface shadow-card">
+            {debtors.map((customer) => {
+              const wa = whatsappHref(
+                customer.phone,
+                tKhata("reminderText", {
+                  name: customer.name,
+                  shop: dash.shop.name,
+                  amount: formatRs(customer.balance_paisa),
+                }),
+              );
+              return (
+                <li key={customer.id} className="flex items-center gap-3 px-4 py-3">
+                  <Link href={`/dukan/udhaar/${customer.id}`} className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-ink">{customer.name}</span>
+                    <span className="num block text-sm font-bold text-danger-ink">
+                      {formatRs(customer.balance_paisa)}
+                    </span>
+                  </Link>
+                  {wa ? (
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-3.5 text-sm font-semibold text-primary-strong"
+                    >
+                      <MessageSquareShare aria-hidden className="size-4" />
+                      {t("remind")}
+                    </a>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">

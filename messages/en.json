@@ -75,7 +75,8 @@
     "users": "Users",
     "settings": "Settings",
     "audit": "Audit log",
-    "broadcast": "Send notification"
+    "broadcast": "Send notification",
+    "udhaar": "Udhaar khata"
   },
   "roles": {
     "customer": "Customer",
@@ -811,7 +812,14 @@
       "lastOrder": "Last order {date} · {days, plural, one {# day ago} other {# days ago}}",
       "callShop": "Call {name}",
       "whatsappShop": "WhatsApp {name}",
-      "nudgeText": "Assalam-o-Alaikum {name}, we have fresh stock and schemes this week. Order on TezDukan and we deliver tomorrow."
+      "nudgeText": "Assalam-o-Alaikum {name}, we have fresh stock and schemes this week. Order on TezDukan and we deliver tomorrow.",
+      "quickRetailers": "Dukans",
+      "quickOrders": "Orders",
+      "quickCatalog": "Catalog",
+      "quickAdd": "Add product",
+      "quickChat": "Chat",
+      "quickAccount": "Account",
+      "quickLabel": "Quick actions"
     },
     "inbox": {
       "title": "Orders",
@@ -955,6 +963,25 @@
       "otp_locked": "Too many wrong codes. Ask the dukandar to call you.",
       "generic": "Something went wrong. Please try again.",
       "offline": "You're offline. Try again when you're connected."
+    },
+    "retailers": {
+      "title": "Dukans",
+      "subtitle": "Every dukan that orders from you: what it owes and when it last ordered.",
+      "total": "Dukans",
+      "active": "Active this week",
+      "due": "To collect",
+      "empty": "No dukan has ordered yet",
+      "emptyHint": "Share your catalogue link with dukans near you.",
+      "lastOrder": "Last order {date}",
+      "dueLabel": "to collect",
+      "quiet": "Quiet {days, number} days",
+      "activeBadge": "Active",
+      "orders": "{count, plural, one {# order} other {# orders}}",
+      "value30": "30 days {amount}",
+      "call": "Call {name}",
+      "whatsapp": "WhatsApp {name}",
+      "dueText": "Assalam-o-Alaikum {name}, {amount} is due on your delivered orders. Please arrange payment. Shukriya!",
+      "nudgeText": "Assalam-o-Alaikum {name}, new stock and rates are in. Shall we send your order today?"
     }
   },
   "chat": {
@@ -1799,9 +1826,13 @@
     "tiles": {
       "wholesale": "Buy stock",
       "orders": "Orders",
-      "khata": "Khata",
+      "khata": "Suppliers",
       "chat": "Chat",
-      "products": "Products"
+      "products": "Products",
+      "udhaar": "Udhaar",
+      "reports": "Hisab",
+      "stockOrders": "My orders",
+      "store": "My store"
     },
     "liveOrders": "Live orders",
     "newCount": "{count, plural, one {# new} other {# new}}",
@@ -1828,7 +1859,9 @@
       "out_for_delivery": "Send out",
       "delivered": "Delivered"
     },
-    "report": "See full hisab"
+    "report": "See full hisab",
+    "collectTitle": "Udhaar to collect",
+    "remind": "Remind"
   },
   "shopProducts": {
     "title": "My products",
@@ -2509,5 +2542,64 @@
       "title": "Stock at trade prices, delivered next day",
       "body": "Order from distributors in minutes, take online orders and keep your khata in one app."
     }
+  },
+  "udhaar": {
+    "title": "Udhaar khata",
+    "subtitle": "What your customers owe you, kept safe and adding up by itself.",
+    "toGet": "You'll get",
+    "toGive": "You'll give",
+    "customersCount": "{count, plural, one {# customer} other {# customers}}",
+    "addCustomer": "Add customer",
+    "addCustomerHint": "A name is enough. Add a mobile number to send WhatsApp reminders.",
+    "name": "Customer name",
+    "namePlaceholder": "e.g. Asif Bhai",
+    "phone": "Mobile number (optional)",
+    "phoneHint": "Only for WhatsApp reminders and calls.",
+    "empty": "No udhaar yet",
+    "emptyHint": "Add a customer, then note every udhaar and payment in one tap.",
+    "noAccess": "You don't have access to the khata.",
+    "notFound": "This customer is no longer in the khata.",
+    "lastEntry": "Last entry {date}",
+    "noEntries": "No entries yet",
+    "willGet": "to get",
+    "willGive": "to give",
+    "settled": "settled",
+    "back": "Back",
+    "call": "Call {name}",
+    "owesYou": "Owes you",
+    "youOwe": "You owe them",
+    "allSettled": "All settled",
+    "remind": "Send WhatsApp reminder",
+    "reminderText": "Assalam-o-Alaikum {name}, your udhaar at {shop} is {amount}. Please pay when you can. Shukriya!",
+    "entries": "Entries",
+    "gaveShort": "Gave",
+    "gotShort": "Got",
+    "firstEntry": "No entries yet. Tap Gave or Got below.",
+    "removedLine": "Removed",
+    "balanceAfter": "Balance {amount}",
+    "remove": "Remove",
+    "removed": "Entry removed",
+    "gave": "Gave (udhaar)",
+    "got": "Got (payment)",
+    "gaveTitle": "Udhaar to {name}",
+    "gotTitle": "Payment from {name}",
+    "gaveHint": "Goods given now, to be paid later.",
+    "gotHint": "Money the customer paid back.",
+    "amount": "Amount",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. Atta 5 kg, cheeni",
+    "save": "Save",
+    "saveAmount": "Save {amount}",
+    "undo": "Undo",
+    "savedGave": "Udhaar of {amount} noted",
+    "savedGot": "Payment of {amount} noted",
+    "errors": {
+      "invalid": "Check the amount and try again.",
+      "invalid_phone": "Enter a Pakistani mobile number like 0300 1234567.",
+      "not_allowed": "You don't have access to the khata.",
+      "rate_limited": "Too many entries at once. Wait a minute.",
+      "generic": "Could not save. Check your internet and try again."
+    },
+    "currency": "Rs"
   }
 }

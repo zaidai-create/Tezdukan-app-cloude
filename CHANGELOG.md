@@ -4,6 +4,17 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Udhaar khata for dukandars; a sharper dukandar and distributor home (2026-11-29)
+
+- New Udhaar khata (Dukan > Udhaar): add a customer, note "Gave" (goods on udhaar) and "Got"
+  (payment) in one tap, see who owes what, and send a WhatsApp reminder with the amount. A
+  mistaken line is removed but stays in the book, struck through.
+- The dukandar's home has eight colour buttons (Orders, Udhaar, Products, Buy stock, Hisab,
+  Suppliers, My orders, My store), "You'll get / You'll give" under today's sales, and a list of
+  customers to collect from with a Remind button.
+- Distributors get a Dukans page: every dukan that orders, what it owes on delivered orders, when
+  it last ordered, and Call / WhatsApp. Their home has colour quick actions too.
+
 ### Smooth again; a small + on every product; only products with a photo (2026-11-29)
 
 - Moving between tabs no longer flashes grey skeletons or fades the whole screen: the page fade

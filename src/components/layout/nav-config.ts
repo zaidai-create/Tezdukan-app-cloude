@@ -41,7 +41,8 @@ export type NavLabel =
   | "users"
   | "settings"
   | "audit"
-  | "broadcast";
+  | "broadcast"
+  | "udhaar";
 
 /** Icon names, resolved to Lucide components in client code (components cannot be passed
  * from the server shell to client components as props). */
@@ -130,6 +131,7 @@ export const sidebarGroups: Partial<Record<AppRole, NavGroup[]>> = {
       items: [
         { href: "/distributor", label: "dashboard", icon: "dashboard", exact: true },
         { href: "/distributor/orders", label: "orders", icon: "orders" },
+        { href: "/distributor/retailers", label: "shops", icon: "dukan" },
         { href: "/distributor/catalog", label: "catalog", icon: "catalog" },
         { href: "/distributor/chat", label: "chat", icon: "chat" },
       ],
@@ -163,6 +165,7 @@ export const sidebarGroups: Partial<Record<AppRole, NavGroup[]>> = {
       items: [
         { href: "/dukan", label: "home", icon: "home", exact: true },
         { href: "/dukan/customer-orders", label: "orders", icon: "orders" },
+        { href: "/dukan/udhaar", label: "udhaar", icon: "ledger" },
         { href: "/dukan/products", label: "products", icon: "catalog" },
         { href: "/dukan/wholesale", label: "wholesale", icon: "wholesale" },
         { href: "/dukan/categories", label: "categories", icon: "categories" },

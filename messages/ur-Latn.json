@@ -75,7 +75,8 @@
     "users": "Users",
     "settings": "Settings",
     "audit": "Audit log",
-    "broadcast": "Notification bhejein"
+    "broadcast": "Notification bhejein",
+    "udhaar": "Udhaar khata"
   },
   "roles": {
     "customer": "Gaahak",
@@ -811,7 +812,14 @@
       "lastOrder": "Aakhri order {date} · {days, plural, one {# din pehle} other {# din pehle}}",
       "callShop": "{name} ko call karein",
       "whatsappShop": "{name} ko WhatsApp karein",
-      "nudgeText": "Assalam-o-Alaikum {name}, is hafte naya stock aur schemes aayi hain. TezDukan par order karein, kal delivery ho jayegi."
+      "nudgeText": "Assalam-o-Alaikum {name}, is hafte naya stock aur schemes aayi hain. TezDukan par order karein, kal delivery ho jayegi.",
+      "quickRetailers": "Dukanein",
+      "quickOrders": "Orders",
+      "quickCatalog": "Catalog",
+      "quickAdd": "Product add karein",
+      "quickChat": "Chat",
+      "quickAccount": "Account",
+      "quickLabel": "Fori kaam"
     },
     "inbox": {
       "title": "Orders",
@@ -955,6 +963,25 @@
       "otp_locked": "Bohat baar ghalat code. Dukandar se call karne ka kahein.",
       "generic": "Kuch ghalat ho gaya. Dobara koshish karein.",
       "offline": "Aap offline hain. Internet aane par dobara koshish karein."
+    },
+    "retailers": {
+      "title": "Dukanein",
+      "subtitle": "Har dukan jo aap se order karti hai: kitna baqaya hai aur aakhri order kab kiya.",
+      "total": "Dukanein",
+      "active": "Is hafte active",
+      "due": "Wasooli",
+      "empty": "Abhi kisi dukan ne order nahi kiya",
+      "emptyHint": "Qareebi dukanon ko apna catalog link bhejein.",
+      "lastOrder": "Aakhri order {date}",
+      "dueLabel": "wasool karna hai",
+      "quiet": "{days, number} din se khamosh",
+      "activeBadge": "Active",
+      "orders": "{count, plural, one {# order} other {# orders}}",
+      "value30": "30 din {amount}",
+      "call": "{name} ko call karein",
+      "whatsapp": "{name} ko WhatsApp",
+      "dueText": "Assalam-o-Alaikum {name}, aap ke deliver shuda orders par {amount} baqaya hai. Meharbani kar ke payment ka intezam karein. Shukriya!",
+      "nudgeText": "Assalam-o-Alaikum {name}, naya stock aur rate aa gaye hain. Kya aaj aap ka order bhej dein?"
     }
   },
   "chat": {
@@ -1799,9 +1826,13 @@
     "tiles": {
       "wholesale": "Maal khareedein",
       "orders": "Orders",
-      "khata": "Khata",
+      "khata": "Suppliers",
       "chat": "Chat",
-      "products": "Products"
+      "products": "Products",
+      "udhaar": "Udhaar",
+      "reports": "Hisaab",
+      "stockOrders": "Mere order",
+      "store": "Meri dukan"
     },
     "liveOrders": "Live orders",
     "newCount": "{count, plural, one {# naya} other {# naye}}",
@@ -1828,7 +1859,9 @@
       "out_for_delivery": "Rawana karein",
       "delivered": "Deliver ho gaya"
     },
-    "report": "Poora hisab dekhein"
+    "report": "Poora hisab dekhein",
+    "collectTitle": "Udhaar wasool karna hai",
+    "remind": "Yaad dilayein"
   },
   "shopProducts": {
     "title": "Meri products",
@@ -2509,5 +2542,64 @@
       "title": "Wholesale rate par samaan, agle din delivery",
       "body": "Distributors se minton mein order, online orders lein aur khata ek hi app mein rakhein."
     }
+  },
+  "udhaar": {
+    "title": "Udhaar khata",
+    "subtitle": "Gahakon ka udhaar, mehfooz aur khud hisaab ke saath.",
+    "toGet": "Aap ne lene hain",
+    "toGive": "Aap ne dene hain",
+    "customersCount": "{count, plural, one {# gahak} other {# gahak}}",
+    "addCustomer": "Gahak add karein",
+    "addCustomerHint": "Sirf naam kaafi hai. WhatsApp reminder ke liye mobile number bhi daalein.",
+    "name": "Gahak ka naam",
+    "namePlaceholder": "Maslan Asif Bhai",
+    "phone": "Mobile number (optional)",
+    "phoneHint": "Sirf WhatsApp reminder aur call ke liye.",
+    "empty": "Abhi koi udhaar nahi",
+    "emptyHint": "Gahak add karein, phir har udhaar aur payment ek tap mein likhein.",
+    "noAccess": "Aap ko khate ki ijazat nahi.",
+    "notFound": "Yeh gahak ab khate mein nahi.",
+    "lastEntry": "Aakhri entry {date}",
+    "noEntries": "Abhi koi entry nahi",
+    "willGet": "lene hain",
+    "willGive": "dene hain",
+    "settled": "barabar",
+    "back": "Wapas",
+    "call": "{name} ko call karein",
+    "owesYou": "Aap ke dene hain",
+    "youOwe": "Aap ne dene hain",
+    "allSettled": "Hisaab barabar",
+    "remind": "WhatsApp reminder bhejein",
+    "reminderText": "Assalam-o-Alaikum {name}, {shop} par aap ka udhaar {amount} hai. Meharbani kar ke jald ada kar dein. Shukriya!",
+    "entries": "Entries",
+    "gaveShort": "Diye",
+    "gotShort": "Liye",
+    "firstEntry": "Abhi koi entry nahi. Neeche Diye ya Liye dabayein.",
+    "removedLine": "Hata diya",
+    "balanceAfter": "Baqaya {amount}",
+    "remove": "Hatayein",
+    "removed": "Entry hata di",
+    "gave": "Diye (udhaar)",
+    "got": "Liye (payment)",
+    "gaveTitle": "{name} ko udhaar",
+    "gotTitle": "{name} se payment",
+    "gaveHint": "Abhi saman diya, paise baad mein.",
+    "gotHint": "Gahak ne paise wapas diye.",
+    "amount": "Raqam",
+    "note": "Note (optional)",
+    "notePlaceholder": "Maslan atta 5 kg, cheeni",
+    "save": "Save karein",
+    "saveAmount": "{amount} save karein",
+    "undo": "Wapas karein",
+    "savedGave": "{amount} ka udhaar likh liya",
+    "savedGot": "{amount} ki payment likh li",
+    "errors": {
+      "invalid": "Raqam check kar ke dobara koshish karein.",
+      "invalid_phone": "Pakistani mobile number likhein, jaise 0300 1234567.",
+      "not_allowed": "Aap ko khate ki ijazat nahi.",
+      "rate_limited": "Ek saath bohat entries. Ek minute rukein.",
+      "generic": "Save nahi ho saka. Internet check kar ke dobara koshish karein."
+    },
+    "currency": "Rs"
   }
 }

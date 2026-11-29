@@ -142,14 +142,19 @@ test("checkout shows the bill and the cancel rule; the shopper cancels from the 
   // What the big apps show before the order goes: the bill, change for cash, the cancel rule.
   await expect(shopper.getByRole("heading", { name: storefront.cart.bill.title })).toBeVisible();
   await expect(shopper.getByRole("heading", { name: storefront.cart.forget.title })).toBeVisible();
-  await shopper.getByRole("radio", { name: /^For Rs 1,000$/ }).click();
+  // Only notes bigger than the bill are offered; pick the first one shown.
+  const note = shopper.getByRole("radio", { name: /^For Rs [\d,]+$/ }).first();
+  const noteLabel = (await note.textContent())?.trim() ?? "";
+  await note.click();
   await expect(shopper.getByText(storefront.cart.policy.packed)).toBeVisible();
   await expectAccessible(shopper);
   await shopper.getByRole("button", { name: /^Place order/ }).click();
   await expect(shopper).toHaveURL(/\/orders\/[0-9a-f-]+\?placed=1$/, { timeout: 20_000 });
   await shopper.getByRole("button", { name: customerOrders.celebrate.track }).click();
   // The note to the dukan says to bring change.
-  await expect(shopper.getByText(/Bring change for Rs 1,000/)).toBeVisible();
+  await expect(
+    shopper.getByText(new RegExp(`Bring change ${noteLabel.replace(/^For /, "for ")}`)),
+  ).toBeVisible();
 
   // Cancel is tucked in the ⋮ menu; while the order is new it is free, with a reason.
   await shopper.getByRole("button", { name: customerOrders.menu.label }).click();

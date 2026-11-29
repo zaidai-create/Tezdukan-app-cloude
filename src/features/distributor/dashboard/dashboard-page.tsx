@@ -1,11 +1,17 @@
 import { cn } from "cn";
 import {
   ArrowRight,
+  BookOpen,
   CircleAlert,
+  ClipboardList,
   type LucideIcon,
+  MessageCircle,
   Package,
   PackageCheck,
+  PackagePlus,
   PhoneCall,
+  Store,
+  UserRound,
   Wallet,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -112,6 +118,50 @@ async function DashboardContent() {
         </h1>
         <p className="mt-1 text-base text-muted">{t("subtitle", { org })}</p>
       </header>
+
+      <nav aria-label={t("quickLabel")} className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-6">
+        {(
+          [
+            [
+              "/distributor/orders",
+              t("quickOrders"),
+              ClipboardList,
+              "bg-aisle-brick",
+              dash.needs_confirmation,
+            ],
+            ["/distributor/retailers", t("quickRetailers"), Store, "bg-aisle-ocean", 0],
+            ["/distributor/catalog", t("quickCatalog"), BookOpen, "bg-aisle-green", 0],
+            ["/distributor/catalog/new", t("quickAdd"), PackagePlus, "bg-aisle-amber", 0],
+            ["/distributor/chat", t("quickChat"), MessageCircle, "bg-aisle-teal", 0],
+            ["/distributor/account", t("quickAccount"), UserRound, "bg-aisle-plum", 0],
+          ] as const
+        ).map(([href, label, Icon, tone, badge]) => (
+          <Link
+            key={href}
+            href={href}
+            className="relative flex flex-col items-center gap-1.5 text-center transition-transform duration-150 ease-out active:scale-[0.95]"
+          >
+            <span
+              className={cn(
+                "relative flex size-15 items-center justify-center overflow-hidden rounded-[18px] text-on-forest shadow-raised",
+                tone,
+              )}
+            >
+              <span
+                aria-hidden
+                className="absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.22),transparent_60%)]"
+              />
+              <Icon aria-hidden className="relative size-7" strokeWidth={1.75} />
+            </span>
+            <span className="text-xs leading-tight font-semibold text-ink">{label}</span>
+            {badge > 0 ? (
+              <span className="num absolute end-3 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-bold text-on-danger ring-2 ring-canvas">
+                {badge}
+              </span>
+            ) : null}
+          </Link>
+        ))}
+      </nav>
 
       <NotificationPrompt audience="distributor" />
 

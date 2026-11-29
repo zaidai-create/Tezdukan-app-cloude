@@ -6514,6 +6514,81 @@ export type Database = {
           },
         ];
       };
+      shop_khata_entries: {
+        Row: {
+          amount_paisa: number;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string;
+          deleted_at: string | null;
+          entry_date: string;
+          id: string;
+          kind: Database["public"]["Enums"]["khata_entry_kind"];
+          note: string | null;
+          removed_by: string | null;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa: number;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id: string;
+          deleted_at?: string | null;
+          entry_date?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["khata_entry_kind"];
+          note?: string | null;
+          removed_by?: string | null;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string;
+          deleted_at?: string | null;
+          entry_date?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["khata_entry_kind"];
+          note?: string | null;
+          removed_by?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_khata_entries_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_khata_entries_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_khata_entries_removed_by_fkey";
+            columns: ["removed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_khata_entries_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_staff: {
         Row: {
           created_at: string;
@@ -8795,6 +8870,22 @@ export type Database = {
         }[];
       };
       delivery_zones: { Args: Record<PropertyKey, never>; Returns: Json };
+      khata_add_customer: {
+        Args: { p_name: string; p_phone?: string; p_shop_id: string };
+        Returns: string;
+      };
+      khata_add_entry: {
+        Args: {
+          p_amount_paisa: number;
+          p_customer_id: string;
+          p_kind: Database["public"]["Enums"]["khata_entry_kind"];
+          p_note?: string;
+        };
+        Returns: Json;
+      };
+      khata_book: { Args: { p_shop_id: string }; Returns: Json };
+      khata_customer: { Args: { p_customer_id: string }; Returns: Json };
+      khata_remove_entry: { Args: { p_entry_id: string }; Returns: number };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       my_account_deletion: { Args: Record<PropertyKey, never>; Returns: Json };
       my_applications: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -8850,6 +8941,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      org_retailers: { Args: { p_org_id: string }; Returns: Json };
       org_starter_pack: { Args: { p_limit?: number; p_org_id: string }; Returns: Json };
       place_customer_order:
         | {
@@ -9620,6 +9712,7 @@ export type Database = {
         | "erp";
       integration_status: "connected" | "sandbox" | "error" | "disabled";
       invoice_status: "draft" | "issued" | "paid" | "overdue" | "void";
+      khata_entry_kind: "gave" | "got";
       ledger_account_code:
         | "cash"
         | "bank"
@@ -9906,6 +9999,7 @@ export const Constants = {
       ],
       integration_status: ["connected", "sandbox", "error", "disabled"],
       invoice_status: ["draft", "issued", "paid", "overdue", "void"],
+      khata_entry_kind: ["gave", "got"],
       ledger_account_code: [
         "cash",
         "bank",
