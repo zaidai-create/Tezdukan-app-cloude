@@ -4,9 +4,9 @@
  * hand out a cached older file.
  */
 export const androidRelease = {
-  versionCode: 8,
-  versionName: "0.1.7",
-  path: "/download/TezDukan-0.1.7.apk",
+  versionCode: 9,
+  versionName: "0.1.8",
+  path: "/download/TezDukan-0.1.8.apk",
 } as const;
 
 /** Chrome sets this referrer when the installed Android app opens the site. */
