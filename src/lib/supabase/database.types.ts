@@ -3,6 +3,62 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      account_blocks: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          ended_at: string | null;
+          ended_by: string | null;
+          id: string;
+          reason: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by?: string | null;
+          id?: string;
+          reason: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by?: string | null;
+          id?: string;
+          reason?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_blocks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_blocks_ended_by_fkey";
+            columns: ["ended_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_blocks_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       addresses: {
         Row: {
           area_id: string | null;
@@ -411,6 +467,45 @@ export type Database = {
             columns: ["org_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      app_texts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key: string;
+          locale: Database["public"]["Enums"]["app_locale"];
+          updated_at: string;
+          value: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key: string;
+          locale: Database["public"]["Enums"]["app_locale"];
+          updated_at?: string;
+          value?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key?: string;
+          locale?: Database["public"]["Enums"]["app_locale"];
+          updated_at?: string;
+          value?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_texts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -4284,6 +4379,96 @@ export type Database = {
           },
         ];
       };
+      platform_schedule: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          error: string | null;
+          id: string;
+          kind: string;
+          patch: NonNullable<Json>;
+          preview: Json | null;
+          ran_at: string | null;
+          run_at: string;
+          status: Database["public"]["Enums"]["schedule_status"];
+          target: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          id?: string;
+          kind: string;
+          patch: NonNullable<Json>;
+          preview?: Json | null;
+          ran_at?: string | null;
+          run_at: string;
+          status?: Database["public"]["Enums"]["schedule_status"];
+          target?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          id?: string;
+          kind?: string;
+          patch?: NonNullable<Json>;
+          preview?: Json | null;
+          ran_at?: string | null;
+          run_at?: string;
+          status?: Database["public"]["Enums"]["schedule_status"];
+          target?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_schedule_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      platform_settings: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key: string;
+          updated_at: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key?: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_settings_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pos_bill_items: {
         Row: {
           barcode: string | null;
@@ -6245,12 +6430,18 @@ export type Database = {
           city: string;
           created_at: string;
           created_by: string | null;
+          delivery_fee_paisa: number | null;
+          delivery_paused: boolean;
+          eta_minutes: number | null;
+          free_delivery_above_paisa: number | null;
           id: string;
           is_active: boolean;
           kind: Database["public"]["Enums"]["area_kind"];
+          min_order_paisa: number | null;
           name: string;
           name_ur: string | null;
           parent_id: string | null;
+          pause_reason: string | null;
           radius_m: number | null;
           slug: string;
           sort_order: number;
@@ -6265,12 +6456,18 @@ export type Database = {
           city?: string;
           created_at?: string;
           created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          delivery_paused?: boolean;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
           id?: string;
           is_active?: boolean;
           kind?: Database["public"]["Enums"]["area_kind"];
+          min_order_paisa?: number | null;
           name: string;
           name_ur?: string | null;
           parent_id?: string | null;
+          pause_reason?: string | null;
           radius_m?: number | null;
           slug: string;
           sort_order?: number;
@@ -6284,12 +6481,18 @@ export type Database = {
           city?: string;
           created_at?: string;
           created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          delivery_paused?: boolean;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
           id?: string;
           is_active?: boolean;
           kind?: Database["public"]["Enums"]["area_kind"];
+          min_order_paisa?: number | null;
           name?: string;
           name_ur?: string | null;
           parent_id?: string | null;
+          pause_reason?: string | null;
           radius_m?: number | null;
           slug?: string;
           sort_order?: number;
@@ -6587,6 +6790,67 @@ export type Database = {
             foreignKeyName: "shop_khata_entries_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_overrides: {
+        Row: {
+          commission_bps: number | null;
+          created_at: string;
+          created_by: string | null;
+          delivery_fee_paisa: number | null;
+          eta_minutes: number | null;
+          free_delivery_above_paisa: number | null;
+          id: string;
+          is_featured: boolean;
+          min_order_paisa: number | null;
+          note: string | null;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          commission_bps?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
+          id?: string;
+          is_featured?: boolean;
+          min_order_paisa?: number | null;
+          note?: string | null;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          commission_bps?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
+          id?: string;
+          is_featured?: boolean;
+          min_order_paisa?: number | null;
+          note?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_overrides_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_overrides_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
             referencedRelation: "shops";
             referencedColumns: ["id"];
           },
@@ -7352,15 +7616,20 @@ export type Database = {
           gallery_paths: string[];
           id: string;
           is_live: boolean;
+          locked_terms: string[];
           min_order_paisa: number;
+          own_terms: NonNullable<Json>;
+          paused_reason: string | null;
           payment_options: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled: boolean;
           serves_all_city: boolean;
           shop_id: string;
           tagline: string | null;
+          terms_by: string;
           theme: Database["public"]["Enums"]["brand_theme"];
           timings: NonNullable<Json>;
           updated_at: string;
+          wants_live: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -7376,15 +7645,20 @@ export type Database = {
           gallery_paths?: string[];
           id?: string;
           is_live?: boolean;
+          locked_terms?: string[];
           min_order_paisa?: number;
+          own_terms?: NonNullable<Json>;
+          paused_reason?: string | null;
           payment_options?: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled?: boolean;
           serves_all_city?: boolean;
           shop_id: string;
           tagline?: string | null;
+          terms_by?: string;
           theme?: Database["public"]["Enums"]["brand_theme"];
           timings?: NonNullable<Json>;
           updated_at?: string;
+          wants_live?: boolean;
         };
         Update: {
           about?: string | null;
@@ -7399,15 +7673,20 @@ export type Database = {
           gallery_paths?: string[];
           id?: string;
           is_live?: boolean;
+          locked_terms?: string[];
           min_order_paisa?: number;
+          own_terms?: NonNullable<Json>;
+          paused_reason?: string | null;
           payment_options?: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled?: boolean;
           serves_all_city?: boolean;
           shop_id?: string;
           tagline?: string | null;
+          terms_by?: string;
           theme?: Database["public"]["Enums"]["brand_theme"];
           timings?: NonNullable<Json>;
           updated_at?: string;
+          wants_live?: boolean;
         };
         Relationships: [
           {
@@ -8030,8 +8309,10 @@ export type Database = {
         Row: {
           created_at: string;
           created_by: string | null;
+          desks: string[] | null;
           granted_by: string | null;
           id: string;
+          revoked_at: string | null;
           role: Database["public"]["Enums"]["platform_role"];
           updated_at: string;
           user_id: string;
@@ -8040,8 +8321,10 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by?: string | null;
+          desks?: string[] | null;
           granted_by?: string | null;
           id?: string;
+          revoked_at?: string | null;
           role: Database["public"]["Enums"]["platform_role"];
           updated_at?: string;
           user_id: string;
@@ -8049,8 +8332,10 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by?: string | null;
+          desks?: string[] | null;
           granted_by?: string | null;
           id?: string;
+          revoked_at?: string | null;
           role?: Database["public"]["Enums"]["platform_role"];
           updated_at?: string;
           user_id?: string;
@@ -8569,8 +8854,20 @@ export type Database = {
     };
     Functions: {
       add_shop_products: { Args: { p_items: Json; p_shop_id: string }; Returns: Json };
+      admin_activity: {
+        Args: {
+          p_actor?: string;
+          p_before?: string;
+          p_desk?: string;
+          p_entity_id?: string;
+          p_limit?: number;
+        };
+        Returns: Json;
+      };
       admin_approvals: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_areas: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_audit: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
+      admin_badges: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_broadcast: {
         Args: {
           p_audience: Database["public"]["Enums"]["broadcast_audience"];
@@ -8585,9 +8882,50 @@ export type Database = {
         Args: { p_audience: Database["public"]["Enums"]["broadcast_audience"] };
         Returns: Json;
       };
+      admin_confirm: { Args: { p_id: string; p_yes?: boolean }; Returns: Json };
+      admin_content: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_decide_deletion: {
+        Args: { p_id: string; p_notes?: string; p_status: string };
+        Returns: Json;
+      };
+      admin_deletions: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_find: { Args: { p_each?: number; p_query: string }; Returns: Json };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_move_order: {
+        Args: { p_kind: string; p_order_id: string; p_reason?: string; p_to: string };
+        Returns: Json;
+      };
+      admin_order: { Args: { p_id: string; p_kind: string }; Returns: Json };
+      admin_order_list: {
+        Args: {
+          p_kind?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_org_id?: string;
+          p_person_id?: string;
+          p_query?: string;
+          p_shop_id?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
       admin_orders: {
         Args: { p_kind?: string; p_limit?: number; p_query?: string; p_status?: string };
+        Returns: Json;
+      };
+      admin_org: { Args: { p_id: string }; Returns: Json };
+      admin_org_list: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
+        Returns: Json;
+      };
+      admin_org_products: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_org_id: string;
+          p_query?: string;
+          p_view?: string;
+        };
         Returns: Json;
       };
       admin_organizations: {
@@ -8595,6 +8933,49 @@ export type Database = {
         Returns: Json;
       };
       admin_overview: { Args: { p_range?: string }; Returns: Json };
+      admin_people: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
+        Returns: Json;
+      };
+      admin_person: { Args: { p_id: string }; Returns: Json };
+      admin_product: { Args: { p_id: string }; Returns: Json };
+      admin_products: {
+        Args: {
+          p_brand?: string;
+          p_category?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
+      admin_promotions: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_propose: {
+        Args: { p_kind: string; p_patch: Json; p_target: Json; p_transcript?: string };
+        Returns: Json;
+      };
+      admin_reviews: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_shop_id?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
+      admin_save: { Args: { p_entity: string; p_id: string; p_patch: Json }; Returns: Json };
+      admin_save_setting: { Args: { p_key: string; p_patch: Json }; Returns: Json };
+      admin_schedule: {
+        Args: { p_kind: string; p_patch: Json; p_run_at: string; p_target: Json };
+        Returns: Json;
+      };
+      admin_schedule_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_set_block: {
+        Args: { p_blocked: boolean; p_reason?: string; p_user_id: string };
+        Returns: Json;
+      };
       admin_set_flag: { Args: { p_enabled: boolean; p_key: string }; Returns: Json };
       admin_set_org_status: {
         Args: { p_org_id: string; p_reason?: string; p_status: string };
@@ -8608,10 +8989,49 @@ export type Database = {
         Args: { p_reason?: string; p_shop_id: string; p_status: string };
         Returns: Json;
       };
+      admin_set_team: {
+        Args: { p_desks?: string[]; p_phone: string; p_role: string };
+        Returns: Json;
+      };
+      admin_set_text: {
+        Args: {
+          p_key: string;
+          p_locale: Database["public"]["Enums"]["app_locale"];
+          p_value: string;
+        };
+        Returns: Json;
+      };
+      admin_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_shelves: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_shop: { Args: { p_id: string }; Returns: Json };
+      admin_shop_list: {
+        Args: {
+          p_area?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
+      admin_shop_products: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_shop_id: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
       admin_shops: {
         Args: { p_limit?: number; p_query?: string; p_status?: string };
         Returns: Json;
       };
+      admin_team: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_undo: { Args: { p_id: string }; Returns: Json };
+      admin_unschedule: { Args: { p_id: string }; Returns: Json };
       admin_users: { Args: { p_limit?: number; p_query?: string }; Returns: Json };
       apply_for_distributor: {
         Args: {
@@ -8894,6 +9314,7 @@ export type Database = {
       khata_customer: { Args: { p_customer_id: string }; Returns: Json };
       khata_remove_entry: { Args: { p_entry_id: string }; Returns: number };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
+      my_access: { Args: Record<PropertyKey, never>; Returns: Json };
       my_account_deletion: { Args: Record<PropertyKey, never>; Returns: Json };
       my_applications: { Args: Record<PropertyKey, never>; Returns: Json };
       my_buy_again: { Args: { p_lat?: number; p_limit?: number; p_lng?: number }; Returns: Json };
@@ -9808,6 +10229,7 @@ export type Database = {
       reward_reason:
         "order_delivered" | "on_time_payment" | "streak_bonus" | "adjustment" | "redeemed";
       sale_channel: "counter" | "online";
+      schedule_status: "waiting" | "done" | "failed" | "cancelled";
       scheme_kind: "buy_x_get_y" | "slab_discount" | "bundle" | "flat_discount";
       scheme_product_role: "trigger" | "reward" | "bundle_item";
       shop_kind:
@@ -10102,6 +10524,7 @@ export const Constants = {
         "redeemed",
       ],
       sale_channel: ["counter", "online"],
+      schedule_status: ["waiting", "done", "failed", "cancelled"],
       scheme_kind: ["buy_x_get_y", "slab_discount", "bundle", "flat_discount"],
       scheme_product_role: ["trigger", "reward", "bundle_item"],
       shop_kind: [
