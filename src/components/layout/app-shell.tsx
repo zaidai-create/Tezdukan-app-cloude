@@ -1,19 +1,17 @@
 import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { MunshiFab } from "@/components/munshi/munshi-fab";
-import { MunshiSheet } from "@/components/munshi/munshi-sheet";
-import { AppUpdatePrompt } from "@/components/pwa/app-update-prompt";
+import { AppClosed } from "@/components/platform/app-closed";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ServerOnlyScript } from "@/components/server-only-script";
 import { OfflineBanner } from "@/components/states/offline-banner";
 import { launchAdBootScript } from "@/features/launch-ad/boot";
 import { LaunchAd } from "@/features/launch-ad/launch-ad";
 import type { AppRole } from "@/lib/auth/roles";
-import { getShellSession } from "@/lib/auth/session";
 import { BottomNav, BottomNavView } from "./bottom-nav";
 import { MobileHeaderSkeleton } from "./mobile-header";
 import { mobileTabs, sidebarGroups } from "./nav-config";
+import { ShellExtras } from "./shell-extras";
 import { ShellHeader } from "./shell-header";
 import { Sidebar } from "./sidebar";
 
@@ -30,7 +28,7 @@ async function AppShell({ role, children }: { role: AppRole; children: ReactNode
   const desktopFirst = !tabs;
 
   return (
-    <div className="flex min-h-dvh bg-canvas">
+    <div data-app-shell className="flex min-h-dvh bg-canvas">
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-action px-4 py-3 text-on-action focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
@@ -67,12 +65,17 @@ async function AppShell({ role, children }: { role: AppRole; children: ReactNode
           <BottomNav items={tabs} className={groups ? "lg:hidden" : undefined} />
         </Suspense>
       ) : null}
-      <MunshiFab className={tabs ? (groups ? "hidden lg:flex" : "hidden") : undefined} />
       <Suspense fallback={null}>
-        <TezSheet role={role} />
+        <ShellExtras
+          role={role}
+          fabClassName={tabs ? (groups ? "hidden lg:flex" : "hidden") : undefined}
+        />
       </Suspense>
       <InstallPrompt />
-      <AppUpdatePrompt />
+      {/* Stands in for everything above while the app, or this account, is closed. */}
+      <Suspense fallback={null}>
+        <AppClosed role={role} />
+      </Suspense>
       {role === "admin" ? null : (
         <>
           <ServerOnlyScript code={launchAdBootScript} />
@@ -81,13 +84,6 @@ async function AppShell({ role, children }: { role: AppRole; children: ReactNode
       )}
     </div>
   );
-}
-
-/** Tez greets by first name, which is request data: it streams in behind the shell. */
-async function TezSheet({ role }: { role: AppRole }) {
-  const session = await getShellSession();
-  const firstName = session?.fullName.trim().split(/\s+/)[0] ?? "";
-  return <MunshiSheet role={role} name={firstName} />;
 }
 
 export { AppShell };

@@ -14,10 +14,13 @@ import type { Bill } from "./bill";
 export function BillCard({
   bill,
   shopName,
+  coupon,
   action,
   id,
 }: {
   bill: Bill;
+  /** Where a coupon goes in, above the sums. */
+  coupon?: ReactNode;
   /** Named when the cart has several dukans, each with its own bill. */
   shopName?: string;
   /** The place button, when the cart has several dukans. */
@@ -40,6 +43,7 @@ export function BillCard({
         <ReceiptText aria-hidden className="size-5 text-primary" strokeWidth={1.75} />
         {shopName ? t("bill.titleFor", { shop: shopName }) : t("bill.title")}
       </h2>
+      {coupon}
       <dl className="num flex flex-col gap-2 text-base" dir={locale === "ur" ? "rtl" : undefined}>
         <BillRow label={t("itemTotal")}>
           {bill.mrpTotal > bill.itemTotal ? (
@@ -61,6 +65,13 @@ export function BillCard({
             formatRs(bill.fee)
           )}
         </BillRow>
+        {bill.discount > 0 ? (
+          <BillRow label={t("coupon.discount")}>
+            <span className="font-semibold text-primary-strong">
+              {`− ${formatRs(bill.discount)}`}
+            </span>
+          </BillRow>
+        ) : null}
         <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-border-strong/60 pt-2.5 font-heading text-lg font-bold">
           <dt className="text-ink">{t("toPay")}</dt>
           <dd className="text-ink">{formatRs(bill.total)}</dd>

@@ -15,6 +15,7 @@ import { requireDukan, getShopDistributors } from "@/features/ordering/data";
 import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
 import { requireRole, requireSession } from "@/lib/auth/session";
+import { getSupportContact } from "@/lib/platform/contact";
 import { businessDay, formatDate, formatTime } from "@/lib/format";
 import { ChatThread } from "./components/chat-thread";
 import { getConversation, getConversations, openConversation } from "./data";
@@ -260,9 +261,10 @@ async function ChatThreadContent({
   if (area === "dukan") await requireDukan(`${base.dukan}/${id}`);
   else if (area === "distributor") await requireDistributor(`${base.distributor}/${id}`);
   else await requireRole("admin", `${base.admin}/${id}`);
-  const [detail, messages] = await Promise.all([
+  const [detail, messages, support] = await Promise.all([
     getConversation(id, area === "admin" ? "staff" : undefined),
     getMessages(),
+    getSupportContact(),
   ]);
   const quickKey =
     detail.conversation.kind === "support"
@@ -279,6 +281,7 @@ async function ChatThreadContent({
       backHref={base[area]}
       quickReplies={replies(quick)}
       orderBasePath={orderBase[area]}
+      supportWhatsapp={support.whatsapp}
       as={area === "admin" ? "staff" : undefined}
     />
   );
@@ -315,7 +318,11 @@ async function OpenChatContent({
       other ? { kind: "trade", shopId: other, orgId } : { kind: "support", orgId },
     );
   }
-  const [detail, messages] = await Promise.all([getConversation(id), getMessages()]);
+  const [detail, messages, support] = await Promise.all([
+    getConversation(id),
+    getMessages(),
+    getSupportContact(),
+  ]);
   const quickKey = other ? (area === "dukan" ? "shop" : "org") : "support";
   return (
     <ChatThread
@@ -323,6 +330,7 @@ async function OpenChatContent({
       backHref={base[area]}
       quickReplies={replies(messages.chat.quick[quickKey])}
       orderBasePath={orderBase[area]}
+      supportWhatsapp={support.whatsapp}
     />
   );
 }
@@ -343,13 +351,18 @@ async function CustomerSupportContent() {
   await connection();
   await requireSession();
   const id = await openConversation({ kind: "support" });
-  const [detail, messages] = await Promise.all([getConversation(id), getMessages()]);
+  const [detail, messages, support] = await Promise.all([
+    getConversation(id),
+    getMessages(),
+    getSupportContact(),
+  ]);
   return (
     <ChatThread
       initial={detail}
       backHref="/account"
       quickReplies={replies(messages.chat.quick.support)}
       orderBasePath={null}
+      supportWhatsapp={support.whatsapp}
     />
   );
 }

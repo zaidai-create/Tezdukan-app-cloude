@@ -15,6 +15,7 @@ import { cn } from "cn";
 import { EmptyState } from "@/components/states/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireDukan } from "@/features/ordering/data";
+import { DuesCard } from "@/features/shop-dues/dues-card";
 import { Link } from "@/i18n/navigation";
 import { TIME_ZONE, formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
@@ -361,6 +362,9 @@ async function ReportContent({ searchParams }: { searchParams: SearchParams }) {
           ) : null}
         </>
       )}
+      <Suspense fallback={null}>
+        <DuesCard shopId={shopId} />
+      </Suspense>
     </div>
   );
 }

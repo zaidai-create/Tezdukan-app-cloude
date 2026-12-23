@@ -2,7 +2,7 @@
 -- maintenance, paused areas, who sets delivery charges, blocked people, and the team's desks.
 begin;
 \ir helpers/setup.psql
-select plan(47);
+select plan(51);
 
 select tests.make_admin('boss');
 select tests.create_user('owner');
@@ -193,6 +193,38 @@ select tests.authenticate_as('helper');
 select is(public.my_access() -> 'desks', '[]'::jsonb, 'off the team, no desk is left');
 select throws_ok($$ select public.switch_active_context('admin') $$, '42501', 'context_not_allowed', 'and no panel');
 select is((select count(*)::integer from public.profiles), 1, 'and no customers');
+
+-- Banners on the shopping home: only the team's, only while on, and only for their areas.
+select tests.clear_authentication();
+insert into public.banners (title, image_path, placement, area_ids, is_active, starts_at) values
+  ('Everywhere', 'platform/a.webp', 'customer_home', null, true, now() - interval '1 day'),
+  ('Kohsar only', 'platform/b.webp', 'customer_home', array[tests.id('kohsar')], true, now() - interval '1 day'),
+  ('Switched off', 'platform/c.webp', 'customer_home', null, false, now() - interval '1 day'),
+  ('Tomorrow', 'platform/d.webp', 'customer_home', null, true, now() + interval '1 day'),
+  ('For dukandars', 'platform/e.webp', 'dukan_home', null, true, now() - interval '1 day');
+select tests.authenticate_as('shopper');
+select is(
+  (select array_agg(b ->> 'title' order by b ->> 'title') from jsonb_array_elements(public.home_banners(25.395, 68.365)) b),
+  array['Everywhere', 'Kohsar only'], 'a shopper in the area sees both banners');
+select is(
+  (select array_agg(b ->> 'title') from jsonb_array_elements(public.home_banners()) b),
+  array['Everywhere'], 'without a place, only the banners for everyone');
+select tests.authenticate_anon();
+select throws_ok($$ select public.home_banners() $$, '42501', null, 'visitors have no home to put banners on');
+select tests.clear_authentication();
+
+-- src/lib/platform/schema.test.ts reads this same text and compares it with the app's defaults.
+select is(private.platform_defaults(), $json${
+  "android": {"min_code": null, "latest_code": null, "latest_name": null, "download_url": null},
+  "announcement": {"on": false, "link": null, "tone": "info", "ends_at": null, "text_en": null, "text_rl": null, "text_ur": null, "audiences": ["customer", "dukandar", "distributor"], "starts_at": null},
+  "delivery": {"fee_paisa": 5000, "decided_by": "dukan", "eta_minutes": 45, "min_order_paisa": 30000, "free_above_paisa": 150000},
+  "features": {"assistant": true, "launch_ad": true, "new_dukans": true, "google_sign_in": true, "new_distributors": true},
+  "home": {"sections": [{"id": "banners", "on": true}, {"id": "categories", "on": true}, {"id": "spotlights", "on": true}, {"id": "moment", "on": true}, {"id": "buy_again", "on": true}, {"id": "deals", "on": true}, {"id": "aisles", "on": true}, {"id": "brands", "on": true}, {"id": "dukans", "on": true}, {"id": "more_aisles", "on": true}, {"id": "grow", "on": true}]},
+  "maintenance": {"on": false, "back_at": null, "message_en": null, "message_rl": null, "message_ur": null},
+  "money": {"commission_bps": 0},
+  "ordering": {"opens_at": null, "closes_at": null, "message_en": null, "message_rl": null, "message_ur": null, "stock_orders": true, "customer_orders": true},
+  "support": {"email": null, "hours": null, "phone": null, "whatsapp": null}
+}$json$::jsonb, 'the built-in settings are the ones the app falls back to');
 
 select * from finish();
 rollback;

@@ -79,7 +79,16 @@ function SlotPicker({
  * places every distributor's order at once (or none). Retries reuse the same request id, so
  * a flaky connection can never order twice.
  */
-function CheckoutScreen({ shopId, shop }: { shopId: string; shop: Shop }) {
+function CheckoutScreen({
+  shopId,
+  shop,
+  orderingOpen,
+}: {
+  shopId: string;
+  shop: Shop;
+  /** The team may have paused stock orders; the bar under the header says why. */
+  orderingOpen: boolean;
+}) {
   const t = useTranslations("ordering");
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -285,14 +294,16 @@ function CheckoutScreen({ shopId, shop }: { shopId: string; shop: Shop }) {
           size="lg"
           block
           loading={pending}
-          disabled={blocked}
+          disabled={blocked || !orderingOpen}
           onClick={submit}
           className="h-16 rounded-xl text-lg"
         >
           <span className="num">
             {pending
               ? t("checkout.placing")
-              : t("checkout.place", { total: formatRs(cart.total_paisa) })}
+              : orderingOpen
+                ? t("checkout.place", { total: formatRs(cart.total_paisa) })
+                : t("checkout.paused")}
           </span>
         </Button>
       </StickyActionBar>

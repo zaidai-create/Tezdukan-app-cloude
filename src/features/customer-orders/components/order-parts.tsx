@@ -139,6 +139,14 @@ export async function OrderSummary({
             {order.delivery_fee_paisa === 0 ? t("free") : formatRs(order.delivery_fee_paisa)}
           </dd>
         </div>
+        {order.discount_paisa > 0 ? (
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">{t("discount")}</dt>
+            <dd className="font-semibold text-primary-strong">
+              {`− ${formatRs(order.discount_paisa)}`}
+            </dd>
+          </div>
+        ) : null}
         <div className="flex justify-between gap-3 border-t border-border/70 pt-2 font-heading text-lg font-bold">
           <dt className="text-ink">{t("total")}</dt>
           <dd className="text-ink">{formatRs(order.total_paisa)}</dd>

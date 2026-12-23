@@ -43,6 +43,8 @@ export const customerOrderSchema = z.object({
   payment_status: z.string(),
   items_count: z.number().int(),
   subtotal_paisa: z.number().int(),
+  /** What a coupon took off. */
+  discount_paisa: z.number().int().catch(0).default(0),
   delivery_fee_paisa: z.number().int(),
   total_paisa: z.number().int(),
   // A snapshot of the address at order time; the pin is there for orders since Nov 2026.
@@ -101,7 +103,7 @@ export const replacementSchema = z.object({
 export type Replacement = z.infer<typeof replacementSchema>;
 
 export const ORDER_COLUMNS =
-  "id, order_number, shop_id, shop_name, customer_name, customer_phone, status, payment_method, payment_status, items_count, subtotal_paisa, delivery_fee_paisa, total_paisa, delivery_address, notes, rejected_reason, cancel_reason, created_at, accepted_at, packed_at, out_for_delivery_at, delivered_at, cancelled_at, if_unavailable";
+  "id, order_number, shop_id, shop_name, customer_name, customer_phone, status, payment_method, payment_status, items_count, subtotal_paisa, discount_paisa, delivery_fee_paisa, total_paisa, delivery_address, notes, rejected_reason, cancel_reason, created_at, accepted_at, packed_at, out_for_delivery_at, delivered_at, cancelled_at, if_unavailable";
 export const ITEM_COLUMNS =
   "customer_order_items (id, name, name_ur, image_path, qty, unit_price_paisa, line_total_paisa)";
 
@@ -116,8 +118,40 @@ export const placeOrderSchema = z.object({
   note: z.string().trim().max(300).optional(),
   requestId: z.uuid(),
   ifUnavailable: z.enum(["call_me", "replace", "remove"]).default("call_me"),
+  coupon: z.string().trim().min(1).max(30).optional(),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+
+/** A coupon as the shopper sees it, for one dukan and one bill. */
+export const couponOfferSchema = z.object({
+  code: z.string(),
+  title: z.string(),
+  title_ur: z.string().nullable(),
+  kind: z.enum(["percent", "amount", "free_delivery"]),
+  percent: z.number().int().nullable(),
+  amount_paisa: z.number().int().nullable(),
+  max_discount_paisa: z.number().int().nullable(),
+  min_order_paisa: z.number().int(),
+  ends_at: z.string().nullable(),
+  discount_paisa: z.number().int(),
+  error: z.string().nullable(),
+});
+export type CouponOffer = z.infer<typeof couponOfferSchema>;
+
+/** Why a coupon does not work on this order (check_coupon and place_order_with_coupon). */
+export const couponErrors = [
+  "coupon_not_found",
+  "coupon_not_started",
+  "coupon_ended",
+  "coupon_other_dukan",
+  "coupon_first_order",
+  "coupon_used",
+  "coupon_used_up",
+  "coupon_minimum",
+  "coupon_nothing_off",
+  "too_many_requests",
+] as const;
+export type CouponError = (typeof couponErrors)[number];
 
 export const orderErrors = [
   "shop_not_taking_orders",
@@ -143,6 +177,13 @@ export const orderErrors = [
   "rate_limited",
   "reason_required",
   "too_late_to_cancel",
+  // The team has paused orders, for everyone, for the night or for one area.
+  "maintenance",
+  "ordering_paused",
+  "outside_hours",
+  "area_paused",
+  "account_blocked",
+  ...couponErrors,
   "generic",
 ] as const;
 export type OrderError = (typeof orderErrors)[number];

@@ -454,7 +454,7 @@ begin
           'event', case when (v_to ->> 'delivery_paused')::boolean then 'area.paused' else 'area.resumed' end,
           'area', v_name, 'area_ur', v_after ->> 'name_ur', 'reason', v_after ->> 'pause_reason'
         ),
-        '/dukan/online'
+        '/dukan/store'
       )
         from public.shops s
         join public.service_areas a on a.id = s.area_id
@@ -466,7 +466,7 @@ begin
   if p_entity = 'terms' and v_to ?| array['delivery_fee_paisa', 'free_delivery_above_paisa', 'min_order_paisa', 'eta_minutes', 'commission_bps'] then
     perform private.notify_shop(
       v_id, array['settings', 'storefront'], 'system', 'TezDukan changed your terms', v_name,
-      jsonb_build_object('event', 'shop.terms_changed', 'shop_id', v_id), '/dukan/online'
+      jsonb_build_object('event', 'shop.terms_changed', 'shop_id', v_id), '/dukan/store'
     );
   elsif p_entity = 'shop_product' then
     perform private.notify_shop(

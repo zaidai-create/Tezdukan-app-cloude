@@ -50,6 +50,7 @@ function CommandPalette({ items, open, onOpenChange }: CommandPaletteProps) {
   const t = useTranslations();
   const router = useRouter();
   const openMunshi = useMunshi((s) => s.openMunshi);
+  const munshiAvailable = useMunshi((s) => s.available);
   const { resolved, setPreference } = useTheme();
   const { switchLocale } = useLocaleSwitch();
   const [query, setQuery] = useState("");
@@ -117,7 +118,7 @@ function CommandPalette({ items, open, onOpenChange }: CommandPaletteProps) {
         </CommandGroup>
         {/* Asking Munshi is the fallback: always offered, never outranks a matching page, and
             the only choice (so Enter asks) when the text is a question rather than a page. */}
-        {query.trim().length > 1 ? (
+        {munshiAvailable && query.trim().length > 1 ? (
           <CommandGroup heading={t("nav.munshi")} forceMount>
             <CommandItem
               value="ask-munshi"

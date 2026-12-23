@@ -7,6 +7,12 @@ export const shopStorefrontSchema = z.object({
   slug: z.string(),
   is_approved: z.boolean(),
   is_live: z.boolean(),
+  /** What the dukandar chose; differs from is_live while the team keeps the dukan closed. */
+  wants_live: z.boolean().catch(false).default(false),
+  paused_reason: z.string().nullable().catch(null).default(null),
+  /** Who sets the delivery terms: this dukan, the city's defaults, or the team for this dukan. */
+  terms_by: z.enum(["dukan", "platform", "admin"]).catch("dukan").default("dukan"),
+  locked_terms: z.array(z.string()).catch([]).default([]),
   tagline: z.string().nullable(),
   eta_minutes: z.number().int(),
   min_order_paisa: z.number().int().nonnegative(),
@@ -24,6 +30,12 @@ export const shopStorefrontSchema = z.object({
   can_edit: z.boolean(),
 });
 export type ShopStorefront = z.infer<typeof shopStorefrontSchema>;
+
+/** Terms the team has set for this dukan or its area: shown, but not the dukandar's to change. */
+export const isLocked = (
+  store: Pick<ShopStorefront, "locked_terms">,
+  term: "fee" | "free_above" | "min_order" | "eta",
+): boolean => store.locked_terms.includes(term);
 
 /**
  * How far a dukan delivers, in metres. A dukandar picks 1 to 6 km (a dense mohalla needs

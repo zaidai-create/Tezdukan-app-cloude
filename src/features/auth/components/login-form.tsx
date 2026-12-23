@@ -58,7 +58,16 @@ function AdminNote() {
   );
 }
 
-function LoginForm({ next, oauthFailed = false }: { next?: string; oauthFailed?: boolean }) {
+function LoginForm({
+  next,
+  oauthFailed = false,
+  google = true,
+}: {
+  next?: string;
+  oauthFailed?: boolean;
+  /** "Continue with Google" is switched on in the control panel. */
+  google?: boolean;
+}) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [error, setError] = useFormError();
@@ -100,7 +109,7 @@ function LoginForm({ next, oauthFailed = false }: { next?: string; oauthFailed?:
         {next?.startsWith("/start/") ? <BusinessNote /> : null}
         {next === "/admin" || next?.startsWith("/admin/") ? <AdminNote /> : null}
         {oauthFailed ? <FormAlert>{t("googleFailed")}</FormAlert> : null}
-        <GoogleButton next={next} />
+        {google ? <GoogleButton next={next} /> : null}
       </div>
       {/* POST: a tap before the page has hydrated must not put
           the password in the URL. */}

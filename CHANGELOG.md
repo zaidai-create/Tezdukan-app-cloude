@@ -4,6 +4,22 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### The app now obeys the control panel (2026-12-24)
+
+- Whatever the team saves in the control panel shows in every open app within a few seconds: orders
+  paused or closed for the night, an announcement bar in three languages, maintenance with a "back
+  around" time, Google sign-in, the assistant, the launch ad, support numbers, the newest and the
+  oldest allowed Android version, and which parts of the shopping home show and in what order.
+- Coupons at checkout: pick an offer or type a code, per dukan. The discount shows on the bill, on
+  the order for both sides, and in the dukan's TezDukan account.
+- Banners on the shopping home, for everyone or for chosen areas.
+- Dukandars see which delivery terms the team has set for them (with a lock), why their dukan is
+  paused, and their account with TezDukan: commission, coupon money, payments.
+- An area where delivery is paused says so when choosing where to deliver.
+- Terms, privacy and refund pages, and any words in the app, can be rewritten from the panel.
+- Fixed: the "Design my store" card had white text on white in light mode; a clock warning on every
+  screen in development.
+
 ### Design your store, the Shopify way (2026-11-29)
 
 - Dukandars get "Design my store" (My store > Design my store): pick a theme colour, write an

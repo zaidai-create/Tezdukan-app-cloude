@@ -4,6 +4,7 @@ import { ListRowSkeleton } from "@/components/states/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMyApplications } from "@/features/onboarding/data";
 import { requireSession } from "@/lib/auth/session";
+import { getSupportContact } from "@/lib/platform/contact";
 import { AccountView } from "./account-view";
 
 function AccountSkeleton() {
@@ -32,8 +33,11 @@ async function AccountContent() {
   await connection();
   const session = await requireSession();
   // A failed read only hides the application card; the account page itself must open.
-  const applications = await getMyApplications().catch(() => []);
-  return <AccountView session={session} applications={applications} />;
+  const [applications, support] = await Promise.all([
+    getMyApplications().catch(() => []),
+    getSupportContact(),
+  ]);
+  return <AccountView session={session} applications={applications} support={support} />;
 }
 
 /** Mounted under each role's own path so the role's navigation stays around it. */

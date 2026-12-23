@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { Loader2, LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -8,9 +8,15 @@ import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Input } from "@/components/ui/input";
 import { PriceField, rupeesText } from "@/features/shop-products/components/fields";
 import { haptic } from "@/lib/haptics";
-import { parseRupees } from "@/lib/money";
+import { formatRs, parseRupees } from "@/lib/money";
 import { saveStorefront } from "../actions";
-import { etaOptions, MAX_OWNER_RADIUS_M, radiusOptions, type ShopStorefront } from "../schemas";
+import {
+  etaOptions,
+  isLocked,
+  MAX_OWNER_RADIUS_M,
+  radiusOptions,
+  type ShopStorefront,
+} from "../schemas";
 
 /** Rupees from a price field: empty is 0, anything unreadable is null. */
 const rupees = (text: string) => (text.trim() === "" ? 0 : parseRupees(text));
@@ -66,16 +72,27 @@ export function StorefrontForm({ store }: { store: ShopStorefront }) {
     <section className="flex flex-col gap-5 rounded-lg border border-border/60 bg-surface p-4 shadow-card">
       <h2 className="font-heading text-lg font-bold text-ink">{t("termsTitle")}</h2>
 
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold text-ink">{t("eta")}</p>
-        <ChoiceChips
-          options={options}
-          value={eta}
-          onChange={setEta}
-          label={t("eta")}
-          render={(value) => t("etaOption", { minutes: Number(value) })}
-        />
-      </div>
+      {store.locked_terms.length > 0 ? (
+        <p className="flex items-start gap-2 rounded-md bg-primary-soft px-3 py-2.5 text-sm text-primary-strong">
+          <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+          {store.terms_by === "admin" ? t("locked.dukan") : t("locked.area")}
+        </p>
+      ) : null}
+
+      {isLocked(store, "eta") ? (
+        <LockedTerm label={t("eta")} value={t("etaOption", { minutes: store.eta_minutes })} />
+      ) : (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-ink">{t("eta")}</p>
+          <ChoiceChips
+            options={options}
+            value={eta}
+            onChange={setEta}
+            label={t("eta")}
+            render={(value) => t("etaOption", { minutes: Number(value) })}
+          />
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-ink">{t("radius")}</p>
@@ -90,36 +107,62 @@ export function StorefrontForm({ store }: { store: ShopStorefront }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-ink">{t("fee")}</span>
-          <PriceField
-            value={fee}
-            onChange={setFee}
+        {isLocked(store, "fee") ? (
+          <LockedTerm
             label={t("fee")}
-            invalid={values.fee === null}
+            value={
+              store.delivery_fee_paisa === 0
+                ? t("freeDelivery")
+                : formatRs(store.delivery_fee_paisa)
+            }
           />
-          <span className="text-sm text-muted">{t("feeHint")}</span>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-ink">{t("minOrder")}</span>
-          <PriceField
-            value={minOrder}
-            onChange={setMinOrder}
-            label={t("minOrder")}
-            invalid={values.minOrder === null}
-          />
-          <span className="text-sm text-muted">{t("minOrderHint")}</span>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-ink">{t("freeAbove")}</span>
-          <PriceField
-            value={freeAbove}
-            onChange={setFreeAbove}
+        ) : (
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold text-ink">{t("fee")}</span>
+            <PriceField
+              value={fee}
+              onChange={setFee}
+              label={t("fee")}
+              invalid={values.fee === null}
+            />
+            <span className="text-sm text-muted">{t("feeHint")}</span>
+          </label>
+        )}
+        {isLocked(store, "min_order") ? (
+          <LockedTerm label={t("minOrder")} value={formatRs(store.min_order_paisa)} />
+        ) : (
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold text-ink">{t("minOrder")}</span>
+            <PriceField
+              value={minOrder}
+              onChange={setMinOrder}
+              label={t("minOrder")}
+              invalid={values.minOrder === null}
+            />
+            <span className="text-sm text-muted">{t("minOrderHint")}</span>
+          </label>
+        )}
+        {isLocked(store, "free_above") ? (
+          <LockedTerm
             label={t("freeAbove")}
-            invalid={values.freeAbove === null}
+            value={
+              store.free_delivery_above_paisa
+                ? formatRs(store.free_delivery_above_paisa)
+                : t("noFreeDelivery")
+            }
           />
-          <span className="text-sm text-muted">{t("freeAboveHint")}</span>
-        </label>
+        ) : (
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold text-ink">{t("freeAbove")}</span>
+            <PriceField
+              value={freeAbove}
+              onChange={setFreeAbove}
+              label={t("freeAbove")}
+              invalid={values.freeAbove === null}
+            />
+            <span className="text-sm text-muted">{t("freeAboveHint")}</span>
+          </label>
+        )}
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-ink">{t("tagline")}</span>
           <Input
@@ -144,5 +187,18 @@ export function StorefrontForm({ store }: { store: ShopStorefront }) {
         {t("save")}
       </button>
     </section>
+  );
+}
+
+/** A term the TezDukan team has set: the dukandar sees it, with a lock instead of a box. */
+function LockedTerm({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-sm font-semibold text-ink">{label}</p>
+      <p className="num flex min-h-12 items-center justify-between gap-2 rounded-md bg-subtle px-3.5 font-semibold text-ink">
+        {value}
+        <LockKeyhole aria-hidden className="size-4 text-muted" strokeWidth={1.75} />
+      </p>
+    </div>
   );
 }

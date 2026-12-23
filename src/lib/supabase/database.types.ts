@@ -9565,6 +9565,7 @@ export type Database = {
         }[];
       };
       delivery_zones: { Args: Record<PropertyKey, never>; Returns: Json };
+      home_banners: { Args: { p_lat?: number; p_lng?: number }; Returns: Json };
       khata_add_customer: {
         Args: { p_name: string; p_phone?: string; p_shop_id: string };
         Returns: string;

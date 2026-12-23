@@ -32,6 +32,32 @@ export function mergeMessages(base: Json, override: Json): Json {
   return out;
 }
 
+/**
+ * Puts the team's own words over the ones that came with the app. Only an existing text can be
+ * changed: an unknown key, or one that names a group, is left alone.
+ */
+export function overrideMessages<T extends object>(messages: T, words: Record<string, string>): T {
+  const entries = Object.entries(words).filter(([, text]) => text.trim() !== "");
+  if (entries.length === 0) return messages;
+  const out = structuredClone(messages);
+  for (const [key, text] of entries) {
+    const path = key.split(".");
+    const last = path.pop();
+    let group: unknown = out;
+    for (const part of path) {
+      group =
+        typeof group === "object" && group !== null && Object.hasOwn(group, part)
+          ? (group as Json)[part]
+          : undefined;
+    }
+    if (last && typeof group === "object" && group !== null) {
+      const texts = group as Json;
+      if (Object.hasOwn(texts, last) && typeof texts[last] === "string") texts[last] = text;
+    }
+  }
+  return out;
+}
+
 export async function loadMessages(locale: Locale): Promise<Messages> {
   const layers = await Promise.all(chains[locale].map((l) => loaders[l]().then((m) => m.default)));
   return layers.reduce((acc, layer) => mergeMessages(acc, layer), {} as Json) as Messages;

@@ -357,7 +357,9 @@
     "updateTitle": "TezDukan ki nayi app aa gayi",
     "updateBody": "Version {version} tez khulta hai aur order alert deta hai. Isi app ke upar install karein, aap sign in rahenge.",
     "update": "Update download karein",
-    "close": "Band karein"
+    "close": "Band karein",
+    "updateRequiredTitle": "Meherbani kar ke app update karein",
+    "updateRequiredBody": "Ye version bohat purana hai. Is ke upar {version} install karein, aap login hi rahenge."
   },
   "home": {
     "greeting": "Assalam-o-Alaikum",
@@ -506,7 +508,8 @@
       "placing": "Aap ka order ja raha hai",
       "summary": "Order ka khulasa",
       "orders": "{count, plural, one {# order} other {# orders}}",
-      "pickSlot": "{name} ke liye delivery ka waqt chunein"
+      "pickSlot": "{name} ke liye delivery ka waqt chunein",
+      "paused": "Orders ruke hue hain"
     },
     "success": {
       "title": "Order ho gaya",
@@ -684,7 +687,9 @@
       "not_delivered": "Yeh order abhi pohancha nahi.",
       "return_window_closed": "Claim sirf delivery ke 7 din ke andar ho sakta hai.",
       "return_exceeds_delivered": "Jitna pohancha us se zyada ka claim nahi ho sakta.",
-      "order_not_found": "Order nahi mila."
+      "order_not_found": "Order nahi mila.",
+      "maintenance": "TezDukan thori dair ke liye band hai. Kuch dair baad koshish karein.",
+      "ordering_paused": "Is waqt stock ke orders ruke hue hain. Aap ka cart mehfooz hai."
     },
     "profitCalc": {
       "title": "Munafa calculator",
@@ -733,7 +738,23 @@
       "customerOrderDelivered": "Order {number} pohanch gaya",
       "customerOrderRejected": "{shop} aap ka order nahi le saki",
       "customerOrderCancelled": "Order {number} cancel ho gaya",
-      "customerOrderCancelledByCustomer": "{name} ne order {number} cancel kar diya"
+      "customerOrderCancelledByCustomer": "{name} ne order {number} cancel kar diya",
+      "movedByTeam": "TezDukan team ne order {number} tabdeel kiya",
+      "areaPaused": "{area} mein delivery ruki hui hai",
+      "areaResumed": "{area} mein delivery dobara shuru",
+      "termsChanged": "Aap ki delivery ki shartein badal gayin",
+      "termsChangedBody": "TezDukan team ne fee, kam se kam order ya waqt badla hai.",
+      "productChanged": "{product} mein tabdeeli hui",
+      "productChangedBody": "TezDukan team ne aap ki dukan ki ye cheez durust ki hai.",
+      "duesPayment": "TezDukan ko aap ke {amount} mil gaye",
+      "duesPayout": "TezDukan ne aap ko {amount} ada kiye",
+      "duesAdjusted": "Aap ka TezDukan ka hisab durust kiya gaya",
+      "duesYouOwe": "Aap ke zimmay {amount} baqi hain.",
+      "duesWeOwe": "TezDukan ke zimmay {amount} baqi hain.",
+      "duesClear": "Ab kuch baqi nahi.",
+      "teamAdded": "Aap TezDukan team mein shamil hain",
+      "teamAddedBody": "Upar role wale button se control panel kholein.",
+      "scheduleFailed": "Tay shuda tabdeeli nahi ho saki"
     },
     "push": {
       "title": "Phone par notifications",
@@ -1214,7 +1235,10 @@
         "generic": "Register nahi ho saka. Dobara koshish karein.",
         "invalid_cnic": "Shanakhti card ke poore 13 hindse likhein, jaise 41303-1234567-1.",
         "documents_required": "Shanakhti card ke dono rukh aur tasveer lagayein, aur har ek par tick aane dein.",
-        "location_required": "Location lagayein ya apna ilaqa dobara chunein."
+        "location_required": "Location lagayein ya apna ilaqa dobara chunein.",
+        "registrations_closed": "Hum abhi nayi registration nahi le rahe. Humein message karein.",
+        "maintenance": "TezDukan thori dair ke liye band hai. Kuch dair baad koshish karein.",
+        "account_blocked": "Aap ka account ruka hua hai. TezDukan support se rabta karein."
       },
       "stepOf": "Marhala {step, number} az {total, number}",
       "stepDetails": "Karobar ki tafseel",
@@ -1315,7 +1339,8 @@
         "title": "Cancel orders",
         "body": "Customer ka order dukan ke accept karne tak free cancel ho sakta hai, aur accept hone ke 2 minute tak packing se pehle. Wholesale orders packing se pehle cancel ho sakte hain. Agar payment ho chuki ho to poori raqam wapas milegi."
       }
-    }
+    },
+    "updatedOn": "Aakhri tabdeeli {date}"
   },
   "storefront": {
     "deliveringIn": "Poore Hyderabad mein delivery",
@@ -1451,6 +1476,21 @@
         "exact": "Mere paas pooray paise hain",
         "note": "{amount} ka note",
         "forDukan": "{amount} ka khula le kar aayen"
+      },
+      "ordersPaused": "Orders ruke hue hain",
+      "coupon": {
+        "use": "Coupon lagayein",
+        "title": "Coupons",
+        "hint": "Offer chunein ya code likhein.",
+        "code": "Coupon code",
+        "apply": "Lagayein",
+        "remove": "Coupon hatayein",
+        "applied": "Is bill par {amount} ki bachat",
+        "addMore": "Lagane ke liye {amount} ka saman aur dalein",
+        "nothingOff": "Is bill par koi kami nahi",
+        "saves": "{amount} ki bachat",
+        "discount": "Coupon",
+        "none": "Abhi koi offer nahi. Code hai to upar likhein."
       }
     },
     "addAddressHint": "Sahi dukanein aur delivery ka waqt dekhne ke liye apna pata add karein",
@@ -1687,7 +1727,22 @@
       "details_required": "Kuch alfaaz likhein ke kya hua.",
       "rate_limited": "Bohat zyada messages. Ek minute rukein.",
       "reason_required": "Cancel karne ki wajah chunein.",
-      "too_late_to_cancel": "Dukan ye order pack kar rahi hai. Dukan ko call karein."
+      "too_late_to_cancel": "Dukan ye order pack kar rahi hai. Dukan ko call karein.",
+      "maintenance": "TezDukan thori dair ke liye band hai. Kuch dair baad koshish karein.",
+      "ordering_paused": "Is waqt orders ruke hue hain. Aap ka cart mehfooz hai, baad mein koshish karein.",
+      "outside_hours": "Is waqt orders band hain. Aap ka cart mehfooz hai, khulne par order karein.",
+      "area_paused": "Is ilaqay mein delivery filhal ruki hui hai. Doosra address chunein ya thori dair baad koshish karein.",
+      "account_blocked": "Aap ka account ruka hua hai. TezDukan support se rabta karein.",
+      "coupon_not_found": "Ye code theek nahi. Spelling dekh lein.",
+      "coupon_not_started": "Ye offer abhi shuru nahi hui.",
+      "coupon_ended": "Ye offer khatam ho chuki hai.",
+      "coupon_other_dukan": "Ye coupon is dukan par nahi chalta.",
+      "coupon_first_order": "Ye coupon sirf pehle order ke liye hai.",
+      "coupon_used": "Aap ye coupon istemal kar chuke hain.",
+      "coupon_used_up": "Ye coupon khatam ho gaya hai.",
+      "coupon_minimum": "Ye coupon lagane ke liye thora aur saman dalein.",
+      "coupon_nothing_off": "Is bill par is coupon se koi kami nahi hoti.",
+      "too_many_requests": "Bohat zyada koshishein ho gayin. Chand minute rukein."
     },
     "hero": {
       "placed": "{shop} ke qubool karne ka intezar",
@@ -1815,7 +1870,8 @@
       "delivered": "{count, plural, one {# order pohncha} other {# orders pohnchay}}",
       "cancelled": "{count, plural, one {# unhon ne cancel kiya} other {# unhon ne cancel kiye}}"
     },
-    "noteTitle": "Dukan ke liye hidayat"
+    "noteTitle": "Dukan ke liye hidayat",
+    "discount": "Coupon"
   },
   "shopDash": {
     "online": "Online",
@@ -2083,7 +2139,21 @@
     "noAccessHint": "Dukan ke malik se report dekhne ki ijazat lein.",
     "tableCaption": "Is muddat ki sale",
     "time": "Waqt",
-    "day": "Din"
+    "day": "Din",
+    "dues": {
+      "title": "TezDukan ka hisab",
+      "rate": "Commission {percent, number}%",
+      "youOwe": "Aap ne dene hain",
+      "weOwe": "TezDukan ne dene hain",
+      "settled": "Hisab saaf",
+      "kind": {
+        "commission": "Commission",
+        "coupon": "Coupon ki raqam TezDukan ki taraf se",
+        "payment": "Aap ne ada kiya",
+        "payout": "TezDukan ne ada kiya",
+        "adjustment": "Durusti"
+      }
+    }
   },
   "onlineDukan": {
     "title": "Online dukan",
@@ -2163,7 +2233,14 @@
       "failed": "Save nahi ho saka. Dobara koshish karein."
     },
     "designTitle": "Apni dukan sajayein",
-    "designHint": "Theme ka rang, announcement, tasveerein aur aap ki pasand."
+    "designHint": "Theme ka rang, announcement, tasveerein aur aap ki pasand.",
+    "locked": {
+      "dukan": "In mein se kuch TezDukan team ne aap ki dukan ke liye tay kiye hain.",
+      "area": "In mein se kuch TezDukan team ne aap ke ilaqay ke liye tay kiye hain."
+    },
+    "freeDelivery": "Free delivery",
+    "noFreeDelivery": "Free delivery nahi",
+    "heldTitle": "TezDukan team ne roka hua hai"
   },
   "admin": {
     "status": {
@@ -2652,6 +2729,30 @@
       "rate_limited": "Ek saath bohat zyada. Ek minute rukein.",
       "generic": "Save nahi ho saka. Internet check kar ke dobara koshish karein.",
       "upload": "Tasveer upload nahi ho saki. Dobara koshish karein."
+    }
+  },
+  "platform": {
+    "closeAnnouncement": "Band karein",
+    "maintenanceTitle": "TezDukan jald wapas aa rahi hai",
+    "maintenanceBody": "Hum isay behtar bana rahe hain. Thori dair baad dobara dekhein.",
+    "backAt": "Taqreeban {time} tak wapsi",
+    "blockedTitle": "Aap ka account ruka hua hai",
+    "blockedBody": "TezDukan team ne ye account rok diya hai. Hum se baat karein, masla hal ho jayega.",
+    "askSupport": "WhatsApp par message karein",
+    "callSupport": "Humein call karein",
+    "goBack": "Wapas jayein",
+    "hoursTitle": "Is waqt orders band hain",
+    "hoursBody": "Aap {opens} se {closes} ke darmiyan order kar sakte hain.",
+    "paused": {
+      "customer": "Is waqt orders ruke hue hain",
+      "stock": "Is waqt stock ke orders ruke hue hain"
+    },
+    "pausedBody": "Aap cheezein dekh kar cart bhar sakte hain. Orders jald khul jayenge.",
+    "areaPaused": "Ruka hua",
+    "closed": {
+      "dukans": "Hum abhi nayi dukanein nahi le rahe",
+      "distributors": "Hum abhi naye distributor nahi le rahe",
+      "hint": "Humein message chhor dein, khulte hi aap ko bata denge."
     }
   }
 }

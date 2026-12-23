@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { CouponOffer } from "@/features/customer-orders/schemas";
 import type { CartLine } from "../../cart-store";
 import type { NearbyShop } from "../../schemas";
 import { billFor, changeNotesFor, groupByShop } from "./bill";
@@ -63,5 +64,48 @@ describe("changeNotesFor", () => {
     expect(changeNotesFor(50000)).toEqual([1000, 5000]);
     expect(changeNotesFor(120000)).toEqual([5000]);
     expect(changeNotesFor(600000)).toEqual([]);
+  });
+});
+
+describe("a coupon on the bill", () => {
+  const offer = (overrides: Partial<CouponOffer>): CouponOffer => ({
+    code: "EID50",
+    title: "Rs 50 off",
+    title_ur: null,
+    kind: "amount",
+    percent: null,
+    amount_paisa: 5000,
+    max_discount_paisa: null,
+    min_order_paisa: 0,
+    ends_at: null,
+    discount_paisa: 0,
+    error: null,
+    ...overrides,
+  });
+  const bill = (pricePaisa: number, coupon: CouponOffer) => {
+    const [group] = groupByShop([line({ pricePaisa })]);
+    if (!group) throw new Error("no group");
+    return billFor(group, shop({}), coupon);
+  };
+
+  it("takes a fixed amount off, never more than the goods", () => {
+    expect(bill(40000, offer({}))).toMatchObject({ discount: 5000, total: 40000 });
+    expect(bill(3000, offer({})).discount).toBe(3000);
+  });
+
+  it("takes a percentage in whole rupees, up to its cap", () => {
+    const percent = offer({ kind: "percent", percent: 10, amount_paisa: null });
+    expect(bill(45550, percent).discount).toBe(4500);
+    expect(bill(45550, { ...percent, max_discount_paisa: 2000 }).discount).toBe(2000);
+  });
+
+  it("covers the delivery fee, and nothing when delivery is already free", () => {
+    const delivery = offer({ kind: "free_delivery", amount_paisa: null });
+    expect(bill(40000, delivery)).toMatchObject({ discount: 5000, total: 40000 });
+    expect(bill(100000, delivery)).toMatchObject({ discount: 0, total: 100000 });
+  });
+
+  it("waits until the bill reaches the coupon's minimum", () => {
+    expect(bill(40000, offer({ min_order_paisa: 50000 })).discount).toBe(0);
   });
 });

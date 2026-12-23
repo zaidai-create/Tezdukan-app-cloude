@@ -124,6 +124,9 @@ export const deliveryZoneSchema = z.object({
   name_ur: z.string().nullable(),
   lat: z.number(),
   lng: z.number(),
+  /** The team has stopped delivery here for now (rain, a strike), with the reason if given. */
+  paused: z.boolean().catch(false).default(false),
+  reason: z.string().nullable().catch(null).default(null),
 });
 export type DeliveryZone = z.infer<typeof deliveryZoneSchema>;
 

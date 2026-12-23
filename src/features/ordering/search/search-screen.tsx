@@ -83,6 +83,7 @@ function SearchScreen({
   const router = useRouter();
   const pathname = usePathname();
   const openMunshi = useMunshi((s) => s.openMunshi);
+  const munshiAvailable = useMunshi((s) => s.available);
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(initialQuery);
   const [query, setQuery] = useState(initialQuery);
@@ -151,14 +152,16 @@ function SearchScreen({
             </button>
           ) : null}
         </label>
-        <button
-          type="button"
-          onClick={() => openMunshi({ listen: true })}
-          aria-label={t("askMunshi")}
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-action text-on-action shadow-glow"
-        >
-          <Mic aria-hidden className="size-5" />
-        </button>
+        {munshiAvailable ? (
+          <button
+            type="button"
+            onClick={() => openMunshi({ listen: true })}
+            aria-label={t("askMunshi")}
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-action text-on-action shadow-glow"
+          >
+            <Mic aria-hidden className="size-5" />
+          </button>
+        ) : null}
       </div>
 
       {active ? (
@@ -172,14 +175,16 @@ function SearchScreen({
             title={t("searchEmptyTitle", { query })}
             description={t("searchEmptyHint")}
             action={
-              <button
-                type="button"
-                onClick={() => openMunshi({ draft: query })}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary-soft px-5 font-semibold text-primary-strong"
-              >
-                <Mic aria-hidden className="size-5" />
-                {t("askMunshi")}
-              </button>
+              munshiAvailable ? (
+                <button
+                  type="button"
+                  onClick={() => openMunshi({ draft: query })}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary-soft px-5 font-semibold text-primary-strong"
+                >
+                  <Mic aria-hidden className="size-5" />
+                  {t("askMunshi")}
+                </button>
+              ) : undefined
             }
           />
         ) : (

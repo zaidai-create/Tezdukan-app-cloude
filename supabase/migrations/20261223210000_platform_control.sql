@@ -1169,6 +1169,36 @@ grant select on public.app_texts to anon, authenticated;
 grant all on public.app_texts to service_role;
 
 -- ---------------------------------------------------------------------------------------------
+-- The team's banners on the shopping home, for the area the order goes to.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.home_banners(p_lat numeric default null, p_lng numeric default null)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with here as (
+    select a.id, a.parent_id
+      from public.service_areas a
+     where a.is_active and a.kind = 'zone' and a.center is not null and p_lat is not null and p_lng is not null
+     order by extensions.st_distance(a.center, private.make_point(p_lat, p_lng))
+     limit 1
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', b.id, 'title', b.title, 'title_ur', b.title_ur, 'subtitle', b.subtitle,
+           'image_path', b.image_path, 'link', b.link, 'org_id', b.org_id
+         ) order by b.sort_order, b.starts_at desc), '[]'::jsonb)
+    from public.banners b
+   where b.placement = 'customer_home' and b.owner_type = 'platform' and b.is_active
+     and b.starts_at <= now() and (b.ends_at is null or b.ends_at > now())
+     and (cardinality(coalesce(b.area_ids, '{}')) = 0
+          or exists (select 1 from here h where h.id = any (b.area_ids) or h.parent_id = any (b.area_ids)))
+$$;
+revoke all on function public.home_banners(numeric, numeric) from public, anon;
+grant execute on function public.home_banners(numeric, numeric) to authenticated, service_role;
+
+-- ---------------------------------------------------------------------------------------------
 -- What the shell asks about the signed-in person: paused by the team? which desks?
 -- ---------------------------------------------------------------------------------------------
 create or replace function public.my_access()

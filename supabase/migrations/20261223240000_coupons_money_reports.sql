@@ -206,6 +206,7 @@ begin
   return jsonb_build_object(
     'code', (p_coupon).code, 'title', (p_coupon).title, 'title_ur', (p_coupon).title_ur, 'kind', (p_coupon).kind,
     'percent', (p_coupon).percent, 'amount_paisa', (p_coupon).amount_paisa,
+    'max_discount_paisa', (p_coupon).max_discount_paisa,
     'min_order_paisa', (p_coupon).min_order_paisa, 'ends_at', (p_coupon).ends_at,
     'discount_paisa', case when v_problem is null then v_discount else 0 end,
     'error', coalesce(v_problem, case when v_discount = 0 then 'coupon_nothing_off' end)
@@ -554,7 +555,7 @@ begin
     case p_kind when 'payment' then 'TezDukan got your payment' when 'payout' then 'TezDukan paid you' else 'Your TezDukan account was corrected' end,
     format('Rs %s', abs(v_amount) / 100),
     jsonb_build_object('event', 'dues.' || p_kind, 'amount_paisa', abs(v_amount), 'balance_paisa', private.dues_balance(p_shop_id)),
-    '/dukan/hisab'
+    '/dukan/reports'
   );
   return jsonb_build_object('id', v_id, 'balance_paisa', private.dues_balance(p_shop_id));
 end;

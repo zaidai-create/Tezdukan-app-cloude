@@ -643,6 +643,11 @@
 html.td-ad-seen [data-launch-ad] {
   display: none;
 }
+
+/* The app, or this account, is closed: the closed screen stands in for the whole shell. */
+[data-app-shell]:has(> [data-app-closed]) > :not([data-app-closed]) {
+  display: none;
+}
 html.td-launch-splash [data-launch-ad] [data-launch-intro] {
   display: none;
 }

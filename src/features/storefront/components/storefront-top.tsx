@@ -14,7 +14,14 @@ import { DeliverToButton, StorefrontSearchRow } from "./storefront-header";
  * the page), then the search field, which stays put. The strip above them keeps the phone's
  * status bar area covered once the first row has scrolled off.
  */
-export async function StorefrontTop({ session }: { session: ShellSession }) {
+export async function StorefrontTop({
+  session,
+  assistant,
+}: {
+  session: ShellSession;
+  /** Tez is switched on in the control panel. */
+  assistant: boolean;
+}) {
   const [addresses, zones, location, shops] = await Promise.all([
     getMyAddresses(),
     getDeliveryZones(),
@@ -37,7 +44,7 @@ export async function StorefrontTop({ session }: { session: ShellSession }) {
             etaMinutes={etas.length > 0 ? Math.min(...etas) : null}
             className="flex-1"
           />
-          <MunshiButton />
+          {assistant ? <MunshiButton /> : null}
           <NotificationBell scope={scopeOf(session)} />
           <UserMenu session={session} />
         </div>

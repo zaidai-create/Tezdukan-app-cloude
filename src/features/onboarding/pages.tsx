@@ -2,6 +2,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/auth/session";
+import { getPlatform } from "@/lib/platform/config";
+import { RegistrationClosed } from "./components/registration-closed";
 import { RegisterForm } from "./components/register-form";
 import { getServiceAreas } from "./data";
 
@@ -19,7 +21,14 @@ function RegisterSkeleton() {
 
 async function RegisterContent({ kind }: { kind: "dukan" | "distributor" }) {
   await connection();
-  const [session, areas] = await Promise.all([requireSession(), getServiceAreas()]);
+  const [session, areas, { features }] = await Promise.all([
+    requireSession(),
+    getServiceAreas(),
+    getPlatform(),
+  ]);
+  if (!(kind === "dukan" ? features.new_dukans : features.new_distributors)) {
+    return <RegistrationClosed kind={kind} />;
+  }
   return <RegisterForm kind={kind} areas={areas} phone={session.phone} userId={session.userId} />;
 }
 

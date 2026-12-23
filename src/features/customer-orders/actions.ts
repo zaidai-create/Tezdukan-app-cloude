@@ -7,6 +7,8 @@ import { flushPushOutboxQuietly } from "@/features/notifications/dispatch";
 import { storefrontProductSchema, type StorefrontProduct } from "@/features/storefront/schemas";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import {
+  type CouponOffer,
+  couponOfferSchema,
   customerOrderStatuses,
   orderErrorKey,
   placeOrderSchema,
@@ -35,18 +37,70 @@ export async function placeCustomerOrder(
   const supabase = await getSupabaseServerClient();
   // The database checks the address is the shopper's own, has a pin, and is inside the
   // dukan's delivery radius.
-  const { data, error } = await supabase.rpc("place_customer_order", {
+  const args = {
     p_shop_id: parsed.data.shopId,
     p_items: parsed.data.items.map((item) => ({ inventory_id: item.inventoryId, qty: item.qty })),
     p_address_id: parsed.data.addressId,
     p_note: parsed.data.note ?? "",
     p_request_id: parsed.data.requestId,
     p_if_unavailable: parsed.data.ifUnavailable,
-  });
+  };
+  const { data, error } = parsed.data.coupon
+    ? await supabase.rpc("place_order_with_coupon", { ...args, p_coupon: parsed.data.coupon })
+    : await supabase.rpc("place_customer_order", args);
   const placed = placedSchema.safeParse(data);
   if (error || !placed.success) return { ok: false, error: orderErrorKey(error?.message) };
   after(flushPushOutboxQuietly);
   return { ok: true, data: { id: placed.data.id, orderNumber: placed.data.order_number } };
+}
+
+const couponInput = z.object({
+  shopId: z.uuid(),
+  subtotalPaisa: z.number().int().min(0).max(1_000_000_000),
+});
+
+/** Offers the shopper can use at this dukan, including ones that only need a bigger bill. */
+export async function getCouponOffers(
+  shopId: string,
+  subtotalPaisa: number,
+): Promise<CouponOffer[]> {
+  const parsed = couponInput.safeParse({ shopId, subtotalPaisa });
+  if (!parsed.success) return [];
+  const supabase = await getSupabaseServerClient();
+  const { data } = await supabase.rpc("my_coupons", {
+    p_shop_id: parsed.data.shopId,
+    p_subtotal_paisa: parsed.data.subtotalPaisa,
+  });
+  const offers = z.array(couponOfferSchema).safeParse(data);
+  return offers.success ? offers.data : [];
+}
+
+/** Checks a typed code against this dukan's part of the cart. */
+export async function checkCoupon(
+  code: string,
+  shopId: string,
+  subtotalPaisa: number,
+): Promise<OrderResult<CouponOffer>> {
+  const parsed = couponInput.extend({ code: z.string().trim().min(1).max(30) }).safeParse({
+    code,
+    shopId,
+    subtotalPaisa,
+  });
+  if (!parsed.success) return { ok: false, error: "coupon_not_found" };
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase.rpc("check_coupon", {
+    p_code: parsed.data.code,
+    p_shop_id: parsed.data.shopId,
+    p_subtotal_paisa: parsed.data.subtotalPaisa,
+  });
+  if (error) return { ok: false, error: orderErrorKey(error.message) };
+  const offer = couponOfferSchema.safeParse(data);
+  if (!offer.success) return { ok: false, error: "coupon_not_found" };
+  // A bill that is still too small is not a mistake: the coupon waits until more is added.
+  if (offer.data.error && offer.data.error !== "coupon_minimum") {
+    return { ok: false, error: orderErrorKey(offer.data.error) };
+  }
+  return { ok: true, data: offer.data };
 }
 
 const statusSchema = z.object({

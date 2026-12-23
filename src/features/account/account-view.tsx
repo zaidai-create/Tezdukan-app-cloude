@@ -45,7 +45,7 @@ import { Link } from "@/i18n/navigation";
 import { roleHome, type AppRole } from "@/lib/auth/roles";
 import { activeContextOf, type ShellSession } from "@/lib/auth/session-types";
 import { whatsappHref } from "@/lib/contact";
-import { publicEnv } from "@/lib/env";
+import type { SupportContact } from "@/lib/platform/contact";
 import { formatPkMobile } from "@/lib/phone";
 import { useTheme } from "@/lib/theme/use-theme";
 
@@ -189,9 +189,11 @@ function ApplicationCard({ application }: { application: Application }) {
 function AccountView({
   session,
   applications = [],
+  support,
 }: {
   session: ShellSession;
   applications?: Application[];
+  support: SupportContact;
 }) {
   const t = useTranslations();
   const { preference, setPreference } = useTheme();
@@ -203,7 +205,7 @@ function AccountView({
   const help = supportHref(role);
   const hasDukan = session.contexts.some((context) => context.role === "dukandar");
   const hasDistributor = session.contexts.some((context) => context.role === "distributor");
-  const supportWhatsapp = whatsappHref(publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP);
+  const supportWhatsapp = whatsappHref(support.whatsapp);
   const ActiveIcon = roleIcon[role];
 
   const tiles: Tile[] =

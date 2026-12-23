@@ -7,6 +7,13 @@ type NotificationsT = ReturnType<typeof useTranslations<"notifications">>;
 const str = (value: unknown): string => (typeof value === "string" ? value : "");
 const num = (value: unknown): number => (typeof value === "number" ? value : Number(value) || 0);
 
+/** What is left in a dukan's book with TezDukan after a payment. */
+function duesBalance(t: NotificationsT, balance: number): string {
+  const amount = formatRs(Math.abs(balance));
+  if (balance > 0) return t("events.duesYouOwe", { amount });
+  return balance < 0 ? t("events.duesWeOwe", { amount }) : t("events.duesClear");
+}
+
 /**
  * Notifications are written by the database in English, with the event and its facts in
  * `data`. Known events are shown in the reader's language from those facts; anything else
@@ -82,6 +89,36 @@ export function notificationText(
         title: t("events.customerOrderCancelledByCustomer", { name: str(d.customer_name), number }),
         body: null,
       };
+    case "customer_order.moved_by_team":
+    case "order.moved_by_team":
+      return { title: t("events.movedByTeam", { number }), body: n.body };
+    case "area.paused":
+      return { title: t("events.areaPaused", { area: str(d.area) }), body: str(d.reason) || null };
+    case "area.resumed":
+      return { title: t("events.areaResumed", { area: str(d.area) }), body: null };
+    case "shop.terms_changed":
+      return { title: t("events.termsChanged"), body: t("events.termsChangedBody") };
+    case "shop.product_changed":
+      return {
+        title: t("events.productChanged", { product: str(d.product) }),
+        body: t("events.productChangedBody"),
+      };
+    case "dues.payment":
+      return {
+        title: t("events.duesPayment", { amount: formatRs(num(d.amount_paisa)) }),
+        body: duesBalance(t, num(d.balance_paisa)),
+      };
+    case "dues.payout":
+      return {
+        title: t("events.duesPayout", { amount: formatRs(num(d.amount_paisa)) }),
+        body: duesBalance(t, num(d.balance_paisa)),
+      };
+    case "dues.adjustment":
+      return { title: t("events.duesAdjusted"), body: duesBalance(t, num(d.balance_paisa)) };
+    case "team.added":
+      return { title: t("events.teamAdded"), body: t("events.teamAddedBody") };
+    case "schedule.failed":
+      return { title: t("events.scheduleFailed"), body: n.body };
     default:
       return { title: n.title, body: n.body };
   }

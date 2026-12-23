@@ -13,7 +13,14 @@ import type { Banner } from "../schemas";
  * Offer banners as deep-green cards with the artwork on the end side. Scroll-snaps by hand
  * and advances on its own every few seconds (not with reduced motion, not while touched).
  */
-function BannerCarousel({ banners }: { banners: Banner[] }) {
+function BannerCarousel({
+  banners,
+  fallbackHref = "/dukan",
+}: {
+  banners: Banner[];
+  /** Where a banner without a link of its own goes. */
+  fallbackHref?: string;
+}) {
   const t = useTranslations("ordering");
   const locale = useLocale();
   const track = useRef<HTMLDivElement>(null);
@@ -60,9 +67,15 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
           <Link
             key={banner.id}
             data-index={index}
-            href={banner.link ?? "/dukan"}
+            href={banner.link ?? fallbackHref}
+            {...(banner.link?.startsWith("http")
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : null)}
             aria-roledescription="slide"
-            className="sheen relative flex min-h-40 w-[88%] max-w-xl shrink-0 snap-start overflow-hidden rounded-xl bg-forest text-on-forest shadow-raised inset-shadow-edge sm:w-[70%]"
+            className={cn(
+              "sheen relative flex min-h-40 max-w-xl shrink-0 snap-start overflow-hidden rounded-xl bg-forest text-on-forest shadow-raised inset-shadow-edge",
+              banners.length > 1 ? "w-[88%] sm:w-[70%]" : "w-full",
+            )}
           >
             <div className="relative z-10 flex w-[58%] flex-col justify-between gap-3 p-4">
               <div>

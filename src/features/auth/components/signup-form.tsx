@@ -24,7 +24,14 @@ import { GoogleButton } from "./google-button";
 import { PasswordInput } from "./password-input";
 import { PhoneInput } from "./phone-input";
 
-function SignupForm({ next }: { next?: string }) {
+function SignupForm({
+  next,
+  google = true,
+}: {
+  next?: string;
+  /** "Continue with Google" is switched on in the control panel. */
+  google?: boolean;
+}) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [error, setError] = useFormError<{ message: string; signIn?: boolean }>();
@@ -60,9 +67,11 @@ function SignupForm({ next }: { next?: string }) {
 
   return (
     <Form {...form}>
-      <div className="mb-5 flex flex-col gap-4">
-        <GoogleButton />
-      </div>
+      {google ? (
+        <div className="mb-5 flex flex-col gap-4">
+          <GoogleButton />
+        </div>
+      ) : null}
       {/* POST: a tap before the page has hydrated must not put
           the password in the URL. */}
       <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">

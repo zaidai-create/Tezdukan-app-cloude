@@ -18,6 +18,7 @@ function SearchEntry({ className }: { className?: string }) {
   const t = useTranslations("ordering");
   const reduceMotion = useReducedMotion();
   const openMunshi = useMunshi((s) => s.openMunshi);
+  const munshiAvailable = useMunshi((s) => s.available);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -55,14 +56,16 @@ function SearchEntry({ className }: { className?: string }) {
           </AnimatePresence>
         </span>
       </Link>
-      <button
-        type="button"
-        onClick={() => openMunshi({ listen: true })}
-        aria-label={t("askMunshi")}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-strong transition-transform active:scale-95"
-      >
-        <Mic aria-hidden className="size-5" />
-      </button>
+      {munshiAvailable ? (
+        <button
+          type="button"
+          onClick={() => openMunshi({ listen: true })}
+          aria-label={t("askMunshi")}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-strong transition-transform active:scale-95"
+        >
+          <Mic aria-hidden className="size-5" />
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -14,10 +14,13 @@ import { UserMenu } from "./user-menu";
  */
 function MobileHeader({
   session,
+  assistant,
   children,
   className,
 }: {
   session: ShellSession;
+  /** Tez is switched on in the control panel. */
+  assistant: boolean;
   /** Extra row under the header (e.g. the delivery-promise chip on the dukandar home). */
   children?: React.ReactNode;
   className?: string;
@@ -28,7 +31,7 @@ function MobileHeader({
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1.5 px-4">
         <ContextButton session={session} className="min-w-0 flex-1" />
-        <MunshiButton />
+        {assistant ? <MunshiButton /> : null}
         {session.activeRole === "dukandar" ? <ChatHeaderButton href="/dukan/chat" /> : null}
         <NotificationBell scope={scopeOf(session)} />
         <UserMenu session={session} />

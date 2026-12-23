@@ -1,5 +1,6 @@
 import type { SavedAddress } from "@/features/addresses/schemas";
 import type { CartLine } from "../../cart-store";
+import type { CouponOffer } from "@/features/customer-orders/schemas";
 import type { NearbyShop } from "../../schemas";
 
 /** One dukan's part of the cart: it becomes one order. */
@@ -34,11 +35,26 @@ export type Bill = {
   minOrder: number;
   /** How much more is needed to reach the minimum order. */
   short: number;
+  /** What the coupon takes off (0 while the cart is under the coupon's own minimum). */
+  discount: number;
   total: number;
 };
 
-/** One dukan's bill: items, delivery (free above its threshold), savings and the minimum. */
-export function billFor(group: CartGroup, shop: NearbyShop | undefined): Bill {
+/** What a coupon takes off, by the same rule as private.coupon_discount in the database. */
+export function couponDiscount(coupon: CouponOffer, itemTotal: number, fee: number): number {
+  if (itemTotal < coupon.min_order_paisa) return 0;
+  if (coupon.kind === "free_delivery") return Math.max(fee, 0);
+  if (coupon.kind === "amount") return Math.min(coupon.amount_paisa ?? 0, itemTotal);
+  const share = Math.floor((itemTotal * (coupon.percent ?? 0)) / 10_000) * 100;
+  return Math.min(itemTotal, coupon.max_discount_paisa ?? itemTotal, share);
+}
+
+/** One dukan's bill: items, delivery (free above its threshold), coupon, savings, minimum. */
+export function billFor(
+  group: CartGroup,
+  shop: NearbyShop | undefined,
+  coupon?: CouponOffer | null,
+): Bill {
   const itemTotal = group.lines.reduce((sum, line) => sum + line.pricePaisa * line.quantity, 0);
   const mrpTotal = group.lines.reduce(
     (sum, line) => sum + Math.max(line.mrpPaisa ?? 0, line.pricePaisa) * line.quantity,
@@ -48,16 +64,18 @@ export function billFor(group: CartGroup, shop: NearbyShop | undefined): Bill {
   const usualFee = shop?.delivery_fee_paisa ?? 0;
   const fee = freeAbove !== null && itemTotal >= freeAbove ? 0 : usualFee;
   const minOrder = shop?.min_order_paisa ?? 0;
+  const discount = coupon ? couponDiscount(coupon, itemTotal, fee) : 0;
   return {
     itemTotal,
     mrpTotal,
-    savings: mrpTotal - itemTotal + (usualFee - fee),
+    savings: mrpTotal - itemTotal + (usualFee - fee) + discount,
     usualFee,
     freeAbove,
     fee,
     minOrder,
     short: Math.max(minOrder - itemTotal, 0),
-    total: itemTotal + fee,
+    discount,
+    total: itemTotal + fee - discount,
   };
 }
 

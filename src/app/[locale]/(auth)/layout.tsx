@@ -1,8 +1,9 @@
 import { Mic, ReceiptText, Truck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Awning } from "@/components/brand/awning";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { PlatformBars } from "@/components/platform/platform-bars";
 import { OfflineBanner } from "@/components/states/offline-banner";
 import { AuthTransition } from "@/features/auth/components/auth-transition";
 import { LanguageChips } from "@/features/auth/components/language-chips";
@@ -97,6 +98,10 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       {/* The counter: language first, then the form */}
       <div className="flex flex-1 flex-col">
         <OfflineBanner />
+        {/* Words from the team for people who are not signed in yet. */}
+        <Suspense fallback={null}>
+          <PlatformBars audience="website" />
+        </Suspense>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-5 pb-10 lg:justify-center lg:pt-10">
           <LanguageChips className="mb-6" />
           <main id="main" className="flex flex-col">

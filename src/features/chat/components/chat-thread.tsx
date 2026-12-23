@@ -19,7 +19,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
-import { publicEnv } from "@/lib/env";
 import { formatTime, TIME_ZONE } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { telHref, whatsappHref } from "@/lib/contact";
@@ -61,6 +60,7 @@ export function ChatThread({
   backHref,
   quickReplies,
   orderBasePath,
+  supportWhatsapp,
   as,
 }: {
   initial: ConversationDetail;
@@ -68,6 +68,8 @@ export function ChatThread({
   quickReplies: string[];
   /** Where an order mentioned in the chat opens for this reader, e.g. /dukan/orders. */
   orderBasePath: string | null;
+  /** The team's own WhatsApp, offered in a support chat. */
+  supportWhatsapp: string | null;
   /** Staff answering support speak as TezDukan. */
   as?: ChatSide;
 }) {
@@ -89,12 +91,8 @@ export function ChatThread({
   const stickToEnd = useRef(true);
 
   const isSupport = conversation.kind === "support" && mySide !== "staff";
-  const phone = isSupport
-    ? (publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? null)
-    : conversation.counterpart.phone;
-  const whatsapp = isSupport
-    ? (publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? null)
-    : conversation.counterpart.whatsapp;
+  const phone = isSupport ? supportWhatsapp : conversation.counterpart.phone;
+  const whatsapp = isSupport ? supportWhatsapp : conversation.counterpart.whatsapp;
   const tel = isSupport ? null : telHref(phone);
   const wa = whatsappHref(whatsapp);
 

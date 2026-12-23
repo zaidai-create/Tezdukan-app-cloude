@@ -357,7 +357,9 @@
     "updateTitle": "New TezDukan app ready",
     "updateBody": "Version {version} opens faster and brings order alerts. Install it over this one; you stay signed in.",
     "update": "Download update",
-    "close": "Close"
+    "close": "Close",
+    "updateRequiredTitle": "Please update the app",
+    "updateRequiredBody": "This version is too old to go on. Install {version} over it; you stay signed in."
   },
   "home": {
     "greeting": "Assalam-o-Alaikum",
@@ -504,7 +506,8 @@
       "placing": "Placing your order",
       "summary": "Order summary",
       "orders": "{count, plural, one {# order} other {# orders}}",
-      "pickSlot": "Pick a delivery time for {name}"
+      "pickSlot": "Pick a delivery time for {name}",
+      "paused": "Orders are paused"
     },
     "success": {
       "title": "Order placed",
@@ -682,7 +685,9 @@
       "not_delivered": "This order has not been delivered yet.",
       "return_window_closed": "Claims are only possible within 7 days of delivery.",
       "return_exceeds_delivered": "You cannot claim more than was delivered.",
-      "order_not_found": "Order not found."
+      "order_not_found": "Order not found.",
+      "maintenance": "TezDukan is closed for a short while. Please try again soon.",
+      "ordering_paused": "Stock orders are paused right now. Your cart is safe."
     },
     "searchFor": "Search “{name}”",
     "pieces": "{count, number} pcs",
@@ -733,7 +738,23 @@
       "customerOrderDelivered": "Order {number} delivered",
       "customerOrderRejected": "{shop} couldn't take your order",
       "customerOrderCancelled": "Order {number} was cancelled",
-      "customerOrderCancelledByCustomer": "{name} cancelled order {number}"
+      "customerOrderCancelledByCustomer": "{name} cancelled order {number}",
+      "movedByTeam": "The TezDukan team changed order {number}",
+      "areaPaused": "Delivery is paused in {area}",
+      "areaResumed": "Delivery is on again in {area}",
+      "termsChanged": "Your delivery terms changed",
+      "termsChangedBody": "The TezDukan team updated the fee, minimum order or time.",
+      "productChanged": "{product} was changed",
+      "productChangedBody": "The TezDukan team corrected this product in your dukan.",
+      "duesPayment": "TezDukan got your {amount}",
+      "duesPayout": "TezDukan paid you {amount}",
+      "duesAdjusted": "Your TezDukan account was corrected",
+      "duesYouOwe": "You still owe {amount}.",
+      "duesWeOwe": "TezDukan still owes you {amount}.",
+      "duesClear": "Nothing is left to pay.",
+      "teamAdded": "You are on the TezDukan team",
+      "teamAddedBody": "Open the control panel from the role button at the top.",
+      "scheduleFailed": "A planned change did not go through"
     },
     "push": {
       "title": "Phone notifications",
@@ -1214,7 +1235,10 @@
         "generic": "Couldn't register. Please try again.",
         "invalid_cnic": "Write all 13 digits of the CNIC, like 41303-1234567-1.",
         "documents_required": "Add both sides of the CNIC and the photo, and wait for each to show a tick.",
-        "location_required": "Add the location, or choose your area again."
+        "location_required": "Add the location, or choose your area again.",
+        "registrations_closed": "We are not taking new registrations right now. Please message us.",
+        "maintenance": "TezDukan is closed for a short while. Please try again soon.",
+        "account_blocked": "Your account is paused. Please contact TezDukan support."
       },
       "stepOf": "Step {step, number} of {total, number}",
       "stepDetails": "Business details",
@@ -1315,7 +1339,8 @@
         "title": "Cancelled orders",
         "body": "You can cancel a customer order free until the dukan accepts it, and within 2 minutes after, before it is packed. Wholesale orders can be cancelled before they are packed. If you already paid, the full amount is returned."
       }
-    }
+    },
+    "updatedOn": "Last updated {date}"
   },
   "storefront": {
     "deliveringIn": "Delivering across Hyderabad",
@@ -1451,6 +1476,21 @@
         "exact": "I have exact cash",
         "note": "For {amount}",
         "forDukan": "Bring change for {amount}"
+      },
+      "ordersPaused": "Orders are paused",
+      "coupon": {
+        "use": "Use a coupon",
+        "title": "Coupons",
+        "hint": "Pick an offer or type a code.",
+        "code": "Coupon code",
+        "apply": "Apply",
+        "remove": "Remove coupon",
+        "applied": "{amount} off this bill",
+        "addMore": "Add {amount} more to use it",
+        "nothingOff": "Nothing off this bill",
+        "saves": "Saves {amount}",
+        "discount": "Coupon",
+        "none": "No offers right now. If you have a code, type it above."
       }
     },
     "addAddressHint": "Add your address for the right dukans and delivery time",
@@ -1687,7 +1727,22 @@
       "details_required": "Write a few words about what happened.",
       "rate_limited": "Too many messages. Please wait a minute.",
       "reason_required": "Choose why you are cancelling.",
-      "too_late_to_cancel": "The dukan is already packing this order. Call the dukan instead."
+      "too_late_to_cancel": "The dukan is already packing this order. Call the dukan instead.",
+      "maintenance": "TezDukan is closed for a short while. Please try again soon.",
+      "ordering_paused": "Orders are paused right now. Your cart is safe; please try again later.",
+      "outside_hours": "Orders are closed at this hour. Your cart is safe; please order when we open.",
+      "area_paused": "Delivery to this area is paused for now. Try another address or a little later.",
+      "account_blocked": "Your account is paused. Please contact TezDukan support.",
+      "coupon_not_found": "This code does not work. Check the spelling.",
+      "coupon_not_started": "This offer has not started yet.",
+      "coupon_ended": "This offer has ended.",
+      "coupon_other_dukan": "This coupon does not work at this dukan.",
+      "coupon_first_order": "This coupon is for a first order only.",
+      "coupon_used": "You have already used this coupon.",
+      "coupon_used_up": "This coupon has run out.",
+      "coupon_minimum": "Add a little more to use this coupon.",
+      "coupon_nothing_off": "This coupon takes nothing off this bill.",
+      "too_many_requests": "Too many tries. Please wait a few minutes."
     },
     "hero": {
       "placed": "Waiting for {shop} to accept",
@@ -1815,7 +1870,8 @@
       "delivered": "{count, plural, one {# order delivered} other {# orders delivered}}",
       "cancelled": "{count, plural, one {# cancelled by them} other {# cancelled by them}}"
     },
-    "noteTitle": "Instructions for the dukan"
+    "noteTitle": "Instructions for the dukan",
+    "discount": "Coupon"
   },
   "shopDash": {
     "online": "Online",
@@ -2083,7 +2139,21 @@
     "noAccessHint": "Ask the dukan owner to give you report access.",
     "tableCaption": "Sales in this period",
     "time": "Time",
-    "day": "Day"
+    "day": "Day",
+    "dues": {
+      "title": "TezDukan account",
+      "rate": "Commission {percent, number}%",
+      "youOwe": "You owe",
+      "weOwe": "TezDukan owes you",
+      "settled": "All clear",
+      "kind": {
+        "commission": "Commission",
+        "coupon": "Coupon paid by TezDukan",
+        "payment": "You paid",
+        "payout": "TezDukan paid you",
+        "adjustment": "Correction"
+      }
+    }
   },
   "onlineDukan": {
     "title": "Online dukan",
@@ -2163,7 +2233,14 @@
       "failed": "Could not save. Please try again."
     },
     "designTitle": "Design my store",
-    "designHint": "Theme colour, announcement, photos and your picks."
+    "designHint": "Theme colour, announcement, photos and your picks.",
+    "locked": {
+      "dukan": "The TezDukan team has set some of these for your dukan.",
+      "area": "The TezDukan team has set some of these for your area."
+    },
+    "freeDelivery": "Free delivery",
+    "noFreeDelivery": "No free delivery",
+    "heldTitle": "Paused by the TezDukan team"
   },
   "admin": {
     "status": {
@@ -2652,6 +2729,30 @@
       "rate_limited": "Too many saves at once. Wait a minute.",
       "generic": "Could not save. Check your internet and try again.",
       "upload": "The photo could not be uploaded. Try again."
+    }
+  },
+  "platform": {
+    "closeAnnouncement": "Close",
+    "maintenanceTitle": "TezDukan will be back soon",
+    "maintenanceBody": "We are making it better. Please check again in a little while.",
+    "backAt": "Back around {time}",
+    "blockedTitle": "Your account is paused",
+    "blockedBody": "The TezDukan team has paused this account. Talk to us and we will sort it out.",
+    "askSupport": "Message us on WhatsApp",
+    "callSupport": "Call us",
+    "goBack": "Go back",
+    "hoursTitle": "Orders are closed right now",
+    "hoursBody": "You can order between {opens} and {closes}.",
+    "paused": {
+      "customer": "Orders are paused right now",
+      "stock": "Stock orders are paused right now"
+    },
+    "pausedBody": "You can look around and fill your cart. Orders will open again soon.",
+    "areaPaused": "Paused",
+    "closed": {
+      "dukans": "We are not taking new dukans right now",
+      "distributors": "We are not taking new distributors right now",
+      "hint": "Leave us a message and we will tell you when it opens."
     }
   }
 }

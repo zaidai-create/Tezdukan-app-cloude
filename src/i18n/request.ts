@@ -3,7 +3,8 @@ import { getRequestConfig } from "next-intl/server";
 import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
 import { formats } from "./formats";
-import { loadMessages } from "./messages";
+import { loadMessages, overrideMessages } from "./messages";
+import { getWordOverrides } from "./overrides";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ locale }) => {
@@ -16,9 +17,10 @@ export default getRequestConfig(async ({ locale }) => {
   }
   if (!hasLocale(routing.locales, resolved)) notFound();
 
+  const [messages, words] = await Promise.all([loadMessages(resolved), getWordOverrides(resolved)]);
   return {
     locale: resolved,
-    messages: await loadMessages(resolved),
+    messages: overrideMessages(messages, words),
     timeZone: "Asia/Karachi",
     formats,
   };
