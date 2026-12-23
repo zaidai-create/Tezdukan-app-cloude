@@ -1637,6 +1637,172 @@ export type Database = {
           },
         ];
       };
+      coupon_uses: {
+        Row: {
+          code: string;
+          coupon_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string;
+          discount_paisa: number;
+          id: string;
+          paid_by: string;
+          shop_id: string;
+          title: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          coupon_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id: string;
+          discount_paisa: number;
+          id?: string;
+          paid_by: string;
+          shop_id: string;
+          title: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          code?: string;
+          coupon_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string;
+          discount_paisa?: number;
+          id?: string;
+          paid_by?: string;
+          shop_id?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupon_uses_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: true;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      coupons: {
+        Row: {
+          amount_paisa: number | null;
+          area_ids: string[] | null;
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string | null;
+          first_order_only: boolean;
+          id: string;
+          is_active: boolean;
+          is_listed: boolean;
+          kind: Database["public"]["Enums"]["coupon_kind"];
+          max_discount_paisa: number | null;
+          min_order_paisa: number;
+          paid_by: string;
+          per_person_limit: number;
+          percent: number | null;
+          shop_ids: string[] | null;
+          starts_at: string;
+          title: string;
+          title_ur: string | null;
+          total_limit: number | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa?: number | null;
+          area_ids?: string[] | null;
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          is_listed?: boolean;
+          kind: Database["public"]["Enums"]["coupon_kind"];
+          max_discount_paisa?: number | null;
+          min_order_paisa?: number;
+          paid_by?: string;
+          per_person_limit?: number;
+          percent?: number | null;
+          shop_ids?: string[] | null;
+          starts_at?: string;
+          title: string;
+          title_ur?: string | null;
+          total_limit?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number | null;
+          area_ids?: string[] | null;
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          is_listed?: boolean;
+          kind?: Database["public"]["Enums"]["coupon_kind"];
+          max_discount_paisa?: number | null;
+          min_order_paisa?: number;
+          paid_by?: string;
+          per_person_limit?: number;
+          percent?: number | null;
+          shop_ids?: string[] | null;
+          starts_at?: string;
+          title?: string;
+          title_ur?: string | null;
+          total_limit?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupons_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       credit_notes: {
         Row: {
           amount_paisa: number;
@@ -6589,6 +6755,83 @@ export type Database = {
           },
         ];
       };
+      shop_dues: {
+        Row: {
+          amount_paisa: number;
+          base_paisa: number | null;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string | null;
+          deleted_at: string | null;
+          happened_on: string;
+          id: string;
+          kind: Database["public"]["Enums"]["due_kind"];
+          method: Database["public"]["Enums"]["payment_method"] | null;
+          note: string | null;
+          rate_bps: number | null;
+          reference: string | null;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa: number;
+          base_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["due_kind"];
+          method?: Database["public"]["Enums"]["payment_method"] | null;
+          note?: string | null;
+          rate_bps?: number | null;
+          reference?: string | null;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number;
+          base_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["due_kind"];
+          method?: Database["public"]["Enums"]["payment_method"] | null;
+          note?: string | null;
+          rate_bps?: number | null;
+          reference?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_dues_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_dues_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_dues_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_inventory: {
         Row: {
           barcode: string | null;
@@ -8884,13 +9127,20 @@ export type Database = {
       };
       admin_confirm: { Args: { p_id: string; p_yes?: boolean }; Returns: Json };
       admin_content: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_coupons: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_decide_deletion: {
         Args: { p_id: string; p_notes?: string; p_status: string };
         Returns: Json;
       };
       admin_deletions: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_dues: {
+        Args: { p_limit?: number; p_offset?: number; p_shop_id: string };
+        Returns: Json;
+      };
       admin_find: { Args: { p_each?: number; p_query: string }; Returns: Json };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_health: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_money: { Args: { p_from: string; p_to: string }; Returns: Json };
       admin_move_order: {
         Args: { p_kind: string; p_order_id: string; p_reason?: string; p_to: string };
         Returns: Json;
@@ -8955,6 +9205,19 @@ export type Database = {
         Args: { p_kind: string; p_patch: Json; p_target: Json; p_transcript?: string };
         Returns: Json;
       };
+      admin_record_due: {
+        Args: {
+          p_amount_paisa: number;
+          p_kind: string;
+          p_method?: string;
+          p_note?: string;
+          p_on?: string;
+          p_reference?: string;
+          p_shop_id: string;
+        };
+        Returns: Json;
+      };
+      admin_report: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
       admin_reviews: {
         Args: {
           p_limit?: number;
@@ -9033,6 +9296,7 @@ export type Database = {
       admin_undo: { Args: { p_id: string }; Returns: Json };
       admin_unschedule: { Args: { p_id: string }; Returns: Json };
       admin_users: { Args: { p_limit?: number; p_query?: string }; Returns: Json };
+      admin_void_due: { Args: { p_id: string; p_reason: string }; Returns: Json };
       apply_for_distributor: {
         Args: {
           p_address_line: string;
@@ -9233,6 +9497,10 @@ export type Database = {
       cart_summary: { Args: { p_shop_id: string }; Returns: Json };
       catalog_facets: { Args: { p_category_id?: string; p_shop_id: string }; Returns: Json };
       chat_unread_count: { Args: { p_org_id?: string; p_shop_id?: string }; Returns: number };
+      check_coupon: {
+        Args: { p_code: string; p_shop_id: string; p_subtotal_paisa: number };
+        Returns: Json;
+      };
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_s: number };
         Returns: boolean;
@@ -9322,6 +9590,8 @@ export type Database = {
         Args: { p_org_id?: string; p_shop_id?: string; p_support_queue?: boolean };
         Returns: Json;
       };
+      my_coupons: { Args: { p_shop_id: string; p_subtotal_paisa: number }; Returns: Json };
+      my_dues: { Args: { p_limit?: number; p_shop_id: string }; Returns: Json };
       my_role_contexts: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -9402,6 +9672,18 @@ export type Database = {
           p_payment_method: Database["public"]["Enums"]["order_payment_method"];
           p_shop_id: string;
           p_slots: Json;
+        };
+        Returns: Json;
+      };
+      place_order_with_coupon: {
+        Args: {
+          p_address_id: string;
+          p_coupon: string;
+          p_if_unavailable?: Database["public"]["Enums"]["unavailable_choice"];
+          p_items: Json;
+          p_note?: string;
+          p_request_id?: string;
+          p_shop_id: string;
         };
         Returns: Json;
       };
@@ -10140,6 +10422,7 @@ export type Database = {
       content_owner_type: "platform" | "org" | "shop";
       conversation_kind: "trade" | "support";
       counterparty_type: "shop" | "shop_customer";
+      coupon_kind: "percent" | "amount" | "free_delivery";
       credit_note_status: "issued" | "applied" | "void";
       customer_order_status:
         | "placed"
@@ -10151,6 +10434,7 @@ export type Database = {
         | "rejected";
       customer_payment_method: "cod" | "jazzcash" | "easypaisa" | "raast" | "bank_transfer";
       deletion_request_status: "requested" | "in_review" | "completed" | "rejected";
+      due_kind: "commission" | "coupon" | "payment" | "payout" | "adjustment";
       expense_category: "rent" | "bijli" | "salaries" | "gas" | "transport" | "other";
       fulfilment_type: "delivery" | "pickup";
       integration_kind:
@@ -10427,6 +10711,7 @@ export const Constants = {
       content_owner_type: ["platform", "org", "shop"],
       conversation_kind: ["trade", "support"],
       counterparty_type: ["shop", "shop_customer"],
+      coupon_kind: ["percent", "amount", "free_delivery"],
       credit_note_status: ["issued", "applied", "void"],
       customer_order_status: [
         "placed",
@@ -10439,6 +10724,7 @@ export const Constants = {
       ],
       customer_payment_method: ["cod", "jazzcash", "easypaisa", "raast", "bank_transfer"],
       deletion_request_status: ["requested", "in_review", "completed", "rejected"],
+      due_kind: ["commission", "coupon", "payment", "payout", "adjustment"],
       expense_category: ["rent", "bijli", "salaries", "gas", "transport", "other"],
       fulfilment_type: ["delivery", "pickup"],
       integration_kind: [

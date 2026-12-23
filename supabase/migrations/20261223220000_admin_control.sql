@@ -250,6 +250,10 @@ as $$
     when 'banner' then '{"table":"banners","desk":"growth","create":true,"need":["title","image_path"],
       "cols":["title","title_ur","subtitle","image_path","link","placement","area_ids","segments",
               "starts_at","ends_at","is_active","sort_order"]}'::jsonb
+    when 'coupon' then '{"table":"coupons","desk":"growth","create":true,"need":["code","title","kind"],
+      "cols":["code","title","title_ur","kind","percent","amount_paisa","max_discount_paisa","min_order_paisa",
+              "total_limit","per_person_limit","first_order_only","shop_ids","area_ids","paid_by","is_listed",
+              "is_active","starts_at","ends_at"]}'::jsonb
     when 'scheme' then '{"table":"schemes","desk":"growth","cols":["is_active","ends_at"]}'::jsonb
     when 'review' then '{"table":"reviews","desk":"growth","cols":["is_published"]}'::jsonb
     when 'shop' then '{"table":"shops","desk":"people",
@@ -323,6 +327,7 @@ begin
            when jsonb_typeof(e.value) <> 'string' then e.value
            when btrim(e.value #>> '{}') = '' then 'null'::jsonb
            when e.key in ('phone', 'whatsapp') then coalesce(to_jsonb(private.normalize_phone(e.value #>> '{}')), '"?"'::jsonb)
+           when e.key = 'code' then to_jsonb(upper(regexp_replace(e.value #>> '{}', '[^A-Za-z0-9]', '', 'g')))
            else to_jsonb(btrim(e.value #>> '{}'))
          end)
     into v_patch
