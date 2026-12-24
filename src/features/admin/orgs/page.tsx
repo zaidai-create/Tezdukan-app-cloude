@@ -118,20 +118,26 @@ async function Orgs({ searchParams }: { searchParams: SearchParams }) {
                 disabled={!mayEdit}
               />
               <RowLink href={`${path}/${row.id}`}>
-                <span className="block truncate text-base font-semibold text-ink">
-                  <bdi>{row.name}</bdi>
+                <span
+                  dir="auto"
+                  className="block truncate text-match text-base font-semibold text-ink"
+                >
+                  {row.name}
                 </span>
                 {row.area ? (
-                  <span className="block truncate text-sm text-muted lg:hidden">
-                    <bdi>{row.area}</bdi>
+                  <span
+                    dir="auto"
+                    className="block truncate text-match text-sm text-muted lg:hidden"
+                  >
+                    {row.area}
                   </span>
                 ) : null}
                 <span className="num block truncate text-sm text-muted lg:hidden">
                   {t("list.orders", { count: row.orders_30d })} · {formatRs(row.sales_30d)}
                 </span>
               </RowLink>
-              <span className="hidden truncate text-base text-ink lg:block">
-                <bdi>{row.area ?? "–"}</bdi>
+              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+                {row.area ?? "–"}
               </span>
               <span className="num hidden text-end text-base text-ink lg:block">
                 {formatNumber(row.dukans_30d)}

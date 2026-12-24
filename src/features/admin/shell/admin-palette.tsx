@@ -31,6 +31,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { saveThemeAction } from "@/features/auth/actions";
 import { useRouter } from "@/i18n/navigation";
 import { useTheme } from "@/lib/theme/use-theme";
+import { fit } from "../core/match";
 import { findAnything } from "./find";
 import { adminJumps } from "./jumps";
 import type { AdminNavItem } from "./nav";
@@ -99,22 +100,16 @@ function AdminPalette({
     if (first) setPicked(first);
   }
 
-  // Every typed word has to be there as typed. (The list's own fuzzy match finds "Team" for
-  // "madina".)
-  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const hit = (text: string) => {
-    const low = text.toLocaleLowerCase();
-    return words.every((word) => low.includes(word));
-  };
+  const typed = query.trim() !== "";
+  const hit = (text: string) => fit(query, text) > 0;
   const pages = items.filter((item) => hit(`${t(`admin.nav.items.${item.id}`)} ${item.id}`));
   const jumps = adminJumps.filter(
     (jump) =>
-      words.length > 0 &&
+      typed &&
       desks.includes(jump.desk) &&
       hit(`${t(`admin.jumps.${jump.id}.label`)} ${t(`admin.jumps.${jump.id}.words`)}`),
   );
-  const theme =
-    words.length > 0 && hit(`${t("settings.darkMode")} ${t("settings.lightMode")} dark light`);
+  const theme = typed && hit(`${t("settings.darkMode")} ${t("settings.lightMode")} dark light`);
 
   const run = (fn: () => void) => {
     onOpenChange(false);
@@ -150,12 +145,15 @@ function AdminPalette({
                 >
                   <Icon aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">
-                      <bdi>{item.title}</bdi>
+                    <span dir="auto" className="block truncate text-match">
+                      {item.title}
                     </span>
                     {item.subtitle ? (
-                      <span className="num block truncate text-xs font-normal text-muted">
-                        <bdi>{item.subtitle}</bdi>
+                      <span
+                        dir="auto"
+                        className="num block truncate text-match text-xs font-normal text-muted"
+                      >
+                        {item.subtitle}
                       </span>
                     ) : null}
                   </span>

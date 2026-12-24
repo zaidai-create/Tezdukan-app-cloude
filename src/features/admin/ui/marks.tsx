@@ -43,8 +43,11 @@ export function BarList({
         const body: ReactNode = (
           <>
             <span className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-base font-semibold text-ink">
-                <bdi>{item.name}</bdi>
+              <span
+                dir="auto"
+                className="min-w-0 truncate text-match text-base font-semibold text-ink"
+              >
+                {item.name}
               </span>
               <span className="num shrink-0 text-base font-semibold text-ink">{item.text}</span>
             </span>

@@ -1,7 +1,7 @@
 -- What the control panel reads: who may look, and whether the lists and counts tell the truth.
 begin;
 \ir helpers/setup.psql
-select plan(63);
+select plan(72);
 
 select tests.make_admin('boss');
 select tests.create_user('owner', '+923110000001', 'Aslam Kiryana');
@@ -66,6 +66,7 @@ select throws_ok($$ select public.admin_org_list() $$, '42501', 'not_allowed', '
 select throws_ok($$ select public.admin_products() $$, '42501', 'not_allowed', 'or the catalog');
 select throws_ok($$ select public.admin_areas() $$, '42501', 'not_allowed', 'or the areas');
 select throws_ok($$ select public.admin_promotions() $$, '42501', 'not_allowed', 'or the banners');
+select throws_ok($$ select public.admin_broadcasts() $$, '42501', 'not_allowed', 'or the messages that went out');
 select throws_ok($$ select public.admin_reviews() $$, '42501', 'not_allowed', 'or the reviews');
 select throws_ok($$ select public.admin_content() $$, '42501', 'not_allowed', 'or the pages');
 select throws_ok($$ select public.admin_schedule_list() $$, '42501', 'not_allowed', 'or what is scheduled');
@@ -110,6 +111,33 @@ select throws_ok($$ select public.admin_order('nonsense', tests.id('first')) $$,
 select ok(public.admin_areas() @> jsonb_build_array(jsonb_build_object('id', tests.id('kohsar'), 'live', 1)), 'an area knows its open dukans');
 select ok(public.admin_promotions() -> 'featured' @> jsonb_build_array(jsonb_build_object('id', tests.id('kiryana'))), 'the featured shelf');
 select is(public.nearby_dukans(25.39, 68.36) -> 0 ->> 'id', tests.id('kiryana')::text, 'customers see the featured dukan first');
+
+-- Promotions and messages -------------------------------------------------------------------------------
+select tests.clear_authentication();
+insert into public.banners (owner_type, title, image_path, placement, segments) values
+  ('platform', 'Testo gold', 'banners/gold.webp', 'dukan_home', array['gold']::public.shop_tier[]);
+insert into public.schemes (org_id, name, kind, rules, starts_at, ends_at, is_active)
+select tests.id('traders'), x.name, s.kind, s.rules, x.starts_at, x.ends_at, x.is_active
+  from (values ('Testo on', now() - interval '2 days', null::timestamptz, true),
+               ('Testo later', now() + interval '1 day', null, true),
+               ('Testo ended', now() - interval '2 days', now() - interval '1 day', true),
+               ('Testo off', now() - interval '2 days', null, false)) as x(name, starts_at, ends_at, is_active),
+       (select 'flat_discount'::public.scheme_kind as kind, '{"discount_bps": 500}'::jsonb as rules) s;
+select tests.authenticate_as('boss');
+select ok(public.admin_promotions() -> 'banners' @> '[{"title": "Testo gold", "segments": ["gold"], "area_ids": [], "state": "on"}]', 'a banner says which dukans see it');
+select is(
+  (select jsonb_object_agg(x ->> 'name', x ->> 'state') from jsonb_array_elements(public.admin_promotions() -> 'schemes') x where x ->> 'name' like 'Testo%'),
+  '{"Testo on": "on", "Testo later": "later", "Testo ended": "ended", "Testo off": "off"}'::jsonb, 'a scheme says where it stands'
+);
+select ok(public.admin_promotions() -> 'dukans' @> jsonb_build_array(jsonb_build_object('id', tests.id('kiryana'))), 'a coupon can be for any open dukan');
+select ok(not public.admin_promotions() -> 'dukans' @> jsonb_build_array(jsonb_build_object('id', tests.id('new_mart'))), 'not for one still waiting');
+select ok(public.admin_promotions() -> 'orgs' @> jsonb_build_array(jsonb_build_object('id', tests.id('traders'))), 'a banner can open a distributor');
+select lives_ok($$ select public.admin_broadcast('one', 'Testo salam', 'Your order is on its way', null, '+923110000002') $$, 'a message for one person');
+select ok(public.admin_broadcasts() @> '[{"title": "Testo salam", "to_name": "Bisma Ali", "sent_count": 1, "opened": 0}]', 'the list says who it went to');
+select tests.authenticate_as('shopper');
+update public.notifications set read_at = now() where title = 'Testo salam';
+select tests.authenticate_as('boss');
+select ok(public.admin_broadcasts() @> '[{"title": "Testo salam", "opened": 1}]', 'and that it was opened');
 
 -- Leaving ----------------------------------------------------------------------------------------------
 select tests.clear_authentication();

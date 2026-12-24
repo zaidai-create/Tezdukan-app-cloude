@@ -1,13 +1,12 @@
 "use client";
 
 import { cn } from "cn";
-import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { storageUrl } from "../images";
 import type { Banner } from "../schemas";
+import { bannerCard, BannerFace } from "./banner-face";
 
 /**
  * Offer banners as deep-green cards with the artwork on the end side. Scroll-snaps by hand
@@ -73,35 +72,18 @@ function BannerCarousel({
               : null)}
             aria-roledescription="slide"
             className={cn(
-              "sheen relative flex min-h-40 max-w-xl shrink-0 snap-start overflow-hidden rounded-xl bg-forest text-on-forest shadow-raised inset-shadow-edge",
+              bannerCard,
+              "max-w-xl shrink-0 snap-start",
               banners.length > 1 ? "w-[88%] sm:w-[70%]" : "w-full",
             )}
           >
-            <div className="relative z-10 flex w-[58%] flex-col justify-between gap-3 p-4">
-              <div>
-                <p className="font-heading text-xl leading-tight font-bold">
-                  {urdu ? (banner.title_ur ?? banner.title) : banner.title}
-                </p>
-                {banner.subtitle && !urdu ? (
-                  <p className="mt-1 line-clamp-2 text-sm text-on-forest/80">{banner.subtitle}</p>
-                ) : null}
-              </div>
-              <span className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full bg-awning px-3.5 text-sm font-bold text-on-awning">
-                {t("bannerCta")}
-                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-              </span>
-            </div>
-            {/* A real product photo, whole and on white, as on a shelf: never cropped. */}
-            <span className="absolute end-3 top-1/2 size-32 -translate-y-1/2 overflow-hidden rounded-2xl bg-surface shadow-raised ring-2 ring-surface/40">
-              <Image
-                src={storageUrl(banner.image_path) ?? ""}
-                alt=""
-                fill
-                sizes="128px"
-                priority={index === 0}
-                className="object-contain p-1.5"
-              />
-            </span>
+            <BannerFace
+              title={urdu ? (banner.title_ur ?? banner.title) : banner.title}
+              subtitle={urdu ? null : banner.subtitle}
+              image={storageUrl(banner.image_path)}
+              action={t("bannerCta")}
+              priority={index === 0}
+            />
           </Link>
         ))}
       </div>

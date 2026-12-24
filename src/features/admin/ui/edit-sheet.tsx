@@ -15,9 +15,11 @@ import {
   type FieldProblem,
   type FieldSpec,
   inputOf,
+  isAsked,
 } from "../core/fields";
 import type { PatchValue } from "../core/types";
 import { Field } from "./fields";
+import { FormPreview, type Preview } from "./form-preview";
 import { LaterButton } from "./later-button";
 import { useChanges } from "./use-changes";
 
@@ -34,6 +36,8 @@ type FormProps = {
   /** Where to go after adding; ":id" becomes the new id. */
   goTo?: string;
   later?: boolean;
+  /** Draws what is being made as people will see it, above the boxes. */
+  preview?: Preview;
 };
 
 /**
@@ -48,6 +52,7 @@ export function EntityForm({
   fixed,
   goTo,
   later = true,
+  preview,
   onDone,
 }: FormProps & { onDone: () => void }) {
   const t = useTranslations("admin");
@@ -104,6 +109,7 @@ export function EntityForm({
       }}
     >
       <SheetBody className="flex flex-col gap-7">
+        {preview ? <FormPreview kind={preview} now={now} /> : null}
         {groups.map((group, index) => (
           <fieldset key={group.title ?? index} className="grid min-w-0 grid-cols-1 gap-4">
             {group.title ? (
@@ -115,20 +121,22 @@ export function EntityForm({
               </legend>
             ) : null}
             <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-              {group.fields.map((spec) => (
-                <Field
-                  key={spec.name}
-                  spec={spec}
-                  value={now[spec.name] ?? ""}
-                  problem={problemText(spec)}
-                  disabled={pending}
-                  others={now}
-                  onChange={(value) => {
-                    setNow((current) => ({ ...current, [spec.name]: value }));
-                    setProblems(({ [spec.name]: _fixed, ...rest }) => rest);
-                  }}
-                />
-              ))}
+              {group.fields
+                .filter((spec) => isAsked(spec, now))
+                .map((spec) => (
+                  <Field
+                    key={spec.name}
+                    spec={spec}
+                    value={now[spec.name] ?? ""}
+                    problem={problemText(spec)}
+                    disabled={pending}
+                    others={now}
+                    onChange={(value) => {
+                      setNow((current) => ({ ...current, [spec.name]: value }));
+                      setProblems(({ [spec.name]: _fixed, ...rest }) => rest);
+                    }}
+                  />
+                ))}
             </div>
           </fieldset>
         ))}

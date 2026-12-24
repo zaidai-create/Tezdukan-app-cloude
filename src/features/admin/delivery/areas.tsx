@@ -158,8 +158,8 @@ export function AreasPanel({
               return (
                 <PlainRow key={area.id} columns={columns}>
                   <div className={area.kind === "zone" ? "min-w-0 ps-4" : "min-w-0"}>
-                    <p className="truncate text-base font-semibold text-ink">
-                      <bdi>{area.name}</bdi>
+                    <p dir="auto" className="truncate text-match text-base font-semibold text-ink">
+                      {area.name}
                     </p>
                     {area.name_ur ? (
                       <p className="hidden truncate text-sm text-muted lg:block">

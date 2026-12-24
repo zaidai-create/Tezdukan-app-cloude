@@ -10,6 +10,7 @@ export type Alias = z.infer<typeof aliasSchema>;
 const categorySchema = z.object({
   id: z.uuid(),
   parent_id: z.uuid().nullable(),
+  slug: z.string(),
   name: z.string(),
   name_ur: z.string().nullable(),
   image_path: z.string().nullable(),
@@ -23,6 +24,7 @@ export type AdminCategory = z.infer<typeof categorySchema>;
 
 const brandSchema = z.object({
   id: z.uuid(),
+  slug: z.string(),
   name: z.string(),
   name_ur: z.string().nullable(),
   manufacturer: z.string().nullable(),

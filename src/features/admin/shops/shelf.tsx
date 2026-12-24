@@ -100,8 +100,11 @@ export async function ShelfTab({
                 disabled={!mayEdit}
               />
               <span className="min-w-0">
-                <span className="block truncate text-base font-semibold text-ink">
-                  <bdi>{row.name}</bdi>
+                <span
+                  dir="auto"
+                  className="block truncate text-match text-base font-semibold text-ink"
+                >
+                  {row.name}
                 </span>
                 {row.name_ur ? (
                   <span className="hidden truncate text-sm text-muted lg:block">
@@ -115,8 +118,8 @@ export async function ShelfTab({
                   )}
                 </span>
               </span>
-              <span className="hidden truncate text-base text-ink lg:block">
-                <bdi>{row.category ?? "–"}</bdi>
+              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+                {row.category ?? "–"}
               </span>
               {/* On a phone the two boxes and the pencil share a line under the name. */}
               <span className="order-last col-start-2 flex gap-2 lg:order-none lg:col-start-auto lg:contents">

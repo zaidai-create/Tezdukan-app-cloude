@@ -5,6 +5,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import { formatPkMobile } from "@/lib/phone";
 import { hoursToLines, modeOf, readDay, slotsLabel } from "./hours";
+import { screenName } from "./places";
 
 /** What a change does, as the database rehearsed it (private.rehearse). */
 export const previewSchema = z.object({
@@ -82,6 +83,7 @@ export async function getDescriber() {
       return field === "opens_at" || field === "closes_at" ? text : formatDateTime(text);
     }
     if (field === "phone" || field === "whatsapp") return formatPkMobile(text);
+    if (field === "link") return screenName(t, text) ?? text;
     if (/(_path|_id|^path)$/.test(field)) return t("describe.changed");
     return option(field, text);
   };
@@ -113,9 +115,12 @@ export async function getDescriber() {
       })
       .join(", ");
 
-  const lines = ({ key, before, after }: Logged): ChangeLine[] =>
+  const lines = ({ action, key, before, after }: Logged): ChangeLine[] =>
     Object.entries(after ?? before ?? {})
-      .filter(([field]) => !hidden.has(field))
+      // The title of a message is its name in the log already.
+      .filter(
+        ([field]) => !hidden.has(field) && !(field === "title" && action.startsWith("broadcast.")),
+      )
       .map(([field, now]) => ({
         field,
         label: field === "enabled" && key ? label(key, "flags") : label(field, key),

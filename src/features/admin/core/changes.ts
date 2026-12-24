@@ -8,14 +8,10 @@ import { APP_TEXTS_TAG } from "@/i18n/overrides";
 import { CONTENT_PAGES_TAG } from "@/features/legal/data";
 import { requireRole } from "@/lib/auth/session";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import {
-  adminErrorKey,
-  type AdminFailure,
-  type Change,
-  changeSchema,
-  type ChangesResult,
-  type DoneResult,
-} from "./types";
+import { contentLocales } from "../content/locales";
+import { wrongWords } from "../content/words";
+import { failure } from "./failure";
+import { type Change, changeSchema, type ChangesResult, type DoneResult } from "./types";
 
 /**
  * Every change the control panel makes goes through here: one door in the app, one in the
@@ -24,14 +20,6 @@ import {
 
 /** Changes in one go: a long list put in another order is the longest. */
 const MOST = 60;
-
-type PostgrestFailure = { message: string; details: string | null };
-
-const failure = (error: PostgrestFailure): AdminFailure => ({
-  ok: false,
-  error: adminErrorKey(error.message),
-  field: error.details && /^[a-z][a-z0-9_]*$/.test(error.details) ? error.details : null,
-});
 
 const answerSchema = z.object({
   result: z.object({ id: z.uuid().nullish() }).loose().nullish(),
@@ -50,11 +38,24 @@ function finish() {
   refresh();
 }
 
+/** New words the app could not show: a bracket left open, or a name it does not fill in. */
+async function unreadable(changes: readonly Pick<Change, "kind" | "target" | "patch">[]) {
+  for (const { kind, target, patch } of changes) {
+    if (kind !== "text") continue;
+    const locale = contentLocales.find((item) => item === target.locale);
+    const text = typeof patch.value === "string" ? patch.value : "";
+    if (!locale || !target.key || (await wrongWords(locale, target.key, text))) return true;
+  }
+  return false;
+}
+
 /** Makes the changes in order and stops at the first one that is refused. */
 export async function makeChanges(input: Change[]): Promise<ChangesResult> {
   await requireRole("admin", "/admin");
   const parsed = z.array(changeSchema).min(1).max(MOST).safeParse(input);
-  if (!parsed.success) return { ok: false, error: "invalid", field: null, undo: [] };
+  if (!parsed.success || (await unreadable(parsed.data))) {
+    return { ok: false, error: "invalid", field: null, undo: [] };
+  }
   const supabase = await getSupabaseServerClient();
   const undo: string[] = [];
   let id: string | null = null;

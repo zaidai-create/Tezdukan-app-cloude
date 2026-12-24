@@ -180,8 +180,11 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
                       colour={order.kind === "customer" ? "green" : "amber"}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-base font-semibold text-ink">
-                        <bdi>{order.seller}</bdi>
+                      <span
+                        dir="auto"
+                        className="block truncate text-match text-base font-semibold text-ink"
+                      >
+                        {order.seller}
                       </span>
                       <span className="num block truncate text-sm text-muted">
                         {order.number}

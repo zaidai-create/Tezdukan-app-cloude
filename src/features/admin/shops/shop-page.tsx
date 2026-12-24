@@ -241,6 +241,7 @@ async function Overview({
           value={rating.average === null ? "–" : rating.average.toFixed(1)}
           icon={Star}
           colour="brick"
+          href={rating.count > 0 ? `/admin/reviews?shop=${shop.id}` : undefined}
         >
           <span className="num mt-1 text-sm text-muted">
             {rating.count > 0 ? t("shops.reviews", { count: rating.count }) : t("list.noRating")}

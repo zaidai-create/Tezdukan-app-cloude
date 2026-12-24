@@ -4,12 +4,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/locales";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
+import type { ContentSlug } from "./docs";
 
 export const CONTENT_PAGES_TAG = "content-pages";
 
-/** The pages the team can write itself. Without a published one, the app shows its own words. */
-export const contentSlugs = ["terms", "privacy", "refund-policy"] as const;
-export type ContentSlug = (typeof contentSlugs)[number];
 export type ContentPage = { title: string; body: string; updatedAt: string };
 
 /** Which language to look for, in order: its own, then the closest one people can read. */

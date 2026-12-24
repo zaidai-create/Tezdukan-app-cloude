@@ -3,7 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
+import { tryText } from "./check-text";
 import type { Locale } from "./locales";
+import { loadMessages, textAt } from "./messages";
 
 /** Cache tag of the words the team has changed in the control panel. */
 export const APP_TEXTS_TAG = "app-texts";
@@ -30,8 +32,17 @@ export async function getWordOverrides(locale: Locale): Promise<Record<string, s
       .limit(5000)
       .abortSignal(AbortSignal.timeout(4000));
     if (error) throw new Error(error.message);
+    const messages = await loadMessages(locale);
     cacheLife({ stale: 300, revalidate: 300, expire: 60 * 60 * 24 * 30 });
-    return Object.fromEntries(data.map((row) => [row.key, row.value ?? ""]));
+    return Object.fromEntries(
+      data.flatMap(({ key, value }) => {
+        const original = textAt(messages, key);
+        // A later version of the app may fill in other names: then its own words are right.
+        const fits =
+          original !== null && value && tryText(locale, original, value).problem === null;
+        return fits ? [[key, value]] : [];
+      }),
+    );
   } catch {
     cacheLife({ stale: 30, revalidate: 30, expire: 60 * 60 });
     return {};

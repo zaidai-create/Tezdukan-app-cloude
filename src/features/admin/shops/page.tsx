@@ -135,8 +135,8 @@ async function Shops({ searchParams }: { searchParams: SearchParams }) {
               />
               <RowLink href={`${path}/${row.id}`}>
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-base font-semibold text-ink">
-                    <bdi>{row.name}</bdi>
+                  <span dir="auto" className="truncate text-match text-base font-semibold text-ink">
+                    {row.name}
                   </span>
                   {row.is_featured ? (
                     <Star
@@ -146,21 +146,25 @@ async function Shops({ searchParams }: { searchParams: SearchParams }) {
                     />
                   ) : null}
                 </span>
-                <span className="block truncate text-sm text-muted">
-                  <bdi>{row.owner_name || t("shops.noOwner")}</bdi>
+                <span className="flex min-w-0 text-sm text-muted">
+                  <span dir="auto" className="max-w-full shrink-0 truncate">
+                    {row.owner_name || t("shops.noOwner")}
+                  </span>
                   {row.area ? (
-                    <span className="lg:hidden">
-                      {" · "}
-                      <bdi>{row.area}</bdi>
-                    </span>
+                    <>
+                      <span className="shrink-0 px-1 lg:hidden">·</span>
+                      <span dir="auto" className="min-w-0 truncate lg:hidden">
+                        {row.area}
+                      </span>
+                    </>
                   ) : null}
                 </span>
                 <span className="num mt-0.5 block truncate text-sm text-muted lg:hidden">
                   {t("list.orders", { count: row.orders_30d })} · {formatRs(row.sales_30d)}
                 </span>
               </RowLink>
-              <span className="hidden truncate text-base text-ink lg:block">
-                <bdi>{row.area ?? "–"}</bdi>
+              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+                {row.area ?? "–"}
               </span>
               <span className="num hidden text-end text-base text-ink lg:block">
                 {formatNumber(row.orders_30d)}

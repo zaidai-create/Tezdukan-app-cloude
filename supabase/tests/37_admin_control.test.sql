@@ -2,7 +2,7 @@
 -- how it is undone, scheduled, or proposed by the assistant.
 begin;
 \ir helpers/setup.psql
-select plan(87);
+select plan(94);
 
 select tests.make_admin('boss');
 select tests.create_user('owner');
@@ -10,6 +10,7 @@ select tests.create_user('shopper');
 select tests.create_user('clerk', '+923110001122', 'Clerk Sahib');
 select tests.create_user('writer');
 select tests.create_user('runner');
+select tests.create_user('promoter');
 select tests.make_area('kohsar');
 select tests.make_shop('kiryana', 'owner', 'approved', tests.id('kohsar'));
 select tests.make_shop('new_mart', 'owner', 'pending');
@@ -18,7 +19,8 @@ select tests.make_address('home', 'shopper');
 grant insert, update on tests.refs to authenticated;
 insert into public.user_roles (user_id, role, desks) values
   (tests.id('writer'), 'support', array['catalog']),
-  (tests.id('runner'), 'support', array['orders', 'delivery']);
+  (tests.id('runner'), 'support', array['orders', 'delivery']),
+  (tests.id('promoter'), 'support', array['growth']);
 insert into public.storefront_settings (shop_id, is_live, min_order_paisa, delivery_fee_paisa) values (tests.id('kiryana'), true, 0, 2000);
 insert into public.shop_inventory (shop_id, name, selling_price_paisa, qty_on_hand, is_visible_online)
 values (tests.id('kiryana'), 'Testo Chai 95 g', 50000, 50, true) returning tests.remember('chai', id);
@@ -179,6 +181,17 @@ select is((select public.admin_undo((answer ->> 'undo')::uuid) ->> 'undone' from
 select is((public.admin_change('entity', jsonb_build_object('entity', 'shop', 'id', tests.id('kiryana')), '{"name": "Kiryana One"}') ->> 'undo'), null, 'nothing changed: nothing to undo');
 select tests.authenticate_as('shopper');
 select throws_ok($$ select public.admin_change('setting', '{"key": "ordering"}', '{"customer_orders": false}') $$, '42501', 'not_allowed', 'and the door is for the team');
+
+-- The growth desk -----------------------------------------------------------------------------------------------
+select tests.authenticate_as('promoter');
+select throws_ok($$ select public.admin_save('terms', tests.id('kiryana'), '{"commission_bps": 0}') $$, '42501', 'not_allowed', 'promotions cannot touch the terms of a dukan');
+select throws_ok($$ select public.admin_save('featured', tests.id('kiryana'), '{"commission_bps": 0}') $$, '22023', 'unknown_field', 'not by another name either');
+select lives_ok($$ select public.admin_save('featured', tests.id('new_mart'), '{"is_featured": true}') $$, 'but they put a dukan first');
+select is((select l.metadata ->> 'name' || '/' || (l.metadata ->> 'desk') from tests.log('featured.saved', tests.id('new_mart')) l), 'New Mart/growth', 'the log says which dukan, and whose work it was');
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('product-images', 'banners/eid.webp') $$, 'they upload the picture of a banner');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('product-images', 'master/x/front.webp') $$, '42501', null, 'and none of the catalog');
+select tests.clear_authentication();
+select ok((select is_featured from public.shop_overrides where shop_id = tests.id('new_mart')), 'and it is first');
 
 -- Later --------------------------------------------------------------------------------------------------------
 select tests.authenticate_as('boss');

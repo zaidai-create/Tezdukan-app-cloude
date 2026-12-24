@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Command,
   CommandEmpty,
@@ -12,11 +12,9 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import type { Option } from "../core/fields";
+import { bestFirst } from "../core/match";
 
-/** cmdk matches on this text; the id keeps two brands with one name apart. */
-const searchText = (option: Option) => `${option.label} ${option.hint ?? ""} ${option.value}`;
-
-/** Options with a search box above them. */
+/** Options with a search box above them. The rows of `lead` stand first until something is typed. */
 export function OptionList({
   options,
   isChosen,
@@ -29,26 +27,30 @@ export function OptionList({
   lead?: ReactNode;
 }) {
   const t = useTranslations("admin.form");
+  const [query, setQuery] = useState("");
   return (
-    <Command className="max-h-80">
-      <CommandInput placeholder={t("find")} />
+    <Command className="max-h-80" shouldFilter={false}>
+      <CommandInput placeholder={t("find")} value={query} onValueChange={setQuery} />
       <CommandList>
         <CommandEmpty>{t("noMatch")}</CommandEmpty>
         <CommandGroup>
-          {lead}
-          {options.map((option) => (
+          {query.trim() === "" ? lead : null}
+          {bestFirst(options, query).map((option) => (
             <CommandItem
               key={option.value}
-              value={searchText(option)}
+              value={option.value}
               onSelect={() => onChoose(option.value)}
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate">
-                  <bdi>{option.label}</bdi>
+                <span dir="auto" className="block truncate text-match">
+                  {option.label}
                 </span>
                 {option.hint ? (
-                  <span className="block truncate text-xs font-normal text-muted">
-                    <bdi>{option.hint}</bdi>
+                  <span
+                    dir="auto"
+                    className="block truncate text-match text-xs font-normal text-muted"
+                  >
+                    {option.hint}
                   </span>
                 ) : null}
               </span>

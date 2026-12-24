@@ -1,23 +1,11 @@
 import type { getTranslations } from "next-intl/server";
 import { homeSectionIds } from "@/lib/platform/schema";
-import type { FieldSpec, Option } from "../core/fields";
+import type { FieldSpec } from "../core/fields";
+import { customerScreens } from "../core/places";
 import type { SettingRow } from "./data";
 import type { DraftGroup, DraftGroups } from "./draft";
 
 type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
-
-/** Places in the app a tap can lead to. */
-export function placesFor(t: T): Option[] {
-  return [
-    { value: "/", label: t("places.home") },
-    { value: "/categories", label: t("places.categories") },
-    { value: "/shops", label: t("places.shops") },
-    { value: "/orders", label: t("places.orders") },
-    { value: "/cart", label: t("places.cart") },
-    { value: "/account/support", label: t("places.support") },
-    { value: "/register", label: t("places.registerDukan") },
-  ];
-}
 
 type BuiltIn = {
   support: Record<"whatsapp" | "phone" | "email" | "hours", string | null>;
@@ -97,7 +85,7 @@ export function settingSpecs(t: T, built: BuiltIn): Record<string, FieldSpec[]> 
         name: "link",
         label: f("announcement.link"),
         none: t("places.none"),
-        places: placesFor(t),
+        places: customerScreens(t),
       },
       {
         kind: "moment",

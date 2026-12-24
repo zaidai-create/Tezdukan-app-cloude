@@ -95,8 +95,8 @@ export function CategoryList({
                       strokeWidth={1.75}
                     />
                   ) : null}
-                  <span className="min-w-0 truncate">
-                    <bdi>{category.name}</bdi>
+                  <span dir="auto" className="min-w-0 truncate text-match">
+                    {category.name}
                   </span>
                 </span>
                 {category.name_ur ? (

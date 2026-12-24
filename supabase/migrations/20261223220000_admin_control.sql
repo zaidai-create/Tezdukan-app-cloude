@@ -277,6 +277,8 @@ as $$
     when 'terms' then '{"table":"shop_overrides","key":"shop_id","desk":"people",
       "cols":["delivery_fee_paisa","free_delivery_above_paisa","min_order_paisa","eta_minutes",
               "commission_bps","is_featured","note"]}'::jsonb
+    -- The same row, for the desk that decides what is shown first.
+    when 'featured' then '{"table":"shop_overrides","key":"shop_id","desk":"growth","cols":["is_featured"]}'::jsonb
     when 'shop_product' then '{"table":"shop_inventory","desk":"people",
       "cols":["name","name_ur","selling_price_paisa","mrp_paisa","is_visible_online","is_active","image_path",
               "category_id","brand_id","pack_size_label","qty_on_hand"]}'::jsonb
@@ -421,7 +423,7 @@ begin
         v_table, v_cols, v_picked
       ) into v_after using v_patch;
     else
-      if p_entity = 'terms' then
+      if p_entity in ('terms', 'featured') then
         insert into public.shop_overrides (shop_id) values (p_id) on conflict (shop_id) do nothing;
       elsif p_entity = 'storefront' then
         insert into public.storefront_settings (shop_id) values (p_id) on conflict (shop_id) do nothing;
@@ -462,7 +464,7 @@ begin
     return jsonb_build_object('id', v_id, 'changed', '{}'::jsonb);
   end if;
 
-  v_shop := case when p_entity in ('shop', 'storefront', 'terms') then v_id
+  v_shop := case when p_entity in ('shop', 'storefront', 'terms', 'featured') then v_id
                  when p_entity in ('shop_product', 'review') then private.try_uuid(v_after ->> 'shop_id') end;
   v_org := case when p_entity = 'org' then v_id
                 when p_entity in ('scheme', 'org_product') then private.try_uuid(v_after ->> 'org_id') end;
@@ -542,7 +544,7 @@ begin
       jsonb_build_object('event', 'shop.product_changed', 'inventory_id', v_id, 'product', v_name), '/dukan/products'
     );
   end if;
-  if p_entity in ('area', 'banner', 'shop', 'storefront', 'terms', 'category', 'brand', 'scheme') then
+  if p_entity in ('area', 'banner', 'shop', 'storefront', 'terms', 'featured', 'category', 'brand', 'scheme') then
     perform private.pulse();
   end if;
 
@@ -875,6 +877,7 @@ create policy product_images_insert_desk on storage.objects for insert to authen
       ((storage.foldername(name))[1] in ('master', 'categories', 'brands') and (select private.has_desk('catalog')))
       -- One dukan's or distributor's own photo of a product.
       or ((storage.foldername(name))[1] = 'shelf' and (select private.has_desk('people')))
+      or ((storage.foldername(name))[1] = 'banners' and (select private.has_desk('growth')))
     )
   );
 create policy shop_media_insert_desk on storage.objects for insert to authenticated

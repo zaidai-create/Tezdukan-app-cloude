@@ -99,8 +99,11 @@ export async function ProductList({
                 name={row.name}
               />
               <RowLink href={`${path}/${row.id}`}>
-                <span className="block truncate text-base font-semibold text-ink">
-                  <bdi>{row.name}</bdi>
+                <span
+                  dir="auto"
+                  className="block truncate text-match text-base font-semibold text-ink"
+                >
+                  {row.name}
                 </span>
                 {row.name_ur ? (
                   <span className="hidden truncate text-sm text-muted lg:block">
@@ -114,8 +117,8 @@ export async function ProductList({
                   ) : null}
                 </span>
               </RowLink>
-              <span className="hidden truncate text-base text-ink lg:block">
-                <bdi>{row.category ?? "–"}</bdi>
+              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+                {row.category ?? "–"}
               </span>
               <span className="num hidden text-end text-base font-semibold text-ink lg:block">
                 {row.mrp_paisa === null ? "–" : formatRs(row.mrp_paisa)}

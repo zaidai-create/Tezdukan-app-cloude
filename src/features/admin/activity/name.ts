@@ -9,11 +9,13 @@ export type Named = {
   key?: string | null;
   shop?: string | null;
   org?: string | null;
+  after?: Record<string, unknown> | null;
 };
 
 /** "Dukan paused: Madina Mart", "Announcement changed": what a line of the log is about. */
 export function titleOf(t: T, entry: Named): string {
-  const about = entry.name ?? entry.shop ?? entry.org ?? null;
+  const title = entry.action.startsWith("broadcast.") ? entry.after?.title : null;
+  const about = entry.name ?? entry.shop ?? entry.org ?? (typeof title === "string" ? title : null);
   if (entry.action === "setting.saved" && entry.key) {
     const path = `control.${entry.key}.title` as "control.ordering.title";
     const what = t.has(path)

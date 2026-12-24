@@ -106,8 +106,8 @@ function Person({ t, row }: { t: T; row: PersonRow }) {
         <AvatarFallback name={name} />
       </Avatar>
       <span className="min-w-0">
-        <span className="block truncate text-base font-semibold text-ink">
-          <bdi>{name}</bdi>
+        <span dir="auto" className="block truncate text-match text-base font-semibold text-ink">
+          {name}
         </span>
         <span className="block truncate text-sm text-muted">
           {row.phone ? <PhoneText phone={row.phone} /> : "–"}

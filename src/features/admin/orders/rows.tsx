@@ -63,8 +63,11 @@ export async function OrderRows({
               </span>
             ) : null}
             <span className="min-w-0">
-              <span className="num block truncate text-base font-semibold text-ink">
-                <bdi>{row.number}</bdi>
+              <span
+                dir="auto"
+                className="num block truncate text-match text-base font-semibold text-ink"
+              >
+                {row.number}
               </span>
               <span
                 className={late ? "text-sm font-semibold text-danger-ink" : "text-sm text-muted"}
@@ -91,8 +94,8 @@ export async function OrderRows({
               ) : null}
               <bdi className="truncate lg:hidden">{row.seller ?? "–"}</bdi>
             </span>
-            <span className="hidden truncate text-base text-ink lg:block">
-              <bdi>{row.seller ?? "–"}</bdi>
+            <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+              {row.seller ?? "–"}
             </span>
             {wide ? (
               <span className="num hidden text-end text-base text-ink lg:block">

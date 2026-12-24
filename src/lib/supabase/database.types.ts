@@ -9125,6 +9125,7 @@ export type Database = {
         Args: { p_audience: Database["public"]["Enums"]["broadcast_audience"] };
         Returns: Json;
       };
+      admin_broadcasts: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_change: { Args: { p_kind: string; p_patch: Json; p_target: Json }; Returns: Json };
       admin_confirm: { Args: { p_id: string; p_yes?: boolean }; Returns: Json };
       admin_content: { Args: Record<PropertyKey, never>; Returns: Json };

@@ -32,6 +32,15 @@ All notable changes, newest first. Dates are Asia/Karachi.
   requests to delete an account, which now really delete it.
 - Orders: every customer and wholesale order with what is late marked, its whole story on one page,
   and the team can move it a step or cancel it. Both sides are told.
+- Promotions: the banners of all home screens, looking just as they do in the app while you write
+  them, with their dates, areas and order; coupons; which dukans come first; and the wholesale
+  schemes of distributors.
+- Reviews: what customers say, the unhappy ones in one tap, and hiding one that does not belong.
+- Pages and words: the terms, privacy, refund, delivery and deletion pages in three languages, as a
+  draft or live, and any text of the app, found by the words you see on the screen. Words the app
+  could not show are refused before they are saved.
+- Notifications: ready-made messages, a preview on a phone, one person or everyone, now or later,
+  and how many people opened each one.
 - Every change can wait for a time you pick, asks once more when it would stop people from ordering,
   and can be undone.
 - Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the

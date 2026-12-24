@@ -16,6 +16,10 @@ type Common = {
   required?: boolean;
   /** Two boxes side by side on a wide sheet. */
   half?: boolean;
+  /** Only asked while another box holds one of these ("rupees off" for that kind of coupon). */
+  when?: { field: string; is: string[] };
+  /** What an empty box means, for a column that is never empty (no smallest order: 0). */
+  blank?: string | number;
 };
 
 export type FieldSpec = Common &
@@ -56,8 +60,8 @@ export type FieldSpec = Common &
     | { kind: "time" }
     /** A few choices, any number of them. An empty list is kept as an empty list. */
     | { kind: "chips"; options: Option[] }
-    /** Where a tap goes: one of the known places, or an address typed in. */
-    | { kind: "link"; places: Option[]; none: string }
+    /** Where a tap goes: one of the known places, or an address typed in (`inApp`: only ours). */
+    | { kind: "link"; places: Option[]; none: string; inApp?: boolean }
     /** Parts of a screen: their order, and which are shown. Held as "id" or "-id" (hidden). */
     | { kind: "sections"; options: Option[] }
     /**
@@ -148,7 +152,20 @@ export function parseSpot(text: string): { lat: number; lng: number } | null {
 }
 
 export type FieldProblem =
-  "required" | "number" | "low" | "high" | "phone" | "code" | "long" | "link" | "spot" | "hours";
+  | "required"
+  | "number"
+  | "low"
+  | "high"
+  | "phone"
+  | "code"
+  | "long"
+  | "link"
+  | "place"
+  | "spot"
+  | "hours";
+
+/** An address inside the app; the same rule as private.valid_link(). */
+const inside = /^\/([A-Za-z0-9_-][A-Za-z0-9/_?=&.%-]*)?$/;
 
 /** A typed box back to what the database stores, or what is wrong with it. */
 export function toValue(
@@ -179,7 +196,9 @@ export function toValue(
   }
   const text = typeof input === "string" ? input.trim() : "";
   if (text === "") {
-    return spec.required ? { ok: false, problem: "required" } : { ok: true, value: null };
+    return spec.required
+      ? { ok: false, problem: "required" }
+      : { ok: true, value: spec.blank ?? null };
   }
   switch (spec.kind) {
     case "rupees": {
@@ -209,10 +228,10 @@ export function toValue(
         ? { ok: true, value: text }
         : { ok: false, problem: "required" };
     case "link":
-      return /^\/([A-Za-z0-9_-][A-Za-z0-9/_?=&.%-]*)?$|^https:\/\/[^\s<>"]+$/.test(text) &&
-        text.length <= 300
+      return text.length <= 300 &&
+        (inside.test(text) || (!spec.inApp && /^https:\/\/[^\s<>"]+$/.test(text)))
         ? { ok: true, value: text }
-        : { ok: false, problem: "link" };
+        : { ok: false, problem: spec.inApp ? "place" : "link" };
     case "spot": {
       const spot = parseSpot(text);
       return spot ? { ok: true, value: [spot.lat, spot.lng] } : { ok: false, problem: "spot" };
@@ -237,6 +256,13 @@ const same = (spec: FieldSpec, a: FieldInput | undefined, b: FieldInput): boolea
     ? a.every((item, index) => item === b[index])
     : a.every((item) => b.includes(item));
 };
+
+/** Whether a box is asked, going by the others. */
+export function isAsked(spec: FieldSpec, now: Record<string, FieldInput>): boolean {
+  if (!spec.when) return true;
+  const other = now[spec.when.field];
+  return typeof other === "string" && spec.when.is.includes(other);
+}
 
 /** Which boxes someone has changed. */
 export function changedFields(
@@ -265,10 +291,13 @@ export function buildPatch(
   const problems: Record<string, FieldProblem> = {};
   const changed = new Set(changedFields(specs, start, now).map((spec) => spec.name));
   for (const spec of specs) {
+    if (!isAsked(spec, now)) continue;
     const input = now[spec.name] ?? "";
     const answer = toValue(spec, input);
     if (!answer.ok) {
-      if (isNew || changed.has(spec.name)) problems[spec.name] = answer.problem;
+      // A box that has just appeared is checked too, though nobody has touched it.
+      const appeared = spec.when !== undefined && changed.has(spec.when.field);
+      if (isNew || appeared || changed.has(spec.name)) problems[spec.name] = answer.problem;
       continue;
     }
     // A new row also says what was left as it was (a switch that is on), but not empty boxes.

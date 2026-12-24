@@ -24,8 +24,8 @@ export async function MemberList({ members, empty }: { members: Member[]; empty:
           : member.role;
         const words = (
           <>
-            <span className="block truncate text-base font-semibold text-ink">
-              <bdi>{name}</bdi>
+            <span dir="auto" className="block truncate text-match text-base font-semibold text-ink">
+              {name}
             </span>
             <span className="num block truncate text-sm text-muted">
               {role}

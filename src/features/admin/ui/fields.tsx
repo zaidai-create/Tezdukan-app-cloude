@@ -471,39 +471,83 @@ function ChipsBox({ spec, id, value, onChange, disabled }: FieldProps<"chips">) 
   );
 }
 
-const OTHER = "__other";
-
 /** Known places by name; anything else as an address. */
 function LinkBox({ spec, id, value, onChange, invalid, disabled }: FieldProps<"link">) {
   const t = useTranslations("admin.form");
   const text = typeof value === "string" ? value : "";
-  const known = text === "" || spec.places.some((place) => place.value === text);
-  const [other, setOther] = useState(!known);
-  const chosen = other || !known ? OTHER : text === "" ? NONE : text;
+  const place = spec.places.find((item) => item.value === text);
+  const [typing, setTyping] = useState(text !== "" && !place);
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const other = typing || (text !== "" && !place);
+  const choose = (next: string) => {
+    setTyping(false);
+    onChange(next);
+    setOpen(false);
+  };
   return (
     <div className="grid grid-cols-1 gap-2">
-      <Select
-        value={chosen}
-        disabled={disabled}
-        onValueChange={(next) => {
-          setOther(next === OTHER);
-          onChange(next === NONE || next === OTHER ? "" : next);
-        }}
-      >
-        <SelectTrigger id={id} aria-invalid={invalid || undefined}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NONE}>{spec.none}</SelectItem>
-          {spec.places.map((place) => (
-            <SelectItem key={place.value} value={place.value}>
-              {place.label}
-            </SelectItem>
-          ))}
-          <SelectItem value={OTHER}>{t("otherLink")}</SelectItem>
-        </SelectContent>
-      </Select>
-      {chosen === OTHER ? (
+      <Popover modal open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            id={id}
+            disabled={disabled}
+            aria-invalid={(invalid && !other) || undefined}
+            className={cn(
+              fieldClass,
+              "flex h-12 items-center justify-between gap-2 px-3.5 text-start",
+            )}
+          >
+            <span className="min-w-0 truncate">
+              <bdi>{other ? t("otherLink") : (place?.label ?? spec.none)}</bdi>
+              {!other && place?.hint ? (
+                <span className="text-muted">
+                  {" · "}
+                  {place.hint}
+                </span>
+              ) : null}
+            </span>
+            <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted" strokeWidth={1.75} />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          id={listId}
+          align="start"
+          className="w-(--radix-popover-trigger-width) min-w-64 overflow-hidden p-0"
+        >
+          <OptionList
+            options={spec.places}
+            isChosen={(option) => !other && option === text}
+            onChoose={choose}
+            lead={
+              <>
+                <CommandItem value={spec.none} onSelect={() => choose("")}>
+                  <span className="flex-1 text-muted">{spec.none}</span>
+                  {text === "" && !other ? (
+                    <Check aria-hidden className="size-5 text-primary-strong" />
+                  ) : null}
+                </CommandItem>
+                <CommandItem
+                  value={t("otherLink")}
+                  onSelect={() => {
+                    if (place) onChange("");
+                    setTyping(true);
+                    setOpen(false);
+                  }}
+                >
+                  <span className="flex-1 text-muted">{t("otherLink")}</span>
+                  {other ? <Check aria-hidden className="size-5 text-primary-strong" /> : null}
+                </CommandItem>
+              </>
+            }
+          />
+        </PopoverContent>
+      </Popover>
+      {other ? (
         <Input
           dir="ltr"
           inputMode="url"
@@ -511,8 +555,11 @@ function LinkBox({ spec, id, value, onChange, invalid, disabled }: FieldProps<"l
           aria-invalid={invalid || undefined}
           value={text}
           disabled={disabled}
-          placeholder="https://"
-          onChange={(event) => onChange(event.target.value)}
+          placeholder={spec.inApp ? "/" : "https://"}
+          onChange={(event) => {
+            setTyping(true);
+            onChange(event.target.value);
+          }}
         />
       ) : null}
     </div>

@@ -233,7 +233,7 @@ async function Person({ params }: { params: PageParams }) {
         <div className="flex min-w-0 flex-col gap-5">
           <Panel icon={UserRound} colour="ocean" title={t("users.about")}>
             <div className="flex flex-col gap-4">
-              <ContactLinks phone={person.phone} />
+              <ContactLinks phone={person.phone} notify={hasDesk(access, "growth")} />
               <Facts
                 empty={t("describe.empty")}
                 items={[
@@ -331,8 +331,11 @@ async function Places({ t, person }: { t: T; person: AdminPerson }) {
               className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 outline-none hover:bg-glass-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:px-5"
             >
               <span className="min-w-0">
-                <span className="block truncate text-base font-semibold text-ink">
-                  <bdi>{place.name}</bdi>
+                <span
+                  dir="auto"
+                  className="block truncate text-match text-base font-semibold text-ink"
+                >
+                  {place.name}
                 </span>
                 <span className="block text-sm text-muted">
                   {roles.has(place.role as "owner") ? roles(place.role as "owner") : place.role}

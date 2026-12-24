@@ -2311,7 +2311,8 @@
       "range": "{from} to {to} of {total}",
       "previous": "Previous",
       "next": "Next",
-      "invited": "Not signed up yet"
+      "invited": "Not signed up yet",
+      "notify": "Notification"
     },
     "actions": {
       "approve": "Approve",
@@ -2870,12 +2871,6 @@
       "bodyLabel": "Message",
       "bodyPlaceholder": "Order from any dukan near you and delivery is free until 10 pm.",
       "linkLabel": "Opens when tapped",
-      "links": {
-        "none": "Nothing",
-        "home": "Home",
-        "orders": "Orders",
-        "support": "Support chat"
-      },
       "preview": "Preview",
       "now": "now",
       "reach": "{people, plural, one {# person} other {# people}} · {push, plural, one {# gets a phone alert} other {# get a phone alert}}",
@@ -2883,22 +2878,43 @@
       "reachOne": "Goes to one person, in the app and as a phone alert if they turned alerts on",
       "send": "Send",
       "confirmTitle": "Send this notification?",
-      "confirmBody": "It goes to {audience} now and cannot be taken back.",
       "confirmSend": "Yes, send",
       "cancel": "Cancel",
       "sent": "Sent to {sent, plural, one {# person} other {# people}} ({push, number} phone alerts).",
       "history": "Sent before",
       "historyEmpty": "Nothing sent yet",
       "historyEmptyHint": "Messages you send appear here.",
-      "historyLine": "{audience} · {sent, plural, one {# person} other {# people}} · {push, number} phone alerts",
-      "errors": {
-        "person_not_found": "No account has this number.",
-        "rate_limited": "You can send to a group five times an hour. Try again later.",
-        "invalid": "Check the title, message and number.",
-        "not_allowed": "Only admins can send notifications.",
-        "reason_required": "Something is missing.",
-        "generic": "Couldn't send. Please try again."
-      }
+      "write": "Write the message",
+      "readyLabel": "Start from a ready one",
+      "ready": {
+        "offer": {
+          "label": "Offer",
+          "title": "Free delivery today",
+          "body": "Order from any dukan near you and delivery is free until 10 pm."
+        },
+        "coupon": {
+          "label": "Coupon",
+          "title": "Rs 100 off your order",
+          "body": "Type TEZ100 in the cart. Only for this week."
+        },
+        "holiday": {
+          "label": "Holiday",
+          "title": "Closed tomorrow",
+          "body": "There is no delivery tomorrow. Please order today."
+        },
+        "update": {
+          "label": "App update",
+          "title": "A new version of TezDukan",
+          "body": "Update the app to get the newest features."
+        }
+      },
+      "confirmGroup": "It goes to {audience} now: {people, plural, one {# person} other {# people}}. It cannot be taken back.",
+      "confirmOne": "It goes to {phone} now. It cannot be taken back.",
+      "clock": "9:41",
+      "sender": "TezDukan",
+      "historyHint": "The last 50, and how many people opened each one.",
+      "result": "{sent, plural, one {# person} other {# people}} · {push, number} phone alerts · {opened, number} opened",
+      "again": "Send “{title}” again"
     },
     "shell": {
       "title": "Control panel",
@@ -3112,7 +3128,8 @@
         "refused": "This value is not possible. Check it.",
         "link": "Start with https:// or /",
         "spot": "Write it like 25.3960, 68.3578",
-        "hours": "Fill in every time"
+        "hours": "Fill in every time",
+        "place": "Choose a place inside the app, or start with /"
       },
       "otherLink": "Another address",
       "moveUp": "Move {name} up",
@@ -3249,7 +3266,9 @@
       "path": "Photo",
       "qty_on_hand": "Stock",
       "gallery_paths": "Photos of the dukan",
-      "products": "Products"
+      "products": "Products",
+      "sent": "People",
+      "push": "Phone alerts"
     },
     "places": {
       "none": "Nothing",
@@ -3259,7 +3278,18 @@
       "orders": "My orders",
       "cart": "Cart",
       "support": "Help chat",
-      "registerDukan": "Open a dukan"
+      "registerDukan": "Open a dukan",
+      "dukanHome": "Dukandar home",
+      "wholesale": "Wholesale products",
+      "distributors": "Distributors",
+      "dukanOrders": "Dukan's wholesale orders",
+      "customerOrders": "Orders from customers",
+      "onlineDukan": "Online dukan",
+      "dukanProducts": "Dukan's products",
+      "udhaar": "Udhaar",
+      "orgHome": "Distributor home",
+      "orgOrders": "Distributor's orders",
+      "orgProducts": "Distributor's products"
     },
     "control": {
       "title": "App control",
@@ -3397,7 +3427,9 @@
         "product_images_delete": "Photo removed",
         "shop_added": "Dukan added",
         "org_added": "Distributor added",
-        "shelf_filled": "Products put on the shelf"
+        "shelf_filled": "Products put on the shelf",
+        "featured_saved": "Featured dukans changed",
+        "featured_added": "Dukan featured"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -3565,7 +3597,14 @@
         "wholesale": "Wholesale",
         "medical": "Medical store",
         "bakery": "Bakery",
-        "other": "Other"
+        "other": "Other",
+        "percent": "Percent off",
+        "amount": "Rupees off",
+        "free_delivery": "Free delivery",
+        "buy_x_get_y": "Buy some, get some free",
+        "slab_discount": "More pieces, lower price",
+        "bundle": "Bundle",
+        "flat_discount": "Fixed discount"
       },
       "tier": {
         "silver": "Silver",
@@ -3585,6 +3624,26 @@
         "ur": "Urdu",
         "ur-Latn": "Roman Urdu",
         "sd": "Sindhi"
+      },
+      "paid_by": {
+        "platform": "TezDukan",
+        "dukan": "The dukan"
+      },
+      "placement": {
+        "customer_home": "Home screen of customers",
+        "dukan_home": "Home screen of dukandars"
+      },
+      "segments": {
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      },
+      "audience": {
+        "customers": "Customers",
+        "dukandars": "Dukandars",
+        "distributors": "Distributors",
+        "everyone": "Everyone",
+        "one": "One person"
       }
     },
     "shops": {
@@ -3779,6 +3838,212 @@
       "who": "Who runs it",
       "noMembers": "Nobody has signed up for it yet.",
       "noProductsHint": "The distributor adds its own products in the app."
+    },
+    "promotions": {
+      "title": "Promotions",
+      "hints": {
+        "banners": "Big offer cards on the home screen. What you see here is what people see in the app.",
+        "coupons": "Codes people type in the cart to get money off.",
+        "featured": "Dukans customers see before all others.",
+        "schemes": "Wholesale offers from distributors."
+      },
+      "tabs": {
+        "banners": "Banners",
+        "coupons": "Coupons",
+        "featured": "Featured dukans",
+        "schemes": "Wholesale schemes"
+      },
+      "state": {
+        "on": "Running",
+        "off": "Off",
+        "later": "Not started",
+        "ended": "Ended",
+        "used_up": "Used up"
+      },
+      "starts": "Starts",
+      "ends": "Ends",
+      "ended": "Ended",
+      "addBanner": "Add a banner",
+      "editBanner": "Change the banner",
+      "places": {
+        "customer_home": "Home screen of customers",
+        "dukan_home": "Home screen of dukandars"
+      },
+      "placeHints": {
+        "customer_home": "They slide across the top, in this order.",
+        "dukan_home": "Shown above the wholesale products, in this order."
+      },
+      "stripOff": "Banners are switched off on the home screen",
+      "stripOffHint": "Nobody sees these until you turn the section on.",
+      "stripOpen": "Open the home screen settings",
+      "noBanners": "No banners here",
+      "noBannersHint": "Add a photo and a short line. It shows in the app at once.",
+      "preview": "In the app",
+      "buttonEn": "Shop now",
+      "buttonUr": "ابھی خریدیں",
+      "noUrdu": "No Urdu title",
+      "everywhere": "Every area",
+      "everyTier": "Every dukandar",
+      "photoHint": "One product or one thing, on a plain background.",
+      "titleHint": "Short and clear: Free delivery today",
+      "titleUrHint": "For people who use the app in Urdu.",
+      "subtitleHint": "Shown in English and Roman Urdu.",
+      "who": "Who sees it",
+      "when": "When",
+      "startsHint": "Empty: starts now",
+      "endsHint": "Empty: runs until you stop it",
+      "gives": "What it gives",
+      "reads": "What people read",
+      "rules": "Rules",
+      "where": "Where it works",
+      "codeHint": "3 to 20 letters and numbers. This is what people type.",
+      "couponTitleHint": "Shown under the code in the cart.",
+      "noLimit": "No limit",
+      "firstHint": "Only for people who have never ordered.",
+      "everyDukan": "Every dukan",
+      "paidHint": "TezDukan pays: the dukan gets the discount back in its account with you.",
+      "listedHint": "Off: only people who know the code can use it.",
+      "schemeEndsHint": "Empty: runs until it is stopped",
+      "give": {
+        "percent": "{percent}% off",
+        "percentMax": "{percent}% off, at most {max}",
+        "amount": "{amount} off",
+        "free_delivery": "Free delivery"
+      },
+      "rule": {
+        "min": "From {amount}",
+        "first": "First order",
+        "once": "Once per person",
+        "times": "{count} times per person",
+        "dukans": "{count, plural, one {# dukan} other {# dukans}}",
+        "areas": "{count, plural, one {# area} other {# areas}}",
+        "dukanPays": "The dukan pays",
+        "unlisted": "Not shown in the cart"
+      },
+      "addCoupon": "Make a coupon",
+      "noCoupons": "No coupons yet",
+      "noCouponsHint": "Make one like TEZ100 and people get money off in the cart.",
+      "used": "Used",
+      "usedOf": "{used} of {limit}",
+      "usedCost": "Used {used} · {cost} given",
+      "cost": "Discount given",
+      "tell": "Tell customers about {code}",
+      "tellBody": "{gives}. Type {code} in the cart.",
+      "turnOn": "{name} on or off",
+      "addFeatured": "Add a dukan",
+      "noFeatured": "No dukan is featured",
+      "featuredHint": "These come first in the list of dukans, if they deliver to the customer.",
+      "unfeature": "Take off",
+      "noSchemes": "No wholesale schemes",
+      "noSchemesHint": "Distributors make these in their own app. They show here at once.",
+      "schemesHint": "Made by distributors for dukandars. You can stop one or set the day it ends.",
+      "scheme": "Scheme"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "hint": "What customers and dukandars say. Hide one and nobody sees it in the app.",
+      "average": "average",
+      "search": "Search words, dukan or name",
+      "views": {
+        "all": "All",
+        "low": "1 and 2 stars",
+        "words": "With words",
+        "hidden": "Hidden"
+      },
+      "everyDukan": "Show reviews of every dukan",
+      "empty": "No reviews yet",
+      "emptyHint": "Customers can rate a dukan after an order is delivered.",
+      "noMatch": "No review like this",
+      "stars": "{count} out of 5 stars",
+      "someone": "Someone",
+      "hidden": "Hidden",
+      "noWords": "Only stars, no words",
+      "answer": "Answer:",
+      "order": "Order",
+      "show": "Show the review of {name} in the app"
+    },
+    "content": {
+      "title": "Pages and words",
+      "hints": {
+        "pages": "Terms, privacy and refunds, in the languages people read.",
+        "words": "Find any text of the app by the words you see on the screen, and write your own."
+      },
+      "tabs": {
+        "pages": "Pages",
+        "words": "Words of the app"
+      },
+      "state": {
+        "live": "Yours is showing",
+        "draft": "Draft",
+        "app": "App's own words"
+      },
+      "stateHint": {
+        "live": "People read this now.",
+        "draft": "Only the team sees this. People still read the app's own words.",
+        "app": "People read the words that came with the app. Change them here and show yours."
+      },
+      "open": "See it in the app",
+      "preview": "As people read it",
+      "writeHint": "Leave an empty line between two paragraphs.",
+      "tools": {
+        "label": "Style of the text",
+        "heading": "Heading",
+        "list": "List",
+        "bold": "Bold",
+        "link": "Link"
+      },
+      "linkWords": "words to tap",
+      "startAgain": "Start from the app's words",
+      "saveDraft": "Save as draft",
+      "show": "Show it to people",
+      "hide": "Take it down",
+      "hideTitle": "Take your page down?",
+      "hideBody": "People will read the app's own words again. Your text stays here as a draft.",
+      "search": "Search the words of the app",
+      "searchHint": "What the screen says, like Add to cart",
+      "views": {
+        "all": "All",
+        "changed": "Changed by you"
+      },
+      "part": "Part of the app",
+      "parts": {
+        "customer": "Customer screens",
+        "orders": "Customer orders",
+        "dukan": "Dukandar screens",
+        "wholesale": "Wholesale",
+        "distributor": "Distributor screens",
+        "account": "Sign in and account",
+        "messages": "Notifications and chat",
+        "assistant": "Tez, the assistant",
+        "everywhere": "Everywhere",
+        "legal": "Terms and privacy",
+        "panel": "This control panel"
+      },
+      "noWords": "No text like this",
+      "noWordsHint": "Try one or two words exactly as the screen shows them.",
+      "noneChanged": "You have not changed any words",
+      "noneChangedHint": "Everything still reads as it came with the app.",
+      "changed": "Changed",
+      "editWord": "Change the words",
+      "marksHint": "Keep the parts in curly brackets as they are. The app puts a name or a number there.",
+      "putBack": "Put the original back",
+      "original": "Original:",
+      "reads": "Reads:",
+      "problems": {
+        "broken": "A curly bracket is missing or was changed.",
+        "unknown": "Only names from the original can stand in curly brackets."
+      }
+    },
+    "desks": {
+      "people": "People",
+      "orders": "Orders",
+      "delivery": "Delivery",
+      "catalog": "Catalog",
+      "growth": "Promotions and messages",
+      "control": "App control",
+      "support": "Support",
+      "money": "Money",
+      "team": "Team"
     }
   },
   "map": {

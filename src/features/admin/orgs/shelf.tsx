@@ -98,20 +98,23 @@ export async function OrgShelfTab({
                 disabled={!mayEdit}
               />
               <span className="min-w-0">
-                <span className="block truncate text-base font-semibold text-ink">
-                  <bdi>{row.name}</bdi>
+                <span
+                  dir="auto"
+                  className="block truncate text-match text-base font-semibold text-ink"
+                >
+                  {row.name}
                 </span>
                 {row.name_ur ? (
                   <span className="hidden truncate text-sm text-muted lg:block">
                     <bdi lang="ur">{row.name_ur}</bdi>
                   </span>
                 ) : null}
-                <span className="num block truncate text-sm text-muted">
-                  <bdi>{row.pack_size_label ?? row.category}</bdi>
+                <span dir="auto" className="num block truncate text-match text-sm text-muted">
+                  {row.pack_size_label ?? row.category}
                 </span>
               </span>
-              <span className="hidden truncate text-base text-ink lg:block">
-                <bdi>{row.category ?? "–"}</bdi>
+              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+                {row.category ?? "–"}
               </span>
               {/* On a phone the two prices and the pencil share a line under the name. */}
               <span className="order-last col-start-2 flex gap-2 lg:order-none lg:col-start-auto lg:contents">

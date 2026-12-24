@@ -72,8 +72,11 @@ export function BrandList({
                 name={brand.name}
               />
               <RowLink href={`/admin/catalog?brand=${brand.id}`}>
-                <span className="block truncate text-base font-semibold text-ink">
-                  <bdi>{brand.name}</bdi>
+                <span
+                  dir="auto"
+                  className="block truncate text-match text-base font-semibold text-ink"
+                >
+                  {brand.name}
                 </span>
                 {brand.name_ur ? (
                   <span className="block truncate text-sm text-muted">
@@ -84,8 +87,8 @@ export function BrandList({
                   {t("catalog.productCount", { count: brand.products })}
                 </span>
               </RowLink>
-              <span className="hidden truncate text-base text-ink lg:block">
-                <bdi>{brand.manufacturer ?? "–"}</bdi>
+              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+                {brand.manufacturer ?? "–"}
               </span>
               <span className="num hidden text-end text-base text-ink lg:block">
                 {formatNumber(brand.products)}

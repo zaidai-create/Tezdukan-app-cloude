@@ -227,15 +227,19 @@ export function FillShelf({
                           <ProductImage src={storageUrl(row.image_path)} alt="" sizes="48px" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-base font-semibold text-ink">
-                            <bdi>{row.name}</bdi>
+                          <span
+                            dir="auto"
+                            className="block truncate text-match text-base font-semibold text-ink"
+                          >
+                            {row.name}
                           </span>
-                          <span className="num block truncate text-sm text-muted">
-                            <bdi>
-                              {[row.brand, row.pack_size_label, row.category]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </bdi>
+                          <span
+                            dir="auto"
+                            className="num block truncate text-match text-sm text-muted"
+                          >
+                            {[row.brand, row.pack_size_label, row.category]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </span>
                           {row.image_path ? null : (
                             <span className="block text-sm text-danger-ink">

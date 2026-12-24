@@ -6,6 +6,7 @@ import {
   type FieldSpec,
   fromLocalMoment,
   inputOf,
+  isAsked,
   parseSpot,
   toInput,
   toLocalMoment,
@@ -124,6 +125,74 @@ describe("the newer boxes", () => {
     for (const bad of ["//evil.example", "http://plain.example", "javascript:alert(1)", "shops"]) {
       expect(toValue(spec, bad)).toEqual({ ok: false, problem: "link" });
     }
+  });
+
+  it("takes only our own places where the phone's app cannot open the web", () => {
+    const inApp: FieldSpec = {
+      kind: "link",
+      name: "link",
+      label: "",
+      none: "",
+      places,
+      inApp: true,
+    };
+    expect(toValue(inApp, "/shops/madina-mart")).toEqual({
+      ok: true,
+      value: "/shops/madina-mart",
+    });
+    expect(toValue(inApp, "https://example.com/offer")).toEqual({ ok: false, problem: "place" });
+  });
+
+  it("asks only for the boxes that belong to the chosen kind", () => {
+    const kind: FieldSpec = {
+      kind: "choice",
+      name: "kind",
+      label: "Type",
+      required: true,
+      options: [
+        { value: "percent", label: "Percent" },
+        { value: "amount", label: "Rupees" },
+      ],
+    };
+    const percent: FieldSpec = {
+      kind: "number",
+      name: "percent",
+      label: "Percent",
+      min: 1,
+      max: 100,
+      required: true,
+      when: { field: "kind", is: ["percent"] },
+    };
+    const amount: FieldSpec = {
+      kind: "rupees",
+      name: "amount_paisa",
+      label: "Rupees",
+      required: true,
+      when: { field: "kind", is: ["amount"] },
+    };
+    const boxes = [kind, percent, amount];
+    const chosen = { kind: "amount", percent: "10", amount_paisa: "150" };
+    expect(isAsked(percent, chosen)).toBe(false);
+    expect(isAsked(amount, chosen)).toBe(true);
+    expect(buildPatch(boxes, {}, chosen, true)).toEqual({
+      patch: { kind: "amount", amount_paisa: 15000 },
+      problems: {},
+    });
+    // A box that is not asked for cannot be wrong either.
+    expect(
+      buildPatch(boxes, {}, { kind: "amount", percent: "900", amount_paisa: "" }, true).problems,
+    ).toEqual({ amount_paisa: "required" });
+  });
+
+  it("reads an empty box as the number it stands for", () => {
+    const least: FieldSpec = {
+      kind: "rupees",
+      name: "min_order_paisa",
+      label: "Smallest order",
+      blank: 0,
+    };
+    expect(toValue(least, "")).toEqual({ ok: true, value: 0 });
+    expect(toValue(fee, "")).toEqual({ ok: true, value: null });
   });
 
   it("keeps a time of day as it was picked", () => {

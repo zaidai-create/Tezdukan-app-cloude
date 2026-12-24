@@ -49,6 +49,7 @@ describe("message catalogues", () => {
   ] as const)(
     "%s messages are valid ICU and keep their placeholders",
     (locale, messages) => {
+      const texts = flatten(messages as Json);
       const t = createTranslator({
         locale,
         messages: messages as Json,
@@ -65,7 +66,7 @@ describe("message catalogues", () => {
           ]),
         );
         expect(() => t(key as never, values as never), `${locale}:${key}`).not.toThrow();
-        const own = flatten(messages as Json)[key] ?? "";
+        const own = texts[key] ?? "";
         for (const placeholder of placeholders)
           expect(own, `${locale}:${key}`).toContain(`{${placeholder}`);
       }

@@ -1335,6 +1335,7 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', b.id, 'title', b.title, 'title_ur', b.title_ur, 'subtitle', b.subtitle, 'image_path', b.image_path,
                'link', b.link, 'placement', b.placement, 'area_ids', to_jsonb(coalesce(b.area_ids, '{}'::uuid[])),
+               'segments', to_jsonb(coalesce(b.segments, '{}'::public.shop_tier[])),
                'starts_at', b.starts_at, 'ends_at', b.ends_at, 'is_active', b.is_active, 'sort_order', b.sort_order,
                'state', case when not b.is_active then 'off' when b.starts_at > now() then 'later'
                              when b.ends_at <= now() then 'ended' else 'on' end
@@ -1349,10 +1350,53 @@ begin
     'schemes', (
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', x.id, 'name', x.name, 'name_ur', x.name_ur, 'description', x.description, 'kind', x.kind,
-               'org', g.name, 'org_id', g.id, 'is_active', x.is_active, 'starts_at', x.starts_at, 'ends_at', x.ends_at
+               'org', g.name, 'org_id', g.id, 'is_active', x.is_active, 'starts_at', x.starts_at, 'ends_at', x.ends_at,
+               'state', case when not x.is_active then 'off' when x.starts_at > now() then 'later'
+                             when x.ends_at <= now() then 'ended' else 'on' end
              ) order by x.is_active desc, x.created_at desc), '[]'::jsonb)
         from public.schemes x join public.organizations g on g.id = x.org_id
+    ),
+    -- To choose from: which dukan a coupon is for, which one is shown first.
+    'dukans', (
+      select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'slug', s.slug, 'area', a.name) order by s.name), '[]'::jsonb)
+        from public.shops s left join public.service_areas a on a.id = s.area_id
+       where s.status = 'approved'
+    ),
+    'orgs', (
+      select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'name', g.name) order by g.name), '[]'::jsonb)
+        from public.organizations g where g.status = 'approved'
     )
+  );
+end;
+$$;
+
+-- What was sent before, and how many have opened it. The index finds one message's notifications.
+create index notifications_broadcast_idx on public.notifications ((data ->> 'broadcast_id'))
+  where data ? 'broadcast_id';
+
+create or replace function public.admin_broadcasts()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_desk('growth');
+  return (
+    select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc), '[]'::jsonb)
+      from (
+        select b.id, b.audience, b.title, b.body, b.link, b.sent_count, b.push_count, b.created_at,
+               coalesce(nullif(p.full_name, ''), p.phone::text) as to_name,
+               private.actor_name(b.created_by) as by_name,
+               (select count(*) from public.notifications n
+                 where n.data ? 'broadcast_id' and n.data ->> 'broadcast_id' = b.id::text
+                   and n.read_at is not null) as opened
+          from public.broadcasts b
+          left join public.profiles p on p.id = b.to_user_id
+         order by b.created_at desc
+         limit 50
+      ) x
   );
 end;
 $$;
@@ -1641,7 +1685,7 @@ begin
     'public.admin_people(text, text, integer, integer)', 'public.admin_person(uuid)',
     'public.admin_order_list(text, text, text, uuid, uuid, uuid, integer, integer)', 'public.admin_order(text, uuid)',
     'public.admin_areas()', 'public.admin_products(text, text, uuid, uuid, integer, integer)',
-    'public.admin_product(uuid)', 'public.admin_shelves()', 'public.admin_promotions()',
+    'public.admin_product(uuid)', 'public.admin_shelves()', 'public.admin_promotions()', 'public.admin_broadcasts()',
     'public.admin_reviews(text, text, uuid, integer, integer)', 'public.admin_content()',
     'public.admin_schedule_list()', 'public.admin_deletions()', 'public.admin_decide_deletion(uuid, text, text)'
   ] loop

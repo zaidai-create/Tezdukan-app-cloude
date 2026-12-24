@@ -2311,7 +2311,8 @@
       "range": "{total} mein se {from} se {to}",
       "previous": "Pichla",
       "next": "Agla",
-      "invited": "Abhi account nahi banaya"
+      "invited": "Abhi account nahi banaya",
+      "notify": "Notification"
     },
     "actions": {
       "approve": "Manzoor karein",
@@ -2870,12 +2871,6 @@
       "bodyLabel": "Paigham",
       "bodyPlaceholder": "Apne qareeb kisi bhi dukan se order karein, raat 10 baje tak delivery free.",
       "linkLabel": "Tap karne par khule",
-      "links": {
-        "none": "Kuch nahi",
-        "home": "Home",
-        "orders": "Orders",
-        "support": "Support chat"
-      },
       "preview": "Aisa dikhega",
       "now": "abhi",
       "reach": "{people, plural, one {# shakhs} other {# log}} · {push, plural, one {# ko phone alert milega} other {# ko phone alert milega}}",
@@ -2883,22 +2878,43 @@
       "reachOne": "Ek shakhs ko jayega, app mein aur phone alerts on hon to phone par bhi",
       "send": "Bhejein",
       "confirmTitle": "Ye notification bhejein?",
-      "confirmBody": "Ye abhi {audience} ko jayega aur wapas nahi ho sakta.",
       "confirmSend": "Ji haan, bhejein",
       "cancel": "Rehne dein",
       "sent": "{sent, plural, one {# shakhs} other {# logon}} ko bhej diya ({push, number} phone alerts).",
       "history": "Pehle bheje gaye",
       "historyEmpty": "Abhi kuch nahi bheja",
       "historyEmptyHint": "Aap ke bheje paigham yahan nazar aayenge.",
-      "historyLine": "{audience} · {sent, plural, one {# shakhs} other {# log}} · {push, number} phone alerts",
-      "errors": {
-        "person_not_found": "Is number ka koi account nahi.",
-        "rate_limited": "Group ko ek ghante mein paanch baar bhej sakte hain. Baad mein koshish karein.",
-        "invalid": "Unwan, paigham aur number check karein.",
-        "not_allowed": "Sirf admin notification bhej sakte hain.",
-        "reason_required": "Kuch reh gaya hai.",
-        "generic": "Nahi bhej sake. Dobara koshish karein."
-      }
+      "write": "Paigham likhein",
+      "readyLabel": "Tayyar paigham se shuru karein",
+      "ready": {
+        "offer": {
+          "label": "Offer",
+          "title": "Aaj delivery free",
+          "body": "Apne qareeb kisi bhi dukan se order karein, raat 10 baje tak delivery free."
+        },
+        "coupon": {
+          "label": "Coupon",
+          "title": "Order par Rs 100 ki riayat",
+          "body": "Cart mein TEZ100 likhein. Sirf is hafte ke liye."
+        },
+        "holiday": {
+          "label": "Chutti",
+          "title": "Kal chutti hai",
+          "body": "Kal delivery nahi hogi. Meharbani kar ke aaj hi order kar lein."
+        },
+        "update": {
+          "label": "App update",
+          "title": "TezDukan ka naya version",
+          "body": "Nayi cheezon ke liye app update kar lein."
+        }
+      },
+      "confirmGroup": "Ye abhi {audience} ko jayega: {people, plural, one {# shakhs} other {# log}}. Wapas nahi ho sakta.",
+      "confirmOne": "Ye abhi {phone} ko jayega. Wapas nahi ho sakta.",
+      "clock": "9:41",
+      "sender": "TezDukan",
+      "historyHint": "Aakhri 50, aur kitne logon ne har ek khola.",
+      "result": "{sent, plural, one {# shakhs} other {# log}} · {push, number} phone alerts · {opened, number} ne khola",
+      "again": "“{title}” dobara bhejein"
     },
     "shell": {
       "title": "Control panel",
@@ -3112,7 +3128,8 @@
         "refused": "Yeh value mumkin nahi. Dekh lein.",
         "link": "https:// ya / se shuru karein",
         "spot": "Aise likhein: 25.3960, 68.3578",
-        "hours": "Har waqt bharein"
+        "hours": "Har waqt bharein",
+        "place": "App ki koi jagah chunein, ya / se shuru karein"
       },
       "otherLink": "Koi aur address",
       "moveUp": "{name} upar karein",
@@ -3249,7 +3266,9 @@
       "path": "Photo",
       "qty_on_hand": "Stock",
       "gallery_paths": "Dukan ki tasveerein",
-      "products": "Products"
+      "products": "Products",
+      "sent": "Log",
+      "push": "Phone alerts"
     },
     "places": {
       "none": "Kuch nahi",
@@ -3259,7 +3278,18 @@
       "orders": "Mere orders",
       "cart": "Cart",
       "support": "Madad ki chat",
-      "registerDukan": "Dukan kholein"
+      "registerDukan": "Dukan kholein",
+      "dukanHome": "Dukandar home",
+      "wholesale": "Wholesale products",
+      "distributors": "Distributors",
+      "dukanOrders": "Dukan ke wholesale orders",
+      "customerOrders": "Customers ke orders",
+      "onlineDukan": "Online dukan",
+      "dukanProducts": "Dukan ki products",
+      "udhaar": "Udhaar",
+      "orgHome": "Distributor home",
+      "orgOrders": "Distributor ke orders",
+      "orgProducts": "Distributor ki products"
     },
     "control": {
       "title": "App control",
@@ -3397,7 +3427,9 @@
         "product_images_delete": "Photo hatayi",
         "shop_added": "Dukan shamil hui",
         "org_added": "Distributor shamil hua",
-        "shelf_filled": "Shelf par products rakhi gayin"
+        "shelf_filled": "Shelf par products rakhi gayin",
+        "featured_saved": "Khaas dukanein badlein",
+        "featured_added": "Dukan khaas ki"
       },
       "recent": "Haal ki tabdeeliyan",
       "recentHint": "Aik button se tabdeeli wapas.",
@@ -3565,7 +3597,14 @@
         "wholesale": "Wholesale",
         "medical": "Medical store",
         "bakery": "Bakery",
-        "other": "Doosri"
+        "other": "Doosri",
+        "percent": "Percent riayat",
+        "amount": "Rupay ki riayat",
+        "free_delivery": "Delivery free",
+        "buy_x_get_y": "Khareedein, saath muft lein",
+        "slab_discount": "Zyada lein, kam daam",
+        "bundle": "Bundle",
+        "flat_discount": "Muqarrar riayat"
       },
       "tier": {
         "silver": "Silver",
@@ -3585,6 +3624,26 @@
         "ur": "Urdu",
         "ur-Latn": "Roman Urdu",
         "sd": "Sindhi"
+      },
+      "paid_by": {
+        "platform": "TezDukan",
+        "dukan": "Dukan"
+      },
+      "placement": {
+        "customer_home": "Customers ki home screen",
+        "dukan_home": "Dukandaron ki home screen"
+      },
+      "segments": {
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      },
+      "audience": {
+        "customers": "Customers",
+        "dukandars": "Dukandar",
+        "distributors": "Distributors",
+        "everyone": "Sab",
+        "one": "Ek shakhs"
       }
     },
     "shops": {
@@ -3779,6 +3838,212 @@
       "who": "Kaun chalata hai",
       "noMembers": "Abhi kisi ne is ke liye sign up nahi kiya.",
       "noProductsHint": "Distributor apni products khud app mein daalta hai."
+    },
+    "promotions": {
+      "title": "Offers",
+      "hints": {
+        "banners": "Home screen ke bade offer card. Jo yahan nazar aa raha hai wohi log app mein dekhte hain.",
+        "coupons": "Code jo log cart mein likh kar riayat lete hain.",
+        "featured": "Wo dukanein jo customers ko sab se pehle nazar aati hain.",
+        "schemes": "Distributors ki wholesale offers."
+      },
+      "tabs": {
+        "banners": "Banners",
+        "coupons": "Coupons",
+        "featured": "Khaas dukanein",
+        "schemes": "Wholesale schemes"
+      },
+      "state": {
+        "on": "Chal raha hai",
+        "off": "Band",
+        "later": "Abhi shuru nahi",
+        "ended": "Khatam",
+        "used_up": "Poora istemal ho gaya"
+      },
+      "starts": "Shuru",
+      "ends": "Khatam hoga",
+      "ended": "Khatam hua",
+      "addBanner": "Banner lagayein",
+      "editBanner": "Banner badlein",
+      "places": {
+        "customer_home": "Customers ki home screen",
+        "dukan_home": "Dukandaron ki home screen"
+      },
+      "placeHints": {
+        "customer_home": "Upar ek ek kar ke aate hain, isi tarteeb mein.",
+        "dukan_home": "Wholesale products ke upar, isi tarteeb mein."
+      },
+      "stripOff": "Home screen par banners band hain",
+      "stripOffHint": "Jab tak aap ye hissa on nahi karte, ye kisi ko nazar nahi aayenge.",
+      "stripOpen": "Home screen ki setting kholein",
+      "noBanners": "Yahan koi banner nahi",
+      "noBannersHint": "Ek photo aur choti si line lagayein. Foran app mein aa jayega.",
+      "preview": "App mein",
+      "buttonEn": "Shop now",
+      "buttonUr": "ابھی خریدیں",
+      "noUrdu": "Urdu unwan nahi",
+      "everywhere": "Har area",
+      "everyTier": "Har dukandar",
+      "photoHint": "Saade background par ek product ya ek cheez.",
+      "titleHint": "Chota aur saaf: Aaj delivery free",
+      "titleUrHint": "Un ke liye jo app Urdu mein chalate hain.",
+      "subtitleHint": "English aur Roman Urdu mein nazar aati hai.",
+      "who": "Kis ko nazar aaye",
+      "when": "Kab",
+      "startsHint": "Khali: abhi se",
+      "endsHint": "Khali: jab tak aap band na karein",
+      "gives": "Kya milega",
+      "reads": "Log kya parhenge",
+      "rules": "Shartein",
+      "where": "Kahan chalega",
+      "codeHint": "3 se 20 huroof aur number. Log yehi likhenge.",
+      "couponTitleHint": "Cart mein code ke neeche nazar aata hai.",
+      "noLimit": "Koi had nahi",
+      "firstHint": "Sirf un ke liye jinhon ne kabhi order nahi kiya.",
+      "everyDukan": "Har dukan",
+      "paidHint": "TezDukan de: riayat ki raqam dukan ko aap ke saath hisaab mein wapas milti hai.",
+      "listedHint": "Band: sirf wo istemal kar sakenge jinhein code maloom ho.",
+      "schemeEndsHint": "Khali: jab tak band na ho",
+      "give": {
+        "percent": "{percent}% riayat",
+        "percentMax": "{percent}% riayat, zyada se zyada {max}",
+        "amount": "{amount} riayat",
+        "free_delivery": "Delivery free"
+      },
+      "rule": {
+        "min": "{amount} se upar",
+        "first": "Pehla order",
+        "once": "Ek shakhs ek baar",
+        "times": "Ek shakhs {count} baar",
+        "dukans": "{count, plural, one {# dukan} other {# dukanein}}",
+        "areas": "{count, plural, one {# area} other {# areas}}",
+        "dukanPays": "Dukan deti hai",
+        "unlisted": "Cart mein nazar nahi aata"
+      },
+      "addCoupon": "Coupon banayein",
+      "noCoupons": "Abhi koi coupon nahi",
+      "noCouponsHint": "TEZ100 jaisa coupon banayein aur logon ko cart mein riayat milegi.",
+      "used": "Istemal hua",
+      "usedOf": "{limit} mein se {used}",
+      "usedCost": "{used} baar istemal · {cost} riayat di",
+      "cost": "Di gayi riayat",
+      "tell": "Customers ko {code} ka batayein",
+      "tellBody": "{gives}. Cart mein {code} likhein.",
+      "turnOn": "{name} on ya band",
+      "addFeatured": "Dukan shamil karein",
+      "noFeatured": "Koi dukan khaas nahi",
+      "featuredHint": "Dukanon ki list mein ye sab se pehle aati hain, agar customer tak delivery karti hon.",
+      "unfeature": "Hatayein",
+      "noSchemes": "Koi wholesale scheme nahi",
+      "noSchemesHint": "Ye distributor apni app mein banate hain. Foran yahan nazar aati hain.",
+      "schemesHint": "Distributors ne dukandaron ke liye banayein. Aap koi bhi rok sakte hain ya khatam hone ka din rakh sakte hain.",
+      "scheme": "Scheme"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "hint": "Customers aur dukandar kya kehte hain. Chupa dein to app mein kisi ko nazar nahi aayega.",
+      "average": "average",
+      "search": "Alfaaz, dukan ya naam talash karein",
+      "views": {
+        "all": "Sab",
+        "low": "1 aur 2 star",
+        "words": "Alfaaz wale",
+        "hidden": "Chupe hue"
+      },
+      "everyDukan": "Har dukan ke review dikhayein",
+      "empty": "Abhi koi review nahi",
+      "emptyHint": "Order pohnchne ke baad customers dukan ko star de sakte hain.",
+      "noMatch": "Aisa koi review nahi",
+      "stars": "5 mein se {count} star",
+      "someone": "Koi",
+      "hidden": "Chupa hua",
+      "noWords": "Sirf star, alfaaz nahi",
+      "answer": "Jawab:",
+      "order": "Order",
+      "show": "{name} ka review app mein dikhayein"
+    },
+    "content": {
+      "title": "Pages aur alfaaz",
+      "hints": {
+        "pages": "Terms, privacy aur wapsi, un zubaanon mein jo log parhte hain.",
+        "words": "Screen par jo alfaaz nazar aayein un se app ki koi bhi tehreer dhoondein aur apni likhein."
+      },
+      "tabs": {
+        "pages": "Pages",
+        "words": "App ke alfaaz"
+      },
+      "state": {
+        "live": "Aap ka page laga hai",
+        "draft": "Draft",
+        "app": "App ke apne alfaaz"
+      },
+      "stateHint": {
+        "live": "Log abhi yehi parh rahe hain.",
+        "draft": "Ye sirf team ko nazar aata hai. Log abhi app ke apne alfaaz parh rahe hain.",
+        "app": "Log wo alfaaz parh rahe hain jo app ke saath aaye. Yahan badlein aur apne laga dein."
+      },
+      "open": "App mein dekhein",
+      "preview": "Log aise parhenge",
+      "writeHint": "Do paragraph ke beech ek line khali chorein.",
+      "tools": {
+        "label": "Tehreer ka andaaz",
+        "heading": "Heading",
+        "list": "List",
+        "bold": "Mota",
+        "link": "Link"
+      },
+      "linkWords": "yahan dabayein",
+      "startAgain": "App ke alfaaz se shuru karein",
+      "saveDraft": "Draft rakhein",
+      "show": "Logon ko dikhayein",
+      "hide": "Hata dein",
+      "hideTitle": "Apna page hata dein?",
+      "hideBody": "Log dobara app ke apne alfaaz parhenge. Aap ki tehreer yahan draft rahegi.",
+      "search": "App ke alfaaz talash karein",
+      "searchHint": "Jo screen par likha ho, jaise Cart mein daalein",
+      "views": {
+        "all": "Sab",
+        "changed": "Aap ne badle"
+      },
+      "part": "App ka hissa",
+      "parts": {
+        "customer": "Customer ki screens",
+        "orders": "Customer ke orders",
+        "dukan": "Dukandar ki screens",
+        "wholesale": "Wholesale",
+        "distributor": "Distributor ki screens",
+        "account": "Sign in aur account",
+        "messages": "Notifications aur chat",
+        "assistant": "Tez, madadgar",
+        "everywhere": "Har jagah",
+        "legal": "Terms aur privacy",
+        "panel": "Ye control panel"
+      },
+      "noWords": "Aisi koi tehreer nahi",
+      "noWordsHint": "Screen par jaise likhe hain waise ek do lafz likh kar dekhein.",
+      "noneChanged": "Aap ne koi alfaaz nahi badle",
+      "noneChangedHint": "Sab kuch waisa hi hai jaisa app ke saath aaya.",
+      "changed": "Badla hua",
+      "editWord": "Alfaaz badlein",
+      "marksHint": "Curly bracket wale hisse waise hi rehne dein. App wahan naam ya number lagati hai.",
+      "putBack": "Asal wapas layein",
+      "original": "Asal:",
+      "reads": "Aise parha jayega:",
+      "problems": {
+        "broken": "Koi curly bracket reh gayi ya badal gayi hai.",
+        "unknown": "Curly bracket mein sirf wohi naam reh sakte hain jo asal mein hain."
+      }
+    },
+    "desks": {
+      "people": "Log",
+      "orders": "Orders",
+      "delivery": "Delivery",
+      "catalog": "Catalog",
+      "growth": "Offers aur messages",
+      "control": "App control",
+      "support": "Support",
+      "money": "Paise",
+      "team": "Team"
     }
   },
   "map": {
