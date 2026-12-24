@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import heapq
 import json
 import logging
 import queue
@@ -25,12 +26,13 @@ from ..config import Settings
 from ..core.clock import is_open, moment
 from ..db import Database, Tx
 from ..learning.models import Shelf
+from .album import OLD_S, Album, Arriving, Player, read
 from .evidence import BADGE, CARTON, PAD_S, Label, Recorder, clip, jpeg, look_closer
 from .fuse import Fuser, Happening
 from .geometry import Floor
 from .health import Health, HealthCheck, small
 from .now import Plan, Scene, pack, places, wanted, write
-from .stream import Live, Ring, make_room, size_of
+from .stream import Live, Recording, Ring, make_room, size_of
 from .tags import TagReader
 from .watch import Camera, Models, Presence, Sight, Watcher
 from .zones import View
@@ -62,7 +64,9 @@ class Running:
 
     def __init__(self, camera: Camera, row: dict[str, Any], s: Settings, models: Callable[[], Models]):
         self.camera, self.row, self.s, self.models = camera, row, s, models
-        self.ring = Ring(s.quick("ring") / camera.id, camera.main_url, s) if s.ring_minutes > 0 else None
+        folder = s.quick("ring") / camera.id
+        self.ring: Recording | None = Album(folder, s) if row["kind"] in ("device", "file") else Ring(folder, camera.main_url, s) if s.ring_minutes > 0 else None
+        self.player = Player(s.data / camera.main_url, self.ring, s) if row["kind"] == "file" and isinstance(self.ring, Album) else None
         self.recorder = Recorder(camera.main_url, s) if camera.main_url.startswith("rtsp") else None
         self.live: Live | None = None
         self.watcher: Watcher | None = None
@@ -82,28 +86,56 @@ class Running:
         threading.Thread(target=self._start, daemon=True, name=f"start {camera.name}").start()
 
     def _start(self) -> None:
-        """Ask the camera how large its pictures are. Keeps trying while it is off."""
-        wait = 3.0
-        while not self._stop.is_set():
-            sub, main = size_of(self.camera.sub_url, self.s), size_of(self.camera.main_url, self.s)
-            if sub and main:
-                break
-            self._stop.wait(wait)
-            wait = min(wait * 1.5, 60)
-        else:
+        if self.player:
+            self.player.start()
+        sizes = self._sizes()
+        if sizes is None:
             return
-        self.main_size = main[:2]
-        width = min(WIDTH, sub[0])
+        (sub_width, sub_height), self.main_size = sizes
         # Many small streams are squeezed (704x576 for a wide picture). The main stream has the true shape.
-        self.size = (width // 2 * 2, round(width * main[1] / main[0] / 2) * 2)
+        shape = self.main_size[1] / self.main_size[0]
+        # A picture that stands on its side (a phone held upright) is not looked at in more detail than a wide one.
+        width = min(WIDTH, sub_width) if shape <= 1 else min(WIDTH, sub_height) / shape
+        self.size = (int(width) // 2 * 2, round(width * shape / 2) * 2)
         self.watcher = Watcher(self.camera, self.models())
         self.check = HealthCheck(self._reference(), self.s.watch_fps)
-        self.live = Live(self.camera.sub_url, self.s, self.s.watch_fps, *self.size)
+        self.live = Arriving(self.ring, self.s, *self.size) if isinstance(self.ring, Album) else Live(self.camera.sub_url, self.s, self.s.watch_fps, *self.size)
         if self._stop.is_set():
             return
         self.live.start()
         if self.ring:
             self.ring.start()
+
+    def _sizes(self) -> tuple[tuple[int, int], tuple[int, int]] | None:
+        """Asks the camera how large its pictures are. Keeps trying while it is off."""
+        wait = 3.0
+        while not self._stop.is_set():
+            if isinstance(self.ring, Album):
+                new = self.ring.newest()
+                picture = read(new[1]) if new and time.time() - new[0] < OLD_S else None
+                if picture is not None:
+                    size = picture.shape[1], picture.shape[0]
+                    return size, size
+                self._stop.wait(0.2)
+                continue
+            sub, main = size_of(self.camera.sub_url, self.s), size_of(self.camera.main_url, self.s)
+            if sub and main:
+                return sub[:2], main[:2]
+            self._stop.wait(wait)
+            wait = min(wait * 1.5, 60)
+        return None
+
+    @property
+    def turned(self) -> bool:
+        return isinstance(self.live, Arriving) and self.live.turned
+
+    def change(self, camera: Camera, row: dict[str, Any]) -> None:
+        """Somebody drew the door anew or named the camera differently: no need to connect again."""
+        if row["view_set_at"] != self.row["view_set_at"] and self.check:
+            self.check.reference = None  # taken again as soon as nobody is in view
+        self.camera, self.row = camera, row
+        if self.watcher:
+            self.watcher.camera = camera
 
     def _reference_file(self) -> Path:
         return self.s.folder("reference") / f"{self.camera.id}.npy"
@@ -121,10 +153,9 @@ class Running:
 
     def stop(self) -> None:
         self._stop.set()
-        if self.live:
-            self.live.stop()
-        if self.ring:
-            self.ring.stop()
+        for part in (self.player, self.live, self.ring):
+            if part:
+                part.stop()
 
     def still(self) -> np.ndarray | None:
         """The newest full-quality picture, from the ring."""
@@ -149,6 +180,7 @@ class Vision:
         self.sure: dict[str, float | None] = {"yes": None, "no": None}
         self.plan = Plan()
         self._plan_at, self._plan_text = 0.0, ""
+        self._clips: list[tuple[float, str, str, float, float]] = []  # when it can be cut, evidence, camera, from, to
         self.quiet_s = 15.0  # standing goods are counted when nobody has been in view for this long
         self._writer = threading.Lock()
         self._threads: list[threading.Thread] = []
@@ -161,7 +193,7 @@ class Vision:
             self._run(self._keep(self._think), f"think {n}")
         self._run(self._keep(self._prove), "evidence")
         for name, seconds, work in (
-            ("collect", 1.0, self.collect), ("health", 5.0, self.look_after), ("reload", 10.0, self.reload),
+            ("collect", 0.25, self.collect), ("health", 5.0, self.look_after), ("reload", 3.0, self.reload),
             ("live", 0.2, self.publish), ("rings", 10.0, self.clean_rings), ("clean", 300.0, self.clean), ("clock", 3600.0, self.check_clocks),
         ):
             self._run(self._every(seconds, work), name)
@@ -211,12 +243,14 @@ class Vision:
         self.sure = self.shelf.sure
         fresh = load_cameras(self.db)
         for key, run in list(self.running.items()):
-            if key not in fresh or _same(fresh[key][1]) != _same(run.row):
+            if key not in fresh or _source(fresh[key][1]) != _source(run.row):
                 run.stop()
                 del self.running[key]
         for key, (camera, row) in fresh.items():
             if key not in self.running:
                 self.running[key] = Running(camera, row, self.s, lambda: self.models)
+            elif row != self.running[key].row:
+                self.running[key].change(camera, row)
         self.fuser.cameras = {k: r.camera for k, r in self.running.items()}
         if fresh.keys() != {str(r["camera_id"]) for r in self.db.all("select camera_id from wi.camera_health")}:
             self._close_old(fresh)
@@ -249,6 +283,8 @@ class Vision:
                 run.now = run.watcher.scene, picture
                 if before:
                     run.looked.append(at)
+                if wanted(self.s.quick("live"), run.camera.id):
+                    self._show(run)  # somebody is looking: at once
                 return True
             finally:
                 run.busy.release()
@@ -265,9 +301,13 @@ class Vision:
                 self.fuser.add(thing)
             else:
                 self.save_presence(thing)
-        carrying = [t for r in self.running.values() if r.watcher and (t := r.watcher.carries.since()) is not None]
-        for happening in self.fuser.ready(now, min(carrying, default=None)):
+        carrying = {key: t for key, r in list(self.running.items()) if r.watcher and (t := r.watcher.carries.since()) is not None}
+        for happening in self.fuser.ready(now, carrying):
             self.todo.put(self.save(happening))
+        for key, run in list(self.running.items()):
+            if run.turned:  # the phone was turned: its pictures have another shape now
+                run.stop()
+                self.running[key] = Running(run.camera, run.row, self.s, lambda: self.models)
 
     # --- writing down ------------------------------------------------------------------------------
 
@@ -321,21 +361,33 @@ class Vision:
     def _prove(self) -> bool:
         if not hasattr(self, "_reader"):
             self._reader = TagReader()
-        try:
-            self.prove(self.todo.get(timeout=1.0))
+        with contextlib.suppress(queue.Empty):
+            self.prove(self.todo.get(timeout=0.3))
             return True
-        except queue.Empty:
-            return self.fetch_wanted()
+        if self._clips and self._clips[0][0] <= time.time():
+            _, evidence, camera, start, end = heapq.heappop(self._clips)
+            self._clip(evidence, self.running.get(camera), start, end)
+            self._told("evidence_ready", evidence=evidence)
+            return True
+        return self.fetch_wanted()
+
+    def _told(self, kind: str, **more: str) -> None:
+        self.db.run("select pg_notify('wi_live', %s)", (json.dumps({"kind": kind, **more}),))
 
     def prove(self, movement: str) -> None:
         views = self.db.all("select * from wi.movement_view where movement_id = %s order by started_at", (movement,))
         carried: list[Label] = []
         badges: list[Label] = []
         for v in views:
-            if self.db.value("select state from wi.evidence where id = %s", (v["clip_id"],)) != "wanted":
-                continue
+            state = {str(e["id"]): e["state"] for e in self.db.all("select id, state::text as state from wi.evidence where id in (%s, %s)", (v["snapshot_id"], v["clip_id"]))}
             run = self.running.get(str(v["camera_id"]))
             start, end = v["started_at"].timestamp(), v["ended_at"].timestamp()
+            clip_id = str(v["clip_id"])
+            if state.get(clip_id) == "wanted" and not any(c[1] == clip_id for c in self._clips):
+                # The clip goes on a little after the carry. What comes then has not happened yet.
+                heapq.heappush(self._clips, (end + PAD_S + 1.0, clip_id, str(v["camera_id"]), start - PAD_S, end + PAD_S))
+            if state.get(str(v["snapshot_id"])) != "wanted":
+                continue
             track = [[q[0] + start, *q[1:]] for q in v["track"]]
             best = self.db.value("select from_at from wi.evidence where id = %s", (v["snapshot_id"],)).timestamp()
             frames: Iterator[tuple[float, np.ndarray]] = iter(())
@@ -345,7 +397,6 @@ class Vision:
             close = look_closer(frames, track, best, self._reader)
             self._ready(v["snapshot_id"], close.snapshot, "image/jpeg", "jpg")
             self._ready(v["strip_id"], close.strip, "image/jpeg", "jpg")
-            self._clip(v["clip_id"], run, start - PAD_S, end + PAD_S)
             if run:
                 self._labels(run.camera, movement, close.labels)
             carried += [x for x in close.labels if x.family == CARTON and x.carried]
@@ -358,7 +409,7 @@ class Vision:
             if person:
                 tx.run("update wi.movement set person_id = %s, person_from = 'badge' where id = %s and person_id is null", (person, movement))
             tx.call("job_add", "match_movement", {"movement": movement}, f"match_movement {movement}")
-            tx.run("select pg_notify('wi_live', %s)", (json.dumps({"kind": "movement_ready", "movement": movement}),))
+        self._told("movement_ready", movement=movement)
 
     def _carton(self, labels: list[Label]) -> str | None:
         """The one carton whose label moved along. Two different ones: nothing is claimed."""
@@ -428,7 +479,7 @@ class Vision:
             if run and run.ring and run.main_size:
                 picture = next((p for _, p in run.ring.stills(start, start + 1, 2, *run.main_size)), None)
             self._ready(row["id"], None if picture is None else jpeg(picture, 88, 1920), "image/jpeg", "jpg")
-        self.db.run("select pg_notify('wi_live', %s)", (json.dumps({"kind": "evidence_ready", "evidence": str(row["id"])}),))
+        self._told("evidence_ready", evidence=str(row["id"]))
         return True
 
     # --- counting what stands around ------------------------------------------------------------------
@@ -528,14 +579,14 @@ class Vision:
 
     def publish(self) -> None:
         """For the owner's screen: pictures with their boxes, and who stands where on the floor plan. A
-        camera somebody is looking at gets every picture, the others one every two seconds."""
+        camera somebody is looking at shows every picture at once, the others one every two seconds."""
         folder, now = self.s.quick("live"), time.time()
-        for key, run in list(self.running.items()):
-            if run.now is None or run.now[0].at <= run.shown or (now - run.shown_at < 2.0 and not wanted(folder, key)):
-                continue
-            scene, picture = run.now
-            run.shown, run.shown_at = scene.at, now
-            write(folder / f"{key}.now", pack({**scene.view(), "size": [picture.shape[1], picture.shape[0]]}, cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, 74])[1].tobytes()))
+        for run in list(self.running.values()):
+            if now - run.shown_at >= 2.0 and run.busy.acquire(blocking=False):
+                try:
+                    self._show(run)
+                finally:
+                    run.busy.release()
         if now - self._plan_at < 0.35:
             return
         scenes = {key: run.now[0] for key, run in list(self.running.items()) if run.now}
@@ -545,6 +596,13 @@ class Vision:
         if text != self._plan_text or now - self._plan_at > 5:
             write(folder / "floor.json", json.dumps({"at": round(now, 2), **view}).encode())
             self._plan_at, self._plan_text = now, text
+
+    def _show(self, run: Running) -> None:
+        if run.now is None or run.now[0].at <= run.shown:
+            return
+        scene, picture = run.now
+        run.shown, run.shown_at = scene.at, time.time()
+        write(self.s.quick("live") / f"{run.camera.id}.now", pack({**scene.view(), "size": [picture.shape[1], picture.shape[0]]}, cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, 74])[1].tobytes()))
 
     def clean_rings(self) -> None:
         rings = [r.ring for r in list(self.running.values()) if r.ring]
@@ -564,6 +622,6 @@ class Vision:
             log.warning("the disk is almost full: %.1f GB left", free.free / 1e9)
 
 
-def _same(row: dict[str, Any]) -> str:
-    keep = ("main_url", "sub_url", "channel", "is_gate", "read_tags", "floor_points", "gate_line", "view_set_at", "zones", "enabled", "name")
-    return json.dumps({k: row[k] for k in keep}, default=str, sort_keys=True)
+def _source(row: dict[str, Any]) -> tuple[Any, ...]:
+    """Where the pictures come from. Only when this changes, the camera has to be connected anew."""
+    return tuple(row[k] for k in ("kind", "main_url", "sub_url", "channel"))

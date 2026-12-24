@@ -322,3 +322,17 @@ def test_where_a_carton_is_now(w):
     assert place() == {"place_name": "rack b", "place_from": "camera"}
     assert w.app.value("select zone_id from wi.carton where id = %s", (c["id"],)) == c["zone_id"], "the person's record is untouched"
     assert RULES.grace == 10 * MIN
+
+
+
+def test_somebody_who_tries_it_out_is_told_at_once(w):
+    """`wi start` sets the waiting time to zero: in front of visitors ten minutes are too long."""
+    m = seen(w, ago=0.2)
+    assert match(w, m) == "open", "a busy gate gives the record ten minutes"
+    w.app.run("""update wi.site set settings = settings || '{"grace_minutes": 0}'""")
+    assert match(w, m) == "unmatched"
+    assert [c["kind"] for c in cases(w)] == ["out_without_dispatch"]
+    # Approving it afterwards still explains it, and the case closes by itself.
+    d = dispatch(w)
+    assert window(w, "dispatch", d) == 1
+    assert cases(w) == [] and movement(w, m)["match_state"] == "matched"

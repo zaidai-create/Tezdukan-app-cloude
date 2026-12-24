@@ -225,7 +225,7 @@ FIELDS: dict[str, tuple[str, str]] = {
     "main_url": ("address of the full picture", "بڑی تصویر کا پتہ"), "sub_url": ("address of the small picture", "چھوٹی تصویر کا پتہ"), "is_gate": ("watches the gate", "گیٹ دیکھتا ہے"), "enabled": ("watching", "نگرانی"),
     "gate_line": ("line at the door", "دروازے کی لکیر"), "floor_points": ("tie to the floor plan", "نقشے سے جوڑ"), "read_tags": ("reads labels on the shelf", "شیلف کے لیبل پڑھتا ہے"), "zones": ("places in the picture", "تصویر میں جگہیں"), "view": ("the right view", "درست منظر"),
     "timezone": ("time zone", "ٹائم زون"), "language": ("language", "زبان"), "work_start": ("opens at", "کھلنے کا وقت"), "work_end": ("closes at", "بند ہونے کا وقت"), "work_days": ("working days", "کام کے دن"), "settings": ("options", "اختیارات"),
-    "questions_per_day": ("questions a day", "روزانہ سوال"), "learning": ("learning", "سیکھنا"), "summary": ("daily summary", "روزانہ خلاصہ"), "whatsapp_pictures": ("pictures by WhatsApp", "واٹس ایپ پر تصویریں"), "recorder": ("recorder", "ریکارڈر"),
+    "questions_per_day": ("questions a day", "روزانہ سوال"), "grace_minutes": ("minutes a record may be late", "اندراج میں تاخیر کے منٹ"), "learning": ("learning", "سیکھنا"), "summary": ("daily summary", "روزانہ خلاصہ"), "whatsapp_pictures": ("pictures by WhatsApp", "واٹس ایپ پر تصویریں"), "recorder": ("recorder", "ریکارڈر"),
     "channel": ("channel", "چینل"), "keep": ("kept for good", "ہمیشہ محفوظ"), "barcode": ("barcode", "بارکوڈ"), "bill_name": ("name on bills", "بل پر لکھا نام"),
 }
 

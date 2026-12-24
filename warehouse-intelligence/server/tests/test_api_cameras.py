@@ -83,7 +83,13 @@ def test_a_password_inside_an_address_never_reaches_the_database(owner, boss, wo
     assert again.with_login("rtsp://192.168.1.9/x").startswith("rtsp://old:@192.168.1.9")
     assert "main_url" not in boss.get(f"/api/camera/{row['id']}"), "addresses only for who sets cameras up"
     owner.post("/api/camera", {"name": "File", "main_url": "file:///etc/passwd"}, 422)
-    owner.post("/api/camera", {"name": "Web", "main_url": "http://10.0.0.1/x"}, 422)
+    owner.post("/api/camera", {"name": "Copy", "main_url": "ftp://10.0.0.1/x"}, 422)
+    # Camera programs for phones speak http. Their password is hidden the same way, and the recorder's login is not for them.
+    phone = owner.post("/api/camera", {"name": "Phone", "main_url": "http://me:s3cret-x@192.168.1.31:8080/video"})
+    assert (phone["main_url"], phone["kind"]) == ("http://192.168.1.31:8080/video", "rtsp")
+    again = Settings(_env_file=env)
+    assert again.with_login("http://192.168.1.31:8080/video") == "http://me:s3cret-x@192.168.1.31:8080/video"
+    assert again.with_login("http://192.168.1.77/video") == "http://192.168.1.77/video"
 
 
 def test_changing_a_camera_is_written_down(owner, env):

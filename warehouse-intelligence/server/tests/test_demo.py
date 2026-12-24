@@ -14,7 +14,7 @@ from wi.api import create_app
 from wi.db import Database
 from wi.demo.phone import Phone
 from wi.demo.pretend import Pretend
-from wi.demo.show import _still_today, demo_settings, fill, private_postgres
+from wi.demo.show import _still_today, demo_settings, fill, own_server
 from wi.demo.world import CAMERAS, afternoon_zone, floor_points, tokens
 from wi.vision.geometry import Floor
 
@@ -22,15 +22,15 @@ from wi.vision.geometry import Floor
 @pytest.fixture(scope="module")
 def demo(tmp_path_factory):
     home = tmp_path_factory.mktemp("demo")
-    with private_postgres(home / "postgres") as socket:
-        s = demo_settings(socket, home, "127.0.0.1", 8091)
-        about = fill(socket, s, 3)
+    with own_server(home / "postgres") as server:
+        s = demo_settings(server, home, "127.0.0.1", 8091)
+        about = fill(server, s, 3)
         db = Database(s.app_db, max_size=6).open()
         with TestClient(create_app(s), base_url="http://127.0.0.1:8091", raise_server_exceptions=False) as client:
             yield {"s": s, "db": db, "about": about, "phones": {n: Phone(client, t) for n, t in tokens(db).items()}, "client": client}
         db.close()
-    if Path(socket).parent == Path("/var/tmp"):
-        shutil.rmtree(socket)
+    if server.home.parent == Path("/var/tmp"):
+        shutil.rmtree(server.home)
 
 
 def test_the_book_is_whole_and_in_the_order_of_time(demo):

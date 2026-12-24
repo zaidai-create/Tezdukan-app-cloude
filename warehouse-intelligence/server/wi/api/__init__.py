@@ -23,7 +23,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from ..config import Settings, settings
 from ..core.errors import in_language
 from ..db import Database, RuleError
-from . import cameras, do, door, files, goods, look, office, paper
+from . import cameras, do, door, eye, files, goods, look, office, paper
 from .base import STATUS, Answer, Box, box_of, language_of
 
 log = logging.getLogger("wi.web")
@@ -37,6 +37,7 @@ HEADERS = {
     "Cross-Origin-Resource-Policy": "same-origin",
 }
 LARGEST = 30_000_000
+LARGEST_FILM = 2_000_000_000
 HOOK = "/api/whatsapp"
 
 Message = MutableMapping[str, Any]
@@ -84,7 +85,7 @@ class Guard:
         if method not in ("GET", "HEAD", "OPTIONS") and headers.get("x-from") != "wi":
             # A form on another website cannot send this header.
             return 403, "Not allowed"
-        return (413, "Too large") if _length(headers) > LARGEST else None
+        return (413, "Too large") if _length(headers) > (LARGEST_FILM if path == "/api/camera/film" else LARGEST) else None
 
     def known_host(self, host: str) -> bool:
         try:
@@ -100,7 +101,7 @@ class Guard:
 
 def _length(headers: dict[str, str]) -> int:
     n = headers.get("content-length", "0")
-    return int(n) if n.isdigit() else LARGEST + 1
+    return int(n) if n.isdigit() else LARGEST_FILM + 1
 
 
 # --- what a problem looks like ------------------------------------------------------------------------------------
@@ -215,7 +216,7 @@ def create_app(s: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Warehouse Intelligence", lifespan=life, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.box = box
-    for part in (door.router, do.router, look.router, goods.router, paper.router, cameras.router, files.router, office.router, hook, pages):
+    for part in (door.router, do.router, look.router, goods.router, paper.router, eye.router, cameras.router, files.router, office.router, hook, pages):
         app.include_router(part)
     for kind, handler in ((RuleError, _rule), (psycopg.Error, _database), (ValidationError, _wrong_input), (RequestValidationError, _wrong_input), (HTTPException, _http), (Exception, _broken)):
         app.add_exception_handler(kind, handler)

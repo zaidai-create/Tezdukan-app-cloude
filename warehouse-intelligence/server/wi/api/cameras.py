@@ -22,6 +22,7 @@ from ..config import Settings, hide_login, remember
 from ..core import reports
 from ..db import Row, RuleError, Tx
 from ..vision import now as live
+from ..vision.album import newest_in
 from ..vision.geometry import Floor
 from .base import COOKIE, Answer, C, Call, Problem, box_of, changes, found, key_of, language_of
 from .do import Id, Share, Text
@@ -98,20 +99,25 @@ def _newer(path: Path, after: float) -> tuple[float, bytes] | None:
 
 
 @router.get("/api/live/pictures")
-def pictures(request: Request, c: G, cameras: str, rate: float = 2.0) -> StreamingResponse:
+def pictures(request: Request, c: G, cameras: str, rate: float = 2.0, smooth: bool = False) -> StreamingResponse:
     """All cameras of one screen over a single connection: a phone may keep only six open.
 
     Each part is: 4 bytes length, 16 bytes camera id, then the packed picture with its boxes. A part
-    without a picture says that this camera sends none at the moment. A slow line gets fewer pictures,
-    never old ones."""
+    without anything says that this camera sends no picture at the moment. A slow line gets fewer
+    pictures, never old ones.
+
+    `smooth`: phones and recordings send more pictures than are looked at. Then every picture comes
+    alone, marked `raw`, and what was seen follows without a picture. Both carry their time, so the
+    screen can put them together a moment later."""
     c.need("evidence.view", "camera.manage")
     keys = [key_of(k) for k in cameras.split(",") if k][:32]
-    return StreamingResponse(_stream(request, c, keys, 1 / min(max(rate, 0.2), 10)), media_type="application/octet-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    return StreamingResponse(_stream(request, c, keys, 1 / min(max(rate, 0.2), 15), smooth), media_type="application/octet-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
-async def _stream(request: Request, c: Call, keys: list[str], gap: float) -> AsyncIterator[bytes]:
-    folder = c.s.quick("live")
+async def _stream(request: Request, c: Call, keys: list[str], gap: float, smooth: bool = False) -> AsyncIterator[bytes]:
+    folder, rings = c.s.quick("live"), c.s.quick("ring")
     sent = dict.fromkeys(keys, 0.0)  # the time of the last picture of each camera
+    raw = dict.fromkeys(keys, 0.0)
     due = dict.fromkeys(keys, 0.0)
     told: dict[str, float] = {}
     checked = time.monotonic()
@@ -125,17 +131,29 @@ async def _stream(request: Request, c: Call, keys: list[str], gap: float) -> Asy
             if now < due[key]:
                 continue
             live.want(folder, key)
+            if smooth and (own := newest_in(rings / key)) and own[0] > time.time() - 3:
+                if own[0] > raw[key]:
+                    raw[key], due[key] = own[0], now + gap
+                    told.pop(key, None)
+                    try:
+                        yield _part(key, live.pack({"at": own[0], "raw": True}, own[1].read_bytes()))
+                    except OSError:
+                        continue
+                if view := live.seen(folder / f"{key}.now", max(sent[key], time.time() - OLD_S)):
+                    sent[key] = view["at"]
+                    yield _part(key, live.pack(view, b""))
+                continue
             new = _newer(folder / f"{key}.now", sent[key])
             if new:
                 sent[key], due[key] = new[0], now + gap
                 told.pop(key, None)
                 yield _part(key, new[1])
-            elif time.time() - sent[key] > OLD_S and now - told.get(key, -1e9) > 5:
+            elif time.time() - max(sent[key], raw[key]) > OLD_S and now - told.get(key, -1e9) > 5:
                 told[key] = now
                 yield _part(key, b"")  # also keeps the connection alive
         if await request.is_disconnected():
             return
-        await asyncio.sleep(0.06)
+        await asyncio.sleep(0.03 if smooth else 0.06)
 
 
 def _part(key: str, data: bytes) -> bytes:
@@ -184,9 +202,10 @@ def picture(c: G, key: str) -> Response:
 
 
 def _address(text: str) -> str:
+    """rtsp:// is what cameras and recorders speak; camera programs for phones often speak http://."""
     parts = urlsplit(text)
-    if parts.scheme != "rtsp" or not parts.hostname:
-        raise ValueError("only rtsp addresses")
+    if parts.scheme not in ("rtsp", "http", "https") or not parts.hostname:
+        raise ValueError("only addresses of cameras")
     return text
 
 

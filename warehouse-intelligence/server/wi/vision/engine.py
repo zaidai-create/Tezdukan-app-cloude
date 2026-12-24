@@ -27,6 +27,8 @@ class Engine:
             if device == "CPU":
                 # Pinning makes several processes fight over the same cores: measured 3x slower.
                 settings |= {"INFERENCE_NUM_THREADS": threads * streams, "NUM_STREAMS": streams, "ENABLE_CPU_PINNING": False}
+            elif cache := os.environ.get("WI_CACHE"):
+                settings["CACHE_DIR"] = cache  # a graphics unit needs half a minute to prepare a model, but only once
             self._model = core.compile_model(model, device, settings)
             self._requests: queue.LifoQueue = queue.LifoQueue()
             for _ in range(streams):

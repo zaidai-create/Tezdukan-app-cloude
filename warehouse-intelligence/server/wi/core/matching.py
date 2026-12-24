@@ -10,7 +10,7 @@ import math
 import random
 import statistics
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from ..db import Row, Tx
@@ -32,6 +32,13 @@ class Rules:
 RULES = Rules()
 
 
+def rules_of(tx: Tx) -> Rules:
+    """A busy gate gives a record ten minutes to arrive before anybody is asked. Somebody who tries the
+    system out on one table wants to see at once that nothing was approved."""
+    minutes = tx.value("select (settings ->> 'grace_minutes')::float8 from wi.site")
+    return replace(RULES, grace=minutes * MINUTE) if minutes is not None and 0 <= minutes <= 120 else RULES
+
+
 def now_utc() -> dt.datetime:
     return dt.datetime.now(dt.UTC)
 
@@ -39,8 +46,9 @@ def now_utc() -> dt.datetime:
 # --- one movement ------------------------------------------------------------------------------------
 
 
-def match_movement(tx: Tx, movement: Any, now: dt.datetime | None = None, rules: Rules = RULES) -> str | None:
+def match_movement(tx: Tx, movement: Any, now: dt.datetime | None = None, rules: Rules | None = None) -> str | None:
     """Finds the record that explains a movement. Returns its new state."""
+    rules = rules or rules_of(tx)
     now = now or now_utc()
     m = tx.one(
         """select m.*, f.kind::text as from_kind, t.kind::text as to_kind from wi.movement m
@@ -175,8 +183,9 @@ def _join_case(tx: Tx, m: Row, rules: Rules) -> None:
 # --- a record was made or closed --------------------------------------------------------------------
 
 
-def match_window(tx: Tx, kind: str, record: Any, now: dt.datetime | None = None, rules: Rules = RULES) -> int:
+def match_window(tx: Tx, kind: str, record: Any, now: dt.datetime | None = None, rules: Rules | None = None) -> int:
     """A dispatch or delivery was approved or finished: look again at movements without a record."""
+    rules = rules or rules_of(tx)
     now = now or now_utc()
     span = _span(tx, kind, record, rules)
     if span is None:
@@ -206,8 +215,9 @@ def _span(tx: Tx, kind: str, record: Any, rules: Rules) -> tuple[dt.datetime, dt
 ENOUGH = 8  # finished records before "usual for this warehouse" means anything
 
 
-def gate_check(tx: Tx, kind: str, record: Any, rules: Rules = RULES) -> Row | None:
+def gate_check(tx: Tx, kind: str, record: Any, rules: Rules | None = None) -> Row | None:
     """Cartons on record next to cartons seen at the gate, for one finished dispatch or delivery."""
+    rules = rules or rules_of(tx)
     span = _span(tx, kind, record, rules)
     if span is None or not tx.value("select exists (select 1 from wi.camera where is_gate and enabled and gate_line is not null)"):
         return None
@@ -260,8 +270,9 @@ def _unusual(kind: str, recorded: int, seen: int, likely: float, earlier: Sequen
 # --- people outside opening hours --------------------------------------------------------------------
 
 
-def match_presence(tx: Tx, now: dt.datetime | None = None, rules: Rules = RULES) -> int:
+def match_presence(tx: Tx, now: dt.datetime | None = None, rules: Rules | None = None) -> int:
     """Somebody was here while the warehouse is closed: one question for the whole visit."""
+    rules = rules or rules_of(tx)
     now = now or now_utc()
     rows = tx.all("select * from wi.presence where after_hours and case_id is null and from_at > %s order by from_at for update", (now - dt.timedelta(days=2),))
     for p in rows:
@@ -361,8 +372,9 @@ def plan_counts(tx: Tx, many: int = 3, now: dt.datetime | None = None, dice: ran
     return [tx.call("count_ask", r["product_id"], r["account"], r["carton_id"], r["pack_size"], "chosen") for r in chosen]
 
 
-def sweep(tx: Tx, now: dt.datetime | None = None, rules: Rules = RULES) -> int:
+def sweep(tx: Tx, now: dt.datetime | None = None, rules: Rules | None = None) -> int:
     """Safety net: movements whose turn never came, for example after a power cut."""
+    rules = rules or rules_of(tx)
     now = now or now_utc()
     rows = tx.all("""select id from wi.movement where match_state = 'open' and ended_at < %s and ended_at > %s order by ended_at limit 500""",
                   (now - 2 * rules.grace, now - dt.timedelta(days=7)))

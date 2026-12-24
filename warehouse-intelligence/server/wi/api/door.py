@@ -9,6 +9,7 @@ import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Request, Response
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, StringConstraints
 
 from .base import COOKIE, Answer, B, Box, C, Problem, box_of
@@ -42,6 +43,10 @@ def setup(request: Request, given: Setup) -> Answer:
     if not (hmac.compare_digest(given.code.encode(), code.encode()) if code else _here(request)):
         raise Problem("WI002", "The setup code is not right.")
     person = box.db.call("setup", given.site, given.name, given.pin, given.phone, given.language)
+    if box.s.laptop:
+        # Somebody tries the system out, at any hour: nothing counts as after hours, a missing record is told at
+        # once, and there may be many questions. All of it can be changed under Settings.
+        box.db.run("update wi.site set work_start = '00:00', work_end = '00:00', work_days = '{1,2,3,4,5,6,7}', settings = settings || %s", (Jsonb({"grace_minutes": 0, "questions_per_day": 100}),))
     return _enter(box, request, str(person), given.pin)
 
 
@@ -85,7 +90,7 @@ def me(c: C) -> Answer:
         "person": {k: c.person[k] for k in ("id", "name", "role", "language", "badge_tag")}, "can": sorted(c.can),
         "site": {k: site[k] for k in ("name", "timezone", "language", "work_start", "work_end", "work_days")},
         "here": c.db.one("select started_at from wi.shift where person_id = %s and ended_at is null", (c.id,)),
-        "on": {"whatsapp": bool(s.wa_phone_id and s.wa_token.get_secret_value()), "cloud": bool(s.anthropic_api_key.get_secret_value()), "push": s.push_public_key or None, "recorder": bool(s.nvr_user)},
+        "on": {"whatsapp": bool(s.wa_phone_id and s.wa_token.get_secret_value()), "cloud": bool(s.anthropic_api_key.get_secret_value()), "push": s.push_public_key or None, "recorder": bool(s.nvr_user), "laptop": s.laptop},
     })
 
 

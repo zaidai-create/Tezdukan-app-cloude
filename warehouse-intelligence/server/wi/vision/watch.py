@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -13,9 +14,11 @@ from .detector import Detection, Detector
 from .embed import PERSON_CROP, SIZE, Embedder
 from .geometry import Floor, foot, square_crop
 from .motion import MotionGate
-from .now import Person, Scene
+from .now import Passing, Person, Scene
 from .tracker import Track, Tracker
 from .zones import View
+
+SHOW_PASSING_S = 5.0
 
 
 @dataclass
@@ -101,6 +104,8 @@ class Watcher:
         self.last_person_at = float("-inf")
         self.last_at = float("-inf")
         self.scene = Scene(0.0)
+        self.passed: deque[Passing] = deque(maxlen=20)
+        self._sides: dict[int, str] = {}  # on which side of the door each person was last
         self._present: dict[str | None, Presence] = {}
         self._counts: dict[str | None, list[int]] = {}
 
@@ -109,7 +114,8 @@ class Watcher:
         moving = self.motion(picture, at)
         if not moving and not self.tracker.tracks:
             self.people = 0
-            self.scene = Scene(at, [], self.scene.cartons)  # goods stay where they are
+            self._sides.clear()
+            self.scene = Scene(at, [], self.scene.cartons, self._just_passed(at))  # goods stay where they are
             return list(self._gone(at))
         found = self.models.detector(picture, 0.25)
         people = [d for d in found if d.kind == "person"]
@@ -145,7 +151,18 @@ class Watcher:
             box = tuple(float(v) / k for v, k in zip(t.box, (w, h, w, h), strict=True))
             feet = foot(box)
             people.append(Person(t.id, box, self.carries.likely(t.id), self.camera.view.zone_at(feet), self.camera.floor.at(feet) if self.camera.floor else None))  # type: ignore[arg-type]
-        return Scene(at, people, [(c[0], c[1] / w, c[2] / h, c[3] / w, c[4] / h) for c in cartons if c[0] >= 0.4])
+            self._door(people[-1], at)
+        return Scene(at, people, [(c[0], c[1] / w, c[2] / h, c[3] / w, c[4] / h) for c in cartons if c[0] >= 0.4], self._just_passed(at))
+
+    def _door(self, p: Person, at: float) -> None:
+        now, was = self.camera.view.side_of(p.box), self._sides.get(p.id)
+        if now and was and now != was:
+            self.passed.append(Passing(p.id, "in" if now == "inside" else "out", at, p.carry))
+        if now:
+            self._sides[p.id] = now
+
+    def _just_passed(self, at: float) -> list[Passing]:
+        return [p for p in self.passed if at - p.at < SHOW_PASSING_S]
 
     def _look(self, picture: np.ndarray, tracks: Iterable[Track], cartons: list[tuple[float, ...]], at: float) -> None:
         r = self.rules
@@ -173,7 +190,7 @@ class Watcher:
         feet = [foot(q[1:5]) for q in track]
         view, cam = self.camera.view, self.camera
         start, end = view.ends(feet)
-        direction = view.crossing(feet)
+        direction = view.crossing([q[1:5] for q in track])
         if direction is None and not view.gate and cam.gate_zones and start != end:
             # No line drawn across the door: judge by the place where the carry begins or ends.
             if start in cam.gate_zones and c.began_carrying:

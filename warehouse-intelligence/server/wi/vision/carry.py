@@ -101,7 +101,7 @@ class CarryRules:
     shortest_s: float = 0.8
     bridge_s: float = 1.6  # a gap this short (person behind a rack) does not end a carry
     least_travel: float = 0.0  # in body heights; 0 also reports cartons that are lifted where they stand
-    settle_s: float = 4.0  # not carrying for this long: the carry before it is over
+    settle_s: float = 2.4  # not carrying for this long: the carry before it is over
     longest_s: float = 90.0  # report a very long carry in parts instead of waiting for its end
 
 

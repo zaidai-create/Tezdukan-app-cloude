@@ -15,7 +15,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="WI_", env_file=os.environ.get("WI_ENV_FILE", "wi.env"), extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="WI_", env_file=os.environ.get("WI_ENV_FILE", "wi.env"), extra="ignore", env_ignore_empty=True)
 
     # Three doors to the same database: installing, the web server, and the camera/learning processes.
     admin_db: str = "postgresql://postgres@127.0.0.1/warehouse"
@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8080
     public_url: str = "http://127.0.0.1:8080"
+    # A door of its own for phones in the same Wi-Fi, with a lock (https) that this computer made itself. No
+    # browser lets a page without a lock use the phone's camera. 0 = off: then `public_url` should be https.
+    safe_port: int = 0
+    cert: Path | None = None
+    # An ordinary computer that runs everything in one window (`wi start`), often to try the system out.
+    laptop: bool = False
     # Only WhatsApp has to be reachable from the internet. It gets a port of its own on which nothing else
     # answers, so the rest of the system stays private even if somebody opens the wrong port. 0 = off.
     outside_port: int = 0
@@ -92,16 +98,33 @@ class Settings(BaseSettings):
         path.mkdir(parents=True, exist_ok=True, mode=0o700)
         return path
 
+    def phone_address(self) -> str:
+        """The address with a lock under which a phone in the same Wi-Fi reaches this computer, or nothing."""
+        if self.safe_port and self.cert:
+            from .vision.discover import own_addresses
+
+            own = own_addresses()  # asked anew each time: a laptop moves from one Wi-Fi to the next
+            return f"https://{own[0]}:{self.safe_port}" if own else ""
+        return self.public_url if self.public_url.startswith("https://") else ""
+
+    def compare_model(self) -> Path:
+        """Folder of the large model that is fetched once: `wi start` keeps it with the records, so that a newer
+        copy of the program does not need it again."""
+        own = self.data / "embed"
+        return own if (own / "model.onnx").exists() else self.models / "embed"
+
     def ring_room(self) -> float:
         """Bytes the short recordings of all cameras may take together."""
-        whole = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") if self.memory else shutil.disk_usage(self.data).total
-        return self.ring_share * whole
+        from .core.files import memory_bytes
+
+        return self.ring_share * (memory_bytes() if self.memory else shutil.disk_usage(self.data).total)
 
     def with_login(self, url: str) -> str:
         """Adds user and password to an address from the database: the camera's own, else the recorder's."""
         parts = urlsplit(url)
-        user, password = self.logins.get(parts.hostname or "", (self.nvr_user, self.nvr_password))
-        if parts.scheme != "rtsp" or "@" in parts.netloc or not user:
+        # The recorder's login is only for the recorder's own language, never for some web address.
+        user, password = self.logins.get(parts.hostname or "", (self.nvr_user, self.nvr_password) if parts.scheme == "rtsp" else ("", SecretStr("")))
+        if parts.scheme not in ("rtsp", "http", "https") or "@" in parts.netloc or not user:
             return url
         login = f"{quote(user, safe='')}:{quote(password.get_secret_value(), safe='')}"
         return urlunsplit(parts._replace(netloc=f"{login}@{parts.netloc}"))
@@ -133,11 +156,13 @@ def remember(values: Mapping[str, str]) -> None:
         part = path.with_name(path.name + ".part")
         with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
-        part.replace(path)
+        from .core.files import swap
+
+        swap(part, path)
 
 
 def hide_login(text: str) -> str:
-    """For logs and error messages: an RTSP address without its password."""
+    """For logs and error messages: an address without its password."""
     import re
 
-    return re.sub(r"(rtsp://)[^@/\s]*@", r"\1***@", text)
+    return re.sub(r"((?:rtsp|https?)://)[^@/\s]*@", r"\1***@", text)

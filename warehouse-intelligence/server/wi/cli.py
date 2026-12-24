@@ -1,5 +1,7 @@
 """`wi`: every program of the system behind one command.
 
+    wi start      everything in one window, on an ordinary computer (Windows, Mac or Linux)
+
     wi serve      the web server for phones and screens
     wi watch      the cameras
     wi work       matching, messages, bills, learning
@@ -24,9 +26,11 @@ import sys
 import threading
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from .config import Settings, settings, settings_file
+from .db.server import tool
 
 log = logging.getLogger("wi")
 KEEP_BACKUPS = 14
@@ -47,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("folder", type=Path, nargs="?")
         if name == "new-pin":
             p.add_argument("name")
+        if name == "start":
+            p.add_argument("--folder", type=Path, help="where the records are kept")
+            p.add_argument("--port", type=int)
+            p.add_argument("--no-browser", action="store_true", help="do not open the page by itself")
         if name == "demo":
             p.add_argument("--port", type=int, default=8080)
             p.add_argument("--host", default="127.0.0.1")
@@ -54,10 +62,28 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--films", type=Path, help="folder with one folder of films per camera; they then run as live cameras")
             p.add_argument("--folder", type=Path, help="keep the demo here and use it again next time")
     given = parser.parse_args(argv)
+    if given.command != "start":
+        _settings_of_this_computer()
     logging.basicConfig(level=os.environ.get("WI_LOG", "INFO"), format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     for noisy in ("httpx", "httpx2", "httpcore", "rapidocr", "RapidOCR", "openvino", "psycopg.pool"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     return COMMANDS[given.command](given) or 0
+
+
+def _settings_of_this_computer() -> None:
+    """After `wi start`, commands like `wi backup` and `wi doctor` find its settings by themselves."""
+    from .start import home_of
+
+    if "WI_ENV_FILE" not in os.environ and not Path("wi.env").exists() and (kept := home_of() / "wi.env").exists():
+        os.environ["WI_ENV_FILE"] = str(kept)
+        Settings.model_config["env_file"] = str(kept)
+
+
+def start(given: argparse.Namespace) -> int:
+    """Everything in one window, on an ordinary computer."""
+    from .start import start as go
+
+    return go(given.folder, given.port, not given.no_browser)
 
 
 # --- a program that runs until it is told to stop ----------------------------------------------------------
@@ -65,10 +91,14 @@ def main(argv: list[str] | None = None) -> int:
 
 def until_stopped() -> threading.Event:
     """Set by the service manager, by Ctrl-C, or when the settings file changed: the service manager then
-    starts the program again with the new settings."""
+    starts the program again with the new settings. A program started by `wi start` also ends when that is
+    gone: the other end of its input closes then, on every kind of computer."""
     stop = threading.Event()
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: stop.set())
+    if os.environ.pop("WI_STOP_WITH", "") == "stdin":
+        # Read from the file itself: a thread that sits in Python's own reader would make the program hang at its end.
+        threading.Thread(target=lambda: (_until_closed(0), stop.set()), name="parent", daemon=True).start()
     file = settings_file()
     before = _stamp(file)
 
@@ -80,6 +110,20 @@ def until_stopped() -> threading.Event:
 
     threading.Thread(target=look, name="settings", daemon=True).start()
     return stop
+
+
+def _until_closed(number: int) -> None:
+    try:
+        while os.read(number, 64):
+            pass
+    except OSError:
+        pass
+
+
+def wait_for(stop: threading.Event) -> None:
+    """On Windows a wait without an end does not hear Ctrl-C."""
+    while not stop.wait(0.5):
+        pass
 
 
 def _stamp(file: Path) -> tuple[int, int] | None:
@@ -97,25 +141,44 @@ def serve(_: argparse.Namespace) -> int:
 
 
 def run_web(s: Settings, stop: threading.Event) -> int:
+    import asyncio
+
     import uvicorn
 
     from .api import create_app
 
-    server = uvicorn.Server(uvicorn.Config(create_app(s), log_level="warning", proxy_headers=True, forwarded_allow_ips="127.0.0.1", server_header=False, date_header=False, timeout_graceful_shutdown=3, timeout_keep_alive=30))
-    doors = [_door(s.host, s.port)]
+    app = create_app(s)
+    common: dict[str, Any] = {"log_level": "warning", "server_header": False, "date_header": False, "timeout_graceful_shutdown": 3, "timeout_keep_alive": 30}
+    first = uvicorn.Server(uvicorn.Config(app, proxy_headers=True, forwarded_allow_ips="127.0.0.1", **common))
+    doors = [(first, [_door(s.host, s.port)])]
     if s.outside_port:
         # Only a program on this computer that adds the encryption passes messages on to this door.
-        doors.append(_door("127.0.0.1", s.outside_port))
+        doors[0][1].append(_door("127.0.0.1", s.outside_port))
+    if s.safe_port and s.cert:
+        # The same app behind a lock of its own, for phones in the same Wi-Fi. It is opened and closed once, by the first.
+        doors.append((uvicorn.Server(uvicorn.Config(app, lifespan="off", proxy_headers=False, ssl_certfile=s.cert, ssl_keyfile=s.cert, **common)), [_door("0.0.0.0", s.safe_port)]))
+    for server, _ in doors:
+        server.capture_signals = _nothing  # type: ignore[assignment, method-assign]
+
+    async def one(server: uvicorn.Server, sockets: list[socket.socket]) -> None:
+        while server is not first and not first.started:
+            if first.should_exit:
+                return
+            await asyncio.sleep(0.05)
+        await server.serve(sockets=sockets)
+        stop.set()  # one that ends takes the other with it
+
+    async def all_doors() -> None:
+        await asyncio.gather(*(one(*d) for d in doors))
 
     def watch() -> None:
         stop.wait()
-        server.should_exit = True
+        for server, _ in reversed(doors):
+            server.should_exit = True
 
-    server.install_signal_handlers = lambda: None  # type: ignore[attr-defined]
-    server.capture_signals = _nothing  # type: ignore[assignment, method-assign]
     threading.Thread(target=watch, daemon=True).start()
     log.info("open %s", s.public_url if s.host != "127.0.0.1" else f"http://127.0.0.1:{s.port}")
-    server.run(sockets=doors)
+    asyncio.run(all_doors(), loop_factory=first.config.get_loop_factory())
     stop.set()
     return 0
 
@@ -130,7 +193,8 @@ class _nothing:
 
 def _door(host: str, port: int) -> socket.socket:
     s = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    # The same word means the opposite on Windows: there it would let two programs share one door.
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE if sys.platform == "win32" else socket.SO_REUSEADDR, 1)  # type: ignore[attr-defined]
     s.bind((host, port))
     return s
 
@@ -145,7 +209,7 @@ def watch(_: argparse.Namespace) -> int:
     vision = Vision(db, s)
     vision.start()
     log.info("watching %d cameras", len(vision.running))
-    stop.wait()
+    wait_for(stop)
     vision.stop()
     db.close()
     return 0
@@ -227,9 +291,10 @@ def backup(given: argparse.Namespace) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     file = folder / f"records-{dt.datetime.now():%Y-%m-%d-%H%M}.dump"
     part = file.with_suffix(".part")
-    subprocess.run([_tool("pg_dump"), "--format=custom", "--compress=6", "--no-owner", f"--file={part}", s.admin_db], check=True)
+    age = _age_of(s.admin_db)
+    subprocess.run([tool("pg_dump", age), "--format=custom", "--compress=6", "--no-owner", f"--file={part}", s.admin_db], check=True)
     # A copy nobody can read is no copy.
-    subprocess.run([_tool("pg_restore"), "--list", part], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([tool("pg_restore", age), "--list", part], check=True, stdout=subprocess.DEVNULL)
     part.chmod(0o600)
     part.replace(file)
     for old in sorted(folder.glob("records-*.dump"))[:-KEEP_BACKUPS]:
@@ -253,7 +318,7 @@ def restore(given: argparse.Namespace) -> int:
             log.error("This database already holds a warehouse. Restore into an empty one, so that nothing is overwritten.")
             return 1
         db.execute("drop schema wi, wi_meta cascade")
-    subprocess.run([_tool("pg_restore"), "--no-owner", "--exit-on-error", f"--dbname={s.admin_db}", given.file], check=True)
+    subprocess.run([tool("pg_restore", _age_of(s.admin_db)), "--no-owner", "--exit-on-error", f"--dbname={s.admin_db}", given.file], check=True)
     prepare(s)
     with psycopg.connect(s.admin_db) as db:
         broken = db.execute("select wi.event_chain_broken_at()").fetchone()[0]  # type: ignore[index]
@@ -261,15 +326,12 @@ def restore(given: argparse.Namespace) -> int:
     return 0 if broken is None else 1
 
 
-def _tool(name: str) -> str:
-    """The newest installed one: an older pg_dump refuses to read a newer server."""
-    import shutil
+def _age_of(url: str) -> int:
+    """The generation of PostgreSQL that answers there: 16, 17 …"""
+    import psycopg
 
-    found = sorted(Path("/usr/lib/postgresql").glob(f"*/bin/{name}"), key=lambda p: int(p.parts[-3]) if p.parts[-3].isdigit() else 0)
-    path = str(found[-1]) if found else shutil.which(name)
-    if not path:
-        raise SystemExit(f"{name} is not installed")
-    return path
+    with psycopg.connect(url, connect_timeout=10) as db:
+        return db.info.server_version // 10000
 
 
 def new_pin(given: argparse.Namespace) -> int:
@@ -317,7 +379,7 @@ def fetch(_: argparse.Namespace) -> int:
     """Gets the one large model that is not in the repository (88 MB, once)."""
     from .doctor import fetch as get
 
-    get(EMBED, settings().models / "embed" / "model.onnx", EMBED_SHA256)
+    get(EMBED, settings().compare_model() / "model.onnx", EMBED_SHA256)
     log.info("the comparison model is in place")
     return 0
 
@@ -343,6 +405,6 @@ def demo(given: argparse.Namespace) -> int:
 
 
 COMMANDS: dict[str, Callable[[argparse.Namespace], int]] = {
-    "serve": serve, "watch": watch, "work": work, "learn": learn, "migrate": migrate, "backup": backup, "restore": restore, "doctor": doctor, "bench": bench, "fetch": fetch, "keys": keys, "new-pin": new_pin, "demo": demo,
+    "start": start, "serve": serve, "watch": watch, "work": work, "learn": learn, "migrate": migrate, "backup": backup, "restore": restore, "doctor": doctor, "bench": bench, "fetch": fetch, "keys": keys, "new-pin": new_pin, "demo": demo,
 }
 

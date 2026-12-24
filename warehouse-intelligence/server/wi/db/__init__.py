@@ -103,8 +103,8 @@ class Database:
             kwargs={"row_factory": dict_row, "options": "-c search_path=wi,pg_catalog -c timezone=UTC"},
         )
 
-    def open(self) -> Database:
-        self.pool.open(wait=True, timeout=20)
+    def open(self, patience: float = 20) -> Database:
+        self.pool.open(wait=True, timeout=patience)
         return self
 
     def close(self) -> None:

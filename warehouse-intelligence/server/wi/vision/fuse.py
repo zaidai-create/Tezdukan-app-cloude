@@ -19,6 +19,7 @@ class FuseRules:
     gap_zone_s: float = 4.0  # … and between cameras that only share a named place
     gap_same_s: float = 4.0  # the same camera lost and found the person
     wait_s: float = 10.0  # wait this long for other cameras before reporting
+    alone_s: float = 0.3  # … unless no other camera can see the same place
     longest_wait_s: float = 45.0
     remember_s: float = 150.0  # a late sight still joins its movement
 
@@ -70,20 +71,29 @@ class Fuser:
         chosen.sights.append(sight)
         return chosen
 
-    def ready(self, now: float, carrying_since: float | None = None) -> list[Happening]:
-        """Happenings with something new to report. `carrying_since`: the start of the oldest carry some
-        camera is still watching; it may turn out to be the same one."""
+    def ready(self, now: float, carrying: Mapping[str, float] | None = None) -> list[Happening]:
+        """Happenings with something new to report. `carrying`: the cameras that are still watching a
+        carry, and since when; it may turn out to be the same one."""
         r = self.rules
         out = []
         for h in self.open:
             if len(h.sights) == h.saved:
                 continue
             quiet = now - h.end
-            still = carrying_since is not None and carrying_since < h.end + r.gap_floor_s
-            if quiet >= r.longest_wait_s or (quiet >= r.wait_s and not still):
+            others = self._others({s.camera for s in h.sights})
+            still = any(since < h.end + r.gap_floor_s for camera, since in (carrying or {}).items() if camera in others)
+            if quiet >= r.longest_wait_s or (quiet >= (r.wait_s if others else r.alone_s) and not still):
                 out.append(h)
         self.open = [h for h in self.open if len(h.sights) != h.saved or now - h.end < r.remember_s]
         return out
+
+    def _others(self, seen_by: set[str]) -> set[str]:
+        """The other cameras that could show the same carry: they are tied to the same floor plan or
+        share a place. A camera that stands alone need not be waited for, and a late sight still joins."""
+        mine = [self.cameras[c] for c in seen_by if c in self.cameras]
+        places = {zone for c in mine for zone, _ in c.view.zones}
+        floor = any(c.floor for c in mine)
+        return {key for key, c in self.cameras.items() if key not in seen_by and ((floor and c.floor) or places & {zone for zone, _ in c.view.zones})}
 
     def _cost(self, h: Happening, s: Sight) -> float | None:
         """None: not the same happening. Below 1: clearly the same. From 1: the same if nothing else fits."""

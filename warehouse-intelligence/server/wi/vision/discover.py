@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import ipaddress
 import re
 import socket
@@ -10,6 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 PORTS = {37777: "dahua", 554: "rtsp", 80: "http"}
+# Networks that exist only inside a computer: no phone gets there.
+INSIDE = re.compile(r"(lo|docker|br-|veth|virbr|vEthernet|VirtualBox|VMware|utun|tun|tap|tailscale|wg)", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -20,16 +23,23 @@ class Found:
     onvif: bool = False
 
 
+def own_addresses() -> list[str]:
+    """This computer's addresses in the local network, the one that leads outside first."""
+    found: list[str] = []
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s, contextlib.suppress(OSError):
+        s.connect(("192.0.2.1", 9))  # no packet is sent: this only asks which card would be used
+        found.append(s.getsockname()[0])
+    with contextlib.suppress(ImportError, OSError):  # a phone's hotspot without internet leads nowhere, and still connects
+        import psutil
+
+        up = {name for name, x in psutil.net_if_stats().items() if x.isup}
+        found += [a.address for name, list_ in psutil.net_if_addrs().items() for a in list_ if a.family == socket.AF_INET and name in up and not INSIDE.match(name)]
+    return [a for a in dict.fromkeys(found) if (ip := ipaddress.ip_address(a)).is_private and not ip.is_loopback and not ip.is_link_local]
+
+
 def own_networks() -> list[ipaddress.IPv4Network]:
     """The /24 around this computer's address on the network that leads outside."""
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        try:
-            s.connect(("192.0.2.1", 9))  # no packet is sent: this only asks which card would be used
-            own = s.getsockname()[0]
-        except OSError:
-            return []
-    address = ipaddress.ip_address(own)
-    return [ipaddress.ip_network(f"{own}/24", strict=False)] if address.is_private and isinstance(address, ipaddress.IPv4Address) else []
+    return [ipaddress.IPv4Network(f"{a}/24", strict=False) for a in own_addresses()[:1]]
 
 
 def _open(host: str, port: int, wait: float) -> bool:

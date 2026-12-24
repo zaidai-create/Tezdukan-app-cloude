@@ -170,7 +170,7 @@ def test_a_carry_is_reported_soon_even_when_the_person_stays():
         if finder.settled(seen[0], at):
             done = at
             break
-    assert done == pytest.approx(15 * 0.4 + 4.5, abs=1.2)
+    assert done == pytest.approx(15 * 0.4 + 2.8, abs=0.8)
 
 
 def test_what_the_carton_detector_adds():
@@ -212,11 +212,23 @@ def test_the_smaller_place_wins():
     ([0.49, 0.51, 0.49], None),  # stands on the line
 ])
 def test_crossing_the_doorway(ys, expected):
-    assert View(gate=DOOR).crossing([(0.5, y) for y in ys]) == expected
+    assert View(gate=DOOR).crossing([standing(0.5, y) for y in ys]) == expected
+
+
+def standing(x, y, wide=0.04, tall=0.2):
+    return (x - wide / 2, y - tall, x + wide / 2, y)
 
 
 def test_walking_past_the_door_is_not_a_crossing():
-    assert View(gate=DOOR).crossing([(0.95, y) for y in (0.2, 0.4, 0.6, 0.8)]) is None
+    assert View(gate=DOOR).crossing([standing(0.95, y) for y in (0.2, 0.4, 0.6, 0.8)]) is None
+
+
+def test_somebody_close_to_the_camera_who_only_moves_an_arm_does_not_cross():
+    across = View(gate={"a": [0.5, 0], "b": [0.5, 1], "inside": [0.9, 0.5]})
+    arm = [0.47, 0.53, 0.46, 0.535, 0.48]
+    assert across.crossing([standing(x, 1.0, wide=0.4, tall=0.9) for x in arm]) is None
+    assert across.crossing([standing(x, 0.8) for x in arm]) == "out", "far away the same distance is a step"
+    assert across.crossing([standing(x, 1.0, wide=0.4, tall=0.9) for x in (0.3, 0.42, 0.58, 0.7)]) == "in"
 
 
 # --- several cameras -----------------------------------------------------------------------------
@@ -233,7 +245,8 @@ def sight(camera, start, end, path=None, floor=None, score=0.8, **more):
 
 
 def cams():
-    return {n: Camera(n, n, "", "") for n in "abc"}
+    whole = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    return {n: Camera(n, n, "", "", view=View([("hall", whole)])) for n in "abc"}
 
 
 def join(*sights):
@@ -282,7 +295,7 @@ def test_a_movement_waits_for_other_cameras_and_takes_late_ones():
     fuser = Fuser(cams())
     fuser.add(sight("a", 0, 5, floor=((0, 0), (5, 0)), from_zone="gate", to_zone="hall", direction="in"))
     assert fuser.ready(now=8) == []
-    assert fuser.ready(now=16, carrying_since=3) == [], "another camera is still watching a carry from that time"
+    assert fuser.ready(now=16, carrying={"b": 3}) == [], "another camera is still watching a carry from that time"
     [h] = fuser.ready(now=16)
     h.saved, h.movement = 1, "m1"
     assert fuser.ready(now=17) == []
@@ -291,6 +304,19 @@ def test_a_movement_waits_for_other_cameras_and_takes_late_ones():
     assert again.movement == "m1"
     assert again.summary() == {"direction": "in", "from_zone": "gate", "to_zone": "rack"}
     assert (again.start, again.end, again.score) == (0, 18, 0.8)
+
+
+def test_a_camera_that_stands_alone_reports_at_once():
+    whole = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    fuser = Fuser({"door": Camera("door", "", "", "", view=View([("gate", whole)])), "hall": Camera("hall", "", "", "", view=View([("hall", whole)]))})
+    fuser.add(sight("door", 0, 5, direction="out", ended_carrying=True))
+    assert fuser.ready(now=5.1) == []
+    [h] = fuser.ready(now=5.5, carrying={"door": 4, "hall": 4})
+    h.saved, h.movement = 1, "m1"
+    # The same camera finds the person again two seconds later: still the same movement.
+    fuser.add(sight("door", 6.5, 9, path=((0.6, 0.6), (0.9, 0.6)), began_carrying=True))
+    [again] = fuser.ready(now=9.5)
+    assert again.movement == "m1" and again.end == 9
 
 
 # --- the whole watcher with a pretend model --------------------------------------------------------
@@ -338,6 +364,27 @@ def test_the_watcher_from_pictures_to_a_movement():
     places = {(p.zone, p.people) for p in out if isinstance(p, Presence)}
     assert places == {("hall", 1), ("rack", 1)}
     assert watcher.people == 0
+
+
+def test_a_passing_at_the_door_is_shown_at_once():
+    """The screen must not wait until the carry is over and written down."""
+    from wi.vision.watch import SHOW_PASSING_S, Models
+
+    eyes, weights = Eyes(), np.zeros(WIDTH, np.float32)
+    weights[-5] = 8.0
+    line = View(gate={"a": [0.45, 0], "b": [0.45, 1], "inside": [0.9, 0.5]})
+    watcher = Watcher(Camera("cam", "Cam", "", "", view=line), Models(eyes, Describe(), Head(np.zeros(WIDTH, "f4"), np.ones(WIDTH, "f4"), weights, -3.0)))
+    rng, first, last, sights = np.random.default_rng(0), None, None, []
+    for i in range(200):
+        eyes.at = i / 5
+        sights += [s for s in watcher.step(rng.integers(90, 110, (H, W, 3), np.uint8), eyes.at) if isinstance(s, Sight)]
+        if passed := watcher.scene.view().get("passed"):
+            first, last = first or (eyes.at, passed), eyes.at
+    at, [p] = first
+    assert p["way"] == "in" and p["carry"] > 0.9
+    assert at == pytest.approx((0.47 * W - 40) / 45, abs=0.3), "in the very picture in which the line was crossed"
+    assert last - at == pytest.approx(SHOW_PASSING_S, abs=0.3)
+    assert [s.direction for s in sights] == ["in"], "and the movement that is written down says the same"
 
 
 def test_the_door_without_a_line_is_judged_by_its_place():

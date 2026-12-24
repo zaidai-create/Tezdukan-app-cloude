@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import os
 import secrets
 import shutil
-import socket
-import subprocess
 import tempfile
 import uuid
 from collections.abc import Iterator
@@ -18,16 +17,7 @@ import pytest
 
 from wi.db import Database
 from wi.db.migrate import migrate
-
-
-def _bin() -> Path:
-    for folder in sorted(Path("/usr/lib/postgresql").glob("*/bin"), reverse=True):
-        if (folder / "initdb").exists():
-            return folder
-    found = shutil.which("initdb")
-    if not found:
-        pytest.skip("Postgres server tools are not installed", allow_module_level=True)
-    return Path(found).parent
+from wi.db.server import UNSAFE, Server, folders
 
 
 @pytest.fixture(scope="session")
@@ -36,21 +26,16 @@ def cluster() -> Iterator[str]:
     if given := os.environ.get("WI_TEST_ADMIN_URL"):
         yield given
         return
-    tools, home = _bin(), Path(tempfile.mkdtemp(prefix="wi-pg-"))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    run_as = ["runuser", "-u", "postgres", "--"] if os.geteuid() == 0 else []
-    if run_as:
-        shutil.chown(home, "postgres")
-    subprocess.run([*run_as, tools / "initdb", "-D", home / "data", "-U", "postgres", "-A", "trust", "-E", "UTF8", "--locale=C.UTF-8"], check=True, capture_output=True)
-    options = f"-p {port} -c listen_addresses=127.0.0.1 -c unix_socket_directories={home} -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=200"
-    subprocess.run([*run_as, tools / "pg_ctl", "-D", home / "data", "-w", "-o", options, "-l", home / "log", "start"], check=True, capture_output=True)
+    if not folders():
+        pytest.skip("Postgres server tools are not installed", allow_module_level=True)
+    home = Path(tempfile.mkdtemp(prefix="wi-pg-"))
+    server = Server(home, trust=True, options={**UNSAFE, "max_connections": 200})
     try:
-        yield f"postgresql://postgres@127.0.0.1:{port}/postgres"
+        with server:
+            yield server.address()
     finally:
-        subprocess.run([*run_as, tools / "pg_ctl", "-D", home / "data", "-m", "immediate", "stop"], capture_output=True, check=False)
-        shutil.rmtree(home, ignore_errors=True)
+        for folder in {home, server.home}:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 def _at(url: str, database: str, user: str = "postgres") -> str:
@@ -94,6 +79,13 @@ class World:
         row = self.app.one("select * from wi.stock where product_id = %s", (self.products[product],))
         assert row is not None
         return row
+
+    def make_it_afternoon(self) -> None:
+        """Moves the warehouse to a place on earth where it is about three o'clock now. For tests about
+        "today" that would otherwise fail around midnight in Karachi."""
+        from wi.demo.world import afternoon_zone
+
+        self.app.run("update wi.site set timezone = %s", (afternoon_zone(dt.datetime.now(dt.UTC)),))
 
     def sign_in(self, person: str, pin: str) -> str:
         token = secrets.token_urlsafe(32)

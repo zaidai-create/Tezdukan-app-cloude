@@ -163,6 +163,8 @@ def test_from_video_to_a_movement_with_its_proof(running):
     view = db.one("select * from wi.movement_view")
     assert len(view["features"]) == WIDTH * 2
     assert 0 <= min(q[1] for q in view["track"]) <= max(q[3] for q in view["track"]) <= 1
+    assert db.value("select state from wi.evidence where id = %s", (view["snapshot_id"],)) == "ready", "the picture is there before anybody is asked"
+    assert wait_for(lambda: db.value("select state from wi.evidence where id = %s", (view["clip_id"],)) == "ready", 15), "the clip follows, because it shows three seconds more"
     proof = {r["kind"]: r for r in db.all("select * from wi.evidence where id in (%s, %s, %s)", (view["snapshot_id"], view["strip_id"], view["clip_id"]))}
     assert {p["state"] for p in proof.values()} == {"ready"}
     picture = cv2.imread(str(s.data / proof["snapshot"]["path"]))
@@ -194,6 +196,58 @@ def test_from_video_to_a_movement_with_its_proof(running):
     asked = db.insert("evidence", {"kind": "clip", "camera_id": camera["id"], "from_at": movement["started_at"], "to_at": movement["ended_at"]})
     ready = wait_for(lambda: db.one("select * from wi.evidence where id = %s and state <> 'wanted'", (asked["id"],)), 20)
     assert (ready["state"], ready["source"]) == ("ready", "live")
+
+
+def test_a_phone_as_a_camera(world, tmp_path, monkeypatch):
+    """The phone at the door sends one picture after the other. The rest is the same as with a camera on
+    the wall, only quicker: it stands alone, so nothing has to wait for other cameras."""
+    from wi.vision.album import Album, Arriving, read
+
+    monkeypatch.setattr(service, "Shelf", OneModel)
+    film(tmp_path, 7, 17)
+    camera = world.app.insert("camera", {"name": "Phone", "kind": "device", "main_url": "device", "sub_url": "device", "key_hash": b"x" * 32, "is_gate": True,
+                                         "gate_line": {"a": [0.45, 0.0], "b": [0.45, 1.0], "inside": [0.9, 0.5]}})
+    key = str(camera["id"])
+    s = Settings(data=tmp_path / "data", memory=tmp_path / "quick", scan_minutes=99, _env_file=None)
+    vision = service.Vision(world.worker, s)
+    vision.start()
+    album, sent = Album(s.quick("ring") / key, s), {}
+    try:
+        video = cv2.VideoCapture(str(tmp_path / "main.mp4"))
+        began = time.time() + 1.0
+        for n in range(FPS * SECONDS):
+            if not video.grab() or n % 2:  # seven or eight pictures a second
+                continue
+            ok, picture = video.retrieve()
+            assert ok
+            time.sleep(max(0.0, began + n / FPS - time.time()))
+            sent[n / FPS] = time.time()
+            album.add(cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes(), time.time())
+            run = vision.running.get(key)
+            if run and run.watcher and world.app.value("select count(*) from wi.movement"):
+                break
+        told = time.time()
+        put_down = sent[min(sent, key=lambda t: abs(t - 10))]
+        assert told - put_down < 5, "reported while the person is still there"
+        movement = world.app.one("select * from wi.movement")
+        assert movement["direction"] == "in"
+        assert movement["ended_at"].timestamp() == pytest.approx(put_down, abs=0.8)
+        view = wait_for(lambda: world.app.one("select * from wi.movement_view where (select state from wi.evidence where id = clip_id) = 'ready'"), 15)
+        assert view, "the clip was cut from the pictures the phone sent"
+        snapshot, clip = (world.app.one("select * from wi.evidence where id = %s", (view[k],)) for k in ("snapshot_id", "clip_id"))
+        assert {d.kind for d in Colours()(read(s.data / snapshot["path"]), 0.3)} == {"person", "carton"}
+        assert size_of(str(s.data / clip["path"]), s) == (W, H, 10.0)
+
+        # The phone is turned. Its pictures have another shape now, and watching goes on.
+        old, end, n = vision.running[key], time.time() + 12, 0
+        assert isinstance(old.live, Arriving) and old.size == (704, 396)
+        while time.time() < end and (vision.running[key] is old or not vision.running[key].watcher):
+            n += 1
+            album.add(cv2.imencode(".jpg", np.full((W, H, 3), 90 + n % 20, np.uint8))[1].tobytes(), time.time())
+            time.sleep(0.1)
+        assert vision.running[key].size == (396, 704) and vision.running[key].main_size == (H, W)
+    finally:
+        vision.stop()
 
 
 def test_a_camera_that_goes_off_and_comes_back(running):

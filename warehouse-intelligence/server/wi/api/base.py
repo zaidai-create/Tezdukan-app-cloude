@@ -69,6 +69,7 @@ class Box:
     def __init__(self, db: Database, s: Settings):
         self.db, self.s = db, s
         self.hub = Hub(db.url, s)
+        self.eyes: dict[str, Row] = {}  # phones that are cameras: their key and where their pictures go
         self._seen: dict[str, float] = {}
         self._calls: dict[str, tuple[float, Call]] = {}
 

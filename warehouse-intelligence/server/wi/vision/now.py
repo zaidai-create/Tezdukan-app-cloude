@@ -6,12 +6,14 @@ from __future__ import annotations
 import json
 import struct
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from ..core.files import put
 
 WANTED_S = 8.0  # somebody is watching this camera: the screen asks again well within this time
 
@@ -26,16 +28,31 @@ class Person:
 
 
 @dataclass(frozen=True)
+class Passing:
+    """Somebody has just gone through the door. Only for the screen, to show it at once: what is written
+    down follows a moment later, when the whole carry has been judged."""
+
+    id: int  # number of the track
+    way: str  # in / out
+    at: float
+    carry: float | None
+
+
+@dataclass(frozen=True)
 class Scene:
     """One analysed picture of one camera."""
 
     at: float
     people: list[Person] = field(default_factory=list)
     cartons: list[tuple[float, float, float, float, float]] = field(default_factory=list)  # score, box
+    passed: Sequence[Passing] = ()
 
     def view(self) -> dict[str, Any]:
-        return {"at": round(self.at, 3), "people": [{"id": p.id, "box": _short(p.box), "carry": None if p.carry is None else round(p.carry, 2)} for p in self.people],
-                "cartons": [[round(c[0], 2), *_short(c[1:])] for c in self.cartons]}
+        out: dict[str, Any] = {"at": round(self.at, 3), "people": [{"id": p.id, "box": _short(p.box), "carry": None if p.carry is None else round(p.carry, 2)} for p in self.people],
+                               "cartons": [[round(c[0], 2), *_short(c[1:])] for c in self.cartons]}
+        if self.passed:
+            out["passed"] = [{"id": p.id, "way": p.way, "at": round(p.at, 3), "carry": None if p.carry is None else round(p.carry, 2)} for p in self.passed]
+        return out
 
 
 def _short(values: Any) -> list[float]:
@@ -55,10 +72,18 @@ def unpack(data: bytes) -> tuple[dict[str, Any], bytes]:
     return json.loads(data[4 : 4 + n]), data[4 + n :]
 
 
+def seen(path: Path, not_older_than: float) -> dict[str, Any] | None:
+    """Only what was seen, without reading the picture."""
+    try:
+        with path.open("rb") as f:
+            view = json.loads(f.read(struct.unpack(">I", f.read(4))[0]))
+    except (OSError, ValueError, struct.error):
+        return None
+    return view if view["at"] > not_older_than else None
+
+
 def write(path: Path, data: bytes) -> None:
-    part = path.with_name(path.name + ".part")
-    part.write_bytes(data)
-    part.replace(path)
+    put(path, data, brief=True)
 
 
 def want(folder: Path, camera: str) -> None:

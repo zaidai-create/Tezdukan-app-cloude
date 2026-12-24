@@ -172,8 +172,9 @@ def test_a_round_that_fails_is_still_due(w, monkeypatch):
 
 
 def test_the_summary_can_be_read_in_both_languages(w):
+    w.make_it_afternoon()
     w.app.call("stock_opening", w.owner, w.products["soap"], 48, 10, 5)
-    rounds(w, dt.datetime.now(UTC).replace(hour=15))  # 8 pm in Karachi, today
+    rounds(w, dt.datetime.now(UTC) + dt.timedelta(hours=7))  # ten in the evening of the same day
     for lang, word in (("en", "Record seal"), ("ur", "485")):
         [n] = [n for n in inbox(w.app, w.people["owner"], lang) if n["kind"] == "summary"]
         assert word in n["text"] and n["link"].startswith("/reports/20"), n

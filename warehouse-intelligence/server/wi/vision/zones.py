@@ -6,7 +6,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from .geometry import Point, along, inside, side
+from .geometry import Box, Point, along, foot, inside, side
 
 
 @dataclass
@@ -27,21 +27,27 @@ class View:
         k = max(1, min(3, len(feet) // 3))
         return _most([self.zone_at(p) for p in feet[:k]]), _most([self.zone_at(p) for p in feet[-k:]])
 
-    def crossing(self, feet: Sequence[Point]) -> str | None:
-        """'in', 'out' or None. Only a clear passage counts: from well on one side to well on the other."""
-        if not self.gate or len(feet) < 2:
+    def side_of(self, box: Box) -> str | None:
+        """'inside' or 'outside' when a person is clearly on one side of the doorway. None: on the line,
+        beside the doorway (behind a wall), or no line is drawn."""
+        if not self.gate:
             return None
         a, b, ref = self.gate["a"], self.gate["b"], self.gate["inside"]
-        sign = 1 if side(a, b, ref) > 0 else -1
-        margin = 0.02
-        was = None
-        result = None
-        for p in feet:
-            t = along(a, b, p)
-            if not -0.25 <= t <= 1.25:  # beside the doorway, behind a wall
-                continue
-            d = side(a, b, p) * sign
-            now = "inside" if d > margin else "outside" if d < -margin else None
+        feet = foot(box)
+        if not -0.25 <= along(a, b, feet) <= 1.25:
+            return None
+        # The box of somebody close to the camera trembles more: an arm goes out and its middle moves.
+        length = max(1e-9, ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5)
+        shake = 0.12 * (box[2] - box[0]) * abs(b[1] - a[1]) / length + 0.03 * (box[3] - box[1]) * abs(b[0] - a[0]) / length
+        d = side(a, b, feet) * (1 if side(a, b, ref) > 0 else -1)
+        margin = max(0.02, shake)
+        return "inside" if d > margin else "outside" if d < -margin else None
+
+    def crossing(self, boxes: Sequence[Box]) -> str | None:
+        """'in', 'out' or None. Only a clear passage counts: from well on one side to well on the other."""
+        was = result = None
+        for box in boxes:
+            now = self.side_of(box)
             if now and was and now != was:
                 result = "in" if now == "inside" else "out"
             was = now or was

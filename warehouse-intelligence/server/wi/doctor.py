@@ -2,19 +2,26 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import shutil
 import subprocess
+import sys
 import time
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from .config import Settings, hide_login, remember, settings_file
+from .core.files import swap
+from .vision.stream import tool
+
+if TYPE_CHECKING:
+    from .vision.detector import Detection
 
 GOOD, LOOK, BAD = "ok", "look", "missing"
 # Whatever changes stock, answers a question or signs somebody in. The camera programs must not be able to call it.
@@ -52,12 +59,14 @@ def _files(s: Settings) -> Iterator[Found]:
     file = settings_file()
     if not file.exists():
         yield Found(LOOK, "Settings", f"{file} does not exist: the built-in settings are used")
-    elif file.stat().st_mode & 0o077:
+    elif sys.platform != "win32" and file.stat().st_mode & 0o077:
         yield Found(BAD, "Settings", f"other users of this computer can read {file}. Run: chmod 600 {file}")
     else:
         yield Found(GOOD, "Settings", str(file))
-    found = shutil.which(s.ffmpeg)
-    yield Found(GOOD, "Video program", found) if found else Found(BAD, "Video program", "ffmpeg is not installed. Run: sudo apt install ffmpeg")
+    try:
+        yield Found(GOOD, "Video program", tool("ffmpeg", s))
+    except RuntimeError:
+        yield Found(BAD, "Video program", "ffmpeg is not installed. Run: " + ("sudo apt install ffmpeg" if sys.platform == "linux" else "uv sync --extra try"))
     page = s.web / "index.html"
     yield Found(GOOD, "Screens", str(s.web)) if page.exists() else Found(BAD, "Screens", f"{page} is missing. Build them once in the folder web/")
 
@@ -93,7 +102,7 @@ def _models(s: Settings) -> Iterator[Found]:
     """Models"""
     from .learning.models import FACTORY, file_of
 
-    needed = [(task, file_of(s.models / name, task)) for task, name in FACTORY.items()] + [("embed", s.models / "embed" / "model.onnx")]
+    needed = [(task, file_of(s.models / name, task)) for task, name in FACTORY.items()] + [("embed", s.compare_model() / "model.onnx")]
     names = {"detector": "Finds people and cartons", "carry": "Sees who carries", "embed": "Compares pictures"}
     for task, file in needed:
         if not file.exists():
@@ -111,7 +120,7 @@ def _space(s: Settings) -> Iterator[Found]:
     free = disk.free / 1e9
     yield Found(GOOD if free > 20 else LOOK if free > 5 else BAD, "Disk", f"{free:.0f} GB of {disk.total / 1e9:.0f} GB free in {s.data}")
     if s.memory:
-        kind = subprocess.run(["stat", "-f", "-c", "%T", s.quick("ring")], capture_output=True, text=True, check=False).stdout.strip()
+        kind = subprocess.run(["stat", "-f", "-c", "%T", s.quick("ring")], capture_output=True, text=True, check=False).stdout.strip() if sys.platform == "linux" else "unknown"
         room = s.ring_room() / 1e9
         yield Found(GOOD, "Last minutes", f"in memory, up to {room:.1f} GB") if kind in ("tmpfs", "ramfs") else Found(LOOK, "Last minutes", f"{s.memory} is on a disk ({kind}): full-quality video would wear out an SSD")
 
@@ -130,7 +139,7 @@ def _cameras(s: Settings) -> Iterator[Found]:
     from .db import Database
     from .vision.stream import size_of
 
-    db = Database(s.app_db, max_size=1).open()
+    db = Database(s.app_db, max_size=1).open(patience=4)
     try:
         rows = db.all("select name, main_url, sub_url, is_gate, gate_line is not null as line, exists (select 1 from wi.camera_zone z where z.camera_id = c.id) as zones from wi.camera c where enabled order by name")
     finally:
@@ -159,7 +168,7 @@ def _programs(s: Settings) -> Iterator[Found]:
     """Programs"""
     from .db import Database
 
-    db = Database(s.app_db, max_size=1).open()
+    db = Database(s.app_db, max_size=1).open(patience=4)
     try:
         marks = {r["name"]: r["at"] for r in db.all("select name, at from wi.bookmark where name in ('worker', 'cameras', 'backup')")}
         cameras = db.value("select count(*) from wi.camera where enabled")
@@ -170,7 +179,8 @@ def _programs(s: Settings) -> Iterator[Found]:
         if name == "cameras" and not cameras:
             continue
         age = now - marks.get(name, 0)
-        yield Found(GOOD, what, "running") if age < 120 else Found(LOOK, what, f"not running. Look with: journalctl -u {unit} -n 50")
+        where = f"look into {settings_file().parent / 'logs'}" if s.laptop else f"look with: journalctl -u {unit} -n 50"
+        yield Found(GOOD, what, "running") if age < 120 else Found(LOOK, what, f"not running; {where}")
     if marks.get("backup"):
         days = (now - marks["backup"]) / 86400
         yield Found(GOOD if days < 2 else LOOK, "Backup", f"{days:.0f} days old" if days >= 1 else "from today")
@@ -216,11 +226,42 @@ def ways(cores: int, graphics: bool) -> list[Way]:
     return out
 
 
-def time_it(s: Settings, way: Way, seconds: float = 2.5) -> Speed:
+def quick_ways(cores: int, graphics: bool) -> list[Way]:
+    """For the first start on an ordinary computer: few tries, and the computer stays usable for other things."""
+    most = max(1, min(6, cores // 2))
+    out = [Way("openvino", "CPU", t, 1) for t in dict.fromkeys((most, max(1, most // 2)))] + ([Way("openvino", "CPU", most // 2, 2)] if most >= 4 else [])
+    return [*out, Way("onnxruntime", "CPU", min(4, most), 1), *([Way("openvino", "GPU", 1, 1)] if graphics else [])]
+
+
+def known_picture() -> np.ndarray:
+    import cv2
+
+    whole = cv2.imread(str(Path(__file__).parent / "demo" / "films" / "c01.jpg"))
+    return cv2.resize(whole, (704, 396), interpolation=cv2.INTER_AREA)
+
+
+def same_sight(a: Sequence[Detection], b: Sequence[Detection], sure: float = 0.5) -> bool:
+    """Do two ways of calculating see the same? Some graphics units are fast and wrong."""
+    from .vision.geometry import iou_matrix
+
+    def covered(these: Sequence[Detection], those: Sequence[Detection]) -> bool:
+        for d in these:
+            if d.score >= sure:
+                near = [x for x in those if x.kind == d.kind and abs(x.score - d.score) < 0.12]
+                if not near or iou_matrix(np.array([d.box], "f4"), np.array([x.box for x in near], "f4")).max() < 0.8:
+                    return False
+        return True
+
+    return covered(a, b) and covered(b, a)
+
+
+def time_it(s: Settings, way: Way, seconds: float = 2.5, expected: Sequence[Detection] | None = None) -> Speed:
     from .vision.detector import Detector
 
     d = Detector(s.models / "detector", way.threads, way.backend, way.device, way.detectors)
-    picture = np.random.default_rng(0).integers(0, 255, (396, 704, 3), np.uint8)
+    picture = known_picture()
+    if expected is not None and not same_sight(expected, d(picture)):
+        raise ValueError("it is not exact enough here")
     d(picture)
     end = time.perf_counter() + seconds
 
@@ -244,62 +285,81 @@ def best(speeds: Sequence[Speed]) -> Speed:
     return min((x for x in speeds if x.rate >= 0.93 * top), key=lambda x: x.wait)
 
 
-def measure(s: Settings, say: Callable[[str], None] = print, keep: bool = True) -> int:
+def measure(s: Settings, say: Callable[[str], None] = print, keep: bool = True, short: bool = False) -> int:
     import os
 
-    graphics = False
+    from .vision.detector import Detector
+
+    details: Callable[[str], None] = (lambda _: None) if short else say
+    graphics, cores = False, os.cpu_count() or 2
     try:
         import openvino as ov
 
         graphics = "GPU" in {d.split(".")[0] for d in ov.Core().available_devices}
     except ImportError:
         pass
-    speeds = []
-    for way in ways(os.cpu_count() or 2, graphics):
+    speeds, expected = [], None
+    with contextlib.suppress(Exception):  # the plain way of calculating is what the others are compared with
+        expected = Detector(s.models / "detector", max(1, min(4, cores - 1)), "onnxruntime")(known_picture())
+    for way in quick_ways(cores, graphics) if short else ways(cores, graphics):
         try:
-            speeds.append(time_it(s, way))
+            speeds.append(time_it(s, way, 1.5 if short else 2.5, expected))
         except Exception as e:
-            say(f"{way.backend:<12} {way.device:<4} does not work here: {str(e).splitlines()[0][:80]}")
+            details(f"{way.backend:<12} {way.device:<4} does not work here: {str(e).splitlines()[0][:80]}")
             continue
         x = speeds[-1]
-        say(f"{way.backend:<12} {way.device:<4} {way.detectors} × {way.threads} threads   {x.rate:5.1f} pictures a second   {x.wait * 1000:4.0f} ms each")
+        details(f"{way.backend:<12} {way.device:<4} {way.detectors} × {way.threads} threads   {x.rate:5.1f} pictures a second   {x.wait * 1000:4.0f} ms each")
     if not speeds:
         say("Nothing works. Is the model there? Run: wi doctor")
         return 1
     won = best(speeds)
-    say(f"\nBest: {won.way.backend} on {won.way.device}, {won.way.detectors} × {won.way.threads} threads.")
+    details(f"\nBest: {won.way.backend} on {won.way.device}, {won.way.detectors} × {won.way.threads} threads.")
     many = won.rate * 0.75 / s.watch_fps
-    say(f"People can be followed in about {many:.0f} camera{'s' if many >= 1.5 else ''} at the same time with {s.watch_fps:.0f} looks a second. Cameras without movement cost almost nothing." if many >= 1
-        else "This computer is slow for this work: people will be looked at less often than planned.")
+    say(f"{won.rate:.0f} pictures a second: people can be followed in about {many:.0f} camera{'s' if many >= 1.5 else ''} at the same time. Cameras in which nobody moves cost almost nothing." if many >= 1
+        else f"{won.rate:.0f} pictures a second. That is slow: people will be looked at less often than planned.")
     if keep:
         remember({"backend": won.way.backend, "device": won.way.device, "threads": str(won.way.threads), "detectors": str(won.way.detectors)})
-        say(f"Stored in {settings_file()}.")
+        details(f"Stored in {settings_file()}.")
     return 0
 
 
 # --- the one large model that is not in the repository ------------------------------------------------------------------
 
 
-def fetch(url: str, target: Path, sha256: str, say: Callable[[str], None] = print) -> Path:
+def fetch(url: str, target: Path, sha256: str, say: Callable[[str], None] = print, tries: int = 6, wait: float = 2.0) -> Path:
     """Downloads a file once and keeps it only when it is exactly the expected one."""
     import httpx
 
     if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == sha256:
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
-    part = target.with_suffix(".part")
-    digest, size, told = hashlib.sha256(), 0, 0.0
-    with httpx.stream("GET", url, follow_redirects=True, timeout=60) as answer, part.open("wb") as f:
-        answer.raise_for_status()
-        for piece in answer.iter_bytes(1 << 20):
-            f.write(piece)
-            digest.update(piece)
-            size += len(piece)
-            if time.monotonic() - told > 5:
-                told = time.monotonic()
-                say(f"{size / 1e6:.0f} MB")
-    if digest.hexdigest() != sha256:
+    part, told = target.with_suffix(".part"), time.monotonic()
+    for attempt in range(1, tries + 1):
+        have = part.stat().st_size if part.exists() else 0
+        try:
+            # A line that breaks off in the middle goes on where it stopped.
+            with httpx.stream("GET", url, follow_redirects=True, timeout=60, headers={"Range": f"bytes={have}-"} if have else {}) as answer:
+                if answer.status_code == 416:  # everything was there already
+                    break
+                answer.raise_for_status()
+                size = have if answer.status_code == 206 else 0
+                with part.open("ab" if size else "wb") as f:
+                    for piece in answer.iter_bytes():  # as it comes, so that nothing is lost when the line breaks
+                        f.write(piece)
+                        size += len(piece)
+                        if time.monotonic() - told > 5:
+                            told = time.monotonic()
+                            say(f"{size / 1e6:.0f} MB")
+            break
+        except httpx.HTTPError as e:
+            if attempt == tries or (isinstance(e, httpx.HTTPStatusError) and e.response.status_code < 500):
+                raise ValueError(f"The file could not be fetched ({type(e).__name__}). Is this computer connected to the internet? Start again: it goes on where it stopped.") from None
+            say("The line broke off. Trying again.")
+            time.sleep(wait * attempt)
+    with part.open("rb") as f:
+        right = hashlib.file_digest(f, "sha256").hexdigest() == sha256
+    if not right:
         part.unlink()
         raise ValueError(f"{target.name} is not the expected file. Nothing was installed.")
-    part.replace(target)
+    swap(part, target)
     return target

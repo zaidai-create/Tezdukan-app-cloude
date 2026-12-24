@@ -13,7 +13,12 @@ create table wi.camera (
   id            uuid primary key default gen_random_uuid(),
   name          text not null unique,
   channel       int,
-  kind          text not null default 'dahua' check (kind in ('dahua', 'rtsp', 'file')),
+  -- dahua, rtsp: we fetch the stream (rtsp also stands for the web address of a phone's camera program).
+  -- device: a phone or this computer's own camera, whose browser sends us its pictures.
+  -- file: a recording that is played as if it happened now.
+  kind          text not null default 'dahua' check (kind in ('dahua', 'rtsp', 'device', 'file')),
+  -- Only for a device: which phone may send pictures as this camera. SHA-256 of the key that phone holds.
+  key_hash      bytea check ((key_hash is not null) = (kind = 'device')),
   -- Addresses only. The password stays in the server's own settings file, never in the database.
   main_url      text not null,
   sub_url       text not null,

@@ -281,7 +281,9 @@ class Worker:
     def _learn_eyes(self) -> None:
         """Teaching the detector needs all of the computer, so it gets its own process and the lowest priority."""
         if self._child is None or self._child.poll() is not None:
-            self._child = subprocess.Popen(["nice", "-n", "19", sys.executable, "-m", "wi", "learn"], env=os.environ | {"OMP_NUM_THREADS": str(os.cpu_count() or 2)})
+            last: dict[str, Any] = {"creationflags": subprocess.IDLE_PRIORITY_CLASS} if sys.platform == "win32" else {}
+            polite = [] if last else ["nice", "-n", "19"]
+            self._child = subprocess.Popen([*polite, sys.executable, "-m", "wi", "learn"], env=os.environ | {"OMP_NUM_THREADS": str(os.cpu_count() or 2)}, **last)
 
     # --- for ever ----------------------------------------------------------------------------------------------------
 

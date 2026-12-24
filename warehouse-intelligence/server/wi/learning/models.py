@@ -80,7 +80,7 @@ class Shelf:
         self._thresholds()
         return Models(
             Detector(self.folder(self.active["detector"]["path"]), s.threads, s.backend, s.device, streams),
-            Embedder(s.models / "embed", s.threads, s.backend, s.device, streams),
+            Embedder(s.compare_model(), s.threads, s.backend, s.device, streams),
             Head.load(file_of(self.folder(self.active["carry"]["path"]), "carry")),
             str(self.active["carry"]["id"]), str(self.active["detector"]["id"]), self.factory_head(),
         )

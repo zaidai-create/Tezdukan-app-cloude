@@ -16,6 +16,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from ..core import reports
 from ..core.clock import day_span, today
+from ..core.matching import RULES
 from ..core.tell import events
 from ..core.wording import LEARNING, fill, word
 from ..db import Row
@@ -162,6 +163,7 @@ Switch = Literal["on", "off"]
 class Options(BaseModel):
     model_config = ConfigDict(extra="forbid")
     questions_per_day: Annotated[int, Field(ge=0, le=100)] | None = None
+    grace_minutes: Annotated[int, Field(ge=0, le=120)] | None = None  # how long a record may be late before anybody is asked
     learning: Switch | None = None
     summary: Switch | None = None
     whatsapp_pictures: Switch | None = None
@@ -180,7 +182,8 @@ class Site(BaseModel):
 
 def _options(site: Row) -> Row:
     have = site["settings"] or {}
-    return {"questions_per_day": ask.budget_of(site).daily, "learning": have.get("learning") or "on", "summary": have.get("summary") or "on", "whatsapp_pictures": have.get("whatsapp_pictures") or "on"}
+    grace = have.get("grace_minutes")
+    return {"questions_per_day": ask.budget_of(site).daily, "grace_minutes": RULES.grace.seconds // 60 if grace is None else grace, "learning": have.get("learning") or "on", "summary": have.get("summary") or "on", "whatsapp_pictures": have.get("whatsapp_pictures") or "on"}
 
 
 @router.get("/api/site")

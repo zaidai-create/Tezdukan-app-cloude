@@ -155,6 +155,7 @@ def test_the_video_plays_from_any_point_and_can_be_kept(owner, boss, hand, hall,
 
 
 def test_the_day_can_be_played_back(owner, hall):
+    hall.make_it_afternoon()
     hall.happen("in", at=now() - 600 * SECOND)
     owner.do("shift_set", person=hall.people["hand"], on=True)
     day = owner.get("/api/now")["day"]
@@ -220,7 +221,7 @@ def test_reports_with_and_without_money(owner, boss, world):
 
 def test_the_settings_of_the_warehouse(owner, boss):
     have = owner.get("/api/site")
-    assert have["options"] == {"questions_per_day": 15, "learning": "on", "summary": "on", "whatsapp_pictures": "on"}
+    assert have["options"] == {"questions_per_day": 15, "grace_minutes": 10, "learning": "on", "summary": "on", "whatsapp_pictures": "on"}
     boss.get("/api/site", 403)
     new = owner.put("/api/site", {**have, "work_start": "09:30", "work_end": "20:00", "work_days": [6, 1, 2, 3, 3], "options": {"questions_per_day": 5, "learning": "off"}})
     assert (new["work_start"], new["work_days"], new["options"]["questions_per_day"], new["options"]["learning"], new["options"]["summary"]) == ("09:30", [1, 2, 3, 6], 5, "off", "on")
