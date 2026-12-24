@@ -7,7 +7,7 @@ import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { areaOptions } from "../core/areas";
 import { first, hrefWith, idOf, oneOf, pageOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { FilterPick } from "../ui/filter-pick";
 import { ListPanel, NothingHere, Pager, PlainRow, RowLink } from "../ui/list";
 import { LiveSwitch } from "../ui/live-switch";

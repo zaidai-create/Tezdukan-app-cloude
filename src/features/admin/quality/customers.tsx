@@ -7,7 +7,7 @@ import { hrefWith, oneOf, pageOf, type Params } from "../core/params";
 import { limitFields } from "../crm/fields";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { EditSheet } from "../ui/edit-sheet";
 import { ListPanel, NothingHere, Pager, PlainRow, RowLink } from "../ui/list";
 import { PhoneText } from "../ui/phone-text";

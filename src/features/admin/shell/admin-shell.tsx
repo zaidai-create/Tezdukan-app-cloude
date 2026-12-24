@@ -6,6 +6,8 @@ import { OfflineBanner } from "@/components/states/offline-banner";
 import { NotificationsLive } from "@/features/notifications/components/notifications-live";
 import { scopeOf } from "@/features/notifications/schemas";
 import { getAdminAccess } from "../access";
+import { LockKeeper } from "../lock/lock-keeper";
+import { PinGateProvider } from "../lock/pin-gate";
 import { getAdminBadges } from "./data";
 import { AdminLive } from "./admin-live";
 import { AdminSidebar, AdminSidebarSkeleton } from "./admin-menu";
@@ -28,18 +30,20 @@ export async function AdminShell({ children }: { children: ReactNode }) {
         {t("skipToContent")}
       </a>
       <div aria-hidden className="awning-light" />
-      <Suspense fallback={<AdminSidebarSkeleton />}>
-        <SidebarSlot />
-      </Suspense>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <OfflineBanner />
-        <Suspense fallback={<AdminTopBarSkeleton />}>
-          <TopBarSlot />
+      <PinGateProvider>
+        <Suspense fallback={<AdminSidebarSkeleton />}>
+          <SidebarSlot />
         </Suspense>
-        <main id="main" className="flex-1 pb-16">
-          {children}
-        </main>
-      </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <OfflineBanner />
+          <Suspense fallback={<AdminTopBarSkeleton />}>
+            <TopBarSlot />
+          </Suspense>
+          <main id="main" className="flex-1 pb-16">
+            {children}
+          </main>
+        </div>
+      </PinGateProvider>
       <Suspense fallback={null}>
         <ShellExtras role="admin" fabClassName="hidden" />
       </Suspense>
@@ -50,15 +54,15 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 }
 
 async function SidebarSlot() {
-  const [{ desks }, badges] = await Promise.all([getAdminAccess("/admin"), getAdminBadges()]);
+  // The lock first: while it is shut there are no numbers to ask for.
+  const { desks } = await getAdminAccess("/admin");
+  const badges = await getAdminBadges();
   return <AdminSidebar items={adminNav.filter((item) => mayOpen(item, desks))} badges={badges} />;
 }
 
 async function TopBarSlot() {
-  const [{ session, desks }, badges] = await Promise.all([
-    getAdminAccess("/admin"),
-    getAdminBadges(),
-  ]);
+  const { session, desks } = await getAdminAccess("/admin");
+  const badges = await getAdminBadges();
   return (
     <>
       <AdminTopBar
@@ -69,6 +73,7 @@ async function TopBarSlot() {
       />
       <NotificationsLive scope={scopeOf(session)} />
       <AdminLive />
+      <LockKeeper />
     </>
   );
 }

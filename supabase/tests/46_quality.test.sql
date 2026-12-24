@@ -184,6 +184,8 @@ select is(public.admin_risky('own') #>> '{rows,0,limits}', 'trusted', 'people wi
 select throws_ok($$ select public.admin_risky('all') $$, '22023', 'invalid_input', 'an unknown view');
 
 -- Both lists as files.
+-- Files are for owners until they say otherwise (48_panel_security); here the desks may take them.
+select tests.security_rule('{"files": "desks"}');
 select lives_ok($$ select public.admin_file_taken('scores', 3) $$, 'the scores as a file');
 select lives_ok($$ select public.admin_file_taken('risky', 2) $$, 'the customers as a file');
 select tests.authenticate_as('keeper');

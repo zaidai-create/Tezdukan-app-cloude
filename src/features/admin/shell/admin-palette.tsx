@@ -111,7 +111,7 @@ function AdminPalette({
   const jumps = adminJumps.filter(
     (jump) =>
       typed &&
-      desks.includes(jump.desk) &&
+      (jump.desk === null || desks.includes(jump.desk)) &&
       hit(`${t(`admin.jumps.${jump.id}.label`)} ${t(`admin.jumps.${jump.id}.words`)}`),
   );
   const theme = typed && hit(`${t("settings.darkMode")} ${t("settings.lightMode")} dark light`);

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getAdminAccess, hasDesk } from "../access";
 import { first, hrefWith, oneOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { Segments } from "../ui/segments";
 import { BrandList } from "./brands";

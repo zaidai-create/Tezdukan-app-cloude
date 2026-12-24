@@ -814,7 +814,18 @@
       "supportVeryLate": "{name} ko ab tak jawab nahi mila",
       "supportVeryLateBody": "{minutes, plural, one {# minute se team ne jawab nahi diya.} other {# minute se team ne jawab nahi diya.}}",
       "supportFinished": "Hum ne kaisi madad ki?",
-      "supportFinishedBody": "Ek baar daba kar batayein."
+      "supportFinishedBody": "Ek baar daba kar batayein.",
+      "pinSet": "{name} ne control panel ka naya PIN rakha",
+      "pinSetMine": "Aap ke control panel ka naya PIN rakha gaya",
+      "notYou": "Agar yeh aap nahi thay to abhi apna password badlein.",
+      "panelTries": "{name} ke naam se control panel kholne ki paanch ghalat koshishein",
+      "panelTriesMine": "Aap ke account se control panel kholne ki paanch ghalat koshishein",
+      "panelDevice": "{name} ne naye phone ya computer par control panel khola",
+      "panelDeviceMine": "Aap ke account se naye phone ya computer par control panel khola gaya",
+      "panelWaiting": "{name} naye phone ya computer par control panel kholna chahte hain",
+      "panelApproved": "Ab aap ka naya phone ya computer control panel khol sakta hai",
+      "pinCleared": "Control panel ke liye naya PIN rakhein",
+      "pinClearedBody": "Malik ne purana PIN hata diya hai. Apna password likhein, phir panel naya PIN poochega."
     },
     "push": {
       "title": "Phone par notifications",

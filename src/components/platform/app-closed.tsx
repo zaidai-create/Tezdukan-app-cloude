@@ -22,7 +22,7 @@ export async function AppClosed({ role }: { role: AppRole }) {
   if (!session) return null;
   const [config, access] = await Promise.all([getPlatform(), getMyAccess()]);
   const blocked = access.blocked !== null;
-  if (!blocked && (!config.maintenance.on || access.desks.length > 0)) return null;
+  if (!blocked && (!config.maintenance.on || access.team)) return null;
 
   const [t, locale, format, support] = await Promise.all([
     getTranslations("platform"),

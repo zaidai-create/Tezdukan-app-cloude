@@ -35,14 +35,24 @@ export function publicClient() {
 
 const accessSchema = z.object({
   blocked: z.string().nullable().catch(null),
+  /** Empty while the control panel is locked. */
   desks: z.array(z.string()).catch(() => []),
+  /** On the team, whether the panel is open or not. */
+  team: z.boolean().catch(false),
+  /** Password and PIN were given on this device, and somebody still uses it. */
+  open: z.boolean().catch(false),
+  /** May take Excel files out of the panel. */
+  files: z.boolean().catch(false),
 });
 export type MyAccess = z.infer<typeof accessSchema>;
 
 /** Why this account is paused, if it is, and which desks of the control panel it has. */
 export const getMyAccess = cache(async (): Promise<MyAccess> => {
+  await connection();
   const supabase = await getSupabaseServerClient();
   const { data } = await supabase.rpc("my_access");
   const parsed = accessSchema.safeParse(data);
-  return parsed.success ? parsed.data : { blocked: null, desks: [] };
+  return parsed.success
+    ? parsed.data
+    : { blocked: null, desks: [], team: false, open: false, files: false };
 });

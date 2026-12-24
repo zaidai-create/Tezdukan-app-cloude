@@ -19,7 +19,7 @@ import { deltaOf } from "../core/change-text";
 import { hrefWith, idOf, oneOf, type Params } from "../core/params";
 import { periodOf } from "../core/period";
 import type { T } from "../shops/fields";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { FilterPick } from "../ui/filter-pick";
 import { ListPanel, NothingHere, PlainRow, RowLink } from "../ui/list";
 import { Panel } from "../ui/panel";

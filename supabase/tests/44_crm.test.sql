@@ -390,6 +390,8 @@ select is(public.admin_shop(tests.id('kiryana')) ->> 'id', tests.id('kiryana')::
 select is(
   (select count(*)::integer from public.profiles p where p.id = tests.id('quiet')), 0, 'while the tables themselves stay closed to it'
 );
+-- Files are for owners until they say otherwise (48_panel_security); here the desks may take them.
+select tests.security_rule('{"files": "desks"}');
 select lives_ok($$ select public.admin_file_taken('leads', 4) $$, 'taking the list as a file is noted');
 select is(
   (select concat_ws('/', r ->> 'made', r ->> 'live', r ->> 'visits', r ->> 'calls')

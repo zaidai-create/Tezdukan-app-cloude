@@ -32,7 +32,8 @@ registry rate-limits some networks), pull from Docker Hub instead:
 Docker detached so it outlives the shell (`setsid nohup dockerd > /tmp/dockerd.log 2>&1 &`) and skip
 Studio: `supabase start -x studio,logflare,vector,supavisor,imgproxy`. Demo logins (password
 `TezDukan-Demo-1`): `+923000000001` admin, `…02` dukandar, `…03` distributor, `…04` booker,
-`…05` rider, `…06` customer, `…07` and `…08` multi-role. If a CSS change does not show in
+`…05` rider, `…06` customer, `…07` and `…08` multi-role. The control panel asks for a 4-digit PIN
+after the password: choose one the first time (easy ones are refused). If a CSS change does not show in
 `pnpm dev`, delete `.next/dev` (Turbopack's dev cache) and restart; if new Tailwind classes are
 missing from a production build, delete `.next` and build again.
 Local keys go in `.env.local` (see `.env.example`; values from `pnpm db:status`).
@@ -82,6 +83,9 @@ changed). After a phase: also `pnpm test:e2e` and `pnpm screenshots`, then revie
 
 - Every table: `id uuid`, `created_at`, `updated_at` (trigger), `created_by`; financial tables
   add `deleted_at` and are never hard-deleted (reverse instead).
+- The control panel is locked in the database: check a desk with `private.require_desk()` /
+  `private.is_admin()` (both say no while it is locked), and add `private.require_fresh()` to
+  anything that hands out many people's data, moves money or changes who may do what.
 - RLS on every table, with pgTAP tests in `supabase/tests/`. Policies call helpers as
   `(select private.fn())`. No direct insert/update policies on financial or stock tables.
 - Every foreign key and search column is indexed. Use enums for statuses.

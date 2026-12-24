@@ -7,7 +7,7 @@ All notable changes, newest first. Dates are Asia/Karachi.
 ### A new control panel for the TezDukan team (2026-12-24)
 
 - A new look, on glass: a grouped sidebar and a top bar that float over the page, light and dark,
-  in English, Urdu and Roman Urdu, on a phone and on a computer. Ctrl+K finds any dukan, person,
+  on a phone and on a computer. Ctrl+K finds any dukan, person,
   order, product, area or single setting.
 - Overview: sales, orders, dukans online and new people with their trend, the newest orders as they
   come in, what is waiting for you, and the main switches of the app.
@@ -97,6 +97,16 @@ All notable changes, newest first. Dates are Asia/Karachi.
 - My work: an employee's home shows their own chats, calls and numbers. The figures of the business
   are for the owner.
 - The control panel is in English for everybody; the app itself keeps all its languages.
+- A lock on the control panel: the password first, then a 4-digit PIN. It locks after 15 minutes
+  without use, asks for the password again every 12 hours, and stops after five wrong tries. Files,
+  money, passwords, the team and these rules ask for the PIN once more. A code on paper brings back
+  a forgotten PIN.
+- Security: every phone and computer that opened the panel, with a button to sign it out or shut it
+  out; which colleague has a PIN; and the owner's rules: when it locks, who may take Excel files
+  (only owners, until changed), new devices of employees that wait for an owner, and working hours.
+  Owners hear about wrong tries, new devices and new PINs.
+- Nothing of the control panel, and no photo of an identity card, stays on a device any more: the
+  app kept visited pages for a week and photos for a month so that they open offline.
 
 ### The app now obeys the control panel (2026-12-24)
 

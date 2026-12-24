@@ -5,7 +5,8 @@ import type { Desk } from "../desks";
  * "maintenance" or "delivery fee". The label and extra search words are in messages
  * (admin.jumps).
  */
-export type AdminJump = { id: JumpId; href: string; desk: Desk };
+/** `desk` null: for everybody on the team. */
+export type AdminJump = { id: JumpId; href: string; desk: Desk | null };
 export type JumpId =
   | "maintenance"
   | "ordering"
@@ -36,7 +37,11 @@ export type JumpId =
   | "helpAnswers"
   | "readyAnswers"
   | "careTeam"
-  | "careRules";
+  | "careRules"
+  | "pin"
+  | "devices"
+  | "teamPins"
+  | "lockRules";
 
 export const adminJumps: readonly AdminJump[] = [
   { id: "ordering", href: "/admin/control#ordering", desk: "control" },
@@ -69,4 +74,8 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "readyAnswers", href: "/admin/support?tab=replies", desk: "support" },
   { id: "careTeam", href: "/admin/support?tab=team", desk: "support" },
   { id: "careRules", href: "/admin/support?tab=rules", desk: "control" },
+  { id: "pin", href: "/admin/security#pin", desk: null },
+  { id: "devices", href: "/admin/security#devices", desk: null },
+  { id: "teamPins", href: "/admin/security?tab=team", desk: "team" },
+  { id: "lockRules", href: "/admin/security?tab=rules", desk: "team" },
 ];

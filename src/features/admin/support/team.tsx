@@ -10,7 +10,7 @@ import { periodOf, periodQuery } from "../core/period";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
 import { Columns } from "../ui/charts";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { ListPanel, PlainRow, RowLink } from "../ui/list";
 import { BarList } from "../ui/marks";
 import { Panel } from "../ui/panel";

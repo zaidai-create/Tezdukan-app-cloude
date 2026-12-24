@@ -83,14 +83,48 @@ end;
 $$;
 
 -- Impersonate a signed-in user the way PostgREST does (role + JWT claims).
-create or replace function tests.authenticate_as(p_alias text)
+-- A sign-in the way GoTrue keeps one, with the password typed just now. For someone on the team the
+-- control panel is open too (password and PIN done), unless the test says otherwise.
+create or replace function tests.sign_in(p_id uuid, p_open boolean default true)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into auth.sessions (id, user_id, created_at, updated_at, aal) values (p_id, p_id, now(), now(), 'aal1')
+  on conflict (id) do nothing;
+  if p_open and cardinality(private.team_desks(p_id)) > 0 then
+    insert into private.panel_sessions (id, user_id, password_at, open_until, fresh_until, opened_at, seen_at)
+    values (p_id, p_id, now(), now() + interval '15 minutes', now() + interval '5 minutes', now(), now())
+    on conflict (id) do nothing;
+  end if;
+  return p_id;
+end;
+$$;
+
+-- The owner's rules for the panel's lock, set from any role.
+create or replace function tests.security_rule(p_patch jsonb)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.team_settings (key, value) values ('security', private.setting('security') || p_patch)
+  on conflict (key) do update set value = excluded.value
+$$;
+
+create or replace function tests.authenticate_as(p_alias text, p_open boolean default true)
 returns void
 language plpgsql
 as $$
 declare
   v_id uuid := tests.id(p_alias);
 begin
-  perform set_config('request.jwt.claims', json_build_object('sub', v_id, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', v_id, 'role', 'authenticated', 'session_id', tests.sign_in(v_id, p_open),
+    'amr', json_build_array(json_build_object('method', 'password', 'timestamp', floor(extract(epoch from now()))))
+  )::text, true);
   perform set_config('request.jwt.claim.sub', v_id::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
   perform set_config('role', 'authenticated', true);

@@ -28,6 +28,7 @@ export type AdminPageId =
   | "money"
   | "reports"
   | "team"
+  | "security"
   | "activity";
 
 export type AdminBadge = "approvals" | "orders" | "support" | "crm" | "live";
@@ -98,6 +99,8 @@ export const adminNav: readonly AdminNavItem[] = [
   { id: "money", href: "/admin/money", group: "control", desks: ["money"] },
   { id: "reports", href: "/admin/reports", group: "control", desks: ["money", "growth", "people"] },
   { id: "team", href: "/admin/team", group: "control", desks: ["team"] },
+  // Everybody has a PIN and devices of their own there.
+  { id: "security", href: "/admin/security", group: "control", desks: [] },
   { id: "activity", href: "/admin/activity", group: "control", desks: [] },
 ];
 

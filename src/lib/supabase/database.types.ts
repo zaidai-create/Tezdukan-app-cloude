@@ -10310,6 +10310,8 @@ export type Database = {
         Returns: Json;
       };
       admin_live: { Args: { p_area?: string }; Returns: Json };
+      admin_lock: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_lock_now: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_message_group: {
         Args: {
           p_body: string;
@@ -10365,6 +10367,7 @@ export type Database = {
         Returns: Json;
       };
       admin_overview: { Args: { p_range?: string }; Returns: Json };
+      admin_password: { Args: { p_password: string }; Returns: Json };
       admin_people: {
         Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
         Returns: Json;
@@ -10401,6 +10404,7 @@ export type Database = {
       };
       admin_remind_shop: { Args: { p_order_id: string }; Returns: Json };
       admin_report: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
+      admin_reset_pin: { Args: { p_user_id: string }; Returns: Json };
       admin_reviews: {
         Args: {
           p_limit?: number;
@@ -10424,13 +10428,26 @@ export type Database = {
       admin_schedule_list: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_scorecard: { Args: { p_shop_id: string }; Returns: Json };
       admin_scorecards: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
+      admin_security: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_set_block: {
         Args: { p_blocked: boolean; p_reason?: string; p_user_id: string };
         Returns: Json;
       };
+      admin_set_device: { Args: { p_do: string; p_id: string }; Returns: Json };
       admin_set_flag: { Args: { p_enabled: boolean; p_key: string }; Returns: Json };
       admin_set_org_status: {
         Args: { p_org_id: string; p_reason?: string; p_status: string };
+        Returns: Json;
+      };
+      admin_set_pin: {
+        Args: {
+          p_agent?: string;
+          p_code?: string;
+          p_device?: string;
+          p_ip?: string;
+          p_old?: string;
+          p_pin: string;
+        };
         Returns: Json;
       };
       admin_set_shop_delivery: {
@@ -10492,7 +10509,12 @@ export type Database = {
         Returns: Json;
       };
       admin_team: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_touch: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_undo: { Args: { p_id: string }; Returns: Json };
+      admin_unlock: {
+        Args: { p_agent?: string; p_device?: string; p_ip?: string; p_pin: string };
+        Returns: Json;
+      };
       admin_unschedule: { Args: { p_id: string }; Returns: Json };
       admin_users: { Args: { p_limit?: number; p_query?: string }; Returns: Json };
       admin_void_due: { Args: { p_id: string; p_reason: string }; Returns: Json };

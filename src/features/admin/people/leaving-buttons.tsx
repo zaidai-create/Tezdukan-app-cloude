@@ -18,6 +18,8 @@ import type { DoneResult } from "../core/types";
 import { useChanges } from "../ui/use-changes";
 import { decideDeletion, finishDeletion } from "./actions";
 
+const failed: DoneResult = { ok: false, error: "generic", field: null };
+
 /** Delete the account, say no, or note that someone is on it. */
 export function DeletionButtons({
   id,
@@ -33,7 +35,7 @@ export function DeletionButtons({
 }) {
   const t = useTranslations("admin");
   const common = useTranslations("common");
-  const { explain } = useChanges();
+  const { explain, withPin } = useChanges();
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState<"completed" | "rejected" | null>(null);
   const [notes, setNotes] = useState("");
@@ -51,11 +53,9 @@ export function DeletionButtons({
       return;
     }
     start(async () => {
-      const answer: DoneResult = await decideDeletion({ id, status, notes }).catch(() => ({
-        ok: false,
-        error: "generic",
-        field: null,
-      }));
+      const answer = await withPin(() =>
+        decideDeletion({ id, status, notes }).catch((): DoneResult => failed),
+      );
       if (!answer.ok) {
         toast.error(explain(answer.error));
         return;
@@ -143,7 +143,7 @@ export function DeletionButtons({
 /** The request says done, but the account is still there: remove it now. */
 export function FinishButton({ id }: { id: string }) {
   const t = useTranslations("admin");
-  const { explain } = useChanges();
+  const { explain, withPin } = useChanges();
   const [pending, start] = useTransition();
   return (
     <Button
@@ -152,11 +152,7 @@ export function FinishButton({ id }: { id: string }) {
       loading={pending}
       onClick={() =>
         start(async () => {
-          const answer: DoneResult = await finishDeletion(id).catch(() => ({
-            ok: false,
-            error: "generic",
-            field: null,
-          }));
+          const answer = await withPin(() => finishDeletion(id).catch((): DoneResult => failed));
           if (answer.ok) toast.success(t("users.leaving.done.completed"));
           else toast.error(explain(answer.error));
         })

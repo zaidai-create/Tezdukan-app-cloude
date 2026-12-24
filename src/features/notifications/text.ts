@@ -203,6 +203,25 @@ export function notificationText(
       };
     case "account.password":
       return { title: t("events.passwordGiven"), body: t("events.passwordGivenBody") };
+    // The lock of the control panel: what an owner hears, and what the person it is about hears.
+    case "security.pin_set":
+      return { title: t("events.pinSet", { name: str(d.name) }), body: null };
+    case "security.pin_set_mine":
+      return { title: t("events.pinSetMine"), body: t("events.notYou") };
+    case "security.too_many":
+      return { title: t("events.panelTries", { name: str(d.name) }), body: null };
+    case "security.too_many_mine":
+      return { title: t("events.panelTriesMine"), body: t("events.notYou") };
+    case "security.device_new":
+      return { title: t("events.panelDevice", { name: str(d.name) }), body: null };
+    case "security.device_new_mine":
+      return { title: t("events.panelDeviceMine"), body: t("events.notYou") };
+    case "security.device_waiting":
+      return { title: t("events.panelWaiting", { name: str(d.name) }), body: null };
+    case "security.device_approved_mine":
+      return { title: t("events.panelApproved"), body: null };
+    case "security.pin_reset_mine":
+      return { title: t("events.pinCleared"), body: t("events.pinClearedBody") };
     case "team.added":
       return { title: t("events.teamAdded"), body: t("events.teamAddedBody") };
     case "crm.assigned":

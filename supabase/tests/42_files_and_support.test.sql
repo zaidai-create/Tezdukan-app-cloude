@@ -5,6 +5,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(40);
 
+-- Files are for owners until they say otherwise (48_panel_security); here the desks may take them.
+select tests.security_rule('{"files": "desks"}');
+
 select tests.create_user('owner', '+923411110001', 'Owner One');
 select tests.create_user('clerk', '+923411110002', 'Clerk Two');
 select tests.create_user('writer', '+923411110003', 'Writer Three');

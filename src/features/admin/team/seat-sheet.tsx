@@ -78,7 +78,7 @@ export function SeatSheet({
 function SeatForm({ member, onDone }: { member?: SeatMember; onDone: () => void }) {
   const t = useTranslations("admin");
   const id = useId();
-  const { explain, undo } = useChanges();
+  const { explain, undo, withPin } = useChanges();
   const [pending, setPending] = useState(false);
   const [asking, setAsking] = useState(false);
   const [phone, setPhone] = useState("");
@@ -106,7 +106,7 @@ function SeatForm({ member, onDone }: { member?: SeatMember; onDone: () => void 
 
   const send = async (seat: Seat, done: string): Promise<boolean> => {
     setPending(true);
-    const answer = await setSeat(seat).catch(() => null);
+    const answer = await withPin(() => setSeat(seat).catch(() => null));
     setPending(false);
     if (!answer?.ok) {
       toast.error(

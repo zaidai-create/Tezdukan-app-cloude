@@ -35,9 +35,9 @@ export const getApprovals = () =>
     }),
   );
 
-const LINK_SECONDS = 600;
+const LINK_SECONDS = 120;
 
-/** Links to private photos that stop working after ten minutes. */
+/** Links to private photos that stop working after two minutes: the page shows them at once. */
 export async function signDocuments(paths: string[]): Promise<Map<string, string>> {
   if (paths.length === 0) return new Map();
   const supabase = await getSupabaseServerClient();

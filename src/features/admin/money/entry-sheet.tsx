@@ -90,7 +90,7 @@ function EntryForm({
   onDone: () => void;
 }) {
   const t = useTranslations("admin");
-  const { explain } = useChanges();
+  const { explain, withPin } = useChanges();
   const [pending, setPending] = useState(false);
   const [now, setNow] = useState<Record<string, FieldInput>>({ kind, side: "more", on: today });
   const [problems, setProblems] = useState<Record<string, FieldProblem | "refused">>({});
@@ -196,7 +196,7 @@ function EntryForm({
       on: text("on") ?? today,
     };
     setPending(true);
-    const answer = await writeEntry(entry).catch(() => null);
+    const answer = await withPin(() => writeEntry(entry).catch(() => null));
     setPending(false);
     if (!answer?.ok) {
       toast.error(explain(answer?.error ?? "generic"));
@@ -209,13 +209,13 @@ function EntryForm({
       action: {
         label: t("saved.undo"),
         onClick: () => {
-          void crossOutEntry(answer.id, t("money.entry.undoReason"))
-            .catch(() => null)
-            .then((undone) =>
-              undone?.ok
-                ? toast.success(t("saved.undone"))
-                : toast.error(explain(undone?.error ?? "generic")),
-            );
+          void withPin(() =>
+            crossOutEntry(answer.id, t("money.entry.undoReason")).catch(() => null),
+          ).then((undone) =>
+            undone?.ok
+              ? toast.success(t("saved.undone"))
+              : toast.error(explain(undone?.error ?? "generic")),
+          );
         },
       },
     });

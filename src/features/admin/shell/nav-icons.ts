@@ -9,6 +9,7 @@ import {
   Handshake,
   History,
   LifeBuoy,
+  LockKeyhole,
   type LucideIcon,
   MapPinned,
   Megaphone,
@@ -45,5 +46,6 @@ export const adminIcons: Record<AdminPageId, LucideIcon> = {
   money: HandCoins,
   reports: ChartNoAxesCombined,
   team: ShieldCheck,
+  security: LockKeyhole,
   activity: History,
 };

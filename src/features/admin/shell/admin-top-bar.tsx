@@ -12,6 +12,7 @@ import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/compo
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { scopeOf } from "@/features/notifications/schemas";
 import type { ShellSession } from "@/lib/auth/session-types";
+import { LockButton, LockRow } from "../lock/lock-button";
 import { AdminMenu } from "./admin-menu";
 import { AdminPalette } from "./admin-palette";
 import type { AdminNavItem } from "./nav";
@@ -75,6 +76,7 @@ function AdminTopBar({
             <Zap aria-hidden className="size-[18px]" strokeWidth={1.75} />
             <span className="max-sm:sr-only">{t("admin.shell.askTez")}</span>
           </button>
+          <LockButton />
           <NotificationBell scope={scopeOf(session)} />
           <UserMenu session={session} />
         </div>
@@ -90,6 +92,7 @@ function AdminTopBar({
           </SheetHeader>
           <SheetBody>
             <AdminMenu items={items} badges={badges} onNavigate={() => setMenuOpen(false)} />
+            <LockRow />
           </SheetBody>
         </SheetContent>
       </Sheet>

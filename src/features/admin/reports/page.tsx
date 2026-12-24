@@ -13,7 +13,8 @@ import { first, hrefWith, idOf, oneOf, type SearchParams } from "../core/params"
 import { addDays, dayText, daysIn, periodOf, periodQuery } from "../core/period";
 import { reasonWord } from "../orders/reason";
 import { Columns } from "../ui/charts";
-import { DownloadButton, PrintButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
+import { PrintButton } from "../ui/file-buttons";
 import { FilterPick } from "../ui/filter-pick";
 import { NothingHere } from "../ui/list";
 import { BarList } from "../ui/marks";

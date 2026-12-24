@@ -10,7 +10,7 @@ import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { ListPanel, ListRow, NothingHere, Pager } from "../ui/list";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { PhoneText } from "../ui/phone-text";

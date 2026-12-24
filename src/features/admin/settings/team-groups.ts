@@ -13,6 +13,7 @@ export const teamGroups = [
   "rules",
   "riders",
   "care",
+  "security",
 ] as const;
 export type TeamGroup = (typeof teamGroups)[number];
 
@@ -166,6 +167,32 @@ export function teamSpecs(t: T, { areas = [] }: { areas?: Option[] } = {}) {
       sw("care", "see_all"),
       sw("care", "ask_stars"),
       number("care", "finish_hours", t("units.hours"), 1, 720, never),
+    ],
+    security: [
+      number("security", "lock_minutes", minutes, 2, 240),
+      number("security", "password_hours", t("units.hours"), 1, 72),
+      number("security", "pin_minutes", minutes, 1, 60),
+      {
+        kind: "choice",
+        name: "files",
+        label: f("security.files"),
+        hint: h("security.files"),
+        required: true,
+        options: (["owners", "desks"] as const).map((value) => ({
+          value,
+          label: t(`settings.options.files.${value}`),
+        })),
+      },
+      sw("security", "approve_devices"),
+      sw("security", "hours_on"),
+      {
+        kind: "time",
+        name: "hours_from",
+        label: f("security.hours_from"),
+        required: true,
+        half: true,
+      },
+      { kind: "time", name: "hours_to", label: f("security.hours_to"), required: true, half: true },
     ],
   } satisfies Record<TeamGroup, FieldSpec[]>;
 }

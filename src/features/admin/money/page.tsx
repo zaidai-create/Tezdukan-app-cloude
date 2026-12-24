@@ -12,7 +12,7 @@ import { getSettings } from "../settings/data";
 import { DraftProvider } from "../settings/draft";
 import { DraftBar } from "../settings/draft-bar";
 import { draftGroups, settingSpecs } from "../settings/groups";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { ListPanel, NothingHere, Pager, PlainRow, RowLink } from "../ui/list";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { Panel } from "../ui/panel";

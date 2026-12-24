@@ -814,7 +814,18 @@
       "supportVeryLate": "{name} still has no answer",
       "supportVeryLateBody": "{minutes, plural, one {# minute without a word from the team.} other {# minutes without a word from the team.}}",
       "supportFinished": "How did we do?",
-      "supportFinishedBody": "Tell us with one tap."
+      "supportFinishedBody": "Tell us with one tap.",
+      "pinSet": "{name} set a new PIN for the control panel",
+      "pinSetMine": "A new PIN was set for your control panel",
+      "notYou": "If this was not you, change your password now.",
+      "panelTries": "Five wrong tries to open the control panel as {name}",
+      "panelTriesMine": "Five wrong tries to open the control panel with your account",
+      "panelDevice": "{name} opened the control panel on a new device",
+      "panelDeviceMine": "The control panel was opened on a new device with your account",
+      "panelWaiting": "{name} wants to open the control panel on a new device",
+      "panelApproved": "Your new device may open the control panel now",
+      "pinCleared": "Choose a new PIN for the control panel",
+      "pinClearedBody": "An owner cleared the old one. Enter your password and the panel asks for a new PIN."
     },
     "push": {
       "title": "Phone notifications",
@@ -2960,6 +2971,16 @@
           "see_all": "Employees see each other's chats",
           "ask_stars": "Ask for stars at the end",
           "finish_hours": "Close an answered chat after"
+        },
+        "security": {
+          "lock_minutes": "Lock after",
+          "password_hours": "Ask for the password every",
+          "pin_minutes": "A typed PIN counts for",
+          "files": "Who may take Excel files",
+          "approve_devices": "New devices wait for an owner",
+          "hours_on": "Only during working hours",
+          "hours_from": "Opens at",
+          "hours_to": "Closes at"
         }
       },
       "hints": {
@@ -3037,6 +3058,14 @@
           "see_all": "Off: an employee sees only their own chats and the ones nobody has.",
           "ask_stars": "The person gives 1 to 5 stars and can write why.",
           "finish_hours": "When the person writes nothing more. Empty never closes by itself."
+        },
+        "security": {
+          "lock_minutes": "Without a touch or a key",
+          "password_hours": "Then password and PIN again",
+          "pin_minutes": "For files, money and passwords",
+          "files": "Every file is written in the activity log with the name of who took it.",
+          "approve_devices": "An employee cannot open the panel on a new phone or computer until an owner says yes.",
+          "hours_on": "Outside these hours the panel is closed for employees."
         }
       },
       "options": {
@@ -3062,6 +3091,10 @@
         "share": {
           "open": "Whoever takes it",
           "turn": "Everyone in turn"
+        },
+        "files": {
+          "owners": "Only owners",
+          "desks": "Each desk its own lists"
         }
       },
       "tongue": "Language of these words",
@@ -3237,7 +3270,8 @@
         "crm": "CRM",
         "live": "Live",
         "quality": "Quality",
-        "mywork": "My work"
+        "mywork": "My work",
+        "security": "Security"
       },
       "hints": {
         "overview": "Sales, orders and what is waiting",
@@ -3260,7 +3294,8 @@
         "activity": "Who changed what, with Undo",
         "crm": "New dukans, follow-ups and customer groups",
         "live": "Every order on its way, minute by minute",
-        "quality": "How well each dukan serves"
+        "quality": "How well each dukan serves",
+        "security": "Your PIN, devices and the lock"
       }
     },
     "jumps": {
@@ -3383,6 +3418,22 @@
       "careRules": {
         "label": "Customer care rules",
         "words": "support chat rules minutes share turn stars"
+      },
+      "pin": {
+        "label": "Change your PIN",
+        "words": "pin security code lock password"
+      },
+      "devices": {
+        "label": "Devices signed in to the panel",
+        "words": "devices phones lost stolen sign out security"
+      },
+      "lockRules": {
+        "label": "When the panel locks",
+        "words": "lock minutes password files excel hours employees security rules"
+      },
+      "teamPins": {
+        "label": "PINs and devices of the team",
+        "words": "pin forgot reset clear team device approve security"
       }
     },
     "noDesk": {
@@ -3422,7 +3473,10 @@
       "no_server_key": "The server's secret key is not set, so accounts cannot be changed yet. See Activity, System.",
       "account_left": "The details are cleared, but the account is still there. Press \"Finish\" to try again.",
       "over_your_limit": "That is more than you may give.",
-      "nobody_there": "Nobody is in this group now."
+      "nobody_there": "Nobody is in this group now.",
+      "panel_locked": "The panel has locked itself. Enter your PIN to go on.",
+      "pin_needed": "This needs your PIN.",
+      "files_for_owners": "Only owners may take files out of the panel."
     },
     "reason": {
       "label": "Why?",
@@ -3744,7 +3798,8 @@
       "settings": {
         "delivery": "Delivery",
         "money": "Commission",
-        "care": "Customer care rules"
+        "care": "Customer care rules",
+        "security": "Panel lock rules"
       },
       "actions": {
         "flag_saved": "App switch changed",
@@ -3835,7 +3890,16 @@
         "question_saved": "Help question changed",
         "reply_added": "Ready answer added",
         "reply_saved": "Ready answer changed",
-        "case_saved": "Chat changed"
+        "case_saved": "Chat changed",
+        "security_pin_set": "First PIN chosen",
+        "security_pin_changed": "PIN changed",
+        "security_pin_reset": "PIN cleared by an owner",
+        "security_too_many": "Too many wrong tries at the lock",
+        "security_device_new": "Panel opened on a new device",
+        "security_device_waiting": "New device waits for an owner",
+        "security_device_approved": "Device let in",
+        "security_device_ended": "Device signed out",
+        "security_device_refused": "Device shut out"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -5739,6 +5803,127 @@
         "giftHint": "The most one person on the team may give a customer after a bad order.",
         "score": "Scores of dukans",
         "scoreHint": "Where good starts and poor ends."
+      }
+    },
+    "lock": {
+      "title": "Control panel",
+      "metaTitle": "Locked",
+      "hello": "Hello, {name}",
+      "enterPin": "Enter your PIN",
+      "enterPinHint": "The 4 digits you chose for this panel.",
+      "digits": "{count, number} of 4 digits",
+      "erase": "Erase the last digit",
+      "passwordTitle": "Your password first",
+      "passwordHint": "Then your PIN. You are asked for it every {hours, plural, one {# hour} other {# hours}}, and after a new PIN.",
+      "passwordHintNew": "Then you choose a 4-digit PIN. The panel asks for it each time.",
+      "passwordHintForgot": "Then the code on your paper, and a new PIN.",
+      "password": "Password",
+      "goOn": "Continue",
+      "newTitle": "Choose a 4-digit PIN",
+      "newHint": "You sign in with your password and then this PIN. Do not use your year of birth or 1234.",
+      "repeatTitle": "Type it once more",
+      "repeatHint": "So that no finger slipped.",
+      "oldTitle": "Your PIN now",
+      "oldHint": "The one you have been using.",
+      "codeTitle": "The code on your paper",
+      "codeHint": "12 letters and numbers. You wrote them down when you chose your PIN.",
+      "codeLabel": "Paper code",
+      "paperTitle": "Write this code on paper",
+      "paperBody": "If you ever forget your PIN, this code and your password make a new one. It is shown only now. Keep the paper away from this device.",
+      "paperDone": "I wrote it down",
+      "copy": "Copy",
+      "copied": "Copied",
+      "forgot": "Forgot your PIN?",
+      "forgotNoPaper": "No paper code? Another owner can clear your PIN: Security, Team.",
+      "back": "Back",
+      "signOut": "Sign out",
+      "lockNow": "Lock the panel",
+      "soon": "The panel locks in one minute. Touch anything to stay.",
+      "againTitle": "Your PIN once more",
+      "againHint": "Files, money, passwords and the team need it every few minutes.",
+      "tooManyTitle": "Too many wrong tries",
+      "tooManyBody": "Try again in {time}. The owners were told.",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "endedTitle": "This device was signed out",
+      "endedBody": "Someone ended the control panel on this device. Sign in again to go on.",
+      "hoursTitle": "The panel is closed now",
+      "hoursBody": "Your working day starts at {time}. The owner sets the hours.",
+      "noPasswordTitle": "You have no password yet",
+      "noPasswordBody": "You came in with Google. Sign out, press \"Forgot password\" on the sign-in page and set one. The control panel needs a password and a PIN.",
+      "waitingTitle": "Waiting for an owner",
+      "waitingBody": "This device is new. An owner says yes to it under Security, Team. This page opens by itself then.",
+      "refusedTitle": "This device may not open the panel",
+      "refusedBody": "An owner has shut this device out. Talk to them.",
+      "check": "Check again",
+      "errors": {
+        "wrong_password": "That password is not right.",
+        "wrong_pin": "Wrong PIN.",
+        "wrong_code": "That code is not right.",
+        "weak_pin": "That PIN is easy to guess. Choose another one.",
+        "same_pin": "That is your PIN now. Choose another one.",
+        "mismatch": "The two were not the same. Start again.",
+        "generic": "That did not work. Try again."
+      },
+      "left": "{count, plural, one {# try left} other {# tries left}}.",
+      "safe": "Locked after {minutes, plural, one {# minute} other {# minutes}} without use."
+    },
+    "security": {
+      "title": "Security",
+      "hint": "Who gets into this panel, from which device, and when it locks.",
+      "tabs": {
+        "mine": "Me",
+        "team": "Team",
+        "rules": "Rules"
+      },
+      "pin": "Your PIN",
+      "pinHint": "Asked after your password, and again when you come back.",
+      "pinSince": "Set",
+      "changePin": "Change PIN",
+      "changed": "Your new PIN counts from now on",
+      "devices": "Your devices",
+      "devicesHint": "Every browser and phone that opened the panel with your account.",
+      "noDevices": "Never opened the panel",
+      "unknown": "Unknown device",
+      "deviceOn": "{browser} on {system}",
+      "here": "This device",
+      "lastSeen": "Last used",
+      "state": {
+        "open": "Open now",
+        "locked": "Locked",
+        "out": "Signed out",
+        "waiting": "Waiting for you",
+        "waitingMine": "Waiting for an owner",
+        "refused": "Shut out"
+      },
+      "end": "Sign out",
+      "endTitle": "Sign this device out?",
+      "endBody": "The panel closes there at once, and the app within an hour. To come back they need the password and the PIN.",
+      "refuse": "Shut out",
+      "refuseTitle": "Shut this device out?",
+      "refuseBody": "It is signed out and cannot open the panel again, even with the right password and PIN.",
+      "approve": "Let it in",
+      "ended": "Signed out",
+      "refused": "Shut out",
+      "approved": "This device may open the panel now",
+      "noPin": "No PIN yet",
+      "hasPin": "PIN set",
+      "lockedOut": "Locked: too many wrong tries",
+      "clearPin": "Clear PIN",
+      "clearTitle": "Clear the PIN of {name}?",
+      "clearBody": "Do this when they forgot it. Next time they choose a new one after their password.",
+      "cleared": "Cleared. They choose a new PIN next time.",
+      "owner": "Owner",
+      "staff": "Employee",
+      "you": "You",
+      "rules": {
+        "lock": "When it locks",
+        "lockHint": "The panel closes by itself when nobody uses it.",
+        "team": "Employees",
+        "teamHint": "These rules do not hold back owners.",
+        "files": "Excel files",
+        "filesHint": "Whole lists of people, orders and money leave the panel only as files.",
+        "note": "Before a file, money, a password, the team or these rules, the panel always asks for the PIN once more. This cannot be switched off."
       }
     }
   },

@@ -480,6 +480,34 @@ section. Format: **decision** — reason (date).
   its public listing for patterns (quick view with swipe, search inside a store, lighter on
   low-memory phones, open stores first) and never copy its name, look or assets. (2026-11-28)
 
+## Control panel
+
+- **English only** — the owner's call: `proxy.ts` serves `/admin` in English whatever language the
+  same person reads the app in, and new `admin.*` texts live in `en.json` alone. (2026-12-24)
+- **Password first, then a 4-digit PIN, and the lock is in the database** — the owner's call. A
+  screen in the app could be walked around with a stolen session, so `private.is_admin()` and
+  `private.my_desks()` answer "no" until `private.panel_sessions` has an open row for this very
+  sign-in (`session_id` of the token). Every admin function and every policy for the team stands on
+  those two, so a new page or function is locked without doing anything for it. (2026-12-24)
+- **Being on the team and having the panel open are two things** — `private.team_desks(user)` is the
+  role (menus, alerts, who may switch to admin); `private.my_desks()` is what they may do now. Use
+  the first only where no data of others comes back. (2026-12-24)
+- **Four digits are enough because guessing stops** — five wrong tries lock the account for 15
+  minutes, then an hour, then a day, and the owners are told. PINs are stored as bcrypt hashes; easy
+  ones (1234, 0000, a year, the end of one's own number) are refused. (2026-12-24)
+- **A fresh PIN for what cannot be taken back** — Excel files, money, passwords, the team, deleting
+  an account and the lock's own rules want a PIN typed in the last five minutes
+  (`private.require_fresh()`, error `pin_needed`; `usePin()` asks and tries again). (2026-12-24)
+- **Lost PIN** — the paper code with the password, or another owner clears it (Security, Team). The
+  only owner who lost both runs `select private.clear_pin('+92…')` in the SQL editor of the
+  database. There is no way back in through the app on purpose. (2026-12-24)
+- **Employees take no files until the owner says so** — whole lists of people and money leave only
+  as files, so `security.files` is `owners` by default. (2026-12-24)
+- **Nothing of the panel is cached** — the service worker answers `/admin` and signed photo links
+  from the network only, and its own policy (`next.config.ts`) lets the panel talk to nobody but
+  this site, its database and the map. Going to the lock screen is a real page load, which empties
+  the tab's memory. (2026-12-24)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on

@@ -4,7 +4,7 @@ import { type AdminAccess, getAdminAccess, hasDesk } from "../access";
 import { first, hrefWith, oneOf, type Params, type SearchParams } from "../core/params";
 import { getAdminBadges } from "../shell/data";
 import type { T } from "../shops/fields";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { Segments } from "../ui/segments";
 import { getKnownTags } from "./data";

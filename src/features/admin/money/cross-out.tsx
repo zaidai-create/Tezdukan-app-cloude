@@ -12,7 +12,7 @@ import { crossOutEntry } from "./actions";
 /** Takes one line written by hand out of the sum. It stays in the book, struck through. */
 export function CrossOut({ id, amount }: { id: string; amount: string }) {
   const t = useTranslations("admin.money.crossOut");
-  const { explain } = useChanges();
+  const { explain, withPin } = useChanges();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   return (
@@ -40,7 +40,7 @@ export function CrossOut({ id, amount }: { id: string; amount: string }) {
         pending={pending}
         onGo={async (why) => {
           setPending(true);
-          const answer = await crossOutEntry(id, why).catch(() => null);
+          const answer = await withPin(() => crossOutEntry(id, why).catch(() => null));
           setPending(false);
           if (answer?.ok) toast.success(t("done"));
           else toast.error(explain(answer?.error ?? "generic"));

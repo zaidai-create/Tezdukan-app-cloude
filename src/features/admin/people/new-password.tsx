@@ -22,14 +22,14 @@ import { giveNewPassword } from "./actions";
 /** For someone who forgot their password: asks first, then shows the new one a single time. */
 export function NewPassword({ id, name, phone }: { id: string; name: string; phone: string }) {
   const t = useTranslations("admin.users.password");
-  const { explain } = useChanges();
+  const { explain, withPin } = useChanges();
   const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(false);
   const [password, setPassword] = useState<string | null>(null);
 
   const give = async (): Promise<boolean> => {
     setPending(true);
-    const answer = await giveNewPassword(id).catch(() => null);
+    const answer = await withPin(() => giveNewPassword(id).catch(() => null));
     setPending(false);
     if (!answer?.ok) {
       haptic("warning");

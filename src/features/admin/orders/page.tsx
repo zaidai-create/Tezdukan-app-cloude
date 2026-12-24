@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { NothingHere, Pager } from "../ui/list";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { SearchField } from "../ui/search-field";

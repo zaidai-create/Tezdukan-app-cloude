@@ -16,7 +16,7 @@ import { draftGroups } from "../settings/groups";
 import { teamSpecs } from "../settings/team-groups";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
-import { DownloadButton } from "../ui/file-buttons";
+import { DownloadButton } from "../ui/download-button";
 import { FilterPick } from "../ui/filter-pick";
 import { ListPanel, NothingHere, Pager, PlainRow, RowLink } from "../ui/list";
 import { IconTile } from "../ui/panel";
