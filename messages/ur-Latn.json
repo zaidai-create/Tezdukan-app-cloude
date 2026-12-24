@@ -3030,7 +3030,8 @@
       "value": "Alfaz",
       "enabled": "Chalu",
       "audience": "Kis ko",
-      "body": "Paigham"
+      "body": "Paigham",
+      "path": "Photo"
     },
     "places": {
       "none": "Kuch nahi",
@@ -3172,7 +3173,10 @@
         "deletion_in_review": "Delete ki darkhwast dekhi",
         "deletion_completed": "Account khatam",
         "deletion_rejected": "Delete ki darkhwast namanzoor",
-        "product_aliases_delete": "Doosra naam hataya"
+        "product_aliases_delete": "Doosra naam hataya",
+        "photo_added": "Photo lagayi",
+        "photo_saved": "Photo badli",
+        "product_images_delete": "Photo hatayi"
       },
       "recent": "Haal ki tabdeeliyan",
       "recentHint": "Aik button se tabdeeli wapas.",
@@ -3235,6 +3239,104 @@
       "pauseHint": "Yahan delivery band ho tab dikhta hai.",
       "cityHint": "Is shehar mein {count, plural, one {# dukan} other {# dukanein}}",
       "zoneHint": "{city} · {count, plural, one {# dukan} other {# dukanein}}"
+    },
+    "catalog": {
+      "title": "Catalog",
+      "hint": "Woh asal list jis se har dukan aur distributor cheezein chunte hain. Yahan ki tabdeeli har dukan mein nazar aati hai, siwaye wahan jahan dukandar ne apne lafz likhe hon.",
+      "tabs": {
+        "products": "Products",
+        "brands": "Brands",
+        "categories": "Categories"
+      },
+      "addProduct": "Nayi product add karein",
+      "addBrand": "Naya brand add karein",
+      "addCategory": "Nayi category add karein",
+      "search": "Naam, brand ya barcode likhein",
+      "searchBrands": "Brand talash karein",
+      "viewsLabel": "Dikhayein",
+      "views": {
+        "all": "Sab",
+        "no_photo": "Photo nahi",
+        "no_urdu": "Urdu naam nahi",
+        "no_price": "Qeemat nahi",
+        "hidden": "Chhupi hui"
+      },
+      "noPhotoHint": "Customer sirf woh cheezein dekhte hain jin ki photo ho. Photo lagane ke liye khane ko dabayein.",
+      "empty": "Kuch nahi mila",
+      "emptyHint": "Koi aur lafz likhein ya filter hata dein.",
+      "allDone": "Yahan kuch baqi nahi",
+      "allDoneHint": "Is lehaz se sab cheezein theek hain.",
+      "price": "Qeemat (MRP)",
+      "dukans": "Dukanein",
+      "distributors": "Distributors",
+      "shown": "Nazar aaye",
+      "showLabel": "{name} dikhayein",
+      "edit": "{name} badlein",
+      "editButton": "Badlein",
+      "productCount": "{count, plural, one {# cheez} other {# cheezein}}",
+      "photoHint": "Chokor, safed background par.",
+      "noBrand": "Koi brand nahi",
+      "more": "Codes aur carton",
+      "moreHint": "Scanner aur wholesale ke liye.",
+      "active": "List mein",
+      "activeHint": "Band: yeh har dukan, wholesale aur search se foran hat jati hai.",
+      "brandOffHint": "Band: brand filter se hat jayega, us ki cheezein rahengi.",
+      "categoryOffHint": "Band: yeh home screen aur category list se hat jati hai. Is ki cheezein search mein rehti hain.",
+      "mainCategory": "Koi nahi, yeh main category hai",
+      "tintHint": "Photo na ho to icon ke peeche nazar aata hai.",
+      "anyColour": "Khud ba khud",
+      "order": "Tarteeb",
+      "orderHint": "App categories ko isi tarteeb se dikhati hai. Jagah badalne ke liye teer dabayein.",
+      "noUrdu": "Abhi Urdu naam nahi",
+      "hiddenTag": "Chhupi hui",
+      "noPhotoTag": "Photo nahi: customer nahi dekh sakte",
+      "details": "Tafseel",
+      "sold": "Kahan bikti hai",
+      "soldAt": "Dukanon mein qeemat",
+      "photos": "Mazeed photos",
+      "photosHint": "Peeche ka rukh, label, andar ka hissa. Customer inhein swipe kar ke dekhte hain.",
+      "parentHint": "Customer is ki cheezein main category mein dekhte hain."
+    },
+    "names": {
+      "title": "Doosre naam",
+      "hint": "Woh lafz jo log is ke liye likhte ya bolte hain, taake search aur Tez isay dhoond lein.",
+      "empty": "Abhi koi doosra naam nahi.",
+      "more": "Naam add karein",
+      "placeholder": "chai patti, چائے پتی",
+      "comma": "Do naamon ke darmiyan comma lagayein.",
+      "remove": "{name} hatayein",
+      "removed": "{name} hata diya",
+      "none": "Add karein",
+      "count": "{count, plural, one {# naam} other {# naam}}",
+      "openFor": "{name} ke doosre naam ({count})"
+    },
+    "photo": {
+      "add": "{name} ki photo lagayein",
+      "open": "{name} ki photo: dekhein ya badlein",
+      "change": "Photo badlein",
+      "remove": "Photo hatayein",
+      "failed": "Photo upload nahi hui. Dobara koshish karein.",
+      "more": "Add",
+      "removed": "Photo hata di",
+      "removeOne": "Photo {place} hatayein",
+      "numbered": "{name}, photo {place}"
+    },
+    "options": {
+      "net_unit": {
+        "g": "Gram (g)",
+        "kg": "Kilo (kg)",
+        "ml": "Millilitre (ml)",
+        "l": "Litre (l)",
+        "pc": "Pieces"
+      },
+      "tint": {
+        "mint": "Hara",
+        "awning": "Sunehra",
+        "peach": "Peach",
+        "teal": "Feroza",
+        "sand": "Sand",
+        "sky": "Aasmani"
+      }
     }
   },
   "map": {

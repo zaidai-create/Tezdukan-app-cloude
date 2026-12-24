@@ -3030,7 +3030,8 @@
       "value": "Words",
       "enabled": "On",
       "audience": "Goes to",
-      "body": "Message"
+      "body": "Message",
+      "path": "Photo"
     },
     "places": {
       "none": "Nothing",
@@ -3172,7 +3173,10 @@
         "deletion_in_review": "Deletion request opened",
         "deletion_completed": "Account deleted",
         "deletion_rejected": "Deletion request refused",
-        "product_aliases_delete": "Other name removed"
+        "product_aliases_delete": "Other name removed",
+        "photo_added": "Photo added",
+        "photo_saved": "Photo changed",
+        "product_images_delete": "Photo removed"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -3235,6 +3239,104 @@
       "pauseHint": "Shown while delivery is off here.",
       "cityHint": "{count, plural, one {# dukan in this city} other {# dukans in this city}}",
       "zoneHint": "{city} · {count, plural, one {# dukan} other {# dukans}}"
+    },
+    "catalog": {
+      "title": "Catalog",
+      "hint": "The master list every dukan and distributor picks from. A change here shows on every shelf, except where a dukandar wrote their own words.",
+      "tabs": {
+        "products": "Products",
+        "brands": "Brands",
+        "categories": "Categories"
+      },
+      "addProduct": "Add a product",
+      "addBrand": "Add a brand",
+      "addCategory": "Add a category",
+      "search": "Search name, brand or barcode",
+      "searchBrands": "Search brands",
+      "viewsLabel": "Show",
+      "views": {
+        "all": "All",
+        "no_photo": "No photo",
+        "no_urdu": "No Urdu name",
+        "no_price": "No price",
+        "hidden": "Hidden"
+      },
+      "noPhotoHint": "Customers only see products that have a photo. Tap a box to add one.",
+      "empty": "Nothing found",
+      "emptyHint": "Try another word, or take a filter away.",
+      "allDone": "Nothing left here",
+      "allDoneHint": "Every product is fine on this point.",
+      "price": "Price (MRP)",
+      "dukans": "Dukans",
+      "distributors": "Distributors",
+      "shown": "Shown",
+      "showLabel": "Show {name}",
+      "edit": "Edit {name}",
+      "editButton": "Edit",
+      "productCount": "{count, plural, one {# product} other {# products}}",
+      "photoHint": "Square, on a white background.",
+      "noBrand": "No brand",
+      "more": "Codes and carton",
+      "moreHint": "For the scanner and for wholesale.",
+      "active": "In the list",
+      "activeHint": "Off: it leaves every dukan, wholesale and search at once.",
+      "brandOffHint": "Off: the brand leaves the filters. Its products stay.",
+      "categoryOffHint": "Off: it leaves the home screen and the category list. Its products stay in search.",
+      "mainCategory": "None, this is a main category",
+      "tintHint": "Shows behind the icon when there is no photo.",
+      "anyColour": "Automatic",
+      "order": "Order",
+      "orderHint": "The app shows categories in this order. Use the arrows to move one.",
+      "noUrdu": "No Urdu name yet",
+      "hiddenTag": "Hidden",
+      "noPhotoTag": "No photo: customers cannot see it",
+      "details": "Details",
+      "sold": "Where it is sold",
+      "soldAt": "Price in dukans",
+      "photos": "More photos",
+      "photosHint": "The back, the label, the inside. Shoppers swipe through them.",
+      "parentHint": "Shoppers see its products in the main category."
+    },
+    "names": {
+      "title": "Other names",
+      "hint": "Words people type or say for it, so search and Tez still find it.",
+      "empty": "No other names yet.",
+      "more": "Add names",
+      "placeholder": "chai patti, چائے پتی",
+      "comma": "Put a comma between two names.",
+      "remove": "Remove {name}",
+      "removed": "{name} removed",
+      "none": "Add",
+      "count": "{count, plural, one {# name} other {# names}}",
+      "openFor": "Other names of {name} ({count})"
+    },
+    "photo": {
+      "add": "Add a photo of {name}",
+      "open": "Photo of {name}: look or change",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "failed": "The photo did not upload. Try again.",
+      "more": "Add",
+      "removed": "Photo removed",
+      "removeOne": "Remove photo {place}",
+      "numbered": "{name}, photo {place}"
+    },
+    "options": {
+      "net_unit": {
+        "g": "Grams (g)",
+        "kg": "Kilos (kg)",
+        "ml": "Millilitres (ml)",
+        "l": "Litres (l)",
+        "pc": "Pieces"
+      },
+      "tint": {
+        "mint": "Green",
+        "awning": "Amber",
+        "peach": "Peach",
+        "teal": "Teal",
+        "sand": "Sand",
+        "sky": "Sky"
+      }
     }
   },
   "map": {

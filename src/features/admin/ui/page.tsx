@@ -10,6 +10,8 @@ export function AdminPage({
   title,
   hint,
   back,
+  lead,
+  tags,
   actions,
   children,
   className,
@@ -17,6 +19,10 @@ export function AdminPage({
   title: ReactNode;
   hint?: ReactNode;
   back?: { href: string; label: string };
+  /** A picture before the title, on a page about one thing. */
+  lead?: ReactNode;
+  /** Status and other marks under the title. */
+  tags?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -39,10 +45,21 @@ export function AdminPage({
               {back.label}
             </Link>
           ) : null}
-          <h1 className="font-heading text-3xl font-bold text-balance text-ink lg:text-4xl ltr:tracking-tight">
-            {title}
-          </h1>
-          {hint ? <p className="mt-1.5 max-w-2xl text-base text-muted">{hint}</p> : null}
+          <div className="flex items-center gap-4">
+            {lead}
+            <div className="min-w-0">
+              <h1
+                className={cn(
+                  "font-heading font-bold text-balance text-ink ltr:tracking-tight",
+                  lead ? "text-2xl lg:text-3xl" : "text-3xl lg:text-4xl",
+                )}
+              >
+                {title}
+              </h1>
+              {hint ? <p className="mt-1.5 max-w-2xl text-base text-muted">{hint}</p> : null}
+              {tags ? <div className="mt-2 flex flex-wrap items-center gap-2">{tags}</div> : null}
+            </div>
+          </div>
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </header>

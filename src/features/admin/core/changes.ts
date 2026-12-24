@@ -22,6 +22,9 @@ import {
  * database (admin_change), one line in the activity log, and an Undo.
  */
 
+/** Changes in one go: a long list put in another order is the longest. */
+const MOST = 60;
+
 type PostgrestFailure = { message: string; details: string | null };
 
 const failure = (error: PostgrestFailure): AdminFailure => ({
@@ -50,7 +53,7 @@ function finish() {
 /** Makes the changes in order and stops at the first one that is refused. */
 export async function makeChanges(input: Change[]): Promise<ChangesResult> {
   await requireRole("admin", "/admin");
-  const parsed = z.array(changeSchema).min(1).max(20).safeParse(input);
+  const parsed = z.array(changeSchema).min(1).max(MOST).safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid", field: null, undo: [] };
   const supabase = await getSupabaseServerClient();
   const undo: string[] = [];
@@ -81,7 +84,7 @@ export async function makeChanges(input: Change[]): Promise<ChangesResult> {
 /** Takes changes back, newest first. The database refuses what can no longer be undone. */
 export async function undoChanges(ids: string[]): Promise<DoneResult> {
   await requireRole("admin", "/admin");
-  const parsed = z.array(z.uuid()).min(1).max(20).safeParse(ids);
+  const parsed = z.array(z.uuid()).min(1).max(MOST).safeParse(ids);
   if (!parsed.success) return { ok: false, error: "invalid", field: null };
   const supabase = await getSupabaseServerClient();
   for (const id of parsed.data) {

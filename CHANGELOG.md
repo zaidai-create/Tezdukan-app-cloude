@@ -16,6 +16,11 @@ All notable changes, newest first. Dates are Asia/Karachi.
   the page shows the result before anyone else sees it.
 - Delivery and fees: one set of fees for everyone or each dukan its own, different fees per area, a
   map to place an area, and a switch to pause delivery anywhere.
+- Catalog: every product, brand and category in one place, with what is missing (no photo, no Urdu
+  name, no price). A photo is added from the list in one tap; more photos, other names people search
+  by, and the order of categories are all there. An edit reaches every dukan and distributor that
+  copied the product, except where they wrote their own words, and "off" really takes it out of the
+  shop, wholesale and old carts.
 - Every change can wait for a time you pick, asks once more when it would stop people from ordering,
   and can be undone.
 - Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the

@@ -865,6 +865,157 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- Catalog
 -- ---------------------------------------------------------------------------------------------
+-- Dukans and distributors keep their own copy of a product's words. A copy that still says what
+-- the master list said follows a change to it; one that was reworded stays as its owner left it.
+create or replace function private.follow_name(p_copy text, p_old text, p_new text, p_old_pack text, p_new_pack text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_copy = p_old then p_new
+    when p_copy = p_old || ' ' || p_old_pack then left(p_new || coalesce(' ' || p_new_pack, ''), 160)
+    else p_copy
+  end
+$$;
+
+create or replace function private.tg_master_reaches_shelves()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.shop_inventory i
+     set name = private.follow_name(i.name, old.name, new.name, old.pack_size_label, new.pack_size_label),
+         name_ur = case when i.name_ur is not distinct from old.name_ur then new.name_ur else i.name_ur end,
+         category_id = case when i.category_id is not distinct from old.category_id then new.category_id else i.category_id end,
+         brand_id = case when i.brand_id is not distinct from old.brand_id then new.brand_id else i.brand_id end,
+         pack_size_label = case when i.pack_size_label is not distinct from old.pack_size_label then new.pack_size_label else i.pack_size_label end,
+         mrp_paisa = case when i.mrp_paisa is not distinct from old.mrp_paisa then new.mrp_paisa else i.mrp_paisa end,
+         image_path = case when i.image_path is not distinct from old.image_path then new.image_path else i.image_path end,
+         -- One barcode, one product in a dukan: a number that is taken there already is left alone.
+         barcode = case
+           when i.barcode is not distinct from old.barcode
+             and not exists (
+               select 1 from public.shop_inventory o
+                where o.shop_id = i.shop_id and o.barcode = new.barcode and o.id <> i.id
+             ) then new.barcode
+           else i.barcode
+         end
+   where i.master_product_id = new.id;
+
+  update public.distributor_products d
+     set name = private.follow_name(d.name, old.name, new.name, old.pack_size_label, new.pack_size_label),
+         name_ur = case when d.name_ur is not distinct from old.name_ur then new.name_ur else d.name_ur end,
+         category_id = case when d.category_id is not distinct from old.category_id then new.category_id else d.category_id end,
+         brand_id = case when d.brand_id is not distinct from old.brand_id then new.brand_id else d.brand_id end,
+         pack_size_label = case when d.pack_size_label is not distinct from old.pack_size_label then new.pack_size_label else d.pack_size_label end,
+         mrp_paisa = case when d.mrp_paisa is not distinct from old.mrp_paisa then new.mrp_paisa else d.mrp_paisa end,
+         image_path = case when d.image_path is not distinct from old.image_path then new.image_path else d.image_path end,
+         barcode = case
+           when d.barcode is not distinct from old.barcode
+             and not exists (
+               select 1 from public.distributor_products o
+                where o.org_id = d.org_id and o.barcode = new.barcode and o.id <> d.id
+             ) then new.barcode
+           else d.barcode
+         end
+   where d.master_product_id = new.id;
+  return null;
+end;
+$$;
+
+create trigger master_reaches_shelves
+  after update of name, name_ur, category_id, brand_id, pack_size_label, mrp_paisa, image_path, barcode on public.master_products
+  for each row
+  when (
+    (old.name, old.name_ur, old.category_id, old.brand_id, old.pack_size_label, old.mrp_paisa, old.image_path, old.barcode)
+    is distinct from
+    (new.name, new.name_ur, new.category_id, new.brand_id, new.pack_size_label, new.mrp_paisa, new.image_path, new.barcode)
+  )
+  execute function private.tg_master_reaches_shelves();
+
+-- What shoppers can see. New: a product taken off the master list is gone from every dukan, and
+-- one in a sub-category stands in the main category's aisle (shoppers only see main ones).
+create or replace view private.storefront_items as
+select i.id, i.shop_id, s.name as shop_name, s.slug as shop_slug, i.name, i.name_ur, i.pack_size_label,
+       i.unit::text as unit, i.is_loose, i.selling_price_paisa, i.mrp_paisa,
+       coalesce(c.parent_id, i.category_id) as category_id,
+       i.is_favourite,
+       i.qty_on_hand > 0 as in_stock,
+       i.qty_on_hand > 0 and i.qty_on_hand <= i.low_stock_threshold as low_stock,
+       coalesce(i.image_path, mp.image_path, (
+         select pi.path from public.product_images pi
+          where pi.master_product_id = i.master_product_id
+          order by pi.sort_order limit 1
+       )) as image_path,
+       coalesce(i.brand_id, mp.brand_id) as brand_id,
+       b.name as brand_name,
+       case when rs.rating_count > 0 then round(rs.rating_sum::numeric / rs.rating_count, 1) end as rating,
+       coalesce(rs.rating_count, 0) as rating_count,
+       (count(*) filter (where i.qty_on_hand > 0) over (
+         partition by i.shop_id, private.variant_key(i.name, coalesce(i.brand_id, mp.brand_id))
+       ))::integer as sizes,
+       i.master_product_id, i.search_text, mp.description,
+       private.variant_key(i.name, coalesce(i.brand_id, mp.brand_id)) as variant_key,
+       s.location, ss.delivery_radius_m, ss.serves_all_city, ss.eta_minutes,
+       coalesce(top.slug, c.slug) as category_slug,
+       i.category_id as shelf_category_id
+  from public.shop_inventory i
+  join public.shops s on s.id = i.shop_id and s.status = 'approved'
+  join public.storefront_settings ss on ss.shop_id = s.id and ss.is_live
+  left join public.master_products mp on mp.id = i.master_product_id
+  left join public.categories c on c.id = i.category_id
+  left join public.categories top on top.id = c.parent_id
+  left join public.brands b on b.id = coalesce(i.brand_id, mp.brand_id)
+  left join public.product_rating_stats rs on rs.id = coalesce(i.master_product_id, i.id)
+ where i.is_active and i.is_visible_online and coalesce(mp.is_active, true);
+
+-- A cart from before the product was taken off must not order it.
+create or replace function private.tg_item_still_listed()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (
+    select 1 from public.shop_inventory i
+      join public.master_products m on m.id = i.master_product_id
+     where i.id = new.inventory_id and not m.is_active
+  ) then
+    raise exception 'item_unavailable' using errcode = '55000';
+  end if;
+  return new;
+end;
+$$;
+create trigger item_still_listed before insert on public.customer_order_items
+  for each row execute function private.tg_item_still_listed();
+
+-- The same for wholesale, where a brand that is switched off leaves the filters too. Search still
+-- knows the other names of a sub-category.
+do $$
+declare
+  v_fix text[];
+  v_def text;
+begin
+  foreach v_fix slice 1 in array array[
+    ['private.catalog_rows(uuid, uuid, uuid[])', 'where dp.is_active', 'where dp.is_active and coalesce(mp.is_active, true)'],
+    ['private.storefront_match(private.storefront_items, text)', 'where a.category_id = it.category_id', 'where a.category_id in (it.category_id, it.shelf_category_id)'],
+    ['public.catalog_facets(uuid, uuid)', 'join public.brands b on b.id = x.brand_id', 'join public.brands b on b.id = x.brand_id and b.is_active'],
+    ['public.reorder_customer_order(uuid)', 'and i.is_active and i.is_visible_online', 'and coalesce(mp.is_active, true) and i.is_active and i.is_visible_online']
+  ] loop
+    v_def := pg_get_functiondef(v_fix[1]::regprocedure);
+    if position(v_fix[2] in v_def) = 0 then
+      raise exception 'Expected "%" not found in %', v_fix[2], v_fix[1];
+    end if;
+    execute replace(v_def, v_fix[2], v_fix[3]);
+  end loop;
+end;
+$$;
+
 create or replace function public.admin_products(
   p_query text default null,
   p_view text default 'all',
@@ -940,8 +1091,12 @@ begin
   return (
     select (to_jsonb(m) - 'search_text' - 'created_by') || jsonb_build_object(
       'category', c.name, 'brand', b.name,
+      'photos', (
+        select coalesce(jsonb_agg(jsonb_build_object('id', pi.id, 'path', pi.path) order by pi.sort_order, pi.created_at), '[]'::jsonb)
+          from public.product_images pi where pi.master_product_id = m.id
+      ),
       'aliases', (
-        select coalesce(jsonb_agg(jsonb_build_object('id', pa.id, 'alias', pa.alias, 'language', pa.language, 'kind', pa.kind) order by pa.alias), '[]'::jsonb)
+        select coalesce(jsonb_agg(jsonb_build_object('id', pa.id, 'alias', pa.alias) order by pa.alias), '[]'::jsonb)
           from public.product_aliases pa where pa.master_product_id = m.id
       ),
       'dukans', (
@@ -973,7 +1128,9 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', c.id, 'parent_id', c.parent_id, 'name', c.name, 'name_ur', c.name_ur, 'slug', c.slug,
                'image_path', c.image_path, 'tint', c.tint, 'sort_order', c.sort_order, 'is_active', c.is_active,
-               'products', (select count(*) from public.master_products m where m.category_id = c.id and m.is_active)
+               'products', (select count(*) from public.master_products m where m.category_id = c.id and m.is_active),
+               'aliases', (select coalesce(jsonb_agg(jsonb_build_object('id', pa.id, 'alias', pa.alias) order by pa.alias), '[]'::jsonb)
+                             from public.product_aliases pa where pa.category_id = c.id)
              ) order by c.sort_order, c.name), '[]'::jsonb)
         from public.categories c
     ),
@@ -981,7 +1138,9 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', b.id, 'name', b.name, 'name_ur', b.name_ur, 'slug', b.slug, 'manufacturer', b.manufacturer,
                'logo_path', b.logo_path, 'sort_order', b.sort_order, 'is_active', b.is_active,
-               'products', (select count(*) from public.master_products m where m.brand_id = b.id and m.is_active)
+               'products', (select count(*) from public.master_products m where m.brand_id = b.id and m.is_active),
+               'aliases', (select coalesce(jsonb_agg(jsonb_build_object('id', pa.id, 'alias', pa.alias) order by pa.alias), '[]'::jsonb)
+                             from public.product_aliases pa where pa.brand_id = b.id)
              ) order by lower(b.name)), '[]'::jsonb)
         from public.brands b
     )

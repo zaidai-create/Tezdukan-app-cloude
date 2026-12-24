@@ -75,7 +75,7 @@ export async function getDescriber() {
       return field === "opens_at" || field === "closes_at" ? text : formatDateTime(text);
     }
     if (field === "phone" || field === "whatsapp") return formatPkMobile(text);
-    if (/(_path|_id)$/.test(field)) return t("describe.changed");
+    if (/(_path|_id|^path)$/.test(field)) return t("describe.changed");
     return option(field, text);
   };
 

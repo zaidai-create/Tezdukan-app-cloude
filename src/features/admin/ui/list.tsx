@@ -88,13 +88,29 @@ export function PlainRow({
   return (
     <li
       className={cn(
-        "grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 lg:px-5",
+        "relative grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors duration-150 has-[[data-row]]:hover:bg-glass-hover lg:px-5",
         columns,
         className,
       )}
     >
       {children}
     </li>
+  );
+}
+
+/**
+ * The name in a PlainRow that opens its page. The whole row is its target; the row's own
+ * controls sit above it (`relative z-10`).
+ */
+export function RowLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      data-row=""
+      className="block min-w-0 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+    >
+      {children}
+    </Link>
   );
 }
 

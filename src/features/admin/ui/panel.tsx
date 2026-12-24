@@ -156,14 +156,15 @@ export function Facts({
   empty,
   className,
 }: {
-  items: { label: string; value: ReactNode }[];
+  /** `wide` gives a long one (an address) the whole line. */
+  items: { label: string; value: ReactNode; wide?: boolean }[];
   empty: string;
   className?: string;
 }) {
   return (
-    <dl className={cn("grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2", className)}>
+    <dl className={cn("grid grid-cols-2 gap-x-5 gap-y-4", className)}>
       {items.map((item) => (
-        <div key={item.label} className="min-w-0">
+        <div key={item.label} className={cn("min-w-0", item.wide && "col-span-2")}>
           <dt className="text-sm text-muted">{item.label}</dt>
           <dd className="text-base font-semibold break-words text-ink">
             {item.value === null || item.value === undefined || item.value === "" ? (

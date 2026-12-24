@@ -114,6 +114,9 @@ $$;
 
 create trigger audit_change after insert or update or delete on public.product_aliases
   for each row execute function private.tg_audit_change();
+-- Extra photos of a master product; a distributor's own ones are their business.
+create trigger audit_change after delete on public.product_images
+  for each row when (old.master_product_id is not null) execute function private.tg_audit_change();
 
 -- ---------------------------------------------------------------------------------------------
 -- 1. Settings
@@ -249,6 +252,8 @@ as $$
               "units_per_carton","mrp_paisa","description","image_path","is_active"]}'::jsonb
     when 'alias' then '{"table":"product_aliases","desk":"catalog","create":true,"need":["alias"],
       "cols":["master_product_id","brand_id","category_id","alias","language","kind"]}'::jsonb
+    when 'photo' then '{"table":"product_images","desk":"catalog","create":true,"need":["master_product_id","path"],
+      "cols":["master_product_id","path","sort_order"]}'::jsonb
     when 'area' then '{"table":"service_areas","desk":"delivery","create":true,"need":["name"],
       "cols":["parent_id","name","name_ur","center_lat","center_lng","radius_m","is_active","sort_order",
               "delivery_fee_paisa","free_delivery_above_paisa","min_order_paisa","eta_minutes",
@@ -343,7 +348,7 @@ begin
     v_bad := 'link';
   end if;
   if v_bad is null then
-    select k into v_bad from unnest(array['image_path', 'logo_path', 'photo_path', 'cover_path']) k
+    select k into v_bad from unnest(array['image_path', 'logo_path', 'photo_path', 'cover_path', 'path']) k
      where v_patch ->> k is not null
        and (v_patch ->> k !~ '^[A-Za-z0-9][A-Za-z0-9/_-]*[.][A-Za-z0-9]+$' or char_length(v_patch ->> k) > 300) limit 1;
   end if;
@@ -433,7 +438,8 @@ begin
                 when p_entity in ('scheme', 'org_product') then private.try_uuid(v_after ->> 'org_id') end;
   v_name := coalesce(
     v_after ->> 'name', v_after ->> 'title', v_after ->> 'full_name', v_after ->> 'alias',
-    (select s.name from public.shops s where s.id = v_shop)
+    (select s.name from public.shops s where s.id = v_shop),
+    (select m.name from public.master_products m where m.id = private.try_uuid(v_after ->> 'master_product_id'))
   );
   perform private.audit(
     p_entity || case when v_created then '.added' else '.saved' end, p_entity, v_id, v_org, v_shop,
@@ -480,7 +486,7 @@ begin
       jsonb_build_object('event', 'shop.product_changed', 'inventory_id', v_id, 'product', v_name), '/dukan/products'
     );
   end if;
-  if p_entity in ('area', 'banner', 'shop', 'storefront', 'terms', 'category', 'scheme') then
+  if p_entity in ('area', 'banner', 'shop', 'storefront', 'terms', 'category', 'brand', 'scheme') then
     perform private.pulse();
   end if;
 
@@ -817,6 +823,10 @@ create policy shop_media_insert_desk on storage.objects for insert to authentica
     bucket_id = 'shop-media' and (storage.foldername(name))[1] = 'platform' and (select private.has_desk('growth', 'control', 'people'))
   );
 alter policy product_aliases_delete_admin on public.product_aliases using ((select private.has_desk('catalog')));
+alter policy product_images_delete on public.product_images using (
+  (master_product_id is not null and (select private.has_desk('catalog')))
+  or org_id in (select private.org_ids_with_permission('catalog.manage'))
+);
 
 -- ---------------------------------------------------------------------------------------------
 -- 3e. Orders moved by the team

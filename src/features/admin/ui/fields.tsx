@@ -7,14 +7,7 @@ import Image from "next/image";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
+import { CommandItem } from "@/components/ui/command";
 import { fieldClass, Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -29,7 +22,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { storageUrl } from "@/features/ordering/images";
 import { uploadImage } from "@/lib/images/upload";
 import { formatPkMobileInput } from "@/lib/phone";
-import type { FieldInput, FieldSpec, Option } from "../core/fields";
+import type { FieldInput, FieldSpec } from "../core/fields";
+import { OptionList } from "./option-list";
 import { SectionsBox } from "./sections-box";
 import { SpotBox } from "./spot-box";
 import { SegmentChoice } from "./segments";
@@ -321,55 +315,6 @@ function ChoiceBox({ spec, id, value, onChange, invalid, disabled }: FieldProps<
         ))}
       </SelectContent>
     </Select>
-  );
-}
-
-/** cmdk matches on this text; the id keeps two brands with one name apart. */
-const searchText = (option: Option) => `${option.label} ${option.hint ?? ""} ${option.value}`;
-
-function OptionList({
-  options,
-  isChosen,
-  onChoose,
-  lead,
-}: {
-  options: Option[];
-  isChosen: (value: string) => boolean;
-  onChoose: (value: string) => void;
-  lead?: ReactNode;
-}) {
-  const t = useTranslations("admin.form");
-  return (
-    <Command className="max-h-80">
-      <CommandInput placeholder={t("find")} />
-      <CommandList>
-        <CommandEmpty>{t("noMatch")}</CommandEmpty>
-        <CommandGroup>
-          {lead}
-          {options.map((option) => (
-            <CommandItem
-              key={option.value}
-              value={searchText(option)}
-              onSelect={() => onChoose(option.value)}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">
-                  <bdi>{option.label}</bdi>
-                </span>
-                {option.hint ? (
-                  <span className="block truncate text-xs font-normal text-muted">
-                    <bdi>{option.hint}</bdi>
-                  </span>
-                ) : null}
-              </span>
-              {isChosen(option.value) ? (
-                <Check aria-hidden className="size-5 text-primary-strong" />
-              ) : null}
-            </CommandItem>
-          ))}
-        </CommandGroup>
-      </CommandList>
-    </Command>
   );
 }
 
