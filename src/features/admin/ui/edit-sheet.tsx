@@ -16,6 +16,7 @@ import {
   type FieldSpec,
   inputOf,
   isAsked,
+  limitsOf,
 } from "../core/fields";
 import type { PatchValue } from "../core/types";
 import { Field } from "./fields";
@@ -95,8 +96,7 @@ export function EntityForm({
   const problemText = (spec: FieldSpec) => {
     const problem = problems[spec.name];
     if (!problem) return null;
-    const { min, max } = { min: undefined, max: undefined, ...spec };
-    return t(`form.problems.${problem}`, { min: String(min ?? 0), max: String(max ?? 0) });
+    return t(`form.problems.${problem}`, limitsOf(spec));
   };
 
   return (

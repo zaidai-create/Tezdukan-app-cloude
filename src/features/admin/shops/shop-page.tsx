@@ -32,6 +32,7 @@ import { areaOptions } from "../core/areas";
 import { dayColumns } from "../core/days";
 import { idOf, oneOf, type SearchParams } from "../core/params";
 import { termsOf } from "../delivery/fees";
+import { MoneyTab } from "../money/tab";
 import { OrdersTab } from "../orders/tab";
 import { ActionButton } from "../ui/action-button";
 import { Ago } from "../ui/ago";
@@ -56,7 +57,7 @@ import { HoursList } from "./hours-list";
 import { ShelfTab } from "./shelf";
 
 type PageParams = Promise<{ id: string }>;
-const tabs = ["overview", "products", "orders"] as const;
+const tabs = ["overview", "products", "orders", "money"] as const;
 
 /** One dukan: everything about it that the team can see, and change, in one place. */
 export function ShopPage({
@@ -86,7 +87,8 @@ async function Shop({ params, searchParams }: { params: PageParams; searchParams
   ]);
   if (!shop) notFound();
   const mayEdit = hasDesk(access, "people");
-  const tab = oneOf(tabs, query.tab);
+  const open = tabs.filter((item) => item !== "money" || hasDesk(access, "money"));
+  const tab = oneOf(open, query.tab);
   const path = `/admin/shops/${shop.id}`;
 
   return (
@@ -155,7 +157,7 @@ async function Shop({ params, searchParams }: { params: PageParams; searchParams
       ) : null}
       <Segments
         label={t("shops.sections")}
-        items={tabs.map((item) => ({
+        items={open.map((item) => ({
           href: item === "overview" ? path : `${path}?tab=${item}`,
           label: t(`shops.tabs.${item}`),
           active: item === tab,
@@ -166,6 +168,8 @@ async function Shop({ params, searchParams }: { params: PageParams; searchParams
         <ShelfTab t={t} shop={shop} params={query} path={path} mayEdit={mayEdit} />
       ) : tab === "orders" ? (
         <OrdersTab t={t} of={{ shop: shop.id }} params={query} path={path} kinds />
+      ) : tab === "money" ? (
+        <MoneyTab t={t} shopId={shop.id} params={query} path={path} />
       ) : (
         <Overview t={t} shop={shop} access={access} mayEdit={mayEdit} />
       )}

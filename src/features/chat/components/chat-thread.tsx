@@ -14,7 +14,7 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { storageUrl } from "@/features/ordering/images";
@@ -62,6 +62,7 @@ export function ChatThread({
   orderBasePath,
   supportWhatsapp,
   as,
+  actions,
 }: {
   initial: ConversationDetail;
   backHref: string;
@@ -72,6 +73,8 @@ export function ChatThread({
   supportWhatsapp: string | null;
   /** Staff answering support speak as TezDukan. */
   as?: ChatSide;
+  /** What the team can do with the chat, in place of the call and WhatsApp buttons. */
+  actions?: ReactNode;
 }) {
   const t = useTranslations("chat");
   const dayLabel = useDayLabel();
@@ -90,11 +93,12 @@ export function ChatThread({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const stickToEnd = useRef(true);
 
-  const isSupport = conversation.kind === "support" && mySide !== "staff";
+  const staff = mySide === "staff";
+  const isSupport = conversation.kind === "support" && !staff;
   const phone = isSupport ? supportWhatsapp : conversation.counterpart.phone;
   const whatsapp = isSupport ? supportWhatsapp : conversation.counterpart.whatsapp;
-  const tel = isSupport ? null : telHref(phone);
-  const wa = whatsappHref(whatsapp);
+  const tel = isSupport || actions ? null : telHref(phone);
+  const wa = actions ? null : whatsappHref(whatsapp);
 
   const markRead = useCallback(() => {
     void getSupabaseBrowserClient()
@@ -280,7 +284,15 @@ export function ChatThread({
     // Fills the screen between the app header and the nav dock, like a messaging app: the
     // composer sits at the bottom and new messages gather just above it.
     <div className="mx-auto flex min-h-[calc(100dvh-4rem-var(--bottom-nav-space)-24px)] w-full max-w-2xl flex-col lg:min-h-[calc(100dvh-6.5rem)]">
-      <header className="material sticky top-16 z-20 flex items-center gap-3 border-b border-border/70 px-4 py-3">
+      <header
+        className={cn(
+          "sticky z-20 flex items-center gap-3",
+          // The control panel's bars float: this one hangs just under its top bar.
+          staff
+            ? "glass top-[calc(var(--safe-top)+5rem)] mx-3 mt-3 rounded-2xl p-2 lg:mt-0"
+            : "material top-16 border-b border-border/70 px-4 py-3",
+        )}
+      >
         <Link
           href={backHref}
           aria-label={t("back")}
@@ -308,6 +320,10 @@ export function ChatThread({
             <p className="truncate text-xs text-muted">
               {assistantOn ? t("assistantSubtitle") : t("supportReplyTime")}
             </p>
+          ) : staff ? (
+            <p className="truncate text-sm text-muted">
+              {mode === "assistant" ? t("staffWithTez") : t("staffWithTeam")}
+            </p>
           ) : null}
         </div>
         {tel ? (
@@ -330,6 +346,7 @@ export function ChatThread({
             <span className="sr-only">{t("whatsapp")}</span>
           </a>
         ) : null}
+        {actions}
       </header>
 
       <div className="flex flex-1 flex-col justify-end gap-1 px-4 py-4">
@@ -358,6 +375,8 @@ export function ChatThread({
               const mine = message.sender_side === mySide;
               const system = message.sender_side === "system";
               const assistant = message.sender_side === "assistant";
+              // The team reads the assistant's answers on its own side: both speak as TezDukan.
+              const ours = mine || (staff && assistant);
               const code = SYSTEM_CODES[message.body as keyof typeof SYSTEM_CODES];
               const offer = code === "offerTeam";
               const isLast = index === messages.length - 1;
@@ -386,7 +405,9 @@ export function ChatThread({
                         "flex max-w-[82%] flex-col gap-1 px-3.5 py-2 text-[15px] leading-snug shadow-card",
                         mine
                           ? "ms-auto rounded-2xl rounded-ee-md bg-action text-on-action"
-                          : "me-auto rounded-2xl rounded-es-md border border-border/70 bg-surface text-ink",
+                          : ours
+                            ? "ms-auto rounded-2xl rounded-ee-md border border-border/70 bg-primary-soft text-ink"
+                            : "me-auto rounded-2xl rounded-es-md border border-border/70 bg-surface text-ink",
                         message.state === "failed" && "opacity-70",
                       )}
                     >
@@ -452,6 +473,16 @@ export function ChatThread({
       </div>
 
       <div className="material sticky bottom-[calc(var(--bottom-nav-space)+10px)] z-20 mx-3 mb-3 flex flex-col gap-2 rounded-2xl p-2 shadow-float lg:bottom-6">
+        {staff && mode === "assistant" ? (
+          <p className="flex items-start gap-2 px-2 pt-1 text-sm text-muted">
+            <Bot
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-primary-strong"
+              strokeWidth={1.75}
+            />
+            {t("staffTakeOver")}
+          </p>
+        ) : null}
         <div className="-mx-1 flex [scrollbar-width:none] gap-2 overflow-x-auto px-1 pb-0.5">
           {assistantOn ? (
             <button

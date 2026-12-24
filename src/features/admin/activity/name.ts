@@ -1,4 +1,5 @@
 import type { getTranslations } from "next-intl/server";
+import type { Preview } from "../core/describe";
 
 type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
 
@@ -29,3 +30,10 @@ export function titleOf(t: T, entry: Named): string {
   const what = t.has(path) ? t(path) : entry.action.replaceAll(/[._]/g, " ");
   return about ? t("log.about", { what, name: about }) : what;
 }
+
+/** The same for a change that has not happened yet: rehearsed, a message says "sent" already. */
+export const plannedTitle = (t: T, plan: { kind: string; preview: Preview | null }): string =>
+  titleOf(t, {
+    ...plan.preview,
+    action: plan.kind === "broadcast" || !plan.preview ? `${plan.kind}.saved` : plan.preview.action,
+  });

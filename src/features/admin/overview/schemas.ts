@@ -26,7 +26,6 @@ export const overviewSchema = z.object({
     pending_orgs: n,
     stuck_customer_orders: n,
     stuck_b2b_orders: n,
-    open_support: n,
     deletion_requests: n,
   }),
   series: z.array(z.object({ day: z.string(), customer_paisa: n, b2b_paisa: n })),

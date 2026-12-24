@@ -5,16 +5,11 @@ import { conversationDetailSchema, conversationListSchema, type ChatSide } from 
 
 /** Server-side chat reads, as the signed-in person (the RPCs decide which side they are). */
 
-export async function getConversations(scope: {
-  shopId?: string;
-  orgId?: string;
-  supportQueue?: boolean;
-}) {
+export async function getConversations(scope: { shopId?: string; orgId?: string }) {
   const supabase = await getSupabaseServerClient();
   const { data, error } = await supabase.rpc("my_conversations", {
     p_shop_id: scope.shopId,
     p_org_id: scope.orgId,
-    p_support_queue: scope.supportQueue ?? false,
   });
   if (error) throw new Error(error.message);
   return conversationListSchema.parse(data);

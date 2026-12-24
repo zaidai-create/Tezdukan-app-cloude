@@ -133,6 +133,13 @@ export function notificationText(
       };
     case "dues.adjustment":
       return { title: t("events.duesAdjusted"), body: duesBalance(t, num(d.balance_paisa)) };
+    case "dues.voided":
+      return {
+        title: t("events.duesVoided", { amount: formatRs(num(d.amount_paisa)) }),
+        body: duesBalance(t, num(d.balance_paisa)),
+      };
+    case "account.password":
+      return { title: t("events.passwordGiven"), body: t("events.passwordGivenBody") };
     case "team.added":
       return { title: t("events.teamAdded"), body: t("events.teamAddedBody") };
     case "schedule.failed":

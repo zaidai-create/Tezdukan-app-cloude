@@ -21,6 +21,7 @@ import { deltaOf } from "../core/change-text";
 import { dayColumns } from "../core/days";
 import { oneOf, type SearchParams } from "../core/params";
 import { read } from "../core/rpc";
+import { getAdminBadges } from "../shell/data";
 import { adminNav, groupColour, mayOpen } from "../shell/nav";
 import { adminIcons } from "../shell/nav-icons";
 import { Ago } from "../ui/ago";
@@ -53,10 +54,11 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
 
   const params = await searchParams;
   const range: OverviewRange = oneOf(overviewRanges, params.range);
-  const [t, locale, data] = await Promise.all([
+  const [t, locale, data, badges] = await Promise.all([
     getTranslations("admin"),
     getLocale(),
     read("admin_overview", { p_range: range }, overviewSchema),
+    getAdminBadges(),
   ]);
   const { kpis, previous, attention, totals, series } = data;
   const sales = kpis.customer_paisa + kpis.b2b_paisa;
@@ -207,7 +209,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
         </Panel>
 
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <Waiting attention={attention} access={access} />
+          <Waiting attention={attention} support={badges.support} access={access} />
           <Panel title={t("top.title")} hint={t(`top.${range}`)}>
             {data.top_shops.length === 0 ? (
               <p className="py-2 text-base text-muted">{t("top.empty")}</p>
@@ -240,13 +242,21 @@ type Attention = Record<
   | "pending_orgs"
   | "stuck_customer_orders"
   | "stuck_b2b_orders"
-  | "open_support"
   | "deletion_requests",
   number
 >;
 
 /** Things someone is waiting for. Each opens the list that clears it. */
-async function Waiting({ attention, access }: { attention: Attention; access: AdminAccess }) {
+async function Waiting({
+  attention,
+  support,
+  access,
+}: {
+  attention: Attention;
+  /** Chats that wait for a person: the same number as beside the menu. */
+  support: number;
+  access: AdminAccess;
+}) {
   const t = await getTranslations("admin.attention");
   const all: {
     icon: LucideIcon;
@@ -284,7 +294,7 @@ async function Waiting({ attention, access }: { attention: Attention; access: Ad
       icon: LifeBuoy,
       colour: "teal",
       label: t("support"),
-      count: attention.open_support,
+      count: support,
       href: "/admin/support",
       open: hasDesk(access, "support"),
     },

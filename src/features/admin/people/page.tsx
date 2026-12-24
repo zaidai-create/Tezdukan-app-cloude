@@ -10,6 +10,7 @@ import { getAdminAccess, hasDesk } from "../access";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
+import { DownloadButton } from "../ui/file-buttons";
 import { ListPanel, ListRow, NothingHere, Pager } from "../ui/list";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { PhoneText } from "../ui/phone-text";
@@ -41,7 +42,15 @@ async function People({ searchParams }: { searchParams: SearchParams }) {
   const { counts, total, rows } = await getPeople({ query, view }, page);
 
   return (
-    <AdminPage title={t("users.title")} hint={t("users.hint")}>
+    <AdminPage
+      title={t("users.title")}
+      hint={t("users.hint")}
+      actions={
+        hasDesk(access, "people") ? (
+          <DownloadButton href={hrefWith("/admin/export/people", params, { page: null })} />
+        ) : null
+      }
+    >
       <div className="flex flex-col gap-3">
         <SearchField label={t("users.search")} placeholder={t("users.search")} />
         <Segments

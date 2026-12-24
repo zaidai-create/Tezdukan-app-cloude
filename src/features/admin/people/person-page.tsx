@@ -42,6 +42,7 @@ import { Stat } from "../ui/stat";
 import { ApprovalTag } from "../ui/tags";
 import { type AdminPerson, getPerson } from "./data";
 import { personFields } from "./fields";
+import { NewPassword } from "./new-password";
 
 type PageParams = Promise<{ id: string }>;
 const LATEST = 8;
@@ -108,6 +109,9 @@ async function Person({ params }: { params: PageParams }) {
           {mayEdit ? (
             <>
               <BlockButton t={t} person={person} name={name} />
+              {person.team || !person.phone ? null : (
+                <NewPassword id={person.id} name={name} phone={person.phone} />
+              )}
               <EditSheet
                 entity="person"
                 id={person.id}

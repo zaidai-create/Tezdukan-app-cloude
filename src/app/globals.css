@@ -782,6 +782,8 @@ html.td-ad-seen [data-launch-ad] {
   /* Sales charts: steps of the brand pair that stay apart for colour-blind eyes on glass. */
   --chart-1: #12784c;
   --chart-2: #e08a00;
+  /* No nav dock here: what sits above it elsewhere goes down to the edge of the screen. */
+  --bottom-nav-space: var(--safe-bottom);
   --surface: var(--glass-panel);
   --border: var(--glass-line);
   --subtle: var(--glass-well);
@@ -796,6 +798,49 @@ html.td-ad-seen [data-launch-ad] {
 .dark [data-admin] {
   --chart-1: #17a07a;
   --chart-2: #c98a1e;
+}
+
+/*
+ * The control panel on paper: a report, a dukan's statement, or "Save as PDF". Only the page
+ * itself, on white, without what is there to be pressed. PrintLight takes the dark colours off.
+ */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  [data-admin] {
+    display: block;
+    --glass-panel: rgb(255 255 255);
+    --glass-well: transparent;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-admin] > :not(:has(> main)),
+  [data-admin] > * > :not(main),
+  [data-admin] main :is(button, form, nav),
+  [data-sonner-toaster] {
+    display: none;
+  }
+  [data-admin] main {
+    padding-bottom: 0;
+  }
+  [data-admin] .glass-panel {
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+  }
+  [data-admin] li,
+  [data-admin] tr,
+  [data-admin] .glass-panel:not(:has(li)) {
+    break-inside: avoid;
+  }
+  /* A sheet that is already laid out for paper gives its frame up to the page. */
+  [data-admin] [data-paper] {
+    max-width: none;
+    background-color: rgb(255 255 255);
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
 }
 
 /* The app, or this account, is closed: the closed screen stands in for the whole shell. */

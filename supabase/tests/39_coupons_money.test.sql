@@ -1,7 +1,7 @@
 -- Coupons, the book between TezDukan and each dukan, and whether the reports add up.
 begin;
 \ir helpers/setup.psql
-select plan(57);
+select plan(58);
 
 select tests.make_admin('boss');
 select tests.create_user('owner');
@@ -134,6 +134,10 @@ select is(public.admin_void_due(tests.id('wrong'), 'typed wrong') ->> 'balance_p
 select is((select (r ->> 'voided')::boolean from jsonb_array_elements(public.admin_dues(tests.id('kiryana')) -> 'rows') r where r ->> 'kind' = 'payment'), true, 'and stays in the book, struck out');
 select throws_ok($$ select public.admin_void_due((select (r ->> 'id')::uuid from jsonb_array_elements(public.admin_dues(tests.id('kiryana')) -> 'rows') r where r ->> 'kind' = 'commission'), 'be kind') $$, '42501', 'not_allowed', 'what an order earned is not voided');
 select tests.clear_authentication();
+select is(
+  (select n.data ->> 'reason' from public.notifications n where n.user_id = tests.id('owner') and n.data ->> 'event' = 'dues.voided'),
+  'typed wrong', 'and the dukan hears that it no longer counts'
+);
 select throws_ok($$ delete from public.shop_dues where shop_id = tests.id('kiryana') $$, '55000', 'hard_delete_not_allowed', 'nor deleted');
 
 -- Money and reports ----------------------------------------------------------------------------------------------

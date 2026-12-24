@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getAdminAccess, hasDesk } from "../access";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
+import { DownloadButton } from "../ui/file-buttons";
 import { NothingHere, Pager } from "../ui/list";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { SearchField } from "../ui/search-field";
@@ -32,7 +33,15 @@ async function Orders({ searchParams }: { searchParams: SearchParams }) {
   const { counts, total, rows } = await getOrders({ kind, view, query }, page);
 
   return (
-    <AdminPage title={t("orders.title")} hint={t("orders.hint")}>
+    <AdminPage
+      title={t("orders.title")}
+      hint={t("orders.hint")}
+      actions={
+        hasDesk(access, "orders", "money") ? (
+          <DownloadButton href={hrefWith("/admin/export/orders", params, { page: null })} />
+        ) : null
+      }
+    >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <SearchField label={t("orders.search")} placeholder={t("orders.search")} />

@@ -3,7 +3,7 @@ import { formatDateTime } from "@/lib/format";
 import { getDescriber } from "../core/describe";
 import { Panel, Row, Rows } from "../ui/panel";
 import { CancelPlanned } from "./cancel-planned";
-import { titleOf } from "./name";
+import { plannedTitle } from "./name";
 import { getPlanned } from "./schedule";
 
 /**
@@ -23,14 +23,7 @@ export async function PlannedStrip({ kind }: { kind?: string } = {}) {
         {waiting.slice(0, 5).map((item) => (
           <Row
             key={item.id}
-            label={titleOf(t, {
-              ...item.preview,
-              // Rehearsed, it says "sent"; it has not been yet.
-              action:
-                item.kind === "broadcast" || !item.preview
-                  ? `${item.kind}.saved`
-                  : item.preview.action,
-            })}
+            label={plannedTitle(t, item)}
             hint={
               <span className="num">
                 <bdi dir="ltr">{formatDateTime(item.run_at)}</bdi>

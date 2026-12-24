@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { AdminAuditPage } from "@/features/admin/pages/audit-page";
+import { redirect } from "next/navigation";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("admin.audit");
-  return { title: t("title") };
-}
-
+// The old name of Activity: saved links keep working.
 export default function Page() {
-  return <AdminAuditPage />;
+  redirect("/admin/activity");
 }

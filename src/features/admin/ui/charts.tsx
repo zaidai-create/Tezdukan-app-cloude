@@ -165,7 +165,7 @@ export function Columns({
             {data.map((column) => (
               <span
                 key={column.key}
-                className="num min-w-0 flex-1 text-center text-xs whitespace-nowrap text-muted"
+                className="num flex min-w-0 flex-1 justify-center text-xs whitespace-nowrap text-muted"
               >
                 {column.tick}
               </span>

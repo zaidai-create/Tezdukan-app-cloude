@@ -1,6 +1,7 @@
 import "server-only";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { isLocale, localeDir } from "@/i18n/locales";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import { formatPkMobile } from "@/lib/phone";
@@ -30,6 +31,9 @@ export type Logged = {
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
 };
+
+/** Keeps a value's own direction inside a sentence of the other one ("Rs 50" in Urdu). */
+const own = (text: string) => `\u2068${text}\u2069`;
 
 const hidden = new Set(["id", "created_at", "updated_at", "created_by", "slug", "search_text"]);
 
@@ -128,15 +132,39 @@ export async function getDescriber() {
         after: after ? value(field, now) : t("describe.empty"),
       }));
 
+  /** A line in a dukan's book: "TezDukan paid · Rs 450 · Bank transfer · TRX 0091". */
+  const dues = ({ before, after }: Logged): string => {
+    const row: Record<string, unknown> = { ...before, ...after };
+    const kind = `money.lines.${row.kind}` as "money.lines.payment";
+    const method = `orders.pay.${row.method}` as "orders.pay.cash";
+    const paisa = typeof row.amount_paisa === "number" ? row.amount_paisa : 0;
+    const sign = row.kind === "adjustment" ? (paisa > 0 ? "+ " : "− ") : "";
+    return [
+      t.has(kind) ? t(kind) : null,
+      paisa === 0 ? null : `${sign}${formatRs(Math.abs(paisa))}`,
+      typeof row.method === "string" && t.has(method) ? t(method) : null,
+      row.reference,
+      row.note,
+      row.reason,
+    ]
+      .filter((part): part is string => typeof part === "string" && part !== "")
+      .map(own)
+      .join(" · ");
+  };
+
+  // The arrow points the way the reader reads.
+  const arrow = isLocale(locale) && localeDir(locale) === "rtl" ? "←" : "→";
+
   /** "Delivery fee: Rs 50 → Rs 60", for one line of text. */
   const sentence = (change: Logged, most = 3): string => {
+    if (change.action.startsWith("dues.")) return dues(change);
     const all = lines(change);
     const shown = all
       .slice(0, most)
       .map((line) =>
         line.before === null || line.before === line.after
-          ? `${line.label}: ${line.after}`
-          : `${line.label}: ${line.before} → ${line.after}`,
+          ? `${line.label}: ${own(line.after)}`
+          : `${line.label}: ${own(line.before)} ${arrow} ${own(line.after)}`,
       );
     if (all.length > most) shown.push(t("describe.more", { count: all.length - most }));
     return shown.join(" · ");

@@ -7,6 +7,7 @@ import { getAdminAccess, hasDesk } from "../access";
 import { areaOptions } from "../core/areas";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
+import { DownloadButton } from "../ui/file-buttons";
 import { ListPanel, NothingHere, Pager, PlainRow, RowLink } from "../ui/list";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { QuickPhoto } from "../ui/quick-photo";
@@ -49,22 +50,27 @@ async function Orgs({ searchParams }: { searchParams: SearchParams }) {
       title={t("orgs.title")}
       hint={t("orgs.hint")}
       actions={
-        mayEdit ? (
-          <EditSheet
-            entity="org"
-            id={null}
-            title={t("orgs.add")}
-            hint={t("orgs.addHint")}
-            groups={orgFields(t, zones)}
-            values={{}}
-            goTo={`${path}/:id`}
-            variant="primary"
-            size="md"
-          >
-            <Plus aria-hidden strokeWidth={1.75} />
-            {t("orgs.add")}
-          </EditSheet>
-        ) : null
+        <>
+          {hasDesk(access, "people", "money") ? (
+            <DownloadButton href={hrefWith("/admin/export/orgs", params, { page: null })} />
+          ) : null}
+          {mayEdit ? (
+            <EditSheet
+              entity="org"
+              id={null}
+              title={t("orgs.add")}
+              hint={t("orgs.addHint")}
+              groups={orgFields(t, zones)}
+              values={{}}
+              goTo={`${path}/:id`}
+              variant="primary"
+              size="md"
+            >
+              <Plus aria-hidden strokeWidth={1.75} />
+              {t("orgs.add")}
+            </EditSheet>
+          ) : null}
+        </>
       }
     >
       <div className="flex flex-col gap-3">

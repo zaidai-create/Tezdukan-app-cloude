@@ -7,6 +7,7 @@ import { getAdminAccess, hasDesk } from "../access";
 import { areaOptions } from "../core/areas";
 import { first, hrefWith, idOf, oneOf, pageOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
+import { DownloadButton } from "../ui/file-buttons";
 import { FilterPick } from "../ui/filter-pick";
 import { ListPanel, NothingHere, Pager, PlainRow, RowLink } from "../ui/list";
 import { LiveSwitch } from "../ui/live-switch";
@@ -56,22 +57,27 @@ async function Shops({ searchParams }: { searchParams: SearchParams }) {
       title={t("shops.title")}
       hint={t("shops.hint")}
       actions={
-        mayEdit ? (
-          <EditSheet
-            entity="shop"
-            id={null}
-            title={t("shops.add")}
-            hint={t("shops.addHint")}
-            groups={shopFields(t, zones)}
-            values={{ kind: "kirana", tier: "silver" }}
-            goTo={`${path}/:id`}
-            variant="primary"
-            size="md"
-          >
-            <Plus aria-hidden strokeWidth={1.75} />
-            {t("shops.add")}
-          </EditSheet>
-        ) : null
+        <>
+          {hasDesk(access, "people", "money") ? (
+            <DownloadButton href={hrefWith("/admin/export/shops", params, { page: null })} />
+          ) : null}
+          {mayEdit ? (
+            <EditSheet
+              entity="shop"
+              id={null}
+              title={t("shops.add")}
+              hint={t("shops.addHint")}
+              groups={shopFields(t, zones)}
+              values={{ kind: "kirana", tier: "silver" }}
+              goTo={`${path}/:id`}
+              variant="primary"
+              size="md"
+            >
+              <Plus aria-hidden strokeWidth={1.75} />
+              {t("shops.add")}
+            </EditSheet>
+          ) : null}
+        </>
       }
     >
       <div className="flex flex-col gap-3">

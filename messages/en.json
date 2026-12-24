@@ -763,7 +763,10 @@
       "orgRejected": "Your company's form needs a change",
       "orgPaused": "Your company is paused",
       "shelfFilled": "TezDukan put products on your shelf",
-      "shelfFilledBody": "{count, plural, one {# new product} other {# new products}}. Check the prices."
+      "shelfFilledBody": "{count, plural, one {# new product} other {# new products}}. Check the prices.",
+      "duesVoided": "An entry of {amount} was taken out of your TezDukan account",
+      "passwordGiven": "You have a new password",
+      "passwordGivenBody": "The TezDukan team set it for you. If you did not ask for it, tell us at once."
     },
     "push": {
       "title": "Phone notifications",
@@ -1058,6 +1061,13 @@
         "r1": "My order is late",
         "r2": "I have a payment problem",
         "r3": "I need help with the app"
+      },
+      "staff": {
+        "r1": "Assalam-o-Alaikum! How can we help?",
+        "r2": "Let me check, one minute please.",
+        "r3": "Please send your order number.",
+        "r4": "Sorry for the trouble. We are fixing it now.",
+        "r5": "It is fixed. Please try again."
       }
     },
     "errors": {
@@ -1068,10 +1078,6 @@
       "not_allowed": "You can't chat here.",
       "generic": "Couldn't send. Please try again.",
       "offline": "You're offline. It will need sending again."
-    },
-    "queue": {
-      "title": "Support chats",
-      "empty": "No support chats yet"
     },
     "assistantName": "TezDukan Assistant",
     "aiLabel": "AI",
@@ -1084,9 +1090,10 @@
     "talkToTeam": "Talk to the team",
     "teamRequested": "Done. The TezDukan team has your chat and will reply here soon (9 am to 9 pm).",
     "assistantUnavailable": "Our assistant can't answer right now, so the TezDukan team will reply here soon (9 am to 9 pm).",
-    "teamBadge": "Needs team",
-    "aiBadge": "AI answering",
-    "assistantRetry": "Sorry, I couldn't answer that just now. Please ask again, or tap Talk to the team."
+    "assistantRetry": "Sorry, I couldn't answer that just now. Please ask again, or tap Talk to the team.",
+    "staffWithTez": "Tez (the assistant) answers now",
+    "staffWithTeam": "With the team",
+    "staffTakeOver": "Tez is answering. When you write, you take over."
   },
   "welcome": {
     "title": "Welcome",
@@ -2549,6 +2556,19 @@
           "completed": "The account is deleted",
           "rejected": "The request is refused"
         }
+      },
+      "password": {
+        "button": "New password",
+        "title": "Give {name} a new password?",
+        "body": "First call the number on this account and make sure it is them. The old password stops working.",
+        "confirm": "Yes, new password",
+        "readyTitle": "The new password",
+        "readyBody": "Tell it to {name} now. You will not see it again.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "send": "Send on WhatsApp",
+        "message": "TezDukan: your new password is {password} . Sign in with your mobile number and this password. Do not give it to anyone.",
+        "done": "Close"
       }
     },
     "orders": {
@@ -2625,7 +2645,10 @@
         "jazzcash": "JazzCash",
         "easypaisa": "Easypaisa",
         "raast": "Raast",
-        "bank_transfer": "Bank transfer"
+        "bank_transfer": "Bank transfer",
+        "cash": "Cash",
+        "cheque": "Cheque",
+        "card": "Card"
       },
       "payStatus": {
         "unpaid": "Not paid yet",
@@ -2657,7 +2680,8 @@
         "maintenance": "Everyone except your team is shut out of the app.",
         "minVersion": "Phones with an older app must update before they can go on.",
         "platformFees": "Dukans can no longer set their own delivery fee.",
-        "fee": "The delivery fee goes from {from} to {to}."
+        "fee": "The delivery fee goes from {from} to {to}.",
+        "commission": "Dukans will pay {to}% commission on new orders, not {from}%."
       },
       "tongues": {
         "en": "English",
@@ -3088,7 +3112,7 @@
       "open_orders": "Finish the open orders first.",
       "owns_dukan": "This person owns a dukan or a company. Close it first.",
       "rate_limited": "Too many at once. Wait a little.",
-      "no_server_key": "The server cannot remove accounts yet: its secret key is not set.",
+      "no_server_key": "The server's secret key is not set, so accounts cannot be changed yet. See Activity, System.",
       "account_left": "The details are cleared, but the account is still there. Press \"Finish\" to try again."
     },
     "reason": {
@@ -3129,7 +3153,8 @@
         "link": "Start with https:// or /",
         "spot": "Write it like 25.3960, 68.3578",
         "hours": "Fill in every time",
-        "place": "Choose a place inside the app, or start with /"
+        "place": "Choose a place inside the app, or start with /",
+        "day": "Choose a day from {min} to {max}"
       },
       "otherLink": "Another address",
       "moveUp": "Move {name} up",
@@ -3268,7 +3293,9 @@
       "gallery_paths": "Photos of the dukan",
       "products": "Products",
       "sent": "People",
-      "push": "Phone alerts"
+      "push": "Phone alerts",
+      "file": "List",
+      "rows": "Lines"
     },
     "places": {
       "none": "Nothing",
@@ -3429,7 +3456,11 @@
         "org_added": "Distributor added",
         "shelf_filled": "Products put on the shelf",
         "featured_saved": "Featured dukans changed",
-        "featured_added": "Dukan featured"
+        "featured_added": "Dukan featured",
+        "file_taken": "Excel file taken",
+        "team_changed": "Team changed",
+        "person_password": "New password given",
+        "chat_finished": "Support chat finished"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -3644,6 +3675,25 @@
         "distributors": "Distributors",
         "everyone": "Everyone",
         "one": "One person"
+      },
+      "file": {
+        "shops": "Dukans",
+        "orgs": "Distributors",
+        "people": "Customers",
+        "orders": "Orders",
+        "products": "Products",
+        "money": "Money",
+        "dues": "Account of a dukan",
+        "dukans": "Sales by dukan",
+        "areas": "Sales by area",
+        "categories": "Sales by category",
+        "best": "Best-selling products",
+        "days": "Day by day"
+      },
+      "role": {
+        "owner": "Owner of the panel",
+        "staff": "On the team",
+        "none": "Not on the team"
       }
     },
     "shops": {
@@ -3703,7 +3753,8 @@
       "tabs": {
         "overview": "Overview",
         "products": "Products",
-        "orders": "Orders"
+        "orders": "Orders",
+        "money": "Account"
       },
       "onlineTag": "Online",
       "offlineTag": "Offline",
@@ -4044,6 +4095,459 @@
       "support": "Support",
       "money": "Money",
       "team": "Team"
+    },
+    "period": {
+      "month": "This month",
+      "last": "Last month",
+      "week": "7 days",
+      "days30": "30 days",
+      "own": "Choose dates",
+      "from": "From",
+      "to": "To",
+      "show": "Show"
+    },
+    "files": {
+      "excel": "Excel file",
+      "print": "Print or PDF",
+      "yes": "Yes",
+      "no": "No",
+      "cut": "Only the first {shown, number} of {total, number} are in this file. Use the filters on the page to get the rest.",
+      "heads": {
+        "name": "Name",
+        "nameUr": "Name in Urdu",
+        "status": "Status",
+        "online": "Takes online orders",
+        "area": "Area",
+        "owner": "Owner",
+        "phone": "Phone",
+        "kind": "Type",
+        "tier": "Level",
+        "orders30": "Orders, 30 days",
+        "sales30": "Sales, 30 days (Rs)",
+        "dukans30": "Dukans ordering, 30 days",
+        "joined": "Joined",
+        "role": "What they are",
+        "orders": "Orders",
+        "spent": "Bought for (Rs)",
+        "lastOrder": "Last order",
+        "lastSeen": "Last seen",
+        "blocked": "Blocked",
+        "number": "Order number",
+        "orderKind": "Kind of order",
+        "date": "Date",
+        "time": "Time",
+        "seller": "Seller",
+        "buyer": "Buyer",
+        "items": "Items",
+        "total": "Total (Rs)",
+        "pack": "Pack size",
+        "brand": "Brand",
+        "category": "Category",
+        "barcode": "Barcode",
+        "mrp": "Printed price (Rs)",
+        "photo": "Has a photo",
+        "shown": "Shown in the app",
+        "dukans": "Dukans",
+        "rate": "Commission (%)",
+        "bill": "Bill for the goods (Rs)",
+        "delivered": "Delivered orders",
+        "cancelled": "Cancelled orders",
+        "sales": "Delivered sales (Rs)",
+        "stockSales": "Stock sold to dukans (Rs)",
+        "goods": "Sold for (Rs)",
+        "pieces": "Pieces",
+        "commission": "Commission (Rs)",
+        "coupons": "Coupons TezDukan pays (Rs)",
+        "received": "Received (Rs)",
+        "paidOut": "Paid to the dukan (Rs)",
+        "balance": "Balance today, plus = owes TezDukan (Rs)",
+        "what": "Details",
+        "method": "Paid by",
+        "reference": "Slip number",
+        "note": "Note",
+        "amount": "Amount, plus = owes TezDukan (Rs)",
+        "counts": "Counts",
+        "writtenBy": "Written by"
+      }
+    },
+    "money": {
+      "title": "Money",
+      "hint": "Customers pay the dukan. The dukan owes TezDukan its commission, and TezDukan owes the dukan for the coupons it promised.",
+      "toCollect": "To collect",
+      "toPay": "To pay",
+      "commission": "Commission",
+      "sales": "Delivered sales",
+      "received": "Received",
+      "paidOut": "Paid to dukans",
+      "coupons": "Coupons we pay",
+      "deliveryFees": "Delivery fees",
+      "discounts": "All discounts",
+      "dukansNow": "{count, plural, one {# dukan} other {# dukans}}, as of today",
+      "fromOrders": "From {count, plural, one {# order} other {# orders}}",
+      "inCash": "{amount} in cash",
+      "search": "Dukan, area or phone",
+      "balanceNow": "Balance today",
+      "write": "Record payment",
+      "owesUs": "Owes TezDukan",
+      "weOwe": "TezDukan owes",
+      "clear": "All clear",
+      "book": "Every line",
+      "bookHint": "Commission and coupons write themselves when an order is delivered.",
+      "empty": "Nothing in this account yet",
+      "emptyHint": "The first delivered order writes the first line.",
+      "emptyNoRate": "The commission is 0%, so orders write nothing here.",
+      "remind": "Remind on WhatsApp",
+      "tell": "Tell on WhatsApp",
+      "views": {
+        "all": "All dukans",
+        "owing": "Owe TezDukan",
+        "owed": "TezDukan owes"
+      },
+      "nobody": {
+        "all": "No approved dukans yet",
+        "owing": "No dukan owes TezDukan right now",
+        "owed": "TezDukan owes no dukan right now"
+      },
+      "reminder": {
+        "owes": "Assalam-o-Alaikum {name}! {amount} is due on your TezDukan account. Please pay it and send the slip here. Thank you.",
+        "owed": "Assalam-o-Alaikum {name}! TezDukan owes you {amount}. Please tell us where to send it. Thank you.",
+        "clear": "Assalam-o-Alaikum {name}! Your TezDukan account is clear. Nothing is left to pay. Thank you."
+      },
+      "rate": {
+        "title": "Commission rate",
+        "hint": "The share of each online order that TezDukan keeps.",
+        "none": "No commission: the dukan keeps the whole bill.",
+        "example": "On a bill of {bill}, TezDukan gets {share} and the dukan keeps {rest}.",
+        "rules": "Counted on the goods, not on the delivery fee, when an order is delivered. A new rate leaves older orders as they were.",
+        "own": "{count, plural, one {# dukan has} other {# dukans have}} a different rate, set on their own page."
+      },
+      "lines": {
+        "commission": "Commission",
+        "coupon": "Coupon TezDukan pays",
+        "payment": "The dukan paid",
+        "payout": "TezDukan paid",
+        "adjustment": "Correction",
+        "share": "{percent, number}% of {base}",
+        "crossedOut": "Taken out, does not count"
+      },
+      "crossOut": {
+        "label": "Take out {amount}",
+        "title": "Take out the entry of {amount}?",
+        "body": "It stops counting at once, and the dukan is told. The line stays in the account, struck through.",
+        "confirm": "Take it out",
+        "done": "Taken out. It no longer counts.",
+        "reasons": {
+          "wrongAmount": "Wrong amount",
+          "wrongDukan": "Wrong dukan",
+          "twice": "Written twice"
+        }
+      },
+      "entry": {
+        "title": "Record a payment",
+        "kind": "What happened?",
+        "kinds": {
+          "payment": "Dukan paid",
+          "payout": "We paid",
+          "adjustment": "Correction"
+        },
+        "kindHint": {
+          "payment": "The dukan gave TezDukan money.",
+          "payout": "TezDukan gave the dukan money.",
+          "adjustment": "The account is wrong and needs fixing. No money changed hands."
+        },
+        "side": "The dukan should owe",
+        "more": "More",
+        "less": "Less",
+        "amount": "Amount",
+        "on": "Which day?",
+        "method": "Paid by",
+        "reference": "Slip number",
+        "note": "Note",
+        "done": "Written in the account of {name}",
+        "undoReason": "Typed by mistake",
+        "after": "After this",
+        "theyOwe": "{name} will owe TezDukan {amount}.",
+        "weOwe": "TezDukan will owe {name} {amount}.",
+        "clear": "Nothing will be left between {name} and TezDukan.",
+        "told": "The dukan gets a notification."
+      },
+      "statement": {
+        "title": "Account statement",
+        "hint": "Print it, save it as a PDF, or open it in Excel.",
+        "open": "Statement",
+        "opening": "Before these days",
+        "for": "Dukan",
+        "empty": "Nothing was written in these days.",
+        "day": "Date",
+        "what": "Details",
+        "amount": "Amount",
+        "balance": "Balance",
+        "theyOwe": "{name} owes TezDukan",
+        "weOwe": "TezDukan owes {name}",
+        "legend": "Plus adds to what the dukan owes, minus takes away from it.",
+        "made": "Made on {day}",
+        "questions": "Questions? WhatsApp"
+      },
+      "rowSales": "Sales {amount}",
+      "rowCommission": "Commission {amount}"
+    },
+    "reports": {
+      "title": "Reports",
+      "hint": "What sold, where it sold, and when people order.",
+      "everywhere": "All areas",
+      "against": "Compared with {from} – {to}",
+      "sales": "Sales to customers",
+      "deliveredCount": "{count, plural, one {# order delivered} other {# orders delivered}}",
+      "cancelledCount": "{count, plural, one {# was cancelled} other {# were cancelled}}",
+      "average": "Average order",
+      "customers": "Customers who ordered",
+      "newAndBack": "{fresh, number} new, {back, number} came back",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "deliveryTime": "Time to deliver",
+      "hoursLong": "{value, number} hours",
+      "daysLong": "{value, number} days",
+      "discounts": "Discounts",
+      "stockSales": "Stock sold to dukans",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "piecesHead": "Pieces",
+      "inDukans": "Dukans that sold it",
+      "noArea": "No area",
+      "noCategory": "No category",
+      "seeAll": "See all {count, number}",
+      "seeFirst": "Only the first {count, number}",
+      "chart": {
+        "day": "Sales by day",
+        "week": "Sales by week",
+        "month": "Sales by month"
+      },
+      "unit": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      },
+      "listsLabel": "Count by",
+      "lists": {
+        "dukans": "Dukans",
+        "areas": "Areas",
+        "categories": "Categories",
+        "best": "Products",
+        "days": "Days"
+      },
+      "titles": {
+        "dukans": "Sales by dukan",
+        "areas": "Sales by area",
+        "categories": "Sales by category",
+        "best": "Best-selling products",
+        "days": "Day by day"
+      },
+      "clock": {
+        "title": "When people order",
+        "busiest": "Most orders come after {hour}",
+        "hour": "Hour",
+        "empty": "No orders in these days"
+      },
+      "why": {
+        "title": "Why orders were cancelled",
+        "none": "No order was cancelled in these days.",
+        "unsaid": "No reason given"
+      }
+    },
+    "team": {
+      "title": "Team",
+      "hint": "Who may use this panel, and what each person may do.",
+      "add": "Add a person",
+      "addTitle": "Add a person to the team",
+      "editTitle": "What may they do?",
+      "phoneHint": "The number they sign in to TezDukan with.",
+      "may": "May do",
+      "some": "Some desks",
+      "all": "Everything",
+      "everything": "Everything (owner)",
+      "ownerNote": "An owner can do everything here: see the money, change every setting, and add or remove people. Give this only to someone you trust fully.",
+      "desksTitle": "Desks",
+      "pickOne": "Choose at least one desk.",
+      "presets": {
+        "operations": "Daily work",
+        "support": "Support",
+        "finance": "Money and orders",
+        "content": "Catalog and offers"
+      },
+      "can": {
+        "people": "Approve and edit dukans and distributors, see customers, block an account",
+        "orders": "Follow, move or cancel any order",
+        "delivery": "Delivery fees, minimum order and areas",
+        "catalog": "Products, brands, categories and photos",
+        "growth": "Banners, coupons, reviews and messages to phones",
+        "control": "Switches, home screen, announcement, pages and words",
+        "support": "Answer people who write for help",
+        "money": "Commission, what each dukan owes, reports and Excel files"
+      },
+      "change": "Change",
+      "remove": "Take off the team",
+      "removeTitle": "Take {name} off the team?",
+      "removeBody": "They cannot open this panel any more. Their own account and orders stay as they are.",
+      "removed": "{name} is off the team",
+      "saved": "Saved for {name}",
+      "added": "Added. They got a message in the app.",
+      "notYet": "No account has this number. Ask them to sign up in TezDukan once with this number, then add them here.",
+      "you": "You",
+      "changesTitle": "Last 30 days",
+      "changes": "{count, plural, one {# change} other {# changes}}",
+      "noChanges": "No changes",
+      "neverSeen": "Not seen yet",
+      "alone": "Only you use this panel",
+      "aloneHint": "Add someone for orders, support or money. They see only the desks you give them."
+    },
+    "support": {
+      "title": "Support",
+      "search": "Search by name, phone or words",
+      "noMatch": "No chat found",
+      "views": {
+        "waiting": "Waiting",
+        "answered": "Answered",
+        "tez": "With Tez",
+        "done": "Done",
+        "all": "All"
+      },
+      "hints": {
+        "waiting": "They wrote and wait for a person. The longest wait is on top.",
+        "answered": "The team answered. Tap Done in the chat when it is solved.",
+        "tez": "Tez, the assistant, answers these by itself.",
+        "done": "Finished. If they write again, Tez answers first.",
+        "all": "Everyone who wrote to TezDukan."
+      },
+      "none": {
+        "waiting": "Nobody is waiting",
+        "answered": "Nothing here",
+        "tez": "Tez has no chats now",
+        "done": "No finished chats yet",
+        "all": "Nobody has written yet"
+      },
+      "states": {
+        "waiting": "Waiting",
+        "answered": "Answered",
+        "tez": "Tez answers",
+        "done": "Done"
+      },
+      "kinds": {
+        "person": "Customer",
+        "shop": "Dukan",
+        "org": "Distributor"
+      },
+      "byTeam": "Team",
+      "byTez": "Tez",
+      "lastWords": "Last message",
+      "when": "When",
+      "about": "Who is this?",
+      "open": "Open {name}",
+      "owner": "Owner",
+      "orders30": "Orders, 30 days",
+      "finish": "Done",
+      "finished": "Finished. If they write again, Tez answers first."
+    },
+    "activity": {
+      "title": "Activity",
+      "tabs": {
+        "log": "Changes",
+        "schedule": "Planned",
+        "system": "System"
+      },
+      "hints": {
+        "log": "Who changed what, and when. Undo takes it back.",
+        "schedule": "Changes that will happen by themselves at their time.",
+        "system": "Whether everything behind the app is working."
+      },
+      "desk": "Desk",
+      "person": "Person",
+      "oneThing": "One thing only",
+      "until": "Up to {day}",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "older": "Older changes",
+      "none": "No changes here",
+      "noneHint": "Every change made in this panel shows up here.",
+      "seeAll": "See all",
+      "plans": {
+        "none": "Nothing is planned",
+        "noneHint": "Use \"Later\" when you save a setting, a banner or a message.",
+        "next": "Coming up",
+        "past": "Finished",
+        "pastHint": "The last 30 days",
+        "status": {
+          "done": "Done",
+          "failed": "Did not work",
+          "cancelled": "Cancelled"
+        }
+      },
+      "system": {
+        "stoppedTitle": "Something has stopped",
+        "stoppedHint": "Planned changes and messages to phones may be late. Look at the red marks below.",
+        "inside": "TezDukan itself",
+        "insideHint": "What runs all day by itself",
+        "database": "Database",
+        "answered": "Answered in {ms, number} ms",
+        "running": "Working",
+        "stopped": "Stopped",
+        "failed": "Error",
+        "lastRun": "Last run:",
+        "neverRun": "Has not run yet",
+        "jobs": {
+          "planned": "Planned changes",
+          "messages": "Messages to phones"
+        },
+        "failedPlans": "Planned changes that did not work",
+        "lastWeek": "The last 7 days",
+        "phones": "Phones we can reach",
+        "phonesHint": "People who allowed notifications",
+        "android": "Android app",
+        "androidHint": "The version people download now",
+        "outside": "Connected services",
+        "outsideHint": "Real, or a stand-in until a key is added",
+        "needs": "Set on the server:",
+        "state": {
+          "on": "Connected",
+          "sandbox": "Sandbox",
+          "off": "Off"
+        },
+        "services": {
+          "sms": {
+            "title": "Codes by SMS",
+            "on": "Codes go to the phone.",
+            "off": "No SMS company is connected yet. The sign-up code shows on the screen, and a forgotten password is changed by the team."
+          },
+          "push": {
+            "title": "Notifications to phones",
+            "on": "They arrive even when the app is closed.",
+            "off": "People see messages only inside the app."
+          },
+          "assistant": {
+            "title": "Tez, the AI assistant",
+            "on": "Tez answers people and helps in this panel.",
+            "off": "Tez cannot answer. Support chats go to the team."
+          },
+          "voice": {
+            "title": "Speaking to Tez",
+            "on": "Urdu, Sindhi and English speech becomes text.",
+            "off": "Works only where the phone's own browser can listen."
+          },
+          "maps": {
+            "title": "Address from the map",
+            "on": "The pin on the map becomes a written address.",
+            "off": "A made-up address shows in its place."
+          },
+          "google": {
+            "title": "Sign in with Google",
+            "on": "People can sign in with their Google account.",
+            "off": "People sign in with their mobile number only."
+          },
+          "accounts": {
+            "title": "New passwords and deleted accounts",
+            "on": "The team can give a new password and remove an account.",
+            "off": "The team cannot give a new password or remove an account yet."
+          }
+        }
+      }
     }
   },
   "map": {

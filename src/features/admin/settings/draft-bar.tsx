@@ -143,6 +143,12 @@ function useRisks(): string[] {
         const big = before === 0 ? after > 0 : Math.abs(after - before) / before > 0.2;
         return big ? [t("fee", { from: formatRs(before), to: formatRs(after) })] : [];
       }
+      case "money.commission_bps": {
+        const before = number(group, field, saved);
+        const after = number(group, field, read);
+        const say = (bps: number) => String(bps / 100);
+        return after > before ? [t("commission", { from: say(before), to: say(after) })] : [];
+      }
       default:
         return [];
     }

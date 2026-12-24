@@ -11,6 +11,7 @@ import { AdminLive } from "./admin-live";
 import { AdminSidebar, AdminSidebarSkeleton } from "./admin-menu";
 import { AdminTopBar, AdminTopBarSkeleton } from "./admin-top-bar";
 import { adminNav, mayOpen } from "./nav";
+import { PrintLight } from "./print-light";
 
 /**
  * The control panel's own shell: glass over "awning light", a floating sidebar and top bar, and
@@ -43,6 +44,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
         <ShellExtras role="admin" fabClassName="hidden" />
       </Suspense>
       <InstallPrompt />
+      <PrintLight />
     </div>
   );
 }

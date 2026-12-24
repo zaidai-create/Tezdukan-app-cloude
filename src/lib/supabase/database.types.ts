@@ -9127,6 +9127,10 @@ export type Database = {
       };
       admin_broadcasts: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_change: { Args: { p_kind: string; p_patch: Json; p_target: Json }; Returns: Json };
+      admin_chats: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
+        Returns: Json;
+      };
       admin_confirm: { Args: { p_id: string; p_yes?: boolean }; Returns: Json };
       admin_content: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_coupons: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -9139,8 +9143,13 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_shop_id: string };
         Returns: Json;
       };
+      admin_file_taken: {
+        Args: { p_rows: number; p_shop_id?: string; p_what: string };
+        Returns: undefined;
+      };
       admin_fill_shelf: { Args: { p_items: Json; p_shop_id: string }; Returns: Json };
       admin_find: { Args: { p_each?: number; p_query: string }; Returns: Json };
+      admin_finish_chat: { Args: { p_id: string }; Returns: undefined };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_health: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_money: { Args: { p_from: string; p_to: string }; Returns: Json };
@@ -9148,6 +9157,7 @@ export type Database = {
         Args: { p_kind: string; p_order_id: string; p_reason?: string; p_to: string };
         Returns: Json;
       };
+      admin_new_password: { Args: { p_done?: boolean; p_user_id: string }; Returns: undefined };
       admin_order: { Args: { p_id: string; p_kind: string }; Returns: Json };
       admin_order_list: {
         Args: {

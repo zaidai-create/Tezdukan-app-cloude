@@ -12,8 +12,11 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/i18n/navigation";
 import { getDescriber } from "../core/describe";
+import { hrefWith } from "../core/params";
 import { Ago } from "../ui/ago";
 import { IconTile, Panel, type TileColour } from "../ui/panel";
 import { type Activity, getActivity } from "./data";
@@ -104,7 +107,23 @@ async function Recent({
   ]);
   if (entries.length === 0) return null;
   return (
-    <Panel icon={History} colour="teal" title={t("log.recent")} hint={t("log.recentHint")} flush>
+    <Panel
+      icon={History}
+      colour="teal"
+      title={t("log.recent")}
+      hint={t("log.recentHint")}
+      flush
+      action={
+        entries.length < limit ? null : (
+          <Button asChild variant="ghost" size="sm" className="-me-3">
+            <Link href={hrefWith("/admin/activity", {}, { about: entityId, desk })}>
+              {t("activity.seeAll")}
+            </Link>
+          </Button>
+        )
+      }
+      className="print:hidden"
+    >
       <ActivityList entries={entries} />
     </Panel>
   );

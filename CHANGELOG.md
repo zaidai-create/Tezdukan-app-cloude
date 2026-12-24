@@ -41,6 +41,20 @@ All notable changes, newest first. Dates are Asia/Karachi.
   could not show are refused before they are saved.
 - Notifications: ready-made messages, a preview on a phone, one person or everyone, now or later,
   and how many people opened each one.
+- Money: what TezDukan earned and what each dukan owes, for any dates. Payments, payouts and
+  corrections are written down with a slip number, a wrong one is crossed out with a reason, and a
+  dukan's statement prints on one clean sheet or goes out on WhatsApp.
+- Reports: sales by day, hour, dukan, area, category and product, and why orders were cancelled,
+  each beside the dates before it. Print it or save it as PDF.
+- Excel files of every list: dukans, distributors, customers, orders, products, money and reports.
+  Who took which file is kept in the activity log.
+- Team: add someone by phone number and tick what they may do. They see only those desks.
+- Activity: everything the team changed, by day, desk and person, with Undo; what is planned for
+  later; and a System page that shows which services are real, in Sandbox or off.
+- Support: who is waiting for a person comes first, with their orders beside the chat, ready answers,
+  and "Done", which hands the next question back to Tez.
+- A new password for someone who forgot theirs, given by the team after a call, while codes cannot be
+  sent by SMS.
 - Every change can wait for a time you pick, asks once more when it would stop people from ordering,
   and can be undone.
 - Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the

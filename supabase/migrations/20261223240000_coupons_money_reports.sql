@@ -590,6 +590,14 @@ begin
     jsonb_build_object('kind', v_row.kind, 'amount_paisa', v_row.amount_paisa), jsonb_build_object('reason', v_reason),
     jsonb_build_object('desk', 'money', 'name', (select s.name from public.shops s where s.id = v_row.shop_id))
   );
+  -- The dukan was told when it was written down, so it also hears that it no longer counts.
+  perform private.notify_shop(
+    v_row.shop_id, array['settings'], 'payment', 'An entry in your TezDukan account was taken out',
+    format('Rs %s: %s', abs(v_row.amount_paisa) / 100, v_reason),
+    jsonb_build_object('event', 'dues.voided', 'amount_paisa', abs(v_row.amount_paisa), 'reason', v_reason,
+                       'balance_paisa', private.dues_balance(v_row.shop_id)),
+    '/dukan/reports'
+  );
   return jsonb_build_object('id', p_id, 'balance_paisa', private.dues_balance(v_row.shop_id));
 end;
 $$;

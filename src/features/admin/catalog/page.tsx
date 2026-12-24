@@ -2,8 +2,9 @@ import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getAdminAccess, hasDesk } from "../access";
-import { first, oneOf, type SearchParams } from "../core/params";
+import { first, hrefWith, oneOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
+import { DownloadButton } from "../ui/file-buttons";
 import { AdminPage, AdminPageSkeleton, NotYourDesk } from "../ui/page";
 import { Segments } from "../ui/segments";
 import { BrandList } from "./brands";
@@ -69,21 +70,26 @@ async function Catalog({ searchParams }: { searchParams: SearchParams }) {
       title={t("catalog.title")}
       hint={t("catalog.hint")}
       actions={
-        <EditSheet
-          key={tab}
-          entity={add.entity}
-          id={null}
-          title={add.label}
-          groups={add.groups}
-          values={add.values}
-          fixed={tab === "products" ? undefined : { sort_order: last }}
-          goTo={add.goTo}
-          variant="primary"
-          size="md"
-        >
-          <Plus aria-hidden strokeWidth={1.75} />
-          {add.label}
-        </EditSheet>
+        <>
+          {tab === "products" ? (
+            <DownloadButton href={hrefWith("/admin/export/products", params, { page: null })} />
+          ) : null}
+          <EditSheet
+            key={tab}
+            entity={add.entity}
+            id={null}
+            title={add.label}
+            groups={add.groups}
+            values={add.values}
+            fixed={tab === "products" ? undefined : { sort_order: last }}
+            goTo={add.goTo}
+            variant="primary"
+            size="md"
+          >
+            <Plus aria-hidden strokeWidth={1.75} />
+            {add.label}
+          </EditSheet>
+        </>
       }
     >
       <Segments

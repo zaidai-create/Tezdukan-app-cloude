@@ -210,6 +210,18 @@ function Box({ spec, ...props }: FieldProps) {
           {text ? <ClearButton onClear={() => props.onChange("")} /> : null}
         </div>
       );
+    case "day":
+      return (
+        <Input
+          {...shared}
+          type="date"
+          min={spec.min}
+          max={spec.max}
+          value={text}
+          className="num"
+          onChange={(event) => props.onChange(event.target.value)}
+        />
+      );
     case "time":
       return (
         <div className="flex gap-2">

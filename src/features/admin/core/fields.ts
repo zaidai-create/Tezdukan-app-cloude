@@ -1,6 +1,7 @@
 import { paisaToRupees, parseRupees } from "@/lib/money";
 import { formatPkMobileInput, normalizePkMobile } from "@/lib/phone";
 import { hoursToLines, linesToHours } from "./hours";
+import { dayOf, dayText } from "./period";
 import type { PatchValue } from "./types";
 
 /**
@@ -57,6 +58,8 @@ export type FieldSpec = Common &
         shape?: "square" | "wide";
       }
     | { kind: "moment" }
+    /** A calendar day in Pakistan, YYYY-MM-DD ("the money came yesterday"). */
+    | { kind: "day"; min?: string; max?: string }
     | { kind: "time" }
     /** A few choices, any number of them. An empty list is kept as an empty list. */
     | { kind: "chips"; options: Option[] }
@@ -162,7 +165,18 @@ export type FieldProblem =
   | "link"
   | "place"
   | "spot"
+  | "day"
   | "hours";
+
+/** What a box allows, for the words that say what is wrong with it. */
+export function limitsOf(spec: FieldSpec): { min: string; max: string } {
+  if (spec.kind === "day") {
+    const say = (day: string | undefined) => (day ? dayText(day) : "");
+    return { min: say(spec.min), max: say(spec.max) };
+  }
+  const { min, max } = { min: undefined, max: undefined, ...spec };
+  return { min: String(min ?? 0), max: String(max ?? 0) };
+}
 
 /** An address inside the app; the same rule as private.valid_link(). */
 const inside = /^\/([A-Za-z0-9_-][A-Za-z0-9/_?=&.%-]*)?$/;
@@ -222,6 +236,11 @@ export function toValue(
     case "moment": {
       const iso = fromLocalMoment(text);
       return iso ? { ok: true, value: iso } : { ok: false, problem: "required" };
+    }
+    case "day": {
+      const day = dayOf(text);
+      const fits = day !== null && day >= (spec.min ?? day) && day <= (spec.max ?? day);
+      return fits ? { ok: true, value: day } : { ok: false, problem: "day" };
     }
     case "time":
       return /^([01]\d|2[0-3]):[0-5]\d$/.test(text)

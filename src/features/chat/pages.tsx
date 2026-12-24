@@ -8,13 +8,12 @@ import { z } from "zod";
 import { EmptyState } from "@/components/states/empty-state";
 import { ListRowSkeleton } from "@/components/states/skeletons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireDistributor } from "@/features/distributor/data";
 import { requireDukan, getShopDistributors } from "@/features/ordering/data";
 import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
-import { requireRole, requireSession } from "@/lib/auth/session";
+import { requireSession } from "@/lib/auth/session";
 import { getSupportContact } from "@/lib/platform/contact";
 import { businessDay, formatDate, formatTime } from "@/lib/format";
 import { ChatThread } from "./components/chat-thread";
@@ -23,19 +22,18 @@ import type { ConversationCard } from "./schemas";
 
 /**
  * Chat screens. The same pieces serve the dukan (/dukan/chat), the distributor
- * (/distributor/chat), the customer (/account/support) and TezDukan staff (/admin/support).
+ * (/distributor/chat) and the customer (/account/support). The TezDukan team answers support
+ * from the control panel (features/admin/support), with the same thread.
  */
-export type ChatArea = "dukan" | "distributor" | "admin";
+export type ChatArea = "dukan" | "distributor";
 
 const base: Record<ChatArea, string> = {
   dukan: "/dukan/chat",
   distributor: "/distributor/chat",
-  admin: "/admin/support",
 };
-const orderBase: Record<ChatArea, string | null> = {
+const orderBase: Record<ChatArea, string> = {
   dukan: "/dukan/orders",
   distributor: "/distributor/orders",
-  admin: null,
 };
 
 function ListSkeleton() {
@@ -79,15 +77,6 @@ async function ConversationRow({ card, area }: { card: ConversationCard; area: C
   const name = support ? t("support") : card.counterpart.name;
   const preview =
     card.last_message_preview === "support_auto_reply" ? t("autoReply") : card.last_message_preview;
-  // The team's queue: who is waiting for a person, and which chats the assistant is handling.
-  const queueBadge =
-    card.kind !== "support" || card.my_side !== "staff"
-      ? null
-      : card.support_mode === "team" && card.last_sender_side !== "staff"
-        ? { tone: "warning" as const, label: t("teamBadge") }
-        : card.support_mode === "assistant"
-          ? { tone: "neutral" as const, label: t("aiBadge") }
-          : null;
   return (
     <li>
       <Link
@@ -116,11 +105,6 @@ async function ConversationRow({ card, area }: { card: ConversationCard; area: C
             >
               {name}
             </span>
-            {queueBadge ? (
-              <StatusBadge tone={queueBadge.tone} className="shrink-0">
-                {queueBadge.label}
-              </StatusBadge>
-            ) : null}
             <span className="num ms-auto shrink-0 text-xs text-muted">
               {`⁦${when(card.last_message_at)}⁩`}
             </span>
@@ -146,7 +130,7 @@ async function ConversationRow({ card, area }: { card: ConversationCard; area: C
   );
 }
 
-async function ChatListContent({ area }: { area: Exclude<ChatArea, "admin"> }) {
+async function ChatListContent({ area }: { area: ChatArea }) {
   await connection();
   const t = await getTranslations("chat");
   let cards: ConversationCard[];
@@ -240,7 +224,7 @@ async function ChatListContent({ area }: { area: Exclude<ChatArea, "admin"> }) {
   );
 }
 
-export function ChatListPage({ area }: { area: Exclude<ChatArea, "admin"> }) {
+export function ChatListPage({ area }: { area: ChatArea }) {
   return (
     <Suspense fallback={<ListSkeleton />}>
       <ChatListContent area={area} />
@@ -259,30 +243,25 @@ async function ChatThreadContent({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   if (area === "dukan") await requireDukan(`${base.dukan}/${id}`);
-  else if (area === "distributor") await requireDistributor(`${base.distributor}/${id}`);
-  else await requireRole("admin", `${base.admin}/${id}`);
+  else await requireDistributor(`${base.distributor}/${id}`);
   const [detail, messages, support] = await Promise.all([
-    getConversation(id, area === "admin" ? "staff" : undefined),
+    getConversation(id),
     getMessages(),
     getSupportContact(),
   ]);
   const quickKey =
     detail.conversation.kind === "support"
-      ? area === "admin"
-        ? null
-        : "support"
+      ? "support"
       : detail.conversation.my_side === "org"
         ? "org"
         : "shop";
-  const quick: unknown = quickKey ? messages.chat.quick[quickKey] : {};
   return (
     <ChatThread
       initial={detail}
       backHref={base[area]}
-      quickReplies={replies(quick)}
+      quickReplies={replies(messages.chat.quick[quickKey])}
       orderBasePath={orderBase[area]}
       supportWhatsapp={support.whatsapp}
-      as={area === "admin" ? "staff" : undefined}
     />
   );
 }
@@ -300,7 +279,7 @@ async function OpenChatContent({
   area,
   with: withId,
 }: {
-  area: Exclude<ChatArea, "admin">;
+  area: ChatArea;
   with: Promise<string | null>;
 }) {
   await connection();
@@ -335,10 +314,7 @@ async function OpenChatContent({
   );
 }
 
-export function OpenChatPage(props: {
-  area: Exclude<ChatArea, "admin">;
-  with: Promise<string | null>;
-}) {
+export function OpenChatPage(props: { area: ChatArea; with: Promise<string | null> }) {
   return (
     <Suspense fallback={<ThreadSkeleton />}>
       <OpenChatContent {...props} />
@@ -371,38 +347,6 @@ export function CustomerSupportPage() {
   return (
     <Suspense fallback={<ThreadSkeleton />}>
       <CustomerSupportContent />
-    </Suspense>
-  );
-}
-
-/** TezDukan staff: every support conversation, newest first. */
-async function SupportQueueContent() {
-  await connection();
-  await requireRole("admin", base.admin);
-  const [cards, t] = await Promise.all([
-    getConversations({ supportQueue: true }),
-    getTranslations("chat.queue"),
-  ]);
-  return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-5 lg:px-8">
-      <h1 className="font-heading text-2xl font-extrabold text-ink lg:text-3xl">{t("title")}</h1>
-      {cards.length === 0 ? (
-        <EmptyState icon={LifeBuoy} title={t("empty")} />
-      ) : (
-        <ul className="divide-y divide-border/70 rounded-lg border border-border/70 bg-surface px-2 shadow-card">
-          {cards.map((card) => (
-            <ConversationRow key={card.id} card={card} area="admin" />
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-export function SupportQueuePage() {
-  return (
-    <Suspense fallback={<ListSkeleton />}>
-      <SupportQueueContent />
     </Suspense>
   );
 }

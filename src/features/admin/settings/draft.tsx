@@ -20,6 +20,7 @@ import {
   type FieldProblem,
   type FieldSpec,
   toInput,
+  limitsOf,
 } from "../core/fields";
 import type { Change } from "../core/types";
 import { Field } from "../ui/fields";
@@ -202,11 +203,8 @@ export function DraftProvider({ groups, children }: { groups: DraftGroups; child
   const problem = (group: string, field: string) => {
     const found = problems[group]?.[field];
     if (!found) return null;
-    const spec = { min: undefined, max: undefined, ...specOf(groups, group, field) };
-    return t(`form.problems.${found}`, {
-      min: String(spec.min ?? 0),
-      max: String(spec.max ?? 0),
-    });
+    const spec = specOf(groups, group, field);
+    return spec ? t(`form.problems.${found}`, limitsOf(spec)) : null;
   };
 
   return (

@@ -14,6 +14,7 @@ export function AdminPage({
   tags,
   actions,
   children,
+  printsItself = false,
   className,
 }: {
   title: ReactNode;
@@ -25,21 +26,28 @@ export function AdminPage({
   tags?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
+  /** The content has a heading of its own on paper (a statement), so this one stays off it. */
+  printsItself?: boolean;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-3 pt-6 sm:px-4 lg:px-6 lg:pt-8",
+        "mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-3 pt-6 sm:px-4 lg:px-6 lg:pt-8 print:max-w-none print:p-0",
         className,
       )}
     >
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-1">
+      <header
+        className={cn(
+          "flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-1",
+          printsItself && "print:hidden",
+        )}
+      >
         <div className="min-w-0">
           {back ? (
             <Link
               href={back.href}
-              className="-ms-1.5 mb-1 inline-flex h-10 items-center gap-0.5 rounded-full pe-3 text-sm font-semibold text-primary-strong hover:bg-glass-hover"
+              className="-ms-1.5 mb-1 inline-flex h-10 items-center gap-0.5 rounded-full pe-3 text-sm font-semibold text-primary-strong hover:bg-glass-hover print:hidden"
             >
               <ChevronLeft aria-hidden className="size-5 rtl:-scale-x-100" strokeWidth={1.75} />
               {back.label}
@@ -63,7 +71,7 @@ export function AdminPage({
         </div>
         {actions ? (
           // On a phone several buttons share the row; one alone keeps its own width.
-          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:not-only:grow">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:not-only:grow print:hidden">
             {actions}
           </div>
         ) : null}
