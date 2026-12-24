@@ -59,6 +59,7 @@ begin
   if k.state = 'closed' then perform fail('WI004', 'This case is already closed.'); end if;
   if nullif(trim(p_outcome), '') is null then perform fail('WI005', 'Choose what you found.'); end if;
   update "case" set state = 'closed', closed_at = now(), closed_by = v_person, outcome = p_outcome, note = nullif(trim(p_note), '') where id = p_case returning * into k;
+  update movement set match_state = 'explained' where match_type = 'case' and match_id = k.id and match_state = 'unmatched';
   perform _event('case_closed', v_person, 'case', k.id, jsonb_build_object('outcome', p_outcome, 'note', p_note, 'case_kind', k.kind), jsonb_build_object(k.subject_type, k.subject_id));
   return k;
 end $$;

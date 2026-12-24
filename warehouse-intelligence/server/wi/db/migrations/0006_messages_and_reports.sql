@@ -21,6 +21,18 @@ create table wi.wa_message (
 create index wa_message_phone on wi.wa_message (phone, at desc);
 create index wa_message_month on wi.wa_message (at) where outgoing;
 
+-- Every call to the optional cloud model, so the monthly limit holds and the owner sees the use.
+create table wi.cloud_use (
+  id             bigint generated always as identity primary key,
+  at             timestamptz not null default now(),
+  purpose        text not null check (purpose in ('bill', 'question')),
+  model          text not null,
+  input_tokens   int not null default 0,
+  output_tokens  int not null default 0,
+  ok             boolean not null default true
+);
+create index cloud_use_at on wi.cloud_use (at);
+
 -- Messages that count against the free monthly allowance: everything sent and not failed.
 create function wi.wa_used(p_month date default current_date) returns int
 language sql stable security definer set search_path = wi, pg_temp as $$
@@ -79,11 +91,43 @@ language sql stable security definer set search_path = wi, pg_temp as $$
        from camera_gap g join camera c on c.id = g.camera_id, day where c.is_gate and g.from_at < b and coalesce(g.to_at, now()) > a)::int;
 $$;
 
+-- One delivery or dispatch: cartons on record next to cartons the gate cameras saw. Cameras never see
+-- exactly the same number (trolleys, people in the way), so the usual share of this warehouse is
+-- learned from earlier ones, and only an unusual one is brought to a person.
+create table wi.gate_check (
+  subject_type   text not null check (subject_type in ('receiving', 'dispatch')),
+  subject_id     uuid not null,
+  from_at        timestamptz not null,
+  to_at          timestamptz not null,
+  recorded       int not null,
+  seen           int not null,
+  unsure         int not null,
+  blind_minutes  int not null,
+  usual          real,      -- usual share seen, once enough earlier ones exist
+  unusual        boolean not null default false,
+  at             timestamptz not null default now(),
+  primary key (subject_type, subject_id)
+);
+create index gate_check_at on wi.gate_check (subject_type, at desc);
+
 -- A label read by a camera. Updates only the "last seen" fields, never the recorded place.
 create function wi.carton_seen(p_carton uuid, p_camera uuid, p_zone uuid, p_at timestamptz) returns void
 language sql security definer set search_path = wi, pg_temp as $$
   update carton set seen_zone_id = p_zone, seen_camera = p_camera, seen_at = p_at where id = p_carton and (seen_at is null or seen_at < p_at);
 $$;
+
+-- The best answer to "where is this carton now?": the newer of what a person scanned and what a
+-- camera read from the label. Both stay visible, and the source is always named.
+create view wi.carton_now as
+select c.*, wi.carton_pieces(c.id) as pieces, p.name as product_name, p.brand,
+       case when s.newer then c.seen_zone_id else c.zone_id end as place_id,
+       case when s.newer then 'camera' when c.zone_id is not null then 'person' end as place_from,
+       case when s.newer then c.seen_at else c.zone_at end as place_at,
+       z.name as place_name
+  from wi.carton c
+  join wi.product p on p.id = c.product_id
+  cross join lateral (select c.seen_zone_id is not null and c.seen_zone_id is distinct from c.zone_id and c.seen_at > coalesce(c.zone_at, '-infinity') as newer) s
+  left join wi.zone z on z.id = case when s.newer then c.seen_zone_id else c.zone_id end;
 
 -- An invoice may be edited only until a person confirms it.
 create function wi.invoice_line_guard() returns trigger language plpgsql security definer set search_path = wi, pg_temp as $$

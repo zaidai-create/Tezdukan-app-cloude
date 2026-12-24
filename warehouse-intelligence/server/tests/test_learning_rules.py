@@ -72,12 +72,15 @@ def test_yes_confirms_labels_and_asks_for_a_match(world):
 
 
 def test_no_closes_what_was_opened_about_it(world):
-    m = movement(world)
-    world.worker.call("case_open", "out_without_dispatch", "movement", m, "{}", 5, "{}")
+    m, other = movement(world), movement(world)
+    case = world.worker.call("case_open", "out_without_dispatch", "movement", m, {"movements": 2}, 5.0, {})
+    world.worker.run("update wi.movement set match_state = 'unmatched', match_type = 'case', match_id = %s", (case,))
     world.app.call("question_answer", world.owner, ask(world, m), "no")
+    assert world.app.one('select state, data->\'movements\' n from wi."case"') == {"state": "open", "n": 1}, "the other one is still unexplained"
+    world.app.call("question_answer", world.owner, ask(world, other), "no")
     assert world.app.one('select state, outcome from wi."case"') == {"state": "closed", "outcome": "not_a_movement"}
     assert world.app.one("select match_state from wi.movement")["match_state"] == "not_needed"
-    assert [f["value"] for f in facts(world)] == [False]
+    assert [f["value"] for f in facts(world)] == [False, False]
 
 
 def test_not_sure_teaches_nothing(world):
@@ -153,8 +156,9 @@ def test_a_product_guess_becomes_a_fact_only_with_a_yes(world):
 
 
 def test_explaining_a_movement_closes_its_case(world):
-    m = movement(world, 0.98, verdict="auto_yes", match_state="unmatched")
-    world.worker.call("case_open", "out_without_dispatch", "movement", m, "{}", 5, "{}")
+    m = movement(world, 0.98, verdict="auto_yes")
+    case = world.worker.call("case_open", "out_without_dispatch", "movement", m, {}, 5.0, {})
+    world.worker.run("update wi.movement set match_state = 'unmatched', match_type = 'case', match_id = %s", (case,))
     world.app.call("movement_explain", world.owner, m, None, None, "Empty cartons to the scrap dealer", world.people["hand"])
     row = world.app.one("select match_state, person_from, person_id from wi.movement")
     assert row["match_state"] == "explained" and row["person_from"] == "person"

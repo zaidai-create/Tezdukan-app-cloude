@@ -568,6 +568,12 @@ begin
   if k.carton_id is not null then update carton set counted_at = now() where id = k.carton_id; end if;
   perform _event('stock_counted', v_person, 'count', k.id, jsonb_build_object('expected', v_now, 'counted', p_pieces, 'account', k.account),
     jsonb_strip_nulls(jsonb_build_object('product', k.product_id, 'carton', k.carton_id)));
+  if k.state = 'counted' then
+    perform case_open('count_difference', 'count', k.id, jsonb_build_object('expected', v_now, 'counted', p_pieces, 'account', k.account, 'pack', k.pack_size), 4,
+      jsonb_strip_nulls(jsonb_build_object('product', k.product_id, 'carton', k.carton_id)));
+  else
+    perform case_settled('count_difference', 'count', k.id, 'counted_again');
+  end if;
   return k;
 end $$;
 
@@ -596,6 +602,7 @@ begin
   perform _event(case when p_approve then 'count_approved' else 'count_rejected' end, k.decided_by, 'count', k.id,
     jsonb_build_object('expected', k.expected, 'counted', k.counted, 'tx', v_tx, 'note', p_note),
     jsonb_strip_nulls(jsonb_build_object('product', k.product_id, 'carton', k.carton_id)));
+  perform case_settled('count_difference', 'count', k.id, case when p_approve then 'approved' else 'rejected' end);
   return k;
 end $$;
 

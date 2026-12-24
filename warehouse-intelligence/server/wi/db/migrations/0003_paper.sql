@@ -7,8 +7,6 @@ create table wi.document (
   id            uuid primary key default gen_random_uuid(),
   source        wi.document_source not null,
   sha256        bytea not null unique,
-  -- Perceptual hash of the first page: the same bill photographed twice is found again.
-  phash         bigint,
   mime          text not null,
   file_name     text,
   path          text not null,
@@ -142,6 +140,10 @@ begin
   perform _event('invoice_confirmed', v_person, 'invoice', i.id, jsonb_build_object('number', i.number, 'total_paisa', i.total_paisa),
     jsonb_strip_nulls(jsonb_build_object('supplier', i.supplier_id, 'document', i.document_id,
       'product', (select jsonb_agg(distinct product_id) from invoice_line where invoice_id = i.id))));
+  perform case_settled('invoice_check', 'invoice', i.id, 'confirmed');
+  perform case_settled('invoice_duplicate', 'invoice', i.id, 'confirmed');
+  -- The truck is often faster than the bill: compare with goods that were already received.
+  perform _invoice_settle(i.id);
   return i;
 end $$;
 

@@ -25,8 +25,9 @@ revoke insert on wi.site from wi_app;
 -- Cameras, documents, learning and messages.
 grant insert, update on wi.document, wi.invoice, wi.camera_health, wi.camera_gap, wi.evidence, wi.movement, wi.movement_view, wi.tag_sighting, wi.presence,
   wi.frame, wi.question, wi.model, wi.dataset, wi.shadow_score, wi.job, wi.notification, wi.wa_message, wi.product_photo to wi_worker;
-grant insert, update, delete on wi.invoice_line, wi.evidence_link, wi.visible_count to wi_worker;
+grant insert, update, delete on wi.invoice_line, wi.evidence_link, wi.visible_count, wi.gate_check to wi_worker;
 grant insert on wi.dataset_item, wi.model_decision to wi_worker;
+grant insert on wi.cloud_use to wi_app, wi_worker;
 grant update (failed_at) on wi.push_subscription to wi_worker;
 grant delete on wi.job, wi.push_subscription to wi_worker;
 -- A machine may ask a question or withdraw it. It may not answer one.
@@ -74,7 +75,7 @@ grant execute on function wi.me(text), wi.require(text, text), wi.sign_in(uuid, 
 -- Both: ask for work or a count, note a machine event, open or settle a case because facts changed.
 grant execute on function wi.job_add(text, jsonb, text, timestamptz), wi.count_ask(uuid, wi.account, uuid, int, text),
   wi.event_from_machine(wi.actor_kind, text, text, uuid, jsonb, jsonb) to wi_app, wi_worker;
-grant execute on function wi.case_open(text, text, uuid, jsonb, double precision, jsonb), wi.case_settled(text, text, uuid, text), wi.carton_seen(uuid, uuid, uuid, timestamptz) to wi_worker;
+grant execute on function wi.case_open(text, text, uuid, jsonb, double precision, jsonb), wi.case_settled(text, text, uuid, text), wi.case_refresh(uuid, text), wi.carton_seen(uuid, uuid, uuid, timestamptz) to wi_worker;
 -- Only the web server passes on a person's WhatsApp answer, after checking Meta's signature. The
 -- camera and learning processes cannot answer their own questions.
 grant execute on function wi.question_answer_by_phone(text, uuid, wi.answer) to wi_app;

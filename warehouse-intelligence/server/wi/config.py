@@ -54,8 +54,7 @@ class Settings(BaseSettings):
     # Optional cloud reader for bills the local reader cannot handle, and free-form questions.
     anthropic_api_key: SecretStr = SecretStr("")
     anthropic_base_url: str = ""
-    cloud_reader_model: str = "claude-sonnet-5-6"
-    cloud_assistant_model: str = "claude-haiku-5-5"
+    cloud_model: str = "claude-opus-5-6"  # the most careful reader; `claude-haiku-5-5` costs about 40 times less
     cloud_monthly_limit: int = 300  # calls per month; the cost can never run away
 
     push_private_key: SecretStr = SecretStr("")

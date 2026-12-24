@@ -153,7 +153,9 @@ create table wi.movement (
   after_hours   boolean not null default false,
   -- What record explains this movement, if any.
   match_state   text not null default 'open' check (match_state in ('open', 'matched', 'unmatched', 'explained', 'not_needed')),
-  match_type    text check (match_type in ('receiving', 'dispatch', 'scan', 'case')),
+  -- receiving, dispatch: that record. return: the authorisation of a return. scan: the carton that was
+  -- scanned or opened. case: no record explains it, and this open case asks a person about it.
+  match_type    text check (match_type in ('receiving', 'dispatch', 'return', 'scan', 'case')),
   match_id      uuid,
   created_at    timestamptz not null default now(),
   check ((verdict in ('yes', 'no', 'unsure')) = (answered_by is not null)),
@@ -211,6 +213,8 @@ create table wi.presence (
   people       int not null default 1,
   person_id    uuid references wi.person,
   after_hours  boolean not null default false,
+  -- The open question about somebody being here outside opening hours.
+  case_id      uuid references wi."case",
   created_at   timestamptz not null default now()
 );
 create index presence_time on wi.presence (from_at desc);
@@ -335,6 +339,23 @@ begin
   return v;
 end $$;
 
+-- A case can stand for many movements (a truck unloaded without a delivery on the phone). Count them
+-- again after one of them was matched or answered, and settle the case when none is left.
+create function wi.case_refresh(p_case uuid, p_outcome text default 'record_found') returns void
+language plpgsql security definer set search_path = wi, pg_temp as $$
+declare k "case"; m record;
+begin
+  select * into k from "case" where id = p_case and state = 'open' for update;
+  if k.id is null then return; end if;
+  select count(*) n, coalesce(sum(cartons), 0) cartons, min(started_at) a, max(ended_at) b into m
+    from movement where match_type = 'case' and match_id = p_case and match_state = 'unmatched';
+  if m.n = 0 then
+    perform case_settled(k.kind, k.subject_type, k.subject_id, p_outcome);
+  else
+    update "case" set data = data || jsonb_build_object('movements', m.n, 'cartons', m.cartons, 'first', m.a, 'last', m.b) where id = k.id;
+  end if;
+end $$;
+
 -- Internal: record a person's answer about a movement, wherever it came from.
 create function wi._movement_answer(p_movement uuid, p_answer wi.answer, p_person uuid, p_question uuid) returns void
 language plpgsql security definer set search_path = wi, pg_temp as $$
@@ -347,9 +368,7 @@ begin
   if p_answer <> 'unsure' then perform _label('carry', 'movement', p_movement, p_answer = 'yes', p_person, p_question); end if;
   if p_answer = 'no' then
     update movement set match_state = 'not_needed', match_type = null, match_id = null where id = p_movement;
-    perform case_settled('out_without_dispatch', 'movement', p_movement, 'not_a_movement');
-    perform case_settled('in_without_delivery', 'movement', p_movement, 'not_a_movement');
-    perform case_settled('after_hours', 'movement', p_movement, 'not_a_movement');
+    if m.match_type = 'case' then perform case_refresh(m.match_id, 'not_a_movement'); end if;
   end if;
   perform _event('movement_answered', p_person, 'movement', p_movement, jsonb_build_object('answer', p_answer), jsonb_strip_nulls(jsonb_build_object('carton', m.carton_id)));
   if p_answer = 'yes' then perform job_add('match_movement', jsonb_build_object('movement', p_movement)); end if;
@@ -410,15 +429,14 @@ end $$;
 -- Explain a movement: tie it to a record, or say who and why. Closing it needs a person.
 create function wi.movement_explain(p_token text, p_movement uuid, p_type text, p_id uuid, p_note text default null, p_worker uuid default null) returns void
 language plpgsql security definer set search_path = wi, pg_temp as $$
-declare v_person uuid := require(p_token, 'case.resolve'); k record;
+declare v_person uuid := require(p_token, 'case.resolve'); m movement;
 begin
-  if p_type is not null and p_type not in ('receiving', 'dispatch', 'scan') then perform fail('WI005', 'Choose what explains this movement.'); end if;
+  if p_type is not null and p_type not in ('receiving', 'dispatch', 'return', 'scan') then perform fail('WI005', 'Choose what explains this movement.'); end if;
+  select * into m from movement where id = p_movement for update;
+  if m.id is null then perform fail('WI003', 'This movement was not found.'); end if;
   update movement set match_state = case when p_id is null then 'explained' else 'matched' end, match_type = p_type, match_id = p_id,
          person_id = coalesce(p_worker, person_id), person_from = case when p_worker is not null then 'person' else person_from end where id = p_movement;
-  if not found then perform fail('WI003', 'This movement was not found.'); end if;
-  for k in select id from "case" where subject_type = 'movement' and subject_id = p_movement and state = 'open' loop
-    perform case_close(p_token, k.id, case when p_id is null then 'explained' else 'record_found' end, p_note);
-  end loop;
+  if m.match_type = 'case' then perform case_refresh(m.match_id, case when p_id is null then 'explained' else 'record_found' end); end if;
   perform _event('movement_explained', v_person, 'movement', p_movement, jsonb_build_object('type', p_type, 'note', p_note),
     jsonb_strip_nulls(jsonb_build_object(coalesce(p_type, 'note'), p_id, 'worker', p_worker)));
 end $$;
