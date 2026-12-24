@@ -76,8 +76,8 @@ def _set(tx: Tx, m: Row, state: str, kind: str | None, record: Any, old_case: An
 
 def _needs_record(m: Row) -> bool:
     """Carrying cartons about inside needs no paper. Goods that cross the gate do, and so does
-    bringing a carton to the table where cartons are opened."""
-    return m["direction"] in ("in", "out") or m["to_kind"] == "opening"
+    bringing a carton to the table where cartons are opened (handling one there does not)."""
+    return m["direction"] in ("in", "out") or (m["to_kind"] == "opening" and m["from_zone_id"] != m["to_zone_id"])
 
 
 def _explain(tx: Tx, m: Row, rules: Rules) -> tuple[str, Any] | None:

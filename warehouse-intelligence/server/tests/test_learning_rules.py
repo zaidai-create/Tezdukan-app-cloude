@@ -141,7 +141,10 @@ def test_boxes_are_labels_only_after_a_person_looked(world):
     assert facts(world) == []
     world.app.call("question_answer", world.owner, ask(world, frame, "boxes_right"), "no")
     assert [(f["task"], f["value"]) for f in facts(world)] == [("detector", False)]
-    world.app.call("frame_fix", world.owner, frame, json.dumps([["carton", 1, 0.1, 0.1, 0.4, 0.5]]))
+    for wrong in ([["carton", 1, 0.1, 0.1, 0.4, 0.5]], [["shoe", 0.1, 0.1, 0.4, 0.5]], [["carton", 0.4, 0.1, 0.1, 0.5]], [["carton", 0.1, 0.1, 0.4, 1.5]], ["carton"], [["carton", "0.1", 0.1, 0.4, 0.5]]):
+        with refused("WI005"):
+            world.app.call("frame_fix", world.owner, frame, json.dumps(wrong))
+    world.app.call("frame_fix", world.owner, frame, json.dumps([["carton", 0.1, 0.1, 0.4, 0.5]]))
     assert [(f["task"], f["value"]) for f in facts(world)] == [("detector", True)]
     assert world.app.one("select boxes from wi.frame")["boxes"] == [["carton", 1, 0.1, 0.1, 0.4, 0.5]]
 

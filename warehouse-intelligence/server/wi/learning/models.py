@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import numpy as np
+
 from ..config import Settings
 from ..db import Database
 from ..vision.carry import Head
@@ -80,8 +82,35 @@ class Shelf:
             Detector(self.folder(self.active["detector"]["path"]), s.threads, s.backend, s.device, streams),
             Embedder(s.models / "embed", s.threads, s.backend, s.device, streams),
             Head.load(file_of(self.folder(self.active["carry"]["path"]), "carry")),
-            str(self.active["carry"]["id"]), str(self.active["detector"]["id"]),
+            str(self.active["carry"]["id"]), str(self.active["detector"]["id"]), self.factory_head(),
         )
+
+    def factory_head(self) -> Head | None:
+        file = file_of(self.s.models / FACTORY["carry"], "carry")
+        return Head.load(file) if file.exists() else None
+
+    def anchors(self) -> tuple[np.ndarray, np.ndarray] | None:
+        """Examples with exact truth that came with the factory head: descriptions and answers."""
+        file = self.s.models / FACTORY["carry"] / "anchors.npz"
+        if not file.exists():
+            return None
+        with np.load(file, allow_pickle=False) as f:
+            return f["x"].astype(np.float32), f["y"].astype(np.float64)
+
+    def replay(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        from .eyes import read_replay
+
+        return read_replay(self.s.models / FACTORY["detector"] / "replay")
+
+    def training_start(self, model: dict[str, Any]) -> Path:
+        """Full weights of a detector. Those of the shipped one are put together once and then kept."""
+        from .pack import base_file, put_together
+
+        folder = self.folder(model["path"])
+        if (folder / "weights.pth").exists():
+            return folder / "weights.pth"
+        ready = self.s.folder("models/base") / f"factory-{model['sha256'].hex()[:12]}.pth"
+        return ready if ready.exists() else put_together(folder, base_file(ready.parent), ready)
 
     def refresh(self, models: Models) -> bool:
         """Swaps in a newly promoted (or brought back) model. A broken file never replaces a working one."""

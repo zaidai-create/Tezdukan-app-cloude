@@ -94,12 +94,13 @@ class Carry:
 
 @dataclass(slots=True)
 class CarryRules:
-    low: float = 0.35  # leave the "carrying" state below this
-    high: float = 0.6  # enter it above this
+    # Chosen on 55 minutes of video with exact truth, see docs/RESULTS.md.
+    low: float = 0.3  # leave the "carrying" state below this
+    high: float = 0.5  # enter it above this
     memory_s: float = 0.7  # smoothing
     shortest_s: float = 0.8
     bridge_s: float = 1.6  # a gap this short (person behind a rack) does not end a carry
-    least_travel: float = 0.6  # in body heights; standing with a carton in hand is not a movement
+    least_travel: float = 0.0  # in body heights; 0 also reports cartons that are lifted where they stand
     settle_s: float = 4.0  # not carrying for this long: the carry before it is over
     longest_s: float = 90.0  # report a very long carry in parts instead of waiting for its end
 

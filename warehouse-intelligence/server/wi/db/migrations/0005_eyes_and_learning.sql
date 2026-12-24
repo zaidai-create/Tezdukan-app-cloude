@@ -98,7 +98,8 @@ create table wi.evidence_link (
 );
 
 -- ---------------------------------------------------------------------------------------------
--- Models. A row is never changed except for its status; the file is found by its hash.
+-- Models. The file never changes and is found by its hash. What may change is the status, and in
+-- "settings" from which score on the model may decide alone, as answers prove more.
 -- ---------------------------------------------------------------------------------------------
 create type wi.model_task as enum ('carry', 'detector', 'product');
 create type wi.model_status as enum ('candidate', 'rejected', 'shadow', 'active', 'retired');
@@ -256,6 +257,8 @@ create table wi.frame (
   model_id     uuid references wi.model,
   -- The model's boxes: [[class, score, x0, y0, x1, y1], …] in 0..1. A guess until a person agrees.
   boxes        jsonb not null default '[]',
+  -- The part a person is asked about, [x0, y0, x1, y1] in 0..1. An answer covers this part only.
+  region       jsonb,
   features     bytea,
   created_at   timestamptz not null default now()
 );
@@ -441,14 +444,28 @@ begin
     jsonb_strip_nulls(jsonb_build_object(coalesce(p_type, 'note'), p_id, 'worker', p_worker)));
 end $$;
 
--- A person corrects the detector's boxes. The corrected set is a verified picture.
+-- A person corrects the detector's boxes in the part that was shown. That part is then verified.
+-- p_boxes: [[class, x0, y0, x1, y1], …] in 0..1 of the whole picture.
 create function wi.frame_fix(p_token text, p_frame uuid, p_boxes jsonb) returns void
 language plpgsql security definer set search_path = wi, pg_temp as $$
-declare v_person uuid := require(p_token, 'review.answer'); v_question uuid;
+declare v_person uuid := require(p_token, 'review.answer'); v_question uuid; f frame; v_new jsonb;
 begin
-  if jsonb_typeof(p_boxes) <> 'array' then perform fail('WI005', 'The boxes are not valid.'); end if;
-  update frame set boxes = p_boxes where id = p_frame;
-  if not found then perform fail('WI003', 'This picture was not found.'); end if;
+  if jsonb_typeof(p_boxes) <> 'array' or jsonb_array_length(p_boxes) > 300 or exists (
+       select 1 from jsonb_array_elements(p_boxes) b
+        where jsonb_typeof(b) <> 'array' or jsonb_array_length(b) <> 5 or b->>0 not in ('carton', 'person')
+           or exists (select 1 from generate_series(1, 4) i where jsonb_typeof(b->i) <> 'number' or not (b->>i)::float between 0 and 1)
+           or (b->>1)::float >= (b->>3)::float or (b->>2)::float >= (b->>4)::float) then
+    perform fail('WI005', 'The boxes are not valid.'); end if;
+  select * into f from frame where id = p_frame for update;
+  if f.id is null then perform fail('WI003', 'This picture was not found.'); end if;
+  -- Boxes outside the part that was shown stay what they were: a guess of the model.
+  select coalesce(jsonb_agg(b), '[]') into v_new from (
+    select jsonb_build_array(b->0, 1, b->1, b->2, b->3, b->4) b from jsonb_array_elements(p_boxes) b
+    union all
+    select b from jsonb_array_elements(f.boxes) b
+     where f.region is not null and not (((b->>2)::float + (b->>4)::float) / 2 between (f.region->>0)::float and (f.region->>2)::float
+                                     and ((b->>3)::float + (b->>5)::float) / 2 between (f.region->>1)::float and (f.region->>3)::float)) x;
+  update frame set boxes = v_new where id = p_frame;
   update question set answer = 'yes', answered_by = v_person, answered_at = now(), answered_via = 'app'
    where kind = 'boxes_right' and subject_id = p_frame and answer is null returning id into v_question;
   perform _label('detector', 'frame', p_frame, true, v_person, v_question);

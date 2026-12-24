@@ -4,6 +4,7 @@ tests feed made-up boxes and scores, so every rule can be checked exactly."""
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -148,8 +149,10 @@ def test_a_short_doubt_does_not_split_a_carry():
     assert len(carries([0.9] * 6 + [0.2, 0.2] + [0.9] * 6)) == 1
 
 
-def test_standing_with_a_carton_is_not_a_movement():
-    assert carries([0.9] * 14, speed=0.3) == []
+def test_a_carton_lifted_where_it_stands_is_seen_too():
+    [c] = carries([0.05] * 5 + [0.9] * 14 + [0.05] * 5, speed=0.3)
+    assert c.end - c.start == pytest.approx(5.6, abs=0.5)
+    assert carries([0.9] * 14, speed=0.3, rules=CarryRules(least_travel=0.6)) == []  # a site can switch that off
 
 
 def test_leaving_the_picture_while_carrying_is_noted():
@@ -341,7 +344,8 @@ def test_the_door_without_a_line_is_judged_by_its_place():
     from wi.vision.carry import Carry, Look
 
     camera = Camera("cam", "Cam", "", "", view=View([("gate", RACK)]), gate_zones=frozenset({"gate"}))
-    watcher = Watcher(camera, models=None)
+    never = Head(np.zeros(WIDTH, np.float32), np.ones(WIDTH, np.float32), np.zeros(WIDTH, np.float32), 0.0)
+    watcher = Watcher(camera, models=SimpleNamespace(head=never))
     look = Look(0, 0.9, np.zeros(WIDTH), (0, 0, 1, 1))
     path = [(i / 5, 60 + 40 * i, 200, 100 + 40 * i, 300, 0.9) for i in range(12)]
     rules = CarryRules()

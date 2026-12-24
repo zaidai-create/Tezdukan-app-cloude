@@ -39,3 +39,14 @@ def is_open(at: dt.datetime, site: Mapping[str, Any]) -> bool:
     if now >= start:
         return here.isoweekday() in days
     return now < end and (here - dt.timedelta(days=1)).isoweekday() in days
+
+
+def share_of_day(at: dt.datetime, site: Mapping[str, Any]) -> float:
+    """How much of today's working time has passed, 0 to 1. On days off: 0."""
+    here = local(at, site)
+    if here.isoweekday() not in set(site["work_days"]):
+        return 0.0
+    start, end = (t.hour * 60 + t.minute for t in (site["work_start"], site["work_end"]))
+    spans = [(8 * 60, 20 * 60)] if start == end else [(start, end)] if start < end else [(0, end), (start, 24 * 60)]
+    now = here.hour * 60 + here.minute
+    return sum(min(max(now - a, 0), b - a) for a, b in spans) / sum(b - a for a, b in spans)

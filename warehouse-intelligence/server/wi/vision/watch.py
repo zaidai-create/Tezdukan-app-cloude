@@ -74,6 +74,10 @@ class Models:
     head: Head
     head_id: str | None = None
     detector_id: str | None = None
+    # The head as it left the factory. A look counts as "maybe carrying" if either of the two thinks so.
+    # A head that learned from many "no" answers could otherwise stop noticing things, and what is
+    # never noticed is never asked about, so nobody would find out.
+    scout: Head | None = None
 
 
 @dataclass
@@ -147,7 +151,10 @@ class Watcher:
         described = self.models.embedder.person([square_crop(picture, t.box, PERSON_CROP, SIZE) for _, t in due])
         for (_, t), numbers in zip(due, described, strict=True):
             features = np.r_[numbers, near_cartons(t.box, cartons)].astype(np.float32)
-            self.carries.look(t, float(self.models.head(features)[0]), features, at)
+            likely = float(self.models.head(features)[0])
+            if self.models.scout is not None:
+                likely = max(likely, float(self.models.scout(features)[0]))
+            self.carries.look(t, likely, features, at)
 
     def _sight(self, c: Carry, w: int, h: int) -> Sight:
         track = [[q[0], q[1] / w, q[2] / h, q[3] / w, q[4] / h, q[5]] for q in c.path]
@@ -165,7 +172,9 @@ class Watcher:
         if cam.floor:
             xy = cam.floor.many(np.array(feet))
             floor = [(q[0], float(x), float(y)) for q, (x, y) in zip(track, xy, strict=True)]
-        return Sight(cam.id, c.start, c.end, c.score, track, c.features, c.best.at, direction, start, end, floor, c.began_carrying, c.ended_carrying)
+        # Judged as a whole, in exactly the form in which people's answers teach it.
+        score = float(self.models.head(c.features)[0])
+        return Sight(cam.id, c.start, c.end, score, track, c.features, c.best.at, direction, start, end, floor, c.began_carrying, c.ended_carrying)
 
     def _presence(self, tracks: list[Track], at: float, w: int, h: int) -> None:
         here: dict[str | None, int] = {}
