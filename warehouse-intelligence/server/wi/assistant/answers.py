@@ -479,7 +479,7 @@ def presence(c: Context) -> Answer:
 
 
 def cameras(c: Context) -> Answer:
-    rows = c.db.all("select c.id, c.name, coalesce(h.status::text, 'offline') as status, h.since from wi.camera c left join wi.camera_health h on h.camera_id = c.id where c.enabled order by c.name")
+    rows = c.db.all("select c.id, c.name, h.status::text as status, h.since from wi.camera c join wi.camera_state h on h.camera_id = c.id where c.enabled order by c.name")
     if not rows:
         return c.answer(c.say("cameras_none"), link="/cameras")
     good = [r for r in rows if r["status"] == "ok"]

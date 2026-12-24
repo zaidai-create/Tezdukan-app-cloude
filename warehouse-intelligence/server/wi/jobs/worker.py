@@ -38,7 +38,7 @@ log = logging.getLogger("wi.worker")
 
 LANES: dict[str, tuple[str, ...]] = {
     "match": ("match_movement", "match_window", "match_presence", "match_label", "gate_check", "ask_frame"),
-    "talk": ("push", "wa_in", "wa_send", "wa_notice", "wa_question"),
+    "talk": ("push", "wa_in", "wa_send", "wa_notice", "wa_question", "more_questions"),
     "think": ("read_document", "learn_check"),
 }
 WAIT = (10, 60, 300, 1800)  # seconds before a failed job is tried again
@@ -106,6 +106,11 @@ class Worker:
         question = ask.about_movement(tx, movement, now)
         if question:
             self._ring_for_question(tx, question)
+
+    def _more(self, job: Row, now: dt.datetime) -> None:
+        """The owner has a free minute and wants to teach the system more than today's plan."""
+        with self.db.tx() as tx:
+            ask.plan(tx, now, extra=10)
 
     def _ring_for_question(self, tx: Tx, question: str) -> None:
         """Something at the gate may need an answer now. At most one ring in ten minutes."""
@@ -337,6 +342,7 @@ class Worker:
 DO: dict[str, Callable[[Worker, Row, dt.datetime], None]] = {
     "match_movement": Worker._movement, "match_window": Worker._window, "match_presence": Worker._presence, "match_label": Worker._label, "gate_check": Worker._gate, "ask_frame": Worker._frame,
     "read_document": Worker._document, "learn_check": Worker._learn, "push": Worker._push, "wa_in": Worker._wa_in, "wa_send": Worker._wa_send, "wa_notice": Worker._wa_notice, "wa_question": Worker._wa_question,
+    "more_questions": Worker._more,
 }
 
 

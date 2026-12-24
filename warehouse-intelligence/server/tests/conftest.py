@@ -130,3 +130,35 @@ def world(cluster: str, template: str) -> Iterator[World]:
             db.close()
         with psycopg.connect(cluster, autocommit=True) as db:
             db.execute(f'drop database "{name}" with (force)')
+
+
+# --- the web server on the database of this test ------------------------------------------------------
+
+
+@pytest.fixture
+def server(world, tmp_path):
+    from web import web
+
+    with web(world, tmp_path) as client:
+        yield client
+
+
+@pytest.fixture
+def owner(server, world):
+    from web import Phone
+
+    return Phone(server, world.owner)
+
+
+@pytest.fixture
+def boss(server, world):
+    from web import Phone
+
+    return Phone(server, world.supervisor)
+
+
+@pytest.fixture
+def hand(server, world):
+    from web import Phone
+
+    return Phone(server, world.hand)

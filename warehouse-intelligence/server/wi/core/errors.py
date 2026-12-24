@@ -116,6 +116,11 @@ URDU: dict[str, str] = {
     "The recorder does not accept this user name or password.": "ریکارڈر نے یہ نام یا پاس ورڈ قبول نہیں کیا۔",
     "Choose a time in the past, up to ten minutes long.": "گزرا ہوا وقت چنیں، زیادہ سے زیادہ دس منٹ۔",
     "Notices are not set up on this computer.": "اس کمپیوٹر پر اطلاعات سیٹ نہیں ہیں۔",
+    "This document was read already.": "یہ کاغذ پہلے پڑھا جا چکا ہے۔",
+    "No picture came from this address.": "اس پتے سے کوئی تصویر نہیں آئی۔",
+    "Draw the line all the way across the door.": "لکیر پورے دروازے کے آر پار بنائیں۔",
+    "At least four points are needed to tie a camera to the floor plan.": "کیمرے کو نقشے سے جوڑنے کے لیے کم از کم چار نقطے چاہییں۔",
+    "These points lie on one line. Choose points spread over the floor.": "یہ نقطے ایک ہی لکیر پر ہیں۔ فرش پر پھیلے ہوئے نقطے چنیں۔",
 }
 
 

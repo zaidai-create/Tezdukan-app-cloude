@@ -18,6 +18,7 @@ def test_every_message_has_its_urdu():
         said |= {m for m in re.findall(r"message = '([^']*)'", text)}
     for f in (ROOT / "api").glob("*.py"):
         said |= set(re.findall(r"""(?:Problem|RuleError)\(\s*"WI\d+",\s*"([^"]*)\"""", f.read_text(encoding="utf-8")))
+    said |= set(re.findall(r'raise ValueError\("([A-Z][^"]*\.)"\)', (ROOT / "vision" / "geometry.py").read_text(encoding="utf-8")))
     assert len(said) > 80
     assert not said - URDU.keys()
     assert not [m for m in URDU.values() if re.search("[a-z]", m)]

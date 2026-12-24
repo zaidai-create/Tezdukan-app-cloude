@@ -26,8 +26,8 @@ WORTH: dict[str, tuple[str, ...]] = {
 def cameras_for(db: Db, zones: Sequence[Any] = (), kinds: Sequence[str] = ()) -> list[Row]:
     """Cameras that see these places, best view first: a place that fills more of the picture is seen better."""
     rows = db.all(
-        """select c.id, c.name, z.id as zone_id, z.kind::text as kind, v.shape, coalesce(h.status = 'ok', false) as watching from wi.camera_zone v join wi.camera c on c.id = v.camera_id and c.enabled
-             join wi.zone z on z.id = v.zone_id and z.active left join wi.camera_health h on h.camera_id = c.id where z.id = any(%s::uuid[]) or z.kind::text = any(%s)""", ([str(z) for z in zones], list(kinds)))
+        """select c.id, c.name, z.id as zone_id, z.kind::text as kind, v.shape, h.status = 'ok' as watching from wi.camera_zone v join wi.camera c on c.id = v.camera_id and c.enabled
+             join wi.zone z on z.id = v.zone_id and z.active join wi.camera_state h on h.camera_id = c.id where z.id = any(%s::uuid[]) or z.kind::text = any(%s)""", ([str(z) for z in zones], list(kinds)))
     exact = {str(z) for z in zones}
     best: dict[Any, tuple[tuple[Any, ...], Row]] = {}
     for r in rows:

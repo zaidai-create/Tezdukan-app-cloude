@@ -55,6 +55,14 @@ create table wi.camera_health (
   clock_off_s    real,
   detail         text
 );
+-- What may be shown to people. A status that nobody has renewed for 90 seconds only says that the camera
+-- program itself has stopped, and then no camera is being watched.
+create view wi.camera_state as
+  select c.id as camera_id, case when h.checked_at > now() - interval '90 seconds' then h.status else 'offline'::wi.camera_status end as status,
+         case when h.checked_at > now() - interval '90 seconds' then h.since else coalesce(h.checked_at, c.created_at) end as since,
+         h.checked_at, h.fps, h.looked_fps, h.sharpness, h.brightness, h.shift, h.clock_off_s, h.detail
+    from wi.camera c left join wi.camera_health h on h.camera_id = c.id;
+
 -- Times when a camera was not watching. Reports say so, instead of showing "nothing happened".
 create table wi.camera_gap (
   id         bigint generated always as identity primary key,

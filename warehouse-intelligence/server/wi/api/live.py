@@ -77,6 +77,8 @@ class Hub:
                         for n in c.notifies(timeout=1.0, stop_after=1):
                             self._say({_kind(n.payload)})
             except psycopg.Error as e:
+                if self._stop.is_set():
+                    return
                 log.warning("the line to the database was cut: %s", e)
                 self._stop.wait(2)
 

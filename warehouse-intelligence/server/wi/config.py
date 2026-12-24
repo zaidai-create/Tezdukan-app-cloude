@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 import shutil
+import threading
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -26,11 +28,18 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8080
     public_url: str = "http://127.0.0.1:8080"
+    # Only WhatsApp has to be reachable from the internet. It gets a port of its own on which nothing else
+    # answers, so the rest of the system stays private even if somebody opens the wrong port. 0 = off.
+    outside_port: int = 0
+    # Needed once, to name the owner of a new warehouse. The installer makes one and shows it.
+    setup_code: SecretStr = SecretStr("")
 
     # The recorder. One read-only user made for this system on the NVR.
     nvr_user: str = ""
     nvr_password: SecretStr = SecretStr("")
     nvr_http_port: int = 80
+    # Cameras with a login of their own: {"192.168.1.20": ["user", "password"]}
+    logins: dict[str, tuple[str, SecretStr]] = {}
     # Full-quality video of the last minutes, for cutting clips at once. It belongs in memory: seven cameras
     # write about 300 GB a day, which would wear out a small SSD within a year. The recorder keeps the long
     # recording. Without a recorder, leave `memory` empty and set as many minutes as the disk can take.
@@ -88,17 +97,42 @@ class Settings(BaseSettings):
         return self.ring_share * whole
 
     def with_login(self, url: str) -> str:
-        """Adds the recorder's user and password to an address from the database."""
+        """Adds user and password to an address from the database: the camera's own, else the recorder's."""
         parts = urlsplit(url)
-        if parts.scheme != "rtsp" or "@" in parts.netloc or not self.nvr_user:
+        user, password = self.logins.get(parts.hostname or "", (self.nvr_user, self.nvr_password))
+        if parts.scheme != "rtsp" or "@" in parts.netloc or not user:
             return url
-        login = f"{quote(self.nvr_user, safe='')}:{quote(self.nvr_password.get_secret_value(), safe='')}"
+        login = f"{quote(user, safe='')}:{quote(password.get_secret_value(), safe='')}"
         return urlunsplit(parts._replace(netloc=f"{login}@{parts.netloc}"))
 
 
 @lru_cache
 def settings() -> Settings:
     return Settings()
+
+
+def settings_file() -> Path:
+    return Path(os.environ.get("WI_ENV_FILE", "wi.env"))
+
+
+_writing = threading.Lock()
+
+
+def remember(values: Mapping[str, str]) -> None:
+    """Writes settings into the settings file. The other programs notice the changed file and start again."""
+    if any(c in v for v in values.values() for c in "\n\r\0"):
+        raise ValueError("a setting must be one line")
+    path = settings_file()
+    names = {f"WI_{k.upper()}" for k in values}
+    with _writing:
+        lines = [x for x in (path.read_text(encoding="utf-8").splitlines() if path.exists() else []) if x.split("=", 1)[0].strip() not in names]
+        for k, v in values.items():
+            safe = v.replace("\\", "\\\\").replace("'", "\\'")
+            lines.append(f"WI_{k.upper()}='{safe}'")
+        part = path.with_name(path.name + ".part")
+        with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        part.replace(path)
 
 
 def hide_login(text: str) -> str:

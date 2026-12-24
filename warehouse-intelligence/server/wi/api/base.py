@@ -70,6 +70,7 @@ class Box:
         self.db, self.s = db, s
         self.hub = Hub(db.url, s)
         self._seen: dict[str, float] = {}
+        self._calls: dict[str, tuple[float, Call]] = {}
 
     def seen(self, token: str) -> None:
         """Remembers that this phone is still in use, at most every five minutes."""
@@ -77,6 +78,15 @@ class Box:
         if now - self._seen.get(token, -1e9) > 300:
             self._seen = {t: at for t, at in self._seen.items() if now - at < 300} | {token: now}
             self.db.call("session_seen", token)
+
+    def glance(self, token: str, lang: str | None) -> Call:
+        """For live pictures: who is asking is looked up again only every few seconds."""
+        now = time.monotonic()
+        at, call = self._calls.get(token, (-1e9, None))
+        if call is None or now - at > 5:
+            call = Call(self, token, lang)
+            self._calls = {t: v for t, v in self._calls.items() if now - v[0] < 5} | {token: (now, call)}
+        return call
 
 
 class Call:

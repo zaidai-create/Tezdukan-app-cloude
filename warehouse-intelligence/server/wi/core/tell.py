@@ -10,12 +10,16 @@ from .wording import (
     BILL_REASONS,
     CASES,
     CHOICES,
+    DAYS,
     EVENTS,
+    FIELDS,
     OUTCOMES,
     QUESTIONS,
+    ZONES,
     cartons,
     clock_text,
     fill,
+    isolated,
     people,
     pieces,
     rupees,
@@ -62,6 +66,7 @@ def events(db: Database | Tx, where: str, params: Sequence[Any], lang: str, zone
     wanted = [(t, i) for r in rows for t, i in r["links"]]
     wanted += [("zone", r["data"].get(k)) for r in rows for k in ("from", "to") if r["kind"] in ("carton_moved", "movement_seen")]
     wanted += [("camera" if r["subject_type"] == "camera" else "", r["subject_id"]) for r in rows]
+    wanted += [("zone", z) for r in rows if r["kind"] == "thing_changed" for z in r["data"].get("fields", {}).get("home_zone_id") or []]
     names.fetch(wanted)
     out = []
     for r in rows:
@@ -115,11 +120,44 @@ def event_text(r: Row, names: Names, lang: str, zone: str) -> str:
         values["outcome"] = fill(OUTCOMES[d["outcome"]], lang) if d.get("outcome") in OUTCOMES else d.get("outcome")
     elif kind == "model_changed":
         values["task"] = word("product_model" if d.get("task") == "product" else d.get("task", ""), lang)
+    elif kind in ("thing_added", "thing_changed", "settings_changed"):
+        values |= {"what": word(d.get("what", ""), lang), "changes": changes_text(d.get("fields") or {}, names, lang)}
     if "answer" in d:
         values["answer"] = word(d["answer"], lang)
     if "role" in d:
         values["role"] = word(d["role"], lang)
     return fill(EVENTS[kind], lang, values)
+
+
+def changes_text(fields: Row, names: Names, lang: str) -> str:
+    """`pieces in a carton: 48 → 24; brand: nothing → Lux`"""
+
+    def show(key: str, v: Any) -> str:
+        if v is None or v in ("", []):
+            return word("nothing", lang)
+        if isinstance(v, bool):
+            return word("yes" if v else "no", lang)
+        if key.endswith("_paisa"):
+            return isolated(rupees(v), lang)
+        if key == "home_zone_id":
+            return isolated(names[v] or "?", lang)
+        if key == "kind" and v in ZONES:
+            return fill(ZONES[v], lang)
+        if v in ("on", "off"):
+            return word(v, lang)
+        if key == "work_days":
+            return ", ".join(fill(DAYS[n], lang) for n in v if n in DAYS)
+        return isolated(v, lang)
+
+    out = []
+    for key in FIELDS:  # always in the same order
+        pair = fields.get(key)
+        if not isinstance(pair, list) or len(pair) != 2:
+            continue
+        shapes = key != "work_days" and any(isinstance(v, list | dict) and v for v in pair)
+        way = f" {'←' if lang == 'ur' else '→'} "
+        out.append(f"{fill(FIELDS[key], lang)}: {word('anew', lang) if shapes else way.join(show(key, v) for v in pair)}")
+    return "; ".join(out)
 
 
 # --- cases ---------------------------------------------------------------------------------------------
@@ -167,7 +205,10 @@ def case_view(k: Row, db: Database | Tx, lang: str, zone: str) -> Row:
     elif kind == "gate_difference":
         values |= {"usual": word("usually", lang, share=round(100 * d["usual"])) if d.get("usual") else " "}
     elif kind in ("invoice_check", "invoice_duplicate"):
-        values |= {"invoice": d.get("number") or names[k["subject_id"]] or word("no_number", lang), "supplier": values.get("supplier") or word("unknown_supplier", lang), "reasons": bill_reasons(d.get("reasons", []), lang)}
+        # What is wrong now, not what was wrong when the case was opened: somebody may have typed in the rest.
+        bill = db.one("select i.number, i.checks, i.state::text as state, s.name as supplier from wi.invoice i left join wi.supplier s on s.id = i.supplier_id where i.id = %s", (k["subject_id"],)) or {}
+        reasons = [c for c in bill.get("checks") or [] if not c["ok"]] if bill.get("checks") and k["state"] == "open" else d.get("reasons", [])
+        values |= {"invoice": bill.get("number") or d.get("number") or names[k["subject_id"]] or word("no_number", lang), "supplier": bill.get("supplier") or values.get("supplier") or word("unknown_supplier", lang), "reasons": bill_reasons(reasons, lang)}
     title, text = CASES[kind]
     return {
         "id": k["id"], "kind": kind, "state": k["state"], "weight": k["weight"], "opened_at": k["opened_at"], "closed_at": k["closed_at"], "closed_by": k.get("closed_by_name"), "note": k["note"],

@@ -206,8 +206,15 @@ WORDS: dict[str, tuple[str, str]] = {
     "owner": ("Owner", "مالک"), "supervisor": ("Supervisor", "سپروائزر"), "worker": ("Worker", "ورکر"), "viewer": ("Viewer", "ناظر"),
     "just_now": ("now", "ابھی"),
     "product": ("the product", "پراڈکٹ"), "supplier": ("the supplier", "سپلائر"), "customer": ("the customer", "گاہک"), "zone": ("the place", "جگہ"), "camera": ("the camera", "کیمرہ"),
-    "on": ("on", "آن"), "off": ("off", "آف"), "nothing": ("nothing", "خالی"), "new_shape": ("drawn anew", "نئے سرے سے کھینچا"),
+    "evidence": ("the recording", "ریکارڈنگ"), "nothing": ("nothing", "خالی"), "on": ("on", "آن"), "off": ("off", "آف"), "anew": ("set anew", "نئے سرے سے مقرر"),
 }
+
+ZONES: dict[str, tuple[str, str]] = {
+    "gate": ("gate", "گیٹ"), "receiving": ("receiving area", "وصولی کی جگہ"), "storage": ("storage", "اسٹور"), "opening": ("opening table", "کھولنے کی میز"),
+    "dispatch": ("loading area", "لوڈنگ کی جگہ"), "office": ("office", "دفتر"), "other": ("other", "دوسری جگہ"),
+}
+
+DAYS: dict[int, tuple[str, str]] = {1: ("Mon", "پیر"), 2: ("Tue", "منگل"), 3: ("Wed", "بدھ"), 4: ("Thu", "جمعرات"), 5: ("Fri", "جمعہ"), 6: ("Sat", "ہفتہ"), 7: ("Sun", "اتوار")}
 
 # What was changed in a product, place, camera or setting.
 FIELDS: dict[str, tuple[str, str]] = {
@@ -215,9 +222,10 @@ FIELDS: dict[str, tuple[str, str]] = {
     "low_stock_pieces": ("tell me below", "کم ہونے کی حد"), "sale_price_paisa": ("selling price", "قیمت فروخت"), "home_zone_id": ("usual place", "عام جگہ"), "active": ("in use", "استعمال میں"),
     "phone": ("phone", "فون"), "tax_no": ("tax number", "ٹیکس نمبر"), "address": ("address", "پتہ"), "kind": ("kind", "نوعیت"), "floor": ("shape on the plan", "نقشے پر شکل"), "place_tag": ("sign number", "نشان نمبر"),
     "main_url": ("address of the full picture", "بڑی تصویر کا پتہ"), "sub_url": ("address of the small picture", "چھوٹی تصویر کا پتہ"), "is_gate": ("watches the gate", "گیٹ دیکھتا ہے"), "enabled": ("watching", "نگرانی"),
-    "gate_line": ("line at the door", "دروازے کی لکیر"), "floor_points": ("tie to the floor plan", "نقشے سے جوڑ"), "read_tags": ("reads labels on the shelf", "شیلف کے لیبل پڑھتا ہے"), "zones": ("places in the picture", "تصویر میں جگہیں"), "view": ("the view was set again", "منظر دوبارہ مقرر"),
+    "gate_line": ("line at the door", "دروازے کی لکیر"), "floor_points": ("tie to the floor plan", "نقشے سے جوڑ"), "read_tags": ("reads labels on the shelf", "شیلف کے لیبل پڑھتا ہے"), "zones": ("places in the picture", "تصویر میں جگہیں"), "view": ("the right view", "درست منظر"),
     "timezone": ("time zone", "ٹائم زون"), "language": ("language", "زبان"), "work_start": ("opens at", "کھلنے کا وقت"), "work_end": ("closes at", "بند ہونے کا وقت"), "work_days": ("working days", "کام کے دن"), "settings": ("options", "اختیارات"),
     "questions_per_day": ("questions a day", "روزانہ سوال"), "learning": ("learning", "سیکھنا"), "summary": ("daily summary", "روزانہ خلاصہ"), "whatsapp_pictures": ("pictures by WhatsApp", "واٹس ایپ پر تصویریں"), "recorder": ("recorder", "ریکارڈر"),
+    "channel": ("channel", "چینل"), "keep": ("kept for good", "ہمیشہ محفوظ"), "barcode": ("barcode", "بارکوڈ"), "bill_name": ("name on bills", "بل پر لکھا نام"),
 }
 
 # Why a bill needs a person. Codes come from wi.documents.parse.
@@ -353,4 +361,4 @@ def span_text(first: dt.datetime | str, last: dt.datetime | str, zone: str) -> s
     return f"{a} – {b.split(', ')[1]}" if a[:10] == b[:10] else f"{a} – {b}"
 
 
-__all__ = ["BILL_REASONS", "CASES", "CHOICES", "EVENTS", "FIELDS", "LEARNING", "NOTICES", "OUTCOMES", "QUESTIONS", "REPORT", "WHATSAPP", "WORDS", "cartons", "clock_text", "fill", "isolated", "people", "pieces", "rupees", "span_text", "word"]
+__all__ = ["BILL_REASONS", "CASES", "CHOICES", "DAYS", "EVENTS", "FIELDS", "LEARNING", "NOTICES", "OUTCOMES", "QUESTIONS", "REPORT", "WHATSAPP", "WORDS", "ZONES", "cartons", "clock_text", "fill", "isolated", "people", "pieces", "rupees", "span_text", "word"]

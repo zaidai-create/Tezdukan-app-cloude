@@ -130,10 +130,10 @@ def _enter(tx: Tx, d: Row, bill: parse.Bill) -> Row:
         unclear += not catalogue.settle(x, product, pack)
         lines.append({
             "raw_text": x.raw, "description": x.description, "product_id": product, "product_from": how if product else None, "product_score": score, "cartons": x.cartons, "pack_size": x.pack,
-            "loose_pieces": x.loose, "rate_paisa": x.rate_paisa, "rate_per": x.rate_per if x.rate_per in ("piece", "carton") else "piece", "discount_paisa": x.discount_paisa, "amount_paisa": x.amount_paisa, "confidence": round(x.confidence, 3), "spot": x.spot,
+            "loose_pieces": x.loose, "rate_paisa": x.rate_paisa, "rate_per": x.rate_per if x.rate_per in ("piece", "carton") else "piece", "discount_paisa": x.discount_paisa, "amount_paisa": x.amount_paisa, "confidence": round(x.confidence, 3), "adds_up": x.adds_up, "spot": x.spot,
         })
     checks = _checks(bill, lines, supplier, unclear)
-    twin = _twin(tx, supplier, bill, d)
+    twin = _twin(tx, supplier, bill)
     parts = [sure, *(x["confidence"] for x in lines)] + [0.0] * (bill.number is None) + [0.5] * (bill.date is None)
     invoice = tx.insert("invoice", {
         "document_id": d["id"], "supplier_id": supplier, "number": bill.number, "invoice_date": bill.date, "subtotal_paisa": bill.subtotal_paisa or (bill.lines_paisa if bill.lines else None),
@@ -174,17 +174,41 @@ def _checks(bill: parse.Bill, lines: list[Row], supplier: Any, unclear: int) -> 
     return out
 
 
-def _twin(tx: Tx, supplier: Any, bill: parse.Bill, d: Row) -> Any:
+def line_adds_up(x: Row) -> bool | None:
+    """Quantity × rate − discount = amount, for a line a person typed."""
+    units = x["cartons"] if x["rate_per"] == "carton" else (x["cartons"] or 0) * (x["pack_size"] or 0) + (x["loose_pieces"] or 0)
+    if not units or x["rate_paisa"] is None or x["amount_paisa"] is None:
+        return None
+    return abs(units * x["rate_paisa"] - (x["discount_paisa"] or 0) - x["amount_paisa"]) <= max(100, 0.0015 * abs(x["amount_paisa"]))
+
+
+def recheck(tx: Tx, invoice: Any) -> list[Row]:
+    """The same comparisons again, after a person changed something. Nothing is repaired here."""
+    i = tx.one("select * from wi.invoice where id = %s", (invoice,))
+    assert i
+    lines = tx.all("select * from wi.invoice_line where invoice_id = %s order by pos", (invoice,))
+    bill = parse.Bill(lines=[parse.Line("", x["description"], amount_paisa=x["amount_paisa"], adds_up=x["adds_up"]) for x in lines], number=i["number"], date=i["invoice_date"],
+                      discount_paisa=i["discount_paisa"], tax_paisa=i["tax_paisa"], other_paisa=i["other_paisa"], total_paisa=i["total_paisa"])
+    if bill.total_paisa is not None and lines and all(x["amount_paisa"] is not None for x in lines):
+        found = bill.lines_paisa - bill.discount_paisa + bill.tax_paisa + bill.other_paisa
+        bill.adds_up = abs(found - bill.total_paisa) <= max(200, 0.0002 * bill.lines_paisa)
+    checks = _checks(bill, lines, i["supplier_id"], 0) + [c for c in i["checks"] if c["code"] == "hard_to_read" and not c["ok"]]
+    parts = [1.0 if i["supplier_id"] else 0.0, *(x["confidence"] if x["confidence"] is not None else 1.0 for x in lines)] + [0.0] * (bill.number is None) + [0.5] * (bill.date is None)
+    tx.update("invoice", i["id"], {"checks": checks, "confidence": min(parts), "duplicate_of": _twin(tx, i["supplier_id"], bill, i["id"])})
+    return checks
+
+
+def _twin(tx: Tx, supplier: Any, bill: parse.Bill, but: Any = None) -> Any:
     """The same bill again: photographed twice, or sent as photo and PDF."""
     if bill.number:
         same = tx.one(
-            """select id from wi.invoice where state <> 'cancelled' and number_norm = nullif(regexp_replace(upper(%s), '[^A-Z0-9]', '', 'g'), '')
+            """select id from wi.invoice where id is distinct from %s and state <> 'cancelled' and number_norm = nullif(regexp_replace(upper(%s), '[^A-Z0-9]', '', 'g'), '')
                   and (supplier_id = %s or ((supplier_id is null or %s::uuid is null) and total_paisa = %s)) order by state = 'confirmed' desc, created_at limit 1""",
-            (bill.number, supplier, supplier, bill.total_paisa))
+            (but, bill.number, supplier, supplier, bill.total_paisa))
         if same:
             return same["id"]
     if bill.total_paisa and bill.date and supplier:
-        same = tx.one("""select id from wi.invoice where state <> 'cancelled' and supplier_id = %s and invoice_date = %s and total_paisa = %s and (number is null or %s::text is null) order by created_at limit 1""",
-                      (supplier, bill.date, bill.total_paisa, bill.number))
+        same = tx.one("""select id from wi.invoice where id is distinct from %s and state <> 'cancelled' and supplier_id = %s and invoice_date = %s and total_paisa = %s and (number is null or %s::text is null) order by created_at limit 1""",
+                      (but, supplier, bill.date, bill.total_paisa, bill.number))
         return same["id"] if same else None
     return None
