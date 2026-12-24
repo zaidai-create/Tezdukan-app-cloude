@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ShieldCheck, Store } from "lucide-react";
+import { LifeBuoy, ShieldCheck, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -165,6 +165,13 @@ function LoginForm({
             {t("createAccount")}
           </Link>
         </p>
+        <Link
+          href="/help"
+          className="mx-auto -mt-2 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-muted underline-offset-4 hover:underline"
+        >
+          <LifeBuoy aria-hidden className="size-4" strokeWidth={1.75} />
+          {t("needHelp")}
+        </Link>
       </form>
     </Form>
   );

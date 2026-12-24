@@ -8,7 +8,7 @@ import { Logo, LogoMark } from "@/components/brand/logo";
 import { useCollapsed } from "@/components/layout/use-collapsed";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link, usePathname } from "@/i18n/navigation";
-import { type AdminNavItem, groupColour, isOpen, navGroupIds } from "./nav";
+import { type AdminNavItem, groupColour, isOpen, navGroupIds, navWord } from "./nav";
 import { adminIcons } from "./nav-icons";
 import type { Badges } from "./schemas";
 
@@ -60,7 +60,7 @@ function MenuList({
               const active = pathname !== null && isOpen(pathname, item.href);
               const Icon = adminIcons[item.id];
               const count = item.badge ? badges[item.badge] : 0;
-              const label = t(`items.${item.id}`);
+              const label = t(`items.${navWord(item.id, items)}`);
               const link = (
                 <Link
                   key={item.id}

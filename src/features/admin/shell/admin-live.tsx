@@ -13,6 +13,7 @@ const tables = [
   "crm_leads",
   "crm_tasks",
   "order_alerts",
+  "support_cases",
 ] as const;
 
 /**

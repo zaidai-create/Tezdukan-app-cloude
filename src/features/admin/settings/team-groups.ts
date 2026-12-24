@@ -12,6 +12,7 @@ export const teamGroups = [
   "quality",
   "rules",
   "riders",
+  "care",
 ] as const;
 export type TeamGroup = (typeof teamGroups)[number];
 
@@ -148,6 +149,23 @@ export function teamSpecs(t: T, { areas = [] }: { areas?: Option[] } = {}) {
       number("riders", "reach_m", t("units.km"), 0.5, 50, { scale: 1000, decimals: 1 }),
       rupees("riders", "pay_paisa"),
       rupees("riders", "cash_limit_paisa"),
+    ],
+    care: [
+      number("care", "answer_minutes", minutes, 1, 240),
+      {
+        kind: "choice",
+        name: "share",
+        label: f("care.share"),
+        hint: h("care.share"),
+        required: true,
+        options: (["open", "turn"] as const).map((value) => ({
+          value,
+          label: t(`settings.options.share.${value}`),
+        })),
+      },
+      sw("care", "see_all"),
+      sw("care", "ask_stars"),
+      number("care", "finish_hours", t("units.hours"), 1, 720, never),
     ],
   } satisfies Record<TeamGroup, FieldSpec[]>;
 }

@@ -125,6 +125,8 @@ changed). After a phase: also `pnpm test:e2e` and `pnpm screenshots`, then revie
 
 - No hard-coded UI text. Every string lives in `messages/{en,ur,ur-Latn,sd}.json` and is
   read with `useTranslations` / `getTranslations`. Keys are namespaced by feature.
+- The control panel (`/admin`, keys under `admin.*`) is English only, by the owner's decision: write
+  its new texts in `en.json` alone. `proxy.ts` serves `/admin` in English whatever the cookie says.
 - Locales: `en` (default), `ur` (RTL), `ur-Latn` (Roman Urdu), `sd` (RTL, hidden until ready;
   falls back to Urdu). The locale lives in the `NEXT_LOCALE` cookie, not the URL.
 - Use logical CSS (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) so layouts

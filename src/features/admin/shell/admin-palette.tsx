@@ -32,10 +32,10 @@ import { Kbd } from "@/components/ui/kbd";
 import { saveThemeAction } from "@/features/auth/actions";
 import { useRouter } from "@/i18n/navigation";
 import { useTheme } from "@/lib/theme/use-theme";
-import { fit } from "../core/match";
+import { fit } from "@/lib/match";
 import { findAnything } from "./find";
 import { adminJumps } from "./jumps";
-import type { AdminNavItem } from "./nav";
+import { type AdminNavItem, navWord } from "./nav";
 import { adminIcons } from "./nav-icons";
 import type { FoundItem } from "./schemas";
 
@@ -105,7 +105,9 @@ function AdminPalette({
 
   const typed = query.trim() !== "";
   const hit = (text: string) => fit(query, text) > 0;
-  const pages = items.filter((item) => hit(`${t(`admin.nav.items.${item.id}`)} ${item.id}`));
+  const pages = items.filter((item) =>
+    hit(`${t(`admin.nav.items.${navWord(item.id, items)}`)} ${item.id}`),
+  );
   const jumps = adminJumps.filter(
     (jump) =>
       typed &&
@@ -179,7 +181,7 @@ function AdminPalette({
                   onSelect={() => run(() => router.push(item.href))}
                 >
                   <Icon aria-hidden />
-                  {t(`admin.nav.items.${item.id}`)}
+                  {t(`admin.nav.items.${navWord(item.id, items)}`)}
                 </CommandItem>
               );
             })}

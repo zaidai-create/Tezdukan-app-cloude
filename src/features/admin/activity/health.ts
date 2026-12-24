@@ -15,6 +15,7 @@ const everyMinutes = {
   "tezdukan-push-flush": 1,
   "tezdukan-followups": 5,
   "tezdukan-orders": 1,
+  "tezdukan-care": 1,
 } as const;
 export type JobName = keyof typeof everyMinutes;
 export const jobNames = Object.keys(everyMinutes) as JobName[];

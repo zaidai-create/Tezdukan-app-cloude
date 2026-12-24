@@ -1,10 +1,12 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
-import { routing } from "@/i18n/routing";
+import { PANEL_LOCALE } from "@/i18n/locales";
+import { LOCALE_COOKIE, routing } from "@/i18n/routing";
 import { ANDROID_APP_COOKIE } from "@/lib/app-release";
 import {
   CONTEXT_COOKIE,
   isAdminHost,
+  isAdminPath,
   isAuthPath,
   isPublicPath,
   parseContext,
@@ -40,6 +42,9 @@ export default async function proxy(request: NextRequest) {
 async function route(request: NextRequest) {
   // Set before the locale rewrite, which passes the request's headers on to the page.
   request.headers.set(PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  // The control panel speaks English only (the owner's call), whatever language the same person
+  // reads the app in: their cookie stays as it is.
+  if (isAdminPath(request.nextUrl.pathname)) request.cookies.set(LOCALE_COOKIE, PANEL_LOCALE);
   const response = handleI18n(request);
   if (response.headers.has("location")) return response;
 

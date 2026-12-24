@@ -33,6 +33,8 @@ const screenLabels = [
   "catalog",
   "reports",
   "store",
+  "help",
+  "supportChat",
 ] as const;
 type ScreenLabel = (typeof screenLabels)[number];
 const isScreenLabel = (value: string): value is ScreenLabel =>

@@ -32,7 +32,11 @@ export type JumpId =
   | "orderTimes"
   | "liveMap"
   | "scores"
-  | "orderLimits";
+  | "orderLimits"
+  | "helpAnswers"
+  | "readyAnswers"
+  | "careTeam"
+  | "careRules";
 
 export const adminJumps: readonly AdminJump[] = [
   { id: "ordering", href: "/admin/control#ordering", desk: "control" },
@@ -61,4 +65,8 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "liveMap", href: "/admin/live?tab=map", desk: "orders" },
   { id: "scores", href: "/admin/quality", desk: "orders" },
   { id: "orderLimits", href: "/admin/quality?tab=rules#limits", desk: "orders" },
+  { id: "helpAnswers", href: "/admin/support?tab=questions", desk: "control" },
+  { id: "readyAnswers", href: "/admin/support?tab=replies", desk: "support" },
+  { id: "careTeam", href: "/admin/support?tab=team", desk: "support" },
+  { id: "careRules", href: "/admin/support?tab=rules", desk: "control" },
 ];

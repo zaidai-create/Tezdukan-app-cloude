@@ -9,7 +9,7 @@ export const wordParts = {
   wholesale: ["ordering"],
   distributor: ["distributor", "catalog"],
   account: ["account", "settings", "auth", "validation", "onboarding", "applications"],
-  messages: ["notifications", "chat"],
+  messages: ["notifications", "chat", "help"],
   assistant: ["munshi"],
   everywhere: [
     "meta",

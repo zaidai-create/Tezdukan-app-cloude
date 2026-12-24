@@ -31,6 +31,10 @@ const base: Record<ChatArea, string> = {
   dukan: "/dukan/chat",
   distributor: "/distributor/chat",
 };
+const helpPath: Record<ChatArea, string> = {
+  dukan: "/dukan/help",
+  distributor: "/distributor/help",
+};
 const orderBase: Record<ChatArea, string> = {
   dukan: "/dukan/orders",
   distributor: "/distributor/orders",
@@ -71,12 +75,22 @@ function when(iso: string | null): string {
   return businessDay(iso) === businessDay() ? formatTime(iso) : formatDate(iso);
 }
 
-async function ConversationRow({ card, area }: { card: ConversationCard; area: ChatArea }) {
+async function ConversationRow({
+  card,
+  area,
+  hours,
+}: {
+  card: ConversationCard;
+  area: ChatArea;
+  hours: string | null;
+}) {
   const t = await getTranslations("chat");
   const support = card.kind === "support" && card.my_side !== "staff";
   const name = support ? t("support") : card.counterpart.name;
   const preview =
-    card.last_message_preview === "support_auto_reply" ? t("autoReply") : card.last_message_preview;
+    card.last_message_preview === "support_auto_reply"
+      ? t("autoReply", { hours: hours ?? t("usualHours") })
+      : card.last_message_preview;
   return (
     <li>
       <Link
@@ -132,7 +146,7 @@ async function ConversationRow({ card, area }: { card: ConversationCard; area: C
 
 async function ChatListContent({ area }: { area: ChatArea }) {
   await connection();
-  const t = await getTranslations("chat");
+  const [t, { hours }] = await Promise.all([getTranslations("chat"), getSupportContact()]);
   let cards: ConversationCard[];
   let starters: { id: string; name: string; logo: string | null }[] = [];
   if (area === "dukan") {
@@ -158,7 +172,7 @@ async function ChatListContent({ area }: { area: ChatArea }) {
 
       {support ? (
         <ul className="rounded-lg border border-border/70 bg-surface px-2 shadow-card">
-          <ConversationRow card={support} area={area} />
+          <ConversationRow card={support} area={area} hours={hours} />
         </ul>
       ) : (
         <Link
@@ -179,7 +193,7 @@ async function ChatListContent({ area }: { area: ChatArea }) {
       {trade.length > 0 ? (
         <ul className="divide-y divide-border/70 rounded-lg border border-border/70 bg-surface px-2 shadow-card">
           {trade.map((card) => (
-            <ConversationRow key={card.id} card={card} area={area} />
+            <ConversationRow key={card.id} card={card} area={area} hours={hours} />
           ))}
         </ul>
       ) : starters.length === 0 ? (
@@ -262,6 +276,8 @@ async function ChatThreadContent({
       quickReplies={replies(messages.chat.quick[quickKey])}
       orderBasePath={orderBase[area]}
       supportWhatsapp={support.whatsapp}
+      supportHours={support.hours}
+      helpHref={helpPath[area]}
     />
   );
 }
@@ -310,6 +326,8 @@ async function OpenChatContent({
       quickReplies={replies(messages.chat.quick[quickKey])}
       orderBasePath={orderBase[area]}
       supportWhatsapp={support.whatsapp}
+      supportHours={support.hours}
+      helpHref={helpPath[area]}
     />
   );
 }
@@ -339,6 +357,8 @@ async function CustomerSupportContent() {
       quickReplies={replies(messages.chat.quick.support)}
       orderBasePath={null}
       supportWhatsapp={support.whatsapp}
+      supportHours={support.hours}
+      helpHref="/help"
     />
   );
 }

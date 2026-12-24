@@ -48,6 +48,7 @@ import { speechLang } from "@/i18n/locales";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { AppRole } from "@/lib/auth/roles";
 import { haptic } from "@/lib/haptics";
+import { speak } from "@/lib/speak";
 import { useMunshi } from "./munshi-store";
 
 type NewMessage =
@@ -66,14 +67,6 @@ const replySchema = z.object({
     .catch([]),
 });
 
-/** Reads a reply aloud for people who read slowly (the phone's own voice, no network). */
-function speak(text: string, lang: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  window.speechSynthesis.speak(utterance);
-}
 type Message = NewMessage & { id: number };
 
 /**

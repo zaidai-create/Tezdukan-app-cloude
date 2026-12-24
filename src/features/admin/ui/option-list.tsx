@@ -12,7 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import type { Option } from "../core/fields";
-import { bestFirst } from "../core/match";
+import { bestFirst } from "@/lib/match";
 
 /** Options with a search box above them. The rows of `lead` stand first until something is typed. */
 export function OptionList({

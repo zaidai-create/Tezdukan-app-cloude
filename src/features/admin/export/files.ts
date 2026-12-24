@@ -18,6 +18,7 @@ import { getPeople, peopleViews } from "../people/data";
 import { getRisky, getScorecards, riskViews } from "../quality/data";
 import { getReport, reportLists } from "../reports/data";
 import { getShops, shopSorts, shopViews } from "../shops/data";
+import { getCareCases, getCareTeam } from "../support/data";
 import { everyPage } from "./pages";
 
 type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
@@ -490,6 +491,74 @@ async function risky({ t, params }: Asked): Promise<Sheet> {
   };
 }
 
+/** Every question that reached the team, with how fast and how well it was answered. */
+async function chats({ t, params, today }: Asked): Promise<Sheet> {
+  const period = periodOf(params, today);
+  const { rows, total } = await everyPage((page, size) => getCareCases(period, page, size));
+  return {
+    about: `${period.from}-to-${period.to}`,
+    heads: heading(t, [
+      "date",
+      "time",
+      "name",
+      "phone",
+      "topic",
+      "urgent",
+      "helper",
+      "firstAnswer",
+      "solved",
+      "stars",
+      "said",
+    ]),
+    total,
+    rows: rows.map((row) => [
+      day(row.asked_at),
+      formatTime(row.asked_at),
+      row.name,
+      phone(row.phone),
+      row.topic,
+      yes(t, row.priority === "urgent"),
+      row.who,
+      // Where the team wrote first there was nothing to answer.
+      row.opened_by === "person" ? row.first_minutes : null,
+      day(row.closed_at),
+      row.stars,
+      row.said,
+    ]),
+  };
+}
+
+/** What each helper did in the chosen days. */
+async function helpers({ t, params, today }: Asked): Promise<Sheet> {
+  const period = periodOf(params, today);
+  const { people: team } = await getCareTeam(period);
+  return {
+    about: `${period.from}-to-${period.to}`,
+    heads: heading(t, [
+      "name",
+      "chats",
+      "solvedChats",
+      "messages",
+      "firstAnswer",
+      "inTimeShare",
+      "stars",
+      "ratings",
+      "dutyHours",
+    ]),
+    ...whole(team, (row) => [
+      row.name,
+      row.chats,
+      row.finished,
+      row.messages,
+      row.first_minutes,
+      row.in_time === null ? null : Math.round(row.in_time * 100),
+      row.stars,
+      row.ratings,
+      Math.round(row.duty_minutes / 6) / 10,
+    ]),
+  };
+}
+
 async function report(what: string, { t, locale, params, today }: Asked): Promise<Sheet> {
   const period = periodOf(params, today);
   const answer = await getReport({ ...period, area: idOf(params.area) });
@@ -567,6 +636,8 @@ const lists: Record<string, (asked: Asked) => Promise<Sheet | null>> = {
   group,
   scores,
   risky,
+  chats,
+  helpers,
 };
 
 /** The rows of one list with the filters of its page, or null when there is no such list. */

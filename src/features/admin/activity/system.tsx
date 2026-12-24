@@ -4,6 +4,7 @@ import {
   Bot,
   CalendarClock,
   Database,
+  Headset,
   KeyRound,
   type LucideIcon,
   MapPin,
@@ -29,12 +30,14 @@ const jobIcons: Record<JobName, LucideIcon> = {
   "tezdukan-push-flush": Send,
   "tezdukan-followups": BellRing,
   "tezdukan-orders": Activity,
+  "tezdukan-care": Headset,
 };
 const jobKeys = {
   "tezdukan-schedule": "planned",
   "tezdukan-push-flush": "messages",
   "tezdukan-followups": "followups",
   "tezdukan-orders": "orders",
+  "tezdukan-care": "care",
 } as const;
 const looks: Record<Service["id"], { icon: LucideIcon; colour: TileColour }> = {
   sms: { icon: MessageSquareText, colour: "green" },

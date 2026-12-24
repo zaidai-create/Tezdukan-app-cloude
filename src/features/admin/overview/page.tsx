@@ -16,14 +16,12 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { type AdminAccess, getAdminAccess, hasDesk, mayLookUp } from "../access";
+import { type AdminAccess, getAdminAccess, hasDesk } from "../access";
 import { deltaOf } from "../core/change-text";
 import { dayColumns } from "../core/days";
 import { oneOf, type SearchParams } from "../core/params";
 import { read } from "../core/rpc";
 import { getAdminBadges } from "../shell/data";
-import { adminNav, groupColour, mayOpen } from "../shell/nav";
-import { adminIcons } from "../shell/nav-icons";
 import { Ago } from "../ui/ago";
 import { Columns } from "../ui/charts";
 import { NothingHere } from "../ui/list";
@@ -34,6 +32,7 @@ import { Segments } from "../ui/segments";
 import { Stat } from "../ui/stat";
 import { OrderTag } from "../ui/tags";
 import { AppNow } from "./app-now";
+import { MyWork } from "./my-work";
 import { type OverviewRange, overviewRanges, overviewSchema } from "./schemas";
 
 const more =
@@ -50,7 +49,8 @@ export function OverviewPage({ searchParams }: { searchParams: SearchParams }) {
 
 async function Overview({ searchParams }: { searchParams: SearchParams }) {
   const access = await getAdminAccess("/admin");
-  if (!mayLookUp(access)) return <DeskHome access={access} />;
+  // An employee starts with their own work; how the business does is for owners.
+  if (!access.owner) return <MyWork access={access} />;
 
   const params = await searchParams;
   const range: OverviewRange = oneOf(overviewRanges, params.range);
@@ -361,45 +361,5 @@ async function Waiting({
         </ul>
       )}
     </Panel>
-  );
-}
-
-/** For a desk without sales figures (catalog, growth, control…): straight to the work. */
-async function DeskHome({ access }: { access: AdminAccess }) {
-  const t = await getTranslations("admin");
-  const pages = adminNav.filter((item) => item.id !== "overview" && mayOpen(item, access.desks));
-  return (
-    <AdminPage
-      title={t("overview.hello", { name: access.session.fullName || t("overview.friend") })}
-      hint={t("overview.deskHint")}
-    >
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-        {pages.map((item) => {
-          const Icon = adminIcons[item.id];
-          return (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                className="glass-panel flex min-h-24 items-center gap-4 rounded-xl p-4 transition-transform duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
-              >
-                <span
-                  aria-hidden
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-lg text-on-forest inset-shadow-edge ${groupColour[item.group]}`}
-                >
-                  <Icon className="size-6" strokeWidth={1.75} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-heading text-lg font-semibold text-ink">
-                    {t(`nav.items.${item.id}`)}
-                  </span>
-                  <span className="block text-sm text-muted">{t(`nav.hints.${item.id}`)}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <AppNow access={access} />
-    </AdminPage>
   );
 }

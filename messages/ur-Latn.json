@@ -77,7 +77,9 @@
     "settings": "Settings",
     "audit": "Audit log",
     "broadcast": "Notification bhejein",
-    "udhaar": "Udhaar khata"
+    "udhaar": "Udhaar khata",
+    "help": "Madad",
+    "supportChat": "Hum se chat karein"
   },
   "roles": {
     "customer": "Gaahak",
@@ -177,7 +179,8 @@
     "businessTitle": "Dukandar ya distributor?",
     "businessHint": "Pehle sign in karein ya account banayein. Pehle se registered hain? Usi number ya Google se sign in karein, aap ki dukan khul jaye gi.",
     "adminTitle": "TezDukan admin",
-    "adminHint": "TezDukan ki team ke liye. Apne admin number ya Google account se sign in karein."
+    "adminHint": "TezDukan ki team ke liye. Apne admin number ya Google account se sign in karein.",
+    "needHelp": "Madad chahiye?"
   },
   "validation": {
     "phoneRequired": "Apna mobile number likhein.",
@@ -280,7 +283,9 @@
       "rejected": "Registration mein tabdeeli chahiye"
     },
     "saved": "Saved cheezein",
-    "savedHint": "Baad ke liye rakhi gayi cheezein"
+    "savedHint": "Baad ke liye rakhi gayi cheezein",
+    "helpCentre": "Madad: sawal aur jawab",
+    "helpCentreHint": "Order, delivery, adaigi, aap ka account"
   },
   "command": {
     "title": "Talaash aur commands",
@@ -797,7 +802,19 @@
       "ordersLate": "{count} orders late hain",
       "ordersLateBody": "Live board par dekhein.",
       "shopMissed": "{shop} app mein band hai",
-      "shopMissedBody": "Lagatar {orders} orders ka jawab nahi diya. Phone karein."
+      "shopMissedBody": "Lagatar {orders} orders ka jawab nahi diya. Phone karein.",
+      "supportAsked": "{name} ko madad chahiye",
+      "supportAskedBody": "Chat kholne ke liye dabayein.",
+      "supportAssigned": "Aap ke liye chat: {name}",
+      "supportAssignedBy": "{by} ki taraf se",
+      "supportFreed": "{count, plural, one {# chat ko koi chahiye} other {# chats ko koi chahiye}}",
+      "supportFreedBody": "{name} ki duty khatam hui.",
+      "supportLate": "{name} jawab ke intezar mein hain",
+      "supportLateBody": "{minutes, plural, one {# minute ho gaya} other {# minute ho gaye}}",
+      "supportVeryLate": "{name} ko ab tak jawab nahi mila",
+      "supportVeryLateBody": "{minutes, plural, one {# minute se team ne jawab nahi diya.} other {# minute se team ne jawab nahi diya.}}",
+      "supportFinished": "Hum ne kaisi madad ki?",
+      "supportFinishedBody": "Ek baar daba kar batayein."
     },
     "push": {
       "title": "Phone par notifications",
@@ -1055,7 +1072,7 @@
     "unread": "{count, plural, one {# naya message} other {# naye messages}}",
     "support": "TezDukan Support",
     "supportHint": "Sawal, order ka masla, ya app mein madad",
-    "supportReplyTime": "Aam taur par 15 minute mein jawab, subah 9 se raat 9 baje tak",
+    "supportReplyTime": "Aam taur par 15 minute mein jawab, {hours}",
     "startTitle": "Distributor ko message bhejein",
     "startHint": "Stock, rate ya delivery ke baare mein poochein.",
     "empty": "Abhi koi chat nahi",
@@ -1074,7 +1091,7 @@
     "call": "Call",
     "whatsapp": "WhatsApp",
     "back": "Chats par wapas",
-    "autoReply": "TezDukan ko likhne ka shukriya. Hamari team subah 9 se raat 9 baje ke dauran aam taur par 15 minute mein jawab deti hai. Jaldi ho to upar WhatsApp button istemal karein.",
+    "autoReply": "TezDukan ko likhne ka shukriya. Hamari team aam taur par 15 minute mein jawab deti hai ({hours}). Jaldi ho to upar WhatsApp button istemal karein.",
     "quick": {
       "shop": {
         "r1": "Order kab tak aayega?",
@@ -1112,19 +1129,31 @@
     },
     "assistantName": "TezDukan Assistant",
     "aiLabel": "AI",
-    "assistantSubtitle": "Pehle AI assistant jawab deta hai. Team: subah 9 se raat 9",
+    "assistantSubtitle": "Pehle AI assistant jawab deta hai. Team: {hours}",
     "typing": "Jawab likh raha hai",
     "offerTeam": "Kya main aap ko apni team se mila doon?",
     "offerYes": "Ji haan, mila dein",
     "offerNo": "Nahi, shukriya",
     "noThanks": "Nahi, shukriya",
     "talkToTeam": "Team se baat karein",
-    "teamRequested": "Ho gaya. TezDukan team ko aap ki chat mil gayi hai, woh jald yahin jawab degi (subah 9 se raat 9).",
-    "assistantUnavailable": "Abhi hamara assistant jawab nahi de sakta, is liye TezDukan team jald yahin jawab degi (subah 9 se raat 9).",
+    "teamRequested": "Ho gaya. TezDukan team ko aap ki chat mil gayi hai, woh jald yahin jawab degi ({hours}).",
+    "assistantUnavailable": "Abhi hamara assistant jawab nahi de sakta, is liye TezDukan team jald yahin jawab degi ({hours}).",
     "assistantRetry": "Maazrat, main abhi jawab nahi de saka. Dobara poochein, ya Team se baat karein par tap karein.",
     "staffWithTez": "Abhi Tez (assistant) jawab de raha hai",
     "staffWithTeam": "Team ke paas hai",
-    "staffTakeOver": "Tez jawab de raha hai. Aap likhenge to baat aap ke paas aa jayegi."
+    "staffTakeOver": "Tez jawab de raha hai. Aap likhenge to baat aap ke paas aa jayegi.",
+    "usualHours": "subah 9 se raat 9 baje tak",
+    "finished": "Yeh chat mukammal hui. Jab chahein yahan likhein, hum phir hazir hain.",
+    "commonQuestions": "Aam sawal",
+    "rate": {
+      "title": "Kya hum ne achhi madad ki?",
+      "stars": "{count, plural, one {# sitara} other {# sitare}}",
+      "placeholder": "Kya behtar ho sakta hai? (ikhtiyari)",
+      "send": "Bhejein",
+      "thanks": "Batane ka shukriya",
+      "change": "Badlein",
+      "failed": "Yeh nahi bheja ja saka. Dobara koshish karein."
+    }
   },
   "welcome": {
     "title": "Khush aamdeed",
@@ -3170,7 +3199,6 @@
         "orders": "Orders",
         "delivery": "Delivery aur fees",
         "catalog": "Catalog",
-        "support": "Support",
         "promotions": "Promotions",
         "broadcast": "Notifications",
         "reviews": "Reviews",
@@ -3193,7 +3221,6 @@
         "orders": "Order dekhein, aage barhayein ya cancel karein",
         "delivery": "Fees, free delivery aur ilaqe",
         "catalog": "Products, brands aur categories",
-        "support": "Madad mangne walon ko jawab",
         "promotions": "Banners, coupons aur deals",
         "broadcast": "Phone par paigham bhejein",
         "reviews": "Log dukanon ke bare mein kya kehte hain",
@@ -4778,7 +4805,6 @@
       "aloneHint": "Orders, support ya hisab ke liye kisi ko shamil karein. Unhein sirf wohi hisse nazar aayenge jo aap denge."
     },
     "support": {
-      "title": "Support",
       "search": "Naam, phone ya alfaz se talash karein",
       "noMatch": "Koi chat nahi mili",
       "views": {
@@ -5719,5 +5745,35 @@
       "months": "{count, plural, one {# mahina} other {# mahine}} mein",
       "years": "{count, plural, one {# saal} other {# saal}} mein"
     }
+  },
+  "help": {
+    "title": "Madad",
+    "hint": "Mauzu chunein ya apna sawal likhein.",
+    "back": "Wapas",
+    "search": "Sawal talash karein",
+    "clear": "Saaf karein",
+    "topics": "Mauzuat",
+    "all": "Sab",
+    "found": "{count, plural, one {# jawab} other {# jawab}}",
+    "nothing": "Is ka jawab abhi nahi mila",
+    "nothingHint": "Doosre lafz likhein, ya hamari team se poochein.",
+    "none": "Jawab jald yahan honge",
+    "failed": "Jawab load nahi ho sakay",
+    "open": "Kholein",
+    "listen": "Sunein",
+    "stop": "Rokein",
+    "helped": "Kya is se madad mili?",
+    "yes": "Jee haan",
+    "no": "Nahi",
+    "thanks": "Shukriya!",
+    "sorry": "Maazrat. Hamari team aap ki madad karegi.",
+    "voteFailed": "Yeh nahi bheja ja saka. Dobara koshish karein.",
+    "contact": "Hum se baat karein",
+    "chat": "Hum se chat karein",
+    "chatHint": "Tez foran jawab deta hai, phir hamari team",
+    "whatsapp": "WhatsApp",
+    "call": "Call karein",
+    "email": "Email",
+    "hours": "Hamari team jawab deti hai: {hours}"
   }
 }

@@ -67,22 +67,29 @@ function UserMenu({ session }: { session: ShellSession }) {
               {t("roles.switchRole")}
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <Languages aria-hidden />
-              {t("settings.language")}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="min-w-44">
-              {pickerLocales.map((option) => (
-                <DropdownMenuItem key={option} lang={option} onSelect={() => switchLocale(option)}>
-                  {localeNames[option]}
-                  {option === locale ? (
-                    <Check aria-hidden className="ms-auto text-primary-strong" />
-                  ) : null}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+          {/* The control panel is in English only. */}
+          {session.activeRole === "admin" ? null : (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Languages aria-hidden />
+                {t("settings.language")}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="min-w-44">
+                {pickerLocales.map((option) => (
+                  <DropdownMenuItem
+                    key={option}
+                    lang={option}
+                    onSelect={() => switchLocale(option)}
+                  >
+                    {localeNames[option]}
+                    {option === locale ? (
+                      <Check aria-hidden className="ms-auto text-primary-strong" />
+                    ) : null}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           <DropdownMenuItem onSelect={toggleDark}>
             {resolved === "dark" ? <SunMedium aria-hidden /> : <Moon aria-hidden />}
             {resolved === "dark" ? t("settings.lightMode") : t("settings.darkMode")}

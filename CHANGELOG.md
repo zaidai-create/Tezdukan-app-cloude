@@ -87,9 +87,22 @@ All notable changes, newest first. Dates are Asia/Karachi.
   tells the dukan. The team decides where good begins, and whether dukandars see their own score on
   their Hisab page. A second tab lists customers who cancel often or did not take their order, with
   order limits for one person or for everyone. Both lists download as Excel files.
+- Customer care: every chat with TezDukan is a question with a topic, a helper and a clock. Late
+  ones turn red and remind the helper, then the owner. Employees go on and off duty, take chats,
+  hand them over with a note, and answer with ready answers in the language the person writes in.
+  They see their own chats and the ones nobody has taken; the owner sees all of them, with how fast
+  each helper answers and the stars people give.
+- Help answers: the questions and answers of the app's new Help page are written here, in three
+  languages, for customers, dukandars and distributors. Tez answers from the same words.
+- My work: an employee's home shows their own chats, calls and numbers. The figures of the business
+  are for the owner.
+- The control panel is in English for everybody; the app itself keeps all its languages.
 
 ### The app now obeys the control panel (2026-12-24)
 
+- Help: a page with common questions, search, a listen button and "Did this help?", for customers,
+  dukandars and distributors, also before signing in. When the team finishes a chat, people can give
+  it stars.
 - Whatever the team saves in the control panel shows in every open app within a few seconds: orders
   paused or closed for the night, an announcement bar in three languages, maintenance with a "back
   around" time, Google sign-in, the assistant, the launch ad, support numbers, the newest and the
@@ -108,6 +121,7 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ### Fixed on the way (2026-12-24)
 
+- A problem reported on an order now reaches the team even while Tez is answering that chat.
 - The bell and its chime did not update while the app was open, so a dukandar heard of a new order
   only from a phone notification. They now arrive within a second.
 - A link to a page of another role (a team member acting as a booker, say) opened that role's home.

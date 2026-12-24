@@ -77,7 +77,9 @@
     "settings": "Settings",
     "audit": "Audit log",
     "broadcast": "Send notification",
-    "udhaar": "Udhaar khata"
+    "udhaar": "Udhaar khata",
+    "help": "Help",
+    "supportChat": "Chat with us"
   },
   "roles": {
     "customer": "Customer",
@@ -177,7 +179,8 @@
     "businessTitle": "Dukandar or distributor?",
     "businessHint": "Sign in or create an account first. Already registered? Sign in with the same number or Google and your dukan opens.",
     "adminTitle": "TezDukan admin",
-    "adminHint": "For the TezDukan team. Sign in with your admin number or Google account."
+    "adminHint": "For the TezDukan team. Sign in with your admin number or Google account.",
+    "needHelp": "Need help?"
   },
   "validation": {
     "phoneRequired": "Enter your mobile number.",
@@ -280,7 +283,9 @@
       "rejected": "Registration needs changes"
     },
     "saved": "Saved items",
-    "savedHint": "Products you saved for later"
+    "savedHint": "Products you saved for later",
+    "helpCentre": "Help: questions and answers",
+    "helpCentreHint": "Orders, delivery, payment, your account"
   },
   "command": {
     "title": "Search and commands",
@@ -797,7 +802,19 @@
       "ordersLate": "{count} orders are late",
       "ordersLateBody": "See them on the live board.",
       "shopMissed": "{shop} is closed in the app",
-      "shopMissedBody": "It missed {orders} orders in a row. Please call them."
+      "shopMissedBody": "It missed {orders} orders in a row. Please call them.",
+      "supportAsked": "{name} needs help",
+      "supportAskedBody": "Tap to open the chat.",
+      "supportAssigned": "A chat for you: {name}",
+      "supportAssignedBy": "From {by}",
+      "supportFreed": "{count, plural, one {# chat needs someone} other {# chats need someone}}",
+      "supportFreedBody": "{name} went off duty.",
+      "supportLate": "{name} is waiting for an answer",
+      "supportLateBody": "{minutes, plural, one {# minute so far} other {# minutes so far}}",
+      "supportVeryLate": "{name} still has no answer",
+      "supportVeryLateBody": "{minutes, plural, one {# minute without a word from the team.} other {# minutes without a word from the team.}}",
+      "supportFinished": "How did we do?",
+      "supportFinishedBody": "Tell us with one tap."
     },
     "push": {
       "title": "Phone notifications",
@@ -1055,7 +1072,7 @@
     "unread": "{count, plural, one {# unread message} other {# unread messages}}",
     "support": "TezDukan Support",
     "supportHint": "Questions, problems with an order, or help with the app",
-    "supportReplyTime": "Usually replies within 15 minutes, 9 am to 9 pm",
+    "supportReplyTime": "Usually replies within 15 minutes, {hours}",
     "startTitle": "Message a distributor",
     "startHint": "Ask about stock, rates or your delivery.",
     "empty": "No chats yet",
@@ -1074,7 +1091,7 @@
     "call": "Call",
     "whatsapp": "WhatsApp",
     "back": "Back to chats",
-    "autoReply": "Thanks for writing to TezDukan. Our team usually replies within 15 minutes between 9 am and 9 pm. For anything urgent, use the WhatsApp button above.",
+    "autoReply": "Thanks for writing to TezDukan. Our team usually replies within 15 minutes ({hours}). For anything urgent, use the WhatsApp button above.",
     "quick": {
       "shop": {
         "r1": "When will my order arrive?",
@@ -1112,19 +1129,31 @@
     },
     "assistantName": "TezDukan Assistant",
     "aiLabel": "AI",
-    "assistantSubtitle": "AI assistant answers first. Team: 9 am to 9 pm",
+    "assistantSubtitle": "AI assistant answers first. Team: {hours}",
     "typing": "Writing an answer",
     "offerTeam": "Should I connect you with my team?",
     "offerYes": "Yes, connect me",
     "offerNo": "No, thanks",
     "noThanks": "No, thanks",
     "talkToTeam": "Talk to the team",
-    "teamRequested": "Done. The TezDukan team has your chat and will reply here soon (9 am to 9 pm).",
-    "assistantUnavailable": "Our assistant can't answer right now, so the TezDukan team will reply here soon (9 am to 9 pm).",
+    "teamRequested": "Done. The TezDukan team has your chat and will reply here soon ({hours}).",
+    "assistantUnavailable": "Our assistant can't answer right now, so the TezDukan team will reply here soon ({hours}).",
     "assistantRetry": "Sorry, I couldn't answer that just now. Please ask again, or tap Talk to the team.",
     "staffWithTez": "Tez (the assistant) answers now",
     "staffWithTeam": "With the team",
-    "staffTakeOver": "Tez is answering. When you write, you take over."
+    "staffTakeOver": "Tez is answering. When you write, you take over.",
+    "usualHours": "9 am to 9 pm",
+    "finished": "This chat is finished. Write here any time and we start again.",
+    "commonQuestions": "Common questions",
+    "rate": {
+      "title": "Did we help you well?",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "placeholder": "What could be better? (optional)",
+      "send": "Send",
+      "thanks": "Thank you for telling us",
+      "change": "Change",
+      "failed": "That did not send. Please try again."
+    }
   },
   "welcome": {
     "title": "Welcome",
@@ -2438,7 +2467,14 @@
       "live": "Live",
       "hello": "Welcome, {name}",
       "friend": "friend",
-      "deskHint": "Your work on TezDukan is here."
+      "deskHint": "Your work on TezDukan is here.",
+      "deskWaiting": "Waiting at your desks",
+      "myPages": "Your pages",
+      "myChats": "My chats",
+      "freeChats": "Chats nobody has taken",
+      "myFollowups": "My calls and visits",
+      "myNumbers": "My last 30 days",
+      "seeAll": "See all ({count, number})"
     },
     "ranges": {
       "label": "Period",
@@ -2917,6 +2953,13 @@
           "poor_score": "Poor below",
           "least_orders": "Orders needed for a score",
           "show_dukan": "Dukans see their own score"
+        },
+        "care": {
+          "answer_minutes": "Answer within",
+          "share": "A new chat goes to",
+          "see_all": "Employees see each other's chats",
+          "ask_stars": "Ask for stars at the end",
+          "finish_hours": "Close an answered chat after"
         }
       },
       "hints": {
@@ -2987,6 +3030,13 @@
           "first_order_paisa": "Until something has been delivered to them once",
           "order_paisa": "For everyone, at any time",
           "gift_paisa": "The growth desk may give more"
+        },
+        "care": {
+          "answer_minutes": "People read this promise in the app.",
+          "share": "\"In turn\" gives each new chat to the person on duty with the fewest.",
+          "see_all": "Off: an employee sees only their own chats and the ones nobody has.",
+          "ask_stars": "The person gives 1 to 5 stars and can write why.",
+          "finish_hours": "When the person writes nothing more. Empty never closes by itself."
         }
       },
       "options": {
@@ -3008,6 +3058,10 @@
         "assign": {
           "team": "Our team",
           "auto": "The app, by itself"
+        },
+        "share": {
+          "open": "Whoever takes it",
+          "turn": "Everyone in turn"
         }
       },
       "tongue": "Language of these words",
@@ -3170,7 +3224,7 @@
         "orders": "Orders",
         "delivery": "Delivery and fees",
         "catalog": "Catalog",
-        "support": "Support",
+        "support": "Customer care",
         "promotions": "Promotions",
         "broadcast": "Notifications",
         "reviews": "Reviews",
@@ -3182,7 +3236,8 @@
         "activity": "Activity",
         "crm": "CRM",
         "live": "Live",
-        "quality": "Quality"
+        "quality": "Quality",
+        "mywork": "My work"
       },
       "hints": {
         "overview": "Sales, orders and what is waiting",
@@ -3193,7 +3248,7 @@
         "orders": "Follow, move or cancel an order",
         "delivery": "Fees, free delivery and areas",
         "catalog": "Products, brands and categories",
-        "support": "Answer people who need help",
+        "support": "Chats with people, help answers, who answers how fast",
         "promotions": "Banners, coupons and deals",
         "broadcast": "Send a message to phones",
         "reviews": "What people say about dukans",
@@ -3312,6 +3367,22 @@
       "orderLimits": {
         "label": "Order limits for customers",
         "words": "limit fraud fake joke cancel block had jaali"
+      },
+      "helpAnswers": {
+        "label": "Help questions and answers",
+        "words": "faq help madad sawal jawab question answer tez"
+      },
+      "readyAnswers": {
+        "label": "Ready answers for chats",
+        "words": "canned reply template quick jawab tayyar"
+      },
+      "careTeam": {
+        "label": "Who answers how fast",
+        "words": "support team stars rating employees speed"
+      },
+      "careRules": {
+        "label": "Customer care rules",
+        "words": "support chat rules minutes share turn stars"
       }
     },
     "noDesk": {
@@ -3556,7 +3627,20 @@
       "org_id": "Distributor",
       "person_id": "Customer",
       "grp": "Group",
-      "tag": "Tag"
+      "tag": "Tag",
+      "icon": "Icon",
+      "name_roman": "Name in Roman Urdu",
+      "question": "Question",
+      "question_ur": "Question in Urdu",
+      "question_roman": "Question in Roman Urdu",
+      "answer": "Answer",
+      "answer_ur": "Answer in Urdu",
+      "answer_roman": "Answer in Roman Urdu",
+      "audiences": "Who sees it",
+      "priority": "Priority",
+      "topic_id": "Topic",
+      "body_ur": "Message in Urdu",
+      "body_roman": "Message in Roman Urdu"
     },
     "places": {
       "none": "Nothing",
@@ -3633,7 +3717,8 @@
       "km": "km",
       "days": "days",
       "orders": "orders",
-      "stars": "stars"
+      "stars": "stars",
+      "hours": "hours"
     },
     "describe": {
       "empty": "empty",
@@ -3658,7 +3743,8 @@
       "setting": "{what}: settings changed",
       "settings": {
         "delivery": "Delivery",
-        "money": "Commission"
+        "money": "Commission",
+        "care": "Customer care rules"
       },
       "actions": {
         "flag_saved": "App switch changed",
@@ -3742,7 +3828,14 @@
         "coupon_given": "Coupon given",
         "order_missed": "Order cancelled: no answer",
         "order_reminded": "Dukan reminded of an order",
-        "shop_closed": "Dukan closed after missed orders"
+        "shop_closed": "Dukan closed after missed orders",
+        "topic_added": "Help topic added",
+        "topic_saved": "Help topic changed",
+        "question_added": "Help question added",
+        "question_saved": "Help question changed",
+        "reply_added": "Ready answer added",
+        "reply_saved": "Ready answer changed",
+        "case_saved": "Chat changed"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -3985,7 +4078,9 @@
         "leads": "Leads",
         "group": "Customer group",
         "scores": "Scores of dukans",
-        "risky": "Customers who cancel"
+        "risky": "Customers who cancel",
+        "chats": "Customer care chats",
+        "helpers": "Customer care team"
       },
       "role": {
         "owner": "Owner of the panel",
@@ -4027,6 +4122,24 @@
       },
       "reason": {
         "no_answer": "Nobody answered in time"
+      },
+      "priority": {
+        "normal": "Normal",
+        "urgent": "Urgent"
+      },
+      "icon": {
+        "help": "Question mark",
+        "cart": "Cart",
+        "delivery": "Delivery",
+        "cancel": "Cancel",
+        "problem": "Problem",
+        "money": "Money",
+        "account": "Account",
+        "dukan": "Dukan",
+        "stock": "Stock",
+        "join": "Joining",
+        "phone": "Phone",
+        "offer": "Offer"
       }
     },
     "shops": {
@@ -4543,7 +4656,19 @@
         "changedMind": "Cancelled by the customer",
         "notTaken": "Nobody took it",
         "worth": "Worth (Rs)",
-        "limits": "Order limits"
+        "limits": "Order limits",
+        "topic": "Topic",
+        "urgent": "Urgent",
+        "helper": "Who answered",
+        "firstAnswer": "First answer (minutes)",
+        "solved": "Finished on",
+        "said": "What they said",
+        "chats": "Chats answered",
+        "solvedChats": "Chats finished",
+        "messages": "Messages sent",
+        "inTimeShare": "Answered in time (%)",
+        "ratings": "Ratings",
+        "dutyHours": "Hours on duty"
       }
     },
     "money": {
@@ -4778,7 +4903,7 @@
       "aloneHint": "Add someone for orders, support or money. They see only the desks you give them."
     },
     "support": {
-      "title": "Support",
+      "title": "Customer care",
       "search": "Search by name, phone or words",
       "noMatch": "No chat found",
       "views": {
@@ -4786,27 +4911,34 @@
         "answered": "Answered",
         "tez": "With Tez",
         "done": "Done",
-        "all": "All"
+        "all": "All",
+        "mine": "Mine",
+        "free": "Not taken"
       },
       "hints": {
         "waiting": "They wrote and wait for a person. The longest wait is on top.",
         "answered": "The team answered. Tap Done in the chat when it is solved.",
         "tez": "Tez, the assistant, answers these by itself.",
         "done": "Finished. If they write again, Tez answers first.",
-        "all": "Everyone who wrote to TezDukan."
+        "all": "Everyone who wrote to TezDukan.",
+        "mine": "Chats you are answering.",
+        "free": "Nobody has these yet. Press Take to make one yours."
       },
       "none": {
         "waiting": "Nobody is waiting",
         "answered": "Nothing here",
         "tez": "Tez has no chats now",
         "done": "No finished chats yet",
-        "all": "Nobody has written yet"
+        "all": "Nobody has written yet",
+        "mine": "You have no open chats",
+        "free": "Every chat has somebody"
       },
       "states": {
         "waiting": "Waiting",
         "answered": "Answered",
         "tez": "Tez answers",
-        "done": "Done"
+        "done": "Done",
+        "late": "Waiting too long"
       },
       "kinds": {
         "person": "Customer",
@@ -4822,7 +4954,148 @@
       "owner": "Owner",
       "orders30": "Orders, 30 days",
       "finish": "Done",
-      "finished": "Finished. If they write again, Tez answers first."
+      "finished": "Finished. If they write again, Tez answers first.",
+      "tabs": {
+        "chats": "Chats",
+        "questions": "Help answers",
+        "replies": "Ready answers",
+        "team": "Team",
+        "mine": "My numbers",
+        "rules": "Rules"
+      },
+      "tabHints": {
+        "chats": "Everyone who wrote to TezDukan. Late ones are on top.",
+        "questions": "What people read under Help in the app. Tez answers from the same words.",
+        "replies": "Answers the team sends with one tap.",
+        "team": "Who answers, how fast, and how many stars people give.",
+        "mine": "Your chats, how fast you answer and the stars people gave you.",
+        "rules": "How fast to answer, who gets which chat, and when one closes."
+      },
+      "duty": {
+        "on": "On duty",
+        "off": "Off duty",
+        "since": "Since",
+        "count": "{count, plural, =0 {nobody is on duty} one {# person on duty} other {# people on duty}}",
+        "offHint": "Go on duty to get chats and reminders.",
+        "label": "On duty",
+        "started": "You are on duty",
+        "ended": "You are off duty",
+        "freed": "{count, plural, =0 {You are off duty} one {# waiting chat went back to the list} other {# waiting chats went back to the list}}"
+      },
+      "take": "Take",
+      "taken": "This chat is yours now",
+      "you": "You",
+      "nobody": "Nobody yet",
+      "nobodyHint": "It goes back to the list for anyone to take",
+      "urgent": "Urgent",
+      "urgentHint": "Goes to the top of the list",
+      "topic": "Topic",
+      "helper": "Who answers",
+      "inEnglish": "English",
+      "inUrdu": "Urdu",
+      "inRoman": "Roman Urdu",
+      "icon": "Icon",
+      "question": "Question",
+      "answer": "Answer",
+      "forWhom": "Who sees it",
+      "forWhomHint": "Tez uses it for the same people.",
+      "missingHint": "Empty shows the English words.",
+      "linkLabel": "Button under the answer",
+      "linkHint": "Opens the screen the answer is about.",
+      "noLink": "No button",
+      "replyTitle": "Short name",
+      "replyTitleHint": "Only the team sees this.",
+      "replyTopicHint": "Shown first in chats about this topic.",
+      "anyTopic": "Any topic",
+      "replyWords": "What the person gets",
+      "searchHelp": "Search questions and answers",
+      "seeInApp": "See it in the app",
+      "newTopic": "New topic",
+      "newQuestion": "New question",
+      "newQuestionHint": "Live in the app and with Tez as soon as you save.",
+      "newReply": "New ready answer",
+      "allTopics": "All",
+      "readOnly": "You can read these. The App control desk can change them.",
+      "noQuestion": "No answer found",
+      "questionCount": "{count, plural, =0 {No questions} one {# question} other {# questions}}",
+      "topicHidden": "Hidden in the app",
+      "emptyTopic": "No questions here yet",
+      "helpful": "Did it help?",
+      "helped": "Helped",
+      "notHelped": "Did not help",
+      "missing": "Urdu or Roman Urdu is missing",
+      "repliesHint": "In a chat these stand above the message box, in the language the person writes in. You can change the words before sending.",
+      "noReplies": "No ready answers yet",
+      "used": "In use",
+      "rules": {
+        "answer": "Speed",
+        "answerHint": "A chat that waits longer turns red, and the person who has it gets a reminder.",
+        "share": "Sharing the work",
+        "shareHint": "Owners always see every chat.",
+        "contact": "WhatsApp, phone and hours",
+        "contactHint": "What people see under Talk to us in the app.",
+        "contactOpen": "Change"
+      },
+      "hours": "{hours, number} h {minutes, number} min",
+      "answers": "Answers",
+      "answersHint": "Tap one to put it in the message box.",
+      "language": "Language",
+      "thisChat": "This chat",
+      "withTez": "Tez is answering. When you write, the chat becomes yours.",
+      "from": "From {name}",
+      "note": "Note for the team",
+      "noteHint": "Only the team sees this. What should the next person know?",
+      "noNote": "Nothing written",
+      "writeNote": "Change the note about this chat",
+      "order": "About order",
+      "before": "{count, plural, one {# earlier question} other {# earlier questions}}",
+      "showAll": "Show all",
+      "noTopic": "No topic",
+      "handOver": "Hand over",
+      "handOverHint": "Pick who answers from here on.",
+      "handed": "{name} has this chat now",
+      "backToList": "Back in the list for anyone to take",
+      "openChats": "{count, plural, =0 {no open chats} one {# open chat} other {# open chats}}",
+      "notYours": "This chat is not yours",
+      "notYoursHint": "A colleague is answering it, or it is gone.",
+      "backToChats": "Back to the chats",
+      "team": {
+        "chats": "Chats",
+        "answered": "{count, plural, one {# answered} other {# answered}}",
+        "first": "First answer",
+        "firstHint": "The usual wait",
+        "inTime": "Answered in time",
+        "inTimeShort": "{share} in time",
+        "promise": "Within {minutes, number} minutes",
+        "ratings": "{count, plural, =0 {No stars yet} one {# rating} other {# ratings}}",
+        "now": "Right now",
+        "onDuty": "On duty",
+        "people": "The team",
+        "duty": "Time on duty",
+        "open": "Open now",
+        "topics": "What people ask about",
+        "empty": "No chats in these days",
+        "chart": {
+          "day": "Chats per day",
+          "week": "Chats per week",
+          "month": "Chats per month"
+        },
+        "tez": "Tez, the assistant",
+        "tezHint": "Chats he answered in these days.",
+        "tezAll": "Chats with Tez",
+        "tezAlone": "Solved without the team",
+        "myChats": "Chats you answered",
+        "solved": "{count, plural, one {# solved} other {# solved}}",
+        "messages": "{count, plural, one {# message sent} other {# messages sent}}",
+        "left": "No longer on this desk",
+        "openWaiting": "{open, number} ({waiting, number} waiting)",
+        "short": "{chats, number} chats · first answer {first} · {open, number} open",
+        "said": "What people said",
+        "saidHint": "Stars given when a chat is finished.",
+        "noStars": "No stars in these days",
+        "gave": "{count, plural, one {# star} other {# stars}}",
+        "inTimeHead": "In time"
+      }
     },
     "activity": {
       "title": "Activity",
@@ -4874,7 +5147,8 @@
           "planned": "Planned changes",
           "messages": "Messages to phones",
           "followups": "Reminders for follow-ups",
-          "orders": "Watching the orders"
+          "orders": "Watching the orders",
+          "care": "Watching the chats"
         },
         "failedPlans": "Planned changes that did not work",
         "lastWeek": "The last 7 days",
@@ -5719,5 +5993,35 @@
       "months": "in {count, plural, one {# month} other {# months}}",
       "years": "in {count, plural, one {# year} other {# years}}"
     }
+  },
+  "help": {
+    "title": "Help",
+    "hint": "Pick a topic or type your question.",
+    "back": "Back",
+    "search": "Search a question",
+    "clear": "Clear",
+    "topics": "Topics",
+    "all": "All",
+    "found": "{count, plural, one {# answer} other {# answers}}",
+    "nothing": "No answer for that yet",
+    "nothingHint": "Try other words, or ask our team.",
+    "none": "Answers are on their way",
+    "failed": "The answers could not load",
+    "open": "Open",
+    "listen": "Listen",
+    "stop": "Stop",
+    "helped": "Did this help?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thank you!",
+    "sorry": "Sorry about that. Our team can help you.",
+    "voteFailed": "That did not send. Please try again.",
+    "contact": "Talk to us",
+    "chat": "Chat with us",
+    "chatHint": "Tez answers at once, then our team",
+    "whatsapp": "WhatsApp",
+    "call": "Call us",
+    "email": "Email",
+    "hours": "Our team answers {hours}"
   }
 }

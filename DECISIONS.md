@@ -508,7 +508,7 @@ section. Format: **decision** — reason (date).
 ## Support
 
 - **The AI answers support first; the team is called only when needed** — the assistant
-  (Gemini, the same key as Tez) answers from `src/features/support-ai/faq.ts` (40 common
+  (Gemini, the same key as Tez) answers from the published help answers (`src/features/help/data.ts`, the common
   questions, kept true to the app) and the person's own latest orders, in their language. It
   offers "Should I connect you with my team?" when it cannot fully help, the person is upset or
   asks for a person, or money or a dispute is involved; Yes notifies every admin and support

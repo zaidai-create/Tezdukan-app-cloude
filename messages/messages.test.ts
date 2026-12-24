@@ -18,11 +18,16 @@ function flatten(obj: Json, prefix = ""): Record<string, string> {
 
 const base = flatten(en);
 const complete = { ur: flatten(ur), "ur-Latn": flatten(urLatn) };
+/** The control panel is written in English only; what is missing elsewhere falls back to it. */
+const isPanel = (key: string) => key.startsWith("admin.");
+const everyoneReads = Object.keys(base).filter((key) => !isPanel(key));
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 describe("message catalogues", () => {
   it.each(Object.entries(complete))("%s has exactly the English keys", (_locale, messages) => {
-    expect(Object.keys(messages).sort()).toEqual(Object.keys(base).sort());
+    const own = Object.keys(messages);
+    expect(own.filter((key) => !isPanel(key)).sort()).toEqual([...everyoneReads].sort());
+    for (const key of own) expect(base).toHaveProperty([key]);
   });
 
   it("Sindhi only contains keys that exist in English (it falls back to Urdu)", () => {
@@ -58,6 +63,7 @@ describe("message catalogues", () => {
         },
       });
       for (const [key, english] of Object.entries(base)) {
+        if (texts[key] === undefined && isPanel(key)) continue;
         const placeholders = [...english.matchAll(/\{(\w+)/g)].map((m) => m[1] as string);
         const values = Object.fromEntries(
           placeholders.map((p) => [

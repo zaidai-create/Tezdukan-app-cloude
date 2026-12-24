@@ -141,3 +141,24 @@ describe("notificationText for orders that wait too long", () => {
     expect(say("shop.missed_orders").title).toBe("Madina Mart is closed in the app");
   });
 });
+
+describe("notificationText for customer care", () => {
+  const say = (event: string, more = {}) =>
+    notificationText(tEn, { title: "x", body: "y", data: { event, name: "Sana", ...more } });
+  it("tells an employee what is theirs", () => {
+    expect(say("support.team_requested").title).toBe("Sana needs help");
+    expect(say("support.assigned", { by: "Asif" })).toEqual({
+      title: "A chat for you: Sana",
+      body: "From Asif",
+    });
+    expect(say("support.assigned", { by: "Asif", note: "Call after 5" }).body).toBe("Call after 5");
+    expect(say("support.freed", { count: 3 }).title).toBe("3 chats need someone");
+  });
+  it("says how long somebody waits", () => {
+    expect(say("support.late", { minutes: 16 }).body).toBe("16 minutes so far");
+    expect(say("support.very_late", { minutes: 50 }).title).toBe("Sana still has no answer");
+  });
+  it("asks the person how it went", () => {
+    expect(say("support.finished").title).toBe("How did we do?");
+  });
+});

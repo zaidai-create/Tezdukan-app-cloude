@@ -140,6 +140,13 @@ function supportHref(role: AppRole): string {
   return "/account/support";
 }
 
+/** Questions and answers for this kind of person, and every way to reach the team. */
+function helpHref(role: AppRole): string {
+  if (role === "dukandar") return "/dukan/help";
+  if (role === "distributor") return "/distributor/help";
+  return "/help";
+}
+
 /** Profile, roles, preferences, support and sign-out. Shared by every role's account page. */
 /**
  * A registration that is waiting or was sent back: the most important thing on the page for
@@ -204,7 +211,8 @@ function AccountView({
   const role = session.activeRole;
   // The team works from the control panel: its menu has the pages, and it is the support.
   const team = role === "admin";
-  const help = supportHref(role);
+  const help = helpHref(role);
+  const chat = supportHref(role);
   const hasDukan = session.contexts.some((context) => context.role === "dukandar");
   const hasDistributor = session.contexts.some((context) => context.role === "distributor");
   const supportWhatsapp = whatsappHref(support.whatsapp);
@@ -421,13 +429,16 @@ function AccountView({
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
-        <div className="flex flex-col gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <RowIcon icon={Languages} tone="neutral" />
-            <RowBody label={t("settings.language")} hint={t("settings.languageHint")} />
+        {/* The panel is in English only. */}
+        {team ? null : (
+          <div className="flex flex-col gap-3 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <RowIcon icon={Languages} tone="neutral" />
+              <RowBody label={t("settings.language")} hint={t("settings.languageHint")} />
+            </div>
+            <LanguageChips />
           </div>
-          <LanguageChips />
-        </div>
+        )}
         <PushToggle className="rounded-none border-0 shadow-none" />
       </Group>
 
@@ -436,6 +447,13 @@ function AccountView({
           <Group title={t("account.groups.support")}>
             <LinkRow
               href={help}
+              icon={LifeBuoy}
+              tone="primary"
+              label={t("account.helpCentre")}
+              hint={t("account.helpCentreHint")}
+            />
+            <LinkRow
+              href={chat}
               icon={MessageCircle}
               tone="primary"
               label={t("account.liveChat")}
@@ -473,7 +491,7 @@ function AccountView({
               />
             )}
             <LinkRow
-              href={help}
+              href={chat}
               icon={Bike}
               tone="awning"
               label={t("account.joinRider")}

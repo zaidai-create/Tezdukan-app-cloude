@@ -77,7 +77,14 @@ export const adminNav: readonly AdminNavItem[] = [
   },
   { id: "delivery", href: "/admin/delivery", group: "work", desks: ["delivery"] },
   { id: "catalog", href: "/admin/catalog", group: "work", desks: ["catalog"] },
-  { id: "support", href: "/admin/support", group: "work", desks: ["support"], badge: "support" },
+  {
+    id: "support",
+    href: "/admin/support",
+    group: "work",
+    // The chats are for the support desk; the control desk writes the help answers there.
+    desks: ["support", "control"],
+    badge: "support",
+  },
   { id: "promotions", href: "/admin/promotions", group: "growth", desks: ["growth"] },
   { id: "broadcast", href: "/admin/broadcast", group: "growth", desks: ["growth"] },
   {
@@ -108,3 +115,7 @@ export const mayOpen = (item: Pick<AdminNavItem, "desks">, desks: readonly strin
 
 export const isOpen = (pathname: string, href: string): boolean =>
   href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
+/** The home page is the business for an owner and their own work for everybody else. */
+export const navWord = (id: AdminPageId, items: readonly Pick<AdminNavItem, "id">[]) =>
+  id === "overview" && !items.some((item) => item.id === "team") ? ("mywork" as const) : id;

@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { flushPushOutboxQuietly } from "@/features/notifications/dispatch";
 import { APP_TEXTS_TAG } from "@/i18n/overrides";
+import { HELP_TAG } from "@/features/help/tag";
 import { CONTENT_PAGES_TAG } from "@/features/legal/data";
 import { requireRole } from "@/lib/auth/session";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -26,10 +27,13 @@ const answerSchema = z.object({
   undo: z.uuid().nullable(),
 });
 
-/** Words and legal pages are part of the pages' static shell: build those again at once. */
+const helpEntities: readonly (string | null | undefined)[] = ["topic", "question"];
+
+/** Words, legal pages and help answers are part of the pages' static shell: build those again. */
 function freshen(changes: readonly Pick<Change, "kind" | "target">[]) {
   if (changes.some((change) => change.kind === "text")) updateTag(APP_TEXTS_TAG);
   if (changes.some((change) => change.target.entity === "page")) updateTag(CONTENT_PAGES_TAG);
+  if (changes.some((change) => helpEntities.includes(change.target.entity))) updateTag(HELP_TAG);
 }
 
 function finish() {
@@ -94,6 +98,7 @@ export async function undoChanges(ids: string[]): Promise<DoneResult> {
   }
   updateTag(APP_TEXTS_TAG);
   updateTag(CONTENT_PAGES_TAG);
+  updateTag(HELP_TAG);
   finish();
   return { ok: true };
 }

@@ -56,3 +56,23 @@ export async function requestSupportTeam(conversationId: string): Promise<ChatRe
   after(flushPushOutboxQuietly);
   return { ok: true, data: null };
 }
+
+const rateInput = z.object({
+  conversationId: z.uuid(),
+  stars: z.number().int().min(1).max(5),
+  said: z.string().trim().max(500),
+});
+
+/** Stars for the team, once it has finished the chat. */
+export async function rateSupport(input: z.input<typeof rateInput>): Promise<ChatResult<null>> {
+  const parsed = rateInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "generic" };
+  const supabase = await getSupabaseServerClient();
+  const { error } = await supabase.rpc("rate_support", {
+    p_conversation_id: parsed.data.conversationId,
+    p_stars: parsed.data.stars,
+    p_said: parsed.data.said,
+  });
+  if (error) return { ok: false, error: chatErrorKey(error) };
+  return { ok: true, data: null };
+}

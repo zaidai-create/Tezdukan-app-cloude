@@ -212,6 +212,35 @@ export function notificationText(
       };
     case "crm.due":
       return { title: t("events.crmDue", { title: taskWords(t, d) }), body: str(d.name) || null };
+    case "support.team_requested":
+      return {
+        title: str(d.name) ? t("events.supportAsked", { name: str(d.name) }) : n.title,
+        // Their last words, unless they said nothing yet.
+        body: n.body && n.body !== "Support chat" ? n.body : t("events.supportAskedBody"),
+      };
+    case "support.assigned":
+      return {
+        title: t("events.supportAssigned", { name: str(d.name) }),
+        // What the colleague wrote for them says more than who sent it.
+        body: str(d.note) || (str(d.by) ? t("events.supportAssignedBy", { by: str(d.by) }) : null),
+      };
+    case "support.freed":
+      return {
+        title: t("events.supportFreed", { count: num(d.count) }),
+        body: str(d.name) ? t("events.supportFreedBody", { name: str(d.name) }) : null,
+      };
+    case "support.late":
+      return {
+        title: t("events.supportLate", { name: str(d.name) }),
+        body: t("events.supportLateBody", { minutes: num(d.minutes) }),
+      };
+    case "support.very_late":
+      return {
+        title: t("events.supportVeryLate", { name: str(d.name) }),
+        body: t("events.supportVeryLateBody", { minutes: num(d.minutes) }),
+      };
+    case "support.finished":
+      return { title: t("events.supportFinished"), body: t("events.supportFinishedBody") };
     case "coupon.sorry": {
       const end = Date.parse(str(d.ends_at));
       if (Number.isNaN(end)) return { title: n.title, body: n.body };

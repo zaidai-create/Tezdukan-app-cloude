@@ -61,6 +61,7 @@ const publicPrefixes = [
   "/refund-policy",
   "/delivery-policy",
   "/data-deletion",
+  "/help",
   "/dev",
   "/~offline",
 ];
@@ -80,6 +81,9 @@ export function isAdminHost(host: string | null | undefined): boolean {
   const label = (host ?? "").split(":")[0]?.split(".")[0]?.toLowerCase() ?? "";
   return label === "admin" || label.endsWith("-admin");
 }
+
+/** The control panel's own pages, on whichever host. */
+export const isAdminPath = (pathname: string): boolean => hasPrefix(pathname, "/admin");
 
 /** Auth screens that a signed-in person should be sent away from. */
 export function isAuthPath(pathname: string): boolean {

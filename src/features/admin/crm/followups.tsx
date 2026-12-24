@@ -1,27 +1,15 @@
-import { cn } from "cn";
-import { CalendarCheck, MessageSquareShare, Phone } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
 import { getLocale } from "next-intl/server";
-import { localName } from "@/features/ordering/labels";
-import { Link } from "@/i18n/navigation";
-import { telHref, whatsappHref } from "@/lib/contact";
 import { hrefWith, oneOf, pageOf, type Params } from "../core/params";
 import type { T } from "../shops/fields";
 import { ListPanel, NothingHere, Pager } from "../ui/list";
 import { Segments } from "../ui/segments";
 import { getColleagues, getFollowups, TASKS_PER_PAGE } from "./data";
 import { dueState } from "./due";
-import { type Followup, followupViews, leadStages, type SubjectKind } from "./schemas";
-import { TaskRow } from "./task-row";
+import { FollowupRow } from "./followup-row";
+import { type Followup, followupViews } from "./schemas";
 
 const path = "/admin/crm";
-const pages: Record<SubjectKind, string> = {
-  lead: "/admin/crm",
-  person: "/admin/users",
-  shop: "/admin/shops",
-  org: "/admin/distributors",
-};
-
-const stageOf = (state: string | null) => leadStages.find((stage) => stage === state);
 
 /** Everything someone promised to do, the late ones first. */
 export async function FollowupsTab({ t, params }: { t: T; params: Params }) {
@@ -48,72 +36,16 @@ export async function FollowupsTab({ t, params }: { t: T; params: Params }) {
         ]
       : [{ key: "all", title: null, rows: list.rows }];
 
-  const row = (task: Followup) => {
-    const { about, ...rest } = task;
-    if (!about) return null;
-    const area = about.area ? localName({ name: about.area, name_ur: about.area_ur }, locale) : "";
-    const tel = telHref(about.phone);
-    const chat = whatsappHref(about.whatsapp ?? about.phone);
-    const button =
-      "flex size-10 items-center justify-center rounded-full text-primary-strong outline-none hover:bg-glass-hover focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5";
-    return (
-      <TaskRow
-        key={task.id}
-        task={rest}
-        subject={{ kind: about.kind, id: about.id, name: about.name }}
-        stage={about.kind === "lead" ? stageOf(about.state) : undefined}
-        colleagues={colleagues}
-        now={list.now}
-        about={
-          <Link
-            href={`${pages[about.kind]}/${about.id}`}
-            className="flex max-w-full min-w-0 rounded-sm text-sm font-semibold text-primary-strong outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span dir="auto" className="max-w-full shrink-0 truncate">
-              {about.name}
-            </span>
-            {[about.contact, area].map((part, index) =>
-              part ? (
-                <span
-                  key={part}
-                  // The title mostly says whom to call; a phone has no room to say it twice.
-                  className={cn(
-                    "flex min-w-0 font-normal text-muted",
-                    index === 0 && area && "max-sm:hidden",
-                  )}
-                >
-                  <span className="shrink-0 px-1">·</span>
-                  <span dir="auto" className="min-w-0 truncate">
-                    {part}
-                  </span>
-                </span>
-              ) : null,
-            )}
-          </Link>
-        }
-        contact={
-          <span className="flex">
-            {tel ? (
-              <a href={tel} aria-label={`${t("list.call")}: ${about.name}`} className={button}>
-                <Phone aria-hidden strokeWidth={1.75} />
-              </a>
-            ) : null}
-            {chat ? (
-              <a
-                href={chat}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${t("list.whatsapp")}: ${about.name}`}
-                className={button}
-              >
-                <MessageSquareShare aria-hidden strokeWidth={1.75} />
-              </a>
-            ) : null}
-          </span>
-        }
-      />
-    );
-  };
+  const row = (task: Followup) => (
+    <FollowupRow
+      key={task.id}
+      t={t}
+      locale={locale}
+      task={task}
+      colleagues={colleagues}
+      now={list.now}
+    />
+  );
 
   return (
     <>

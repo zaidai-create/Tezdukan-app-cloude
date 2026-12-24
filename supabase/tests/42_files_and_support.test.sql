@@ -73,6 +73,8 @@ select tests.remember('keeper_chat', c.id) from public.conversations c where c.s
 -- Two of them asked for a person, the dukan first.
 update public.conversations set support_mode = 'team', last_message_at = now() - interval '3 hours' where id = tests.id('keeper_chat');
 update public.conversations set support_mode = 'team', last_message_at = now() - interval '1 hour' where id = tests.id('friend_chat');
+insert into public.support_cases (conversation_id, waiting_since) values
+  (tests.id('keeper_chat'), now() - interval '3 hours'), (tests.id('friend_chat'), now() - interval '1 hour');
 
 select tests.authenticate_as('helper');
 select is(public.admin_badges() ->> 'support', '2', 'the menu counts chats that wait for a person, not those the assistant answers');

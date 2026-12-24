@@ -982,6 +982,106 @@ export type Database = {
           },
         ];
       };
+      care_shifts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          ended_at: string | null;
+          ended_by_itself: boolean;
+          id: string;
+          started_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by_itself?: boolean;
+          id?: string;
+          started_at?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by_itself?: boolean;
+          id?: string;
+          started_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "care_shifts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "care_shifts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      care_topics: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          icon: string;
+          id: string;
+          is_active: boolean;
+          key: string | null;
+          name: string;
+          name_roman: string | null;
+          name_ur: string | null;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          key?: string | null;
+          name: string;
+          name_roman?: string | null;
+          name_ur?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          key?: string | null;
+          name?: string;
+          name_roman?: string | null;
+          name_ur?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "care_topics_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       cart_items: {
         Row: {
           added_via: Database["public"]["Enums"]["cart_item_source"];
@@ -1550,6 +1650,7 @@ export type Database = {
           status: string;
           support_mode: string;
           team_requested_at: string | null;
+          topic_id: string | null;
           updated_at: string;
           user_id: string | null;
         };
@@ -1567,6 +1668,7 @@ export type Database = {
           status?: string;
           support_mode?: string;
           team_requested_at?: string | null;
+          topic_id?: string | null;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -1583,6 +1685,7 @@ export type Database = {
           status?: string;
           support_mode?: string;
           team_requested_at?: string | null;
+          topic_id?: string | null;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -1606,6 +1709,13 @@ export type Database = {
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
             referencedColumns: ["id"];
           },
           {
@@ -3248,6 +3358,129 @@ export type Database = {
             columns: ["org_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      help_questions: {
+        Row: {
+          answer: string;
+          answer_roman: string | null;
+          answer_ur: string | null;
+          audiences: string[];
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_published: boolean;
+          link: string | null;
+          question: string;
+          question_roman: string | null;
+          question_ur: string | null;
+          sort_order: number;
+          topic_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          answer_roman?: string | null;
+          answer_ur?: string | null;
+          audiences?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_published?: boolean;
+          link?: string | null;
+          question: string;
+          question_roman?: string | null;
+          question_ur?: string | null;
+          sort_order?: number;
+          topic_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: string;
+          answer_roman?: string | null;
+          answer_ur?: string | null;
+          audiences?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_published?: boolean;
+          link?: string | null;
+          question?: string;
+          question_roman?: string | null;
+          question_ur?: string | null;
+          sort_order?: number;
+          topic_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "help_questions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "help_questions_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      help_votes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          helpful: boolean;
+          id: string;
+          question_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          helpful: boolean;
+          id?: string;
+          question_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          helpful?: boolean;
+          id?: string;
+          question_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "help_votes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "help_votes_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "help_questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "help_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -8783,6 +9016,145 @@ export type Database = {
           },
         ];
       };
+      support_cases: {
+        Row: {
+          answered_at: string | null;
+          answered_by: string | null;
+          asked_at: string;
+          assigned_at: string | null;
+          assigned_to: string | null;
+          closed_at: string | null;
+          closed_by: string | null;
+          conversation_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string | null;
+          escalated_at: string | null;
+          handed_by: string | null;
+          id: string;
+          note: string | null;
+          opened_by: string;
+          priority: string;
+          rated_at: string | null;
+          reminded_at: string | null;
+          said: string | null;
+          stars: number | null;
+          topic_id: string | null;
+          updated_at: string;
+          waiting_since: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string | null;
+          answered_by?: string | null;
+          asked_at?: string;
+          assigned_at?: string | null;
+          assigned_to?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          conversation_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          escalated_at?: string | null;
+          handed_by?: string | null;
+          id?: string;
+          note?: string | null;
+          opened_by?: string;
+          priority?: string;
+          rated_at?: string | null;
+          reminded_at?: string | null;
+          said?: string | null;
+          stars?: number | null;
+          topic_id?: string | null;
+          updated_at?: string;
+          waiting_since?: string | null;
+        };
+        Update: {
+          answered_at?: string | null;
+          answered_by?: string | null;
+          asked_at?: string;
+          assigned_at?: string | null;
+          assigned_to?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          conversation_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          escalated_at?: string | null;
+          handed_by?: string | null;
+          id?: string;
+          note?: string | null;
+          opened_by?: string;
+          priority?: string;
+          rated_at?: string | null;
+          reminded_at?: string | null;
+          said?: string | null;
+          stars?: number | null;
+          topic_id?: string | null;
+          updated_at?: string;
+          waiting_since?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "support_cases_answered_by_fkey";
+            columns: ["answered_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_closed_by_fkey";
+            columns: ["closed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_handed_by_fkey";
+            columns: ["handed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       support_messages: {
         Row: {
           attachments: string[];
@@ -8838,6 +9210,64 @@ export type Database = {
             columns: ["ticket_id"];
             isOneToOne: false;
             referencedRelation: "support_tickets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      support_replies: {
+        Row: {
+          body: string;
+          body_roman: string | null;
+          body_ur: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          sort_order: number;
+          title: string;
+          topic_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          body_roman?: string | null;
+          body_ur?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          sort_order?: number;
+          title: string;
+          topic_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          body_roman?: string | null;
+          body_ur?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          sort_order?: number;
+          title?: string;
+          topic_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "support_replies_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_replies_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
             referencedColumns: ["id"];
           },
         ];
@@ -9770,6 +10200,23 @@ export type Database = {
         Returns: Json;
       };
       admin_broadcasts: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_care_cases: {
+        Args: { p_from: string; p_limit?: number; p_offset?: number; p_to: string };
+        Returns: Json;
+      };
+      admin_care_chat: { Args: { p_id: string }; Returns: Json };
+      admin_care_chats: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_topic?: string;
+          p_view?: string;
+          p_who?: string;
+        };
+        Returns: Json;
+      };
+      admin_care_team: { Args: { p_from: string; p_to: string }; Returns: Json };
       admin_change: { Args: { p_kind: string; p_patch: Json; p_target: Json }; Returns: Json };
       admin_chats: {
         Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
@@ -9809,6 +10256,7 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_shop_id: string };
         Returns: Json;
       };
+      admin_duty: { Args: { p_on: boolean }; Returns: Json };
       admin_file_taken: {
         Args: { p_rows: number; p_shop_id?: string; p_what: string };
         Returns: undefined;
@@ -9844,6 +10292,7 @@ export type Database = {
       };
       admin_groups: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_health: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_help: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_lead: { Args: { p_id: string }; Returns: Json };
       admin_leads: {
         Args: {
@@ -10358,6 +10807,10 @@ export type Database = {
       my_shop_score: { Args: { p_shop_id: string }; Returns: Json };
       nearby_dukans: { Args: { p_lat?: number; p_limit?: number; p_lng?: number }; Returns: Json };
       next_counter: { Args: { p_scope: string }; Returns: number };
+      note_support_topic: {
+        Args: { p_conversation_id: string; p_topic_id: string };
+        Returns: undefined;
+      };
       open_conversation: {
         Args: {
           p_kind: Database["public"]["Enums"]["conversation_kind"];
@@ -10456,11 +10909,16 @@ export type Database = {
         Args: { p_comment?: string; p_order_id: string; p_rating: number };
         Returns: Json;
       };
+      rate_help: { Args: { p_helpful: boolean; p_question_id: string }; Returns: undefined };
       rate_order: {
         Args: { p_comment?: string; p_order_id: string; p_rating: number };
         Returns: undefined;
       };
       rate_order_items: { Args: { p_order_id: string; p_ratings: Json }; Returns: number };
+      rate_support: {
+        Args: { p_conversation_id: string; p_said?: string; p_stars: number };
+        Returns: undefined;
+      };
       register_organization: {
         Args: {
           p_address_line: string;
