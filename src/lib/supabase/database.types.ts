@@ -3414,6 +3414,95 @@ export type Database = {
           },
         ];
       };
+      fleet_riders: {
+        Row: {
+          area_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          duty_since: string | null;
+          id: string;
+          is_active: boolean;
+          lat: number | null;
+          lng: number | null;
+          location: unknown;
+          name: string;
+          note: string | null;
+          on_duty: boolean;
+          pay_paisa: number | null;
+          phone: string;
+          plate: string | null;
+          seen_at: string | null;
+          updated_at: string;
+          user_id: string | null;
+          vehicle: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          duty_since?: string | null;
+          id?: string;
+          is_active?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          location?: never;
+          name: string;
+          note?: string | null;
+          on_duty?: boolean;
+          pay_paisa?: number | null;
+          phone: string;
+          plate?: string | null;
+          seen_at?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+          vehicle?: string;
+        };
+        Update: {
+          area_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          duty_since?: string | null;
+          id?: string;
+          is_active?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          location?: never;
+          name?: string;
+          note?: string | null;
+          on_duty?: boolean;
+          pay_paisa?: number | null;
+          phone?: string;
+          plate?: string | null;
+          seen_at?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+          vehicle?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "fleet_riders_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "service_areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "fleet_riders_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "fleet_riders_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       help_questions: {
         Row: {
           answer: string;
@@ -7052,6 +7141,177 @@ export type Database = {
           },
         ];
       };
+      rider_jobs: {
+        Row: {
+          asked_at: string;
+          cash_paisa: number | null;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string;
+          done_at: string | null;
+          given_at: string | null;
+          given_by: string | null;
+          going_at: string | null;
+          id: string;
+          pay_paisa: number | null;
+          picked_at: string | null;
+          problem: string | null;
+          problem_at: string | null;
+          refused: string[];
+          rider_id: string | null;
+          shop_id: string;
+          status: Database["public"]["Enums"]["rider_job_status"];
+          told_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asked_at?: string;
+          cash_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id: string;
+          done_at?: string | null;
+          given_at?: string | null;
+          given_by?: string | null;
+          going_at?: string | null;
+          id?: string;
+          pay_paisa?: number | null;
+          picked_at?: string | null;
+          problem?: string | null;
+          problem_at?: string | null;
+          refused?: string[];
+          rider_id?: string | null;
+          shop_id: string;
+          status?: Database["public"]["Enums"]["rider_job_status"];
+          told_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          asked_at?: string;
+          cash_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string;
+          done_at?: string | null;
+          given_at?: string | null;
+          given_by?: string | null;
+          going_at?: string | null;
+          id?: string;
+          pay_paisa?: number | null;
+          picked_at?: string | null;
+          problem?: string | null;
+          problem_at?: string | null;
+          refused?: string[];
+          rider_id?: string | null;
+          shop_id?: string;
+          status?: Database["public"]["Enums"]["rider_job_status"];
+          told_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rider_jobs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: true;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_given_by_fkey";
+            columns: ["given_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_rider_id_fkey";
+            columns: ["rider_id"];
+            isOneToOne: false;
+            referencedRelation: "fleet_riders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rider_ledger: {
+        Row: {
+          amount_paisa: number;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          happened_on: string;
+          id: string;
+          job_id: string | null;
+          kind: string;
+          note: string | null;
+          rider_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa: number;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          job_id?: string | null;
+          kind: string;
+          note?: string | null;
+          rider_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          job_id?: string | null;
+          kind?: string;
+          note?: string | null;
+          rider_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rider_ledger_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_ledger_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "rider_jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_ledger_rider_id_fkey";
+            columns: ["rider_id"];
+            isOneToOne: false;
+            referencedRelation: "fleet_riders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rider_locations: {
         Row: {
           accuracy_m: number | null;
@@ -10325,6 +10585,7 @@ export type Database = {
         Args: { p_limit?: number; p_mine?: boolean; p_offset?: number; p_view?: string };
         Returns: Json;
       };
+      admin_free_riders: { Args: { p_order_id: string }; Returns: Json };
       admin_give_coupon: {
         Args: {
           p_amount_paisa: number;
@@ -10335,6 +10596,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_give_order: { Args: { p_order_id: string; p_rider_id?: string }; Returns: Json };
       admin_group_people: {
         Args: {
           p_group?: string;
@@ -10471,6 +10733,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_rider: { Args: { p_id: string }; Returns: Json };
+      admin_rider_money: {
+        Args: { p_amount_paisa: number; p_kind: string; p_note?: string; p_rider_id: string };
+        Returns: Json;
+      };
+      admin_riders: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_risky: {
         Args: { p_limit?: number; p_offset?: number; p_view?: string };
         Returns: Json;
@@ -10575,6 +10843,7 @@ export type Database = {
       admin_unschedule: { Args: { p_id: string }; Returns: Json };
       admin_users: { Args: { p_limit?: number; p_query?: string }; Returns: Json };
       admin_void_due: { Args: { p_id: string; p_reason: string }; Returns: Json };
+      admin_void_rider_money: { Args: { p_id: string; p_reason: string }; Returns: Json };
       apply_for_distributor: {
         Args: {
           p_address_line: string;
@@ -10690,6 +10959,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      ask_rider: { Args: { p_order_id: string }; Returns: Json };
       browse_catalog: {
         Args: {
           p_brand_id?: string;
@@ -10901,6 +11171,7 @@ export type Database = {
       };
       order_delivery_code: { Args: { p_order_id: string }; Returns: string };
       order_item_replacements: { Args: { p_item_id: string }; Returns: Json };
+      order_rider: { Args: { p_order_id: string }; Returns: Json };
       org_brand: { Args: { p_org_id: string }; Returns: Json };
       org_catalog: {
         Args: {
@@ -11401,6 +11672,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      rider_duty: { Args: { p_lat?: number; p_lng?: number; p_on: boolean }; Returns: Json };
+      rider_home: { Args: Record<PropertyKey, never>; Returns: Json };
+      rider_spot: { Args: { p_lat: number; p_lng: number }; Returns: undefined };
+      rider_step: { Args: { p_job_id: string; p_reason?: string; p_step: string }; Returns: Json };
       save_distributor_product: { Args: { p_org_id: string; p_product: Json }; Returns: string };
       search_catalog: {
         Args: { p_limit?: number; p_query: string; p_shop_id: string };
@@ -11584,6 +11859,7 @@ export type Database = {
         Returns: undefined;
       };
       toggle_saved_product: { Args: { p_inventory_id: string }; Returns: boolean };
+      unask_rider: { Args: { p_order_id: string }; Returns: Json };
       unregister_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       update_customer_order_status: {
         Args: {
@@ -11724,7 +12000,7 @@ export type Database = {
         | "rejected";
       customer_payment_method: "cod" | "jazzcash" | "easypaisa" | "raast" | "bank_transfer";
       deletion_request_status: "requested" | "in_review" | "completed" | "rejected";
-      due_kind: "commission" | "coupon" | "payment" | "payout" | "adjustment";
+      due_kind: "commission" | "coupon" | "payment" | "payout" | "adjustment" | "rider";
       expense_category: "rent" | "bijli" | "salaries" | "gas" | "transport" | "other";
       fulfilment_type: "delivery" | "pickup";
       integration_kind:
@@ -11802,6 +12078,7 @@ export type Database = {
       review_target_type: "shop" | "organization";
       reward_reason:
         "order_delivered" | "on_time_payment" | "streak_bonus" | "adjustment" | "redeemed";
+      rider_job_status: "wanted" | "given" | "going" | "picked" | "delivered" | "cancelled";
       sale_channel: "counter" | "online";
       schedule_status: "waiting" | "done" | "failed" | "cancelled";
       scheme_kind: "buy_x_get_y" | "slab_discount" | "bundle" | "flat_discount";
@@ -12014,7 +12291,7 @@ export const Constants = {
       ],
       customer_payment_method: ["cod", "jazzcash", "easypaisa", "raast", "bank_transfer"],
       deletion_request_status: ["requested", "in_review", "completed", "rejected"],
-      due_kind: ["commission", "coupon", "payment", "payout", "adjustment"],
+      due_kind: ["commission", "coupon", "payment", "payout", "adjustment", "rider"],
       expense_category: ["rent", "bijli", "salaries", "gas", "transport", "other"],
       fulfilment_type: ["delivery", "pickup"],
       integration_kind: [
@@ -12099,6 +12376,7 @@ export const Constants = {
         "adjustment",
         "redeemed",
       ],
+      rider_job_status: ["wanted", "given", "going", "picked", "delivered", "cancelled"],
       sale_channel: ["counter", "online"],
       schedule_status: ["waiting", "done", "failed", "cancelled"],
       scheme_kind: ["buy_x_get_y", "slab_discount", "bundle", "flat_discount"],
