@@ -42,6 +42,24 @@ def refused(code):
 # --- who may know what ---------------------------------------------------------------------------
 
 
+def test_a_pin_is_kept_the_way_other_programs_would_compute_it(world):
+    for secret, salt, rounds in (("482913", b"\x01" * 16, 1), ("4826", bytes(range(16)), 777), ("0" * 90, b"salt", 3)):
+        kept = world.admin.value("select wi._stretch(%s, %s, %s)", (secret, salt, rounds))
+        assert bytes(kept) == hashlib.pbkdf2_hmac("sha256", secret.encode(), salt, rounds)
+    a, b = (world.admin.value("select wi._pin_hash('482913', 'owner')") for _ in range(2))
+    assert a != b, "two people with the same PIN must not look alike"
+    fits = lambda pin, kept: world.admin.value("select wi._pin_fits(%s, %s)", (pin, kept))  # noqa: E731
+    assert fits("482913", a)
+    assert fits("482913", b)
+    assert not any(fits(pin, a) for pin in ("482914", "", None, a))
+    assert not any(fits("482913", kept) for kept in (None, "", "482913"))
+
+
+def test_the_database_needs_no_extension(world):
+    """So that a warehouse runs on the smallest PostgreSQL, and its backup fits on every other one."""
+    assert [r["extname"] for r in world.admin.all("select extname from pg_extension")] == ["plpgsql"]
+
+
 def test_the_web_server_never_sees_a_pin_hash(world):
     me = world.app.call("me", world.owner)
     assert me["name"] == "Owner" and "stock.adjust" in me["can"] and "pin_hash" not in me

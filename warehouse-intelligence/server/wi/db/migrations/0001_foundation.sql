@@ -5,10 +5,11 @@
 --   wi_worker  the camera, learning and document processes. It has no right to call a stock
 --              function and no right to create a sign-in, so AI code cannot change stock.
 -- Neither may write the ledger, the balances, the authorisations or the event log directly.
+--
+-- Nothing here needs an extension: a warehouse runs on the smallest PostgreSQL there is, and its
+-- backup can be put back on any other one.
 
 create schema if not exists wi;
-create extension if not exists pg_trgm with schema wi;
-create extension if not exists pgcrypto with schema wi;
 
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'wi_app') then create role wi_app nologin; end if;
@@ -289,6 +290,41 @@ end $$;
 -- Sign-in happens inside the database. The web server never sees a stored PIN and cannot create a
 -- session on its own, so even a broken web server cannot approve stock without a person's PIN.
 -- ---------------------------------------------------------------------------------------------
+
+-- PBKDF2 with HMAC-SHA-256 (RFC 8018, first 32 bytes), from functions every PostgreSQL has built in.
+-- A test compares it with another program's.
+create function wi._stretch(p_secret text, p_salt bytea, p_rounds int) returns bytea
+language plpgsql immutable strict set search_path = pg_catalog as $$
+declare
+  v_key bytea := convert_to(p_secret, 'UTF8'); v_inner bytea; v_outer bytea; v_u bytea; v_sum bit(256);
+begin
+  if length(v_key) > 64 then v_key := sha256(v_key); end if;
+  v_key := v_key || decode(repeat('00', 64 - length(v_key)), 'hex');
+  v_inner := v_key; v_outer := v_key;
+  for i in 0..63 loop
+    v_inner := set_byte(v_inner, i, get_byte(v_key, i) # 54);
+    v_outer := set_byte(v_outer, i, get_byte(v_key, i) # 92);
+  end loop;
+  v_u := sha256(v_outer || sha256(v_inner || p_salt || decode('00000001', 'hex')));
+  v_sum := ('x' || encode(v_u, 'hex'))::bit(256);
+  for i in 2..p_rounds loop
+    v_u := sha256(v_outer || sha256(v_inner || v_u));
+    v_sum := v_sum # ('x' || encode(v_u, 'hex'))::bit(256);
+  end loop;
+  return substr(bit_send(v_sum), 5);  -- the first four bytes hold the length
+end $$;
+
+-- Slow on purpose. What really protects a short PIN is that nobody but the database can read this
+-- column, and that wrong PINs make the next try wait.
+create function wi._pin_kept(p_pin text, p_salt text, p_rounds int) returns text language sql immutable as $$
+  select format('pbkdf2-sha256$%s$%s$%s', p_rounds, p_salt, encode(wi._stretch(p_pin, decode(p_salt, 'hex'), p_rounds), 'hex'));
+$$;
+
+create function wi._pin_fits(p_pin text, p_kept text) returns boolean language sql immutable as $$
+  select case when p_kept ~ '^pbkdf2-sha256\$[0-9]{1,9}\$([0-9a-f]{2})+\$[0-9a-f]{64}$'
+    then p_kept = wi._pin_kept(coalesce(p_pin, ''), split_part(p_kept, '$', 3), split_part(p_kept, '$', 2)::int) else false end;
+$$;
+
 create function wi._pin_hash(p_pin text, p_role wi.person_role) returns text
 language plpgsql security definer set search_path = wi, pg_temp as $$
 begin
@@ -296,7 +332,7 @@ begin
   if p_role in ('owner', 'supervisor') and length(p_pin) < 6 then perform fail('WI005', 'An owner or supervisor PIN needs at least 6 digits.'); end if;
   if p_pin ~ '^([0-9])\1+$' or position(p_pin in '01234567890123') > 0 or position(p_pin in '98765432109876') > 0 then
     perform fail('WI005', 'This PIN is too easy to guess.'); end if;
-  return crypt(p_pin, gen_salt('bf', 9));
+  return _pin_kept(p_pin, encode(uuid_send(gen_random_uuid()), 'hex'), 20000);
 end $$;
 
 -- Returns {"ok": true, "person": {...}} or {"ok": false, "wait": seconds}. It does not raise, so
@@ -315,7 +351,7 @@ begin
     v_wait := ceil(extract(epoch from v_last + make_interval(secs => least(900, 30 * 2 ^ (v_bad - 4))) - now()));
     if v_wait > 0 then return jsonb_build_object('ok', false, 'wait', v_wait); end if;
   end if;
-  if v.id is null or v.pin_hash is null or crypt(coalesce(p_pin, ''), v.pin_hash) <> v.pin_hash then
+  if v.id is null or not _pin_fits(p_pin, v.pin_hash) then
     if v.id is not null then insert into login_attempt (person_id, device, ok) values (v.id, p_device, false); end if;
     return jsonb_build_object('ok', false, 'wait', 0);
   end if;

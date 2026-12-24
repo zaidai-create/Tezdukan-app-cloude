@@ -45,13 +45,6 @@ grant update (supplier_id, number, invoice_date, due_date, subtotal_paisa, disco
 grant execute on function wi.code(text, bigint), wi.label_code(bigint), wi.label_clean(text), wi.alias_norm(text), wi.line_piece_cost(wi.invoice_line),
   wi.fail(text, text, jsonb), wi.event_digest(wi.event), wi.event_chain_broken_at(), wi.carton_pieces(uuid), wi.invoice_compare(uuid, uuid), wi.dispatch_compare(uuid),
   wi.gate_day(date), wi.wa_used(date), wi.may(wi.person_role, text), wi.touch(), wi.never_changes(), wi.movement_guard(), wi.tx_must_balance() to wi_app, wi_worker;
-do $$ declare f record; begin
-  -- Trigram and encryption helpers from the extensions.
-  for f in select p.oid::regprocedure r from pg_proc p join pg_depend d on d.objid = p.oid and d.deptype = 'e' join pg_extension e on e.oid = d.refobjid
-            where p.pronamespace = 'wi'::regnamespace and e.extname = 'pg_trgm' loop
-    execute format('grant execute on function %s to wi_app, wi_worker', f.r);
-  end loop;
-end $$;
 
 -- Actions of a signed-in person. Each one checks the token and the person's right by itself.
 grant execute on function wi.me(text), wi.require(text, text), wi.sign_in(uuid, text, text, text, int), wi.sign_out(text), wi.session_seen(text),

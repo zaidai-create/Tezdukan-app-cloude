@@ -62,7 +62,6 @@ create table wi.product (
   created_by        uuid references wi.person
 );
 create unique index product_name on wi.product (lower(name), lower(coalesce(brand, '')));
-create index product_search on wi.product using gin (search wi.gin_trgm_ops);
 create trigger touch before update on wi.product for each row execute function wi.touch();
 
 -- A barcode stands for one piece, or for a whole carton of N pieces.
@@ -87,7 +86,6 @@ create table wi.product_alias (
   times_used    int not null default 0,
   unique nulls not distinct (supplier_id, text_norm)
 );
-create index alias_trgm on wi.product_alias using gin (text_norm wi.gin_trgm_ops);
 
 -- ---------------------------------------------------------------------------------------------
 -- Labels and cartons

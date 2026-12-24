@@ -27,7 +27,6 @@ create table wi.document (
   created_by    uuid references wi.person
 );
 create index document_received on wi.document (received_at desc);
-create index document_text on wi.document using gin (text wi.gin_trgm_ops);
 
 create type wi.invoice_state as enum ('check', 'confirmed', 'cancelled');
 create table wi.invoice (
