@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import cv2
 import numpy as np
 import pypdfium2
@@ -83,6 +85,26 @@ def test_labels_are_printed_scanned_and_put_on_cartons(owner, hand, world, goods
     r = hand.raw("POST", "/api/scan", files={"file": ("a.png", blank, "image/png")})
     assert (r.status_code, r.json()["error"]["message"]) == (404, "Nothing was recognised. Hold the label straight and closer.")
     assert hand.raw("POST", "/api/scan", files={"file": ("a.png", b"no picture", "image/png")}).status_code == 422
+
+
+def test_the_pattern_on_the_screen_is_the_printed_one(owner, server):
+    """The app shows the square pattern of a carton. A camera pointed at the screen must read the same number."""
+    from web import Phone
+
+    from wi.vision.tags import TagReader
+
+    read = TagReader()
+    for family, number in (("carton", 0), ("carton", 1187), ("badge", 3), ("badge", 212)):
+        r = owner.raw("GET", f"/api/tag/{family}/{number}")
+        assert (r.status_code, r.headers["content-type"]) == (200, "image/svg+xml")
+        side = int(re.search(r'viewBox="-1 -1 (\d+)', r.text)[1])
+        picture = np.full((side, side), 255, np.uint8)
+        for x, y in re.findall(r"M(-?\d+) (-?\d+)h1v1h-1z", r.text):
+            picture[int(y) + 1, int(x) + 1] = 0
+        [seen] = read(np.pad(np.kron(picture, np.ones((12, 12), np.uint8)), 40, constant_values=255))
+        assert seen.number == number
+    assert owner.raw("GET", "/api/tag/carton/2115").status_code == 404
+    assert Phone(server, None).raw("GET", "/api/tag/carton/1").status_code == 401
 
 
 def test_a_photo_of_the_square_code_alone_is_enough(owner, hand, world, goods):

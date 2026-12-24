@@ -23,7 +23,7 @@ def door(box: B) -> Answer:
     """What a phone needs before anybody signed in: the name of the warehouse and whose turn it is to tap."""
     site = box.db.one("select name, language from wi.site")
     people = box.db.all("select id, name, role::text as role, language from wi.person where active order by role, name") if site else []
-    return Answer({"ready": bool(site), "site": site and site["name"], "language": site["language"] if site else "en", "people": people})
+    return Answer({"ready": bool(site), "site": site and site["name"], "language": site["language"] if site else "en", "people": people, "demo": box.s.demo or None})
 
 
 class Setup(BaseModel):

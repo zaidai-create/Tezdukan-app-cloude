@@ -8,6 +8,9 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 - `warehouse-intelligence/` holds a new product for warehouses with cameras. It shares no code or
   data with TezDukan. TezDukan's types, lint, formatting, styles, deploys and code graph skip it.
+- So far: the database with its stock ledger, reading supplier bills, watching cameras, matching what
+  they saw with the records, learning from yes/no answers, the web server, a demo with a pretend
+  warehouse, and the first screens of the app (sign-in, now, to check, yes or no, one movement).
 
 ### Design your store, the Shopify way (2026-11-29)
 

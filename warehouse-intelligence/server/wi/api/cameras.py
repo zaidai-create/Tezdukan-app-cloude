@@ -9,12 +9,12 @@ import struct
 import time
 from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 from urllib.parse import unquote, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 import httpx
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 
@@ -422,7 +422,7 @@ def try_address(c: C, given: Try) -> Answer:
 
 
 @router.get("/api/blind")
-def blind(c: C, days: Literal[7, 30] = 7) -> Answer:
+def blind(c: C, days: Annotated[int, Query(ge=1, le=90)] = 7) -> Answer:
     """How long each camera was not watching. "Nothing was seen" is only worth something when somebody looked."""
     c.need("evidence.view", "camera.manage")
     end = dt.datetime.now(dt.UTC)

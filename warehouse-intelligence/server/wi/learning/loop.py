@@ -197,6 +197,8 @@ class Learner(Keeper):
                 tx.run("update wi.model set status = 'rejected' where id = %s", (silent["id"],))
                 self.decide(tx, "rejected", "worse_in_practice", numbers, silent, active)
                 return "rejected"
+            # From where on it may decide without a person is part of what is decided here, so it is written down here.
+            numbers["limits"] = {k: silent["settings"].get(k) for k in ("yes", "no")}
             self.switch(tx, active, silent)
             self.decide(tx, "promoted", "confirmed", numbers, silent, active)
         return "promoted"

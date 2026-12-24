@@ -15,7 +15,6 @@ import shutil
 import subprocess
 import sys
 import threading
-import time
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -351,14 +350,13 @@ def _earlier(t: dt.time, minutes: int) -> dt.time:
     return dt.time(m // 60, m % 60)
 
 
-def run(s: Settings) -> None:
+def run(s: Settings, stop: threading.Event | None = None) -> None:
     """Runs until the service is stopped."""
     db = Database(s.worker_db, max_size=8).open()
     w = Worker(db, s)
     w.start()
     try:
-        while True:
-            time.sleep(3600)
+        (stop or threading.Event()).wait()
     finally:
         w.stop()
         db.close()

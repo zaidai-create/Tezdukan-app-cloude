@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 
 FOLDER = Path(__file__).parent / "migrations"
 
@@ -36,4 +37,4 @@ def migrate(admin_url: str, log=print) -> list[str]:
 
 def set_role_password(admin_url: str, role: str, password: str) -> None:
     with psycopg.connect(admin_url, autocommit=True) as db:
-        db.execute(psycopg.sql.SQL("alter role {} login password {}").format(psycopg.sql.Identifier(role), psycopg.sql.Literal(password)))
+        db.execute(sql.SQL("alter role {} login password {}").format(sql.Identifier(role), sql.Literal(password)))

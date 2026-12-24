@@ -1,0 +1,27 @@
+{
+ "name": "carry-1",
+ "what": "Tells whether a person is carrying a carton, from DINOv2-S descriptions of the person's picture. One logistic layer, 1,536 numbers.",
+ "learned_from": "4,379 looks at people (860 carrying) in 24 scenes of NVIDIA PhysicalAI SDG-Warehouse. Computer-made video with exact truth, OpenMDW-1.1.",
+ "settings": {
+  "yes": null,
+  "no": null
+ },
+ "metrics": {
+  "data": "synthetic warehouse, every part of the building judged by a version that had not learned from it",
+  "looks": 4379,
+  "carrying": 860,
+  "auc": 0.905,
+  "average_precision": 0.821,
+  "recall": 0.655,
+  "false_alarm": 0.029,
+  "worst_area_average_precision": 0.639,
+  "whole": {
+   "views": 198,
+   "noticed": 149,
+   "scenes": 24,
+   "scenes_noticed": 23,
+   "false_alarms": 4,
+   "minutes": 55
+  }
+ }
+}

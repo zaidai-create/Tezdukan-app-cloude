@@ -83,6 +83,9 @@ def test_numbers_as_printed():
     assert 98208 in numbers("98.208")
     assert numbers("98.208.00")[0] == 98208
     assert numbers("l2O")[0] == 120
+    assert numbers("97,4401-")[0] == 97440, "the slash of /- read as a one"
+    assert numbers("Rs 1,25,0001-")[0] == 125000
+    assert numbers("6,1441")[0] != 6144, "nothing is cut off without the dash behind it"
     assert numbers("Soap") == []
     assert [quantity(t) for t in ("29 Ctn", "10+2", "5-12", "3 Dz", "7", "x")] == [(29, None, "carton"), (10, 2, None), (5, 12, None), (3, None, "dozen"), (7, None, None), None]
     assert [pack_size(t) for t in ("1x48", "48", "48 Pcs", "6x12", "abc")] == [48, 48, 48, 72, None]

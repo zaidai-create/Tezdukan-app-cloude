@@ -21,6 +21,7 @@ EVENTS: dict[str, tuple[str, str]] = {
     "signed_in": ("{who} signed in", "{who} نے سائن اِن کیا"),
     "person_added": ("{who} added {name}", "{who} نے {name} کو شامل کیا"),
     "person_changed": ("{who} changed the details of {name}", "{who} نے {name} کی تفصیل بدلی"),
+    "pin_reset": ("{person} got a new PIN on the warehouse computer. All their phones were signed out", "{person} کا نیا پِن گودام کے کمپیوٹر پر لگایا گیا۔ ان کے تمام فون سائن آؤٹ ہو گئے"),
     "permission_changed": ("{who} changed what the role “{role}” may do", "{who} نے “{role}” کے اختیارات بدلے"),
     "shift_started": ("{person} started work", "{person} نے کام شروع کیا"),
     "shift_ended": ("{person} finished work", "{person} نے کام ختم کیا"),

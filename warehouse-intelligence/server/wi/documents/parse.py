@@ -80,6 +80,9 @@ MONEY_NOISE = re.compile(r"(?i)\b(rs|pkr|re)\b\.?|₨|/[-=]+|[-=]+$|\s|'")
 
 def numbers(text: str) -> list[float]:
     """What a printed number may be, most likely first. OCR mixes up commas and points."""
+    # "97,440/-" is sometimes read as "97,4401-": without that digit the groups are whole again.
+    if slash := re.search(r"^\D*(\d{1,3}(?:,\d{2,3})*,\d{3})[1lI|]\s?[-=]+$", text.strip()):
+        return numbers(slash[1])
     t = MONEY_NOISE.sub("", text.strip()).strip("*:;_~()[]")
     if not re.search(r"\d", t):
         return []

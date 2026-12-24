@@ -266,6 +266,10 @@ def test_learning_takes_over_step_by_step(site):
     assert numbers["new"]["right"] > numbers["old"]["right"] and numbers["how"] in ("exam", "cross_check")
 
 
+def _same(a, b):
+    return all((a.get(k) is None) == (b.get(k) is None) and (a.get(k) is None or abs(a[k] - b[k]) < 1e-6) for k in ("yes", "no"))
+
+
 def test_it_may_decide_alone_only_after_enough_answers(site):
     w = site
     learner = Learner(w.worker, w.s, Steps(silent=8))
@@ -275,7 +279,9 @@ def test_it_may_decide_alone_only_after_enough_answers(site):
     learner.check(NOW)
     limits = active(w)["settings"]
     assert limits["yes"] is not None and limits["no"] is not None and limits["no"] < limits["yes"]
-    assert ("kept", "may_decide_more") in decisions(w)
+    # Wherever that right came from, with the new model or later, it is written down with its limits.
+    told = [n.get("limits") or n.get("to") or {} for n in (d["numbers"] for d in w.worker.all("select numbers from wi.model_decision where decision in ('promoted', 'kept') order by id"))]
+    assert told and _same(told[-1], limits)
     # Wrong answers from a changed warehouse take that right away again.
     for i in range(60):
         real = i % 2 == 0

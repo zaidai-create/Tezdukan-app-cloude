@@ -250,11 +250,24 @@ def test_more_goods_leaving_than_recorded(w):
 def test_what_is_usual_is_learned_from_earlier_deliveries(w):
     for i in range(8):
         w.worker.insert("gate_check", {"subject_type": "receiving", "subject_id": uuid.uuid4(),
-                                       "from_at": now(), "to_at": now(), "recorded": 20, "seen": 14 + i % 3, "unsure": 0, "blind_minutes": 0}, "at")
+                                       "from_at": now(), "to_at": now(), "recorded": 20, "seen": 14 + i % 3, "unsure": 0, "likely": 14 + i % 3, "blind_minutes": 0}, "at")
     row, _ = finished(w, "receiving", 20, 14)
     assert row["usual"] == pytest.approx(0.75, abs=0.01)
     assert row["unusual"] is False, "a trolley hides some cartons every time"
     row, _ = finished(w, "receiving", 20, 6)
+    assert row["unusual"] is True
+
+
+def test_the_day_the_model_starts_to_decide_alone_is_no_reason_to_ask(w):
+    """At first a person has to confirm everything, later the model is trusted. The same goods at the same
+    gate must not look like more goods."""
+    w.app.call("stock_opening", w.owner, w.products["soap"], 48, 200, 0)
+    for _ in range(8):
+        row, _ = finished(w, "dispatch", 10, 0, unsure=7)
+        assert row["unusual"] is False
+    row, _ = finished(w, "dispatch", 10, 7)
+    assert (row["unusual"], cases(w)) == (False, [])
+    row, _ = finished(w, "dispatch", 10, 13)
     assert row["unusual"] is True
 
 

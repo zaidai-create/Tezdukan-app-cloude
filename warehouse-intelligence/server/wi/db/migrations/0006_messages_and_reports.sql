@@ -109,8 +109,9 @@ create table wi.gate_check (
   recorded       int not null,
   seen           int not null,
   unsure         int not null,
+  likely         real not null default 0,  -- seen, with every unsure one counted by its probability
   blind_minutes  int not null,
-  usual          real,      -- usual share seen, once enough earlier ones exist
+  usual          real,      -- usual share of what is recorded that is seen, once enough earlier ones exist
   unusual        boolean not null default false,
   at             timestamptz not null default now(),
   primary key (subject_type, subject_id)

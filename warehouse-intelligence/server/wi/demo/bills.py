@@ -6,7 +6,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import cv2
 import numpy as np
@@ -42,7 +42,7 @@ class Bill:
     previous: float = 0.0  # old balance, printed under the total on many bills
     phone: str = "0300-1234567"
     address: str = "Shop 14, Main Bazaar, Karachi"
-    extra: dict[str, str] = field(default_factory=dict)
+    mistake: float = 0.0  # rupees by which the total on the paper is wrong
 
     @property
     def subtotal(self) -> float:
@@ -54,7 +54,7 @@ class Bill:
 
     @property
     def total(self) -> float:
-        return round(self.subtotal - self.discount + self.tax_amount, 2)
+        return round(self.subtotal - self.discount + self.tax_amount + self.mistake, 2)
 
 
 GOODS = [

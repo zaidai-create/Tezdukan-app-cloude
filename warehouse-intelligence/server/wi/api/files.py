@@ -91,6 +91,19 @@ def _pdf(data: bytes, name: str) -> Response:
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{name}.pdf"', "Cache-Control": "no-store"})
 
 
+@router.get("/api/tag/{family}/{number}")
+def tag(c: C, family: Literal["carton", "badge"], number: int) -> Response:
+    """The square pattern the cameras read, exactly as it is printed, to be shown beside a carton or a person."""
+    try:
+        m = labels.tag_modules(labels.CARTON if family == "carton" else labels.BADGE, number)
+    except ValueError:
+        raise Problem("WI003", "This was not found.") from None
+    side = m.shape[0]
+    dark = "".join(f"M{x} {y}h1v1h-1z" for y in range(side) for x in range(side) if not m[y, x])
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 {side + 2} {side + 2}" shape-rendering="crispEdges"><path fill="#fff" d="M-1-1h{side + 2}v{side + 2}h-{side + 2}z"/><path d="{dark}"/></svg>'
+    return Response(svg, media_type="image/svg+xml", headers=FOR_EVER)
+
+
 @router.get("/api/labels")
 def label_batches(c: C) -> Answer:
     c.need("catalogue.manage")

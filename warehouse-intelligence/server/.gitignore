@@ -3,3 +3,5 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+# Fetched by `wi fetch` (88 MB, public)
+wi/models/embed/

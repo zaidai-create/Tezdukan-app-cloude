@@ -151,19 +151,20 @@ class Vision:
         self._plan_at, self._plan_text = 0.0, ""
         self.quiet_s = 15.0  # standing goods are counted when nobody has been in view for this long
         self._writer = threading.Lock()
+        self._threads: list[threading.Thread] = []
 
     # --- life ------------------------------------------------------------------------------------
 
     def start(self) -> None:
         self.reload()
         for n in range(self.s.detectors):
-            threading.Thread(target=self._keep(self._think), daemon=True, name=f"think {n}").start()
-        threading.Thread(target=self._keep(self._prove), daemon=True, name="evidence").start()
+            self._run(self._keep(self._think), f"think {n}")
+        self._run(self._keep(self._prove), "evidence")
         for name, seconds, work in (
             ("collect", 1.0, self.collect), ("health", 5.0, self.look_after), ("reload", 10.0, self.reload),
             ("live", 0.2, self.publish), ("rings", 10.0, self.clean_rings), ("clean", 300.0, self.clean), ("clock", 3600.0, self.check_clocks),
         ):
-            threading.Thread(target=self._every(seconds, work), daemon=True, name=name).start()
+            self._run(self._every(seconds, work), name)
         for row in self.db.all(
             """select distinct v.movement_id from wi.movement_view v join wi.evidence e on e.id in (v.snapshot_id, v.strip_id, v.clip_id) where e.state = 'wanted'"""
         ):
@@ -173,6 +174,14 @@ class Vision:
         self.stopping.set()
         for run in self.running.values():
             run.stop()
+        end = time.monotonic() + 5
+        for t in self._threads:
+            t.join(max(0.0, end - time.monotonic()))
+
+    def _run(self, work: Callable[[], None], name: str) -> None:
+        t = threading.Thread(target=work, daemon=True, name=name)
+        t.start()
+        self._threads.append(t)
 
     def _keep(self, work: Callable[[], bool]) -> Callable[[], None]:
         def loop() -> None:

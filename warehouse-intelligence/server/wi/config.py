@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     outside_port: int = 0
     # Needed once, to name the owner of a new warehouse. The installer makes one and shows it.
     setup_code: SecretStr = SecretStr("")
+    demo: dict[str, str] = {}  # only set by `wi demo`: the PINs of the invented people, shown at the door
 
     # The recorder. One read-only user made for this system on the NVR.
     nvr_user: str = ""

@@ -220,6 +220,7 @@ def gate_check(tx: Tx, kind: str, record: Any, rules: Rules = RULES) -> Row | No
     recorded = int(recorded)
     seen = tx.one(
         """select coalesce(sum(cartons) filter (where verdict in ('yes', 'auto_yes')), 0)::int seen, count(*) filter (where verdict in ('pending', 'unsure'))::int unsure,
+                  coalesce(sum(cartons * case when verdict in ('yes', 'auto_yes') then 1 when verdict in ('no', 'auto_no') then 0 else score end), 0)::float likely,
                   min(started_at) a, max(ended_at) b from wi.movement where match_type = %s and match_id = %s""", (kind, record))
     assert seen
     # The whole time of loading or unloading, not only the part in which something was seen.
@@ -229,31 +230,31 @@ def gate_check(tx: Tx, kind: str, record: Any, rules: Rules = RULES) -> Row | No
     blind = tx.value(
         """select coalesce(ceil(sum(extract(epoch from least(coalesce(g.to_at, now()), %(b)s) - greatest(g.from_at, %(a)s))) / 60), 0)::int
              from wi.camera_gap g join wi.camera c on c.id = g.camera_id where c.is_gate and g.from_at < %(b)s and coalesce(g.to_at, now()) > %(a)s""", {"a": start, "b": end})
-    earlier = tx.all("""select seen, unsure, recorded from wi.gate_check where subject_type = %s and subject_id <> %s and blind_minutes = 0 and recorded >= 3 order by at desc limit 40""", (kind, record))
-    usual, unusual = _unusual(kind, recorded, seen["seen"], seen["unsure"], earlier)
+    earlier = tx.all("""select likely, recorded from wi.gate_check where subject_type = %s and subject_id <> %s and blind_minutes = 0 and recorded >= 3 order by at desc limit 40""", (kind, record))
+    usual, unusual = _unusual(kind, recorded, seen["seen"], seen["likely"], earlier)
     unusual = unusual and blind == 0
-    row = {"from_at": start, "to_at": end, "recorded": recorded, "seen": seen["seen"], "unsure": seen["unsure"], "blind_minutes": blind, "usual": usual, "unusual": unusual}
+    row = {"from_at": start, "to_at": end, "recorded": recorded, "seen": seen["seen"], "unsure": seen["unsure"], "likely": seen["likely"], "blind_minutes": blind, "usual": usual, "unusual": unusual}
     tx.run("delete from wi.gate_check where subject_type = %s and subject_id = %s", (kind, record))
     tx.insert("gate_check", {"subject_type": kind, "subject_id": record, **row}, "subject_id")
     code = tx.value(f"select code from wi.{kind} where id = %s", (record,))
     if unusual:
-        tx.call("case_open", "gate_difference", kind, record, {"code": code, "recorded": recorded, "seen": seen["seen"], "unsure": seen["unsure"], "usual": usual}, 3.0, {})
+        tx.call("case_open", "gate_difference", kind, record, {"code": code, "recorded": recorded, "seen": max(seen["seen"], round(seen["likely"])), "unsure": seen["unsure"], "usual": usual}, 3.0, {})
     else:
         tx.call("case_settled", "gate_difference", kind, record, "counts_fit")
     return row
 
 
-def _unusual(kind: str, recorded: int, seen: int, unsure: int, earlier: Sequence[Row]) -> tuple[float | None, bool]:
-    shares = [(r["seen"] + 0.5 * r["unsure"]) / r["recorded"] for r in earlier]
+def _unusual(kind: str, recorded: int, seen: int, likely: float, earlier: Sequence[Row]) -> tuple[float | None, bool]:
+    """`likely` counts every movement by how sure the model is of it. A count of the sure ones alone would
+    jump on the day the model is trusted to decide by itself, although the same goods pass."""
+    shares = [r["likely"] / r["recorded"] for r in earlier]
     if len(shares) < ENOUGH:
         # Too little experience. Only clearly more goods leaving than recorded is worth a question.
         return None, kind == "dispatch" and seen > recorded + max(2, 0.25 * recorded)
     usual = statistics.median(shares)
     spread = max(1.4826 * statistics.median(abs(s - usual) for s in shares), 0.06)
     room = 3 * spread * recorded + 1.5
-    if kind == "dispatch":
-        return usual, seen > usual * recorded + room
-    return usual, seen + unsure < usual * recorded - room
+    return usual, likely > usual * recorded + room if kind == "dispatch" else likely < usual * recorded - room
 
 
 # --- people outside opening hours --------------------------------------------------------------------
