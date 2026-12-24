@@ -74,6 +74,14 @@ All notable changes, newest first. Dates are Asia/Karachi.
   and can be undone.
 - Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the
   activity log too, as the data deletion page promises.
+- Live: every customer order on its way with a clock on it, in four columns or on a map. A card says
+  how many minutes are left or how late it is; from it the team calls the dukan or the customer,
+  reminds the dukan, or moves the order on. New orders come in by themselves, with a chime if you
+  want one.
+- Time limits: how long a dukan has to answer, pack and deliver. By itself the app reminds the dukan
+  at half the time, tells the team when an order is late, cancels an order nobody answered (the
+  customer is told), and closes a dukan that misses several in a row. The last two are off until
+  you set them.
 
 ### The app now obeys the control panel (2026-12-24)
 
@@ -92,6 +100,15 @@ All notable changes, newest first. Dates are Asia/Karachi.
 - Terms, privacy and refund pages, and any words in the app, can be rewritten from the panel.
 - Fixed: the "Design my store" card had white text on white in light mode; a clock warning on every
   screen in development.
+
+### Fixed on the way (2026-12-24)
+
+- The bell and its chime did not update while the app was open, so a dukandar heard of a new order
+  only from a phone notification. They now arrive within a second.
+- A link to a page of another role (a team member acting as a booker, say) opened that role's home.
+  It opens the page itself now.
+- "10 seconds ago" was in Urdu letters for people who read Roman Urdu.
+- The team's order page shows the customer's full address.
 
 ### Design your store, the Shopify way (2026-11-29)
 

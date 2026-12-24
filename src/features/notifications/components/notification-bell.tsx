@@ -14,13 +14,14 @@ import {
   Truck,
   Wallet,
 } from "lucide-react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState } from "@/components/states/empty-state";
 import { ListRowSkeleton } from "@/components/states/skeletons";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useRelativeWords } from "@/hooks/use-relative-time";
 import { useRouter } from "@/i18n/navigation";
 import { useMarkNotificationsRead, useNotifications, useUnreadNotifications } from "../queries";
 import type { AppNotification, NotificationKind, NotificationScope } from "../schemas";
@@ -49,7 +50,7 @@ function NotificationRow({
   onOpen: (notification: AppNotification) => void;
 }) {
   const t = useTranslations("notifications");
-  const format = useFormatter();
+  const words = useRelativeWords();
   const now = useNow({ updateInterval: 60_000 });
   const Icon = kindIcon[notification.kind];
   const text = notificationText(t, notification);
@@ -86,7 +87,7 @@ function NotificationRow({
             <span className="mt-0.5 line-clamp-2 block text-sm text-muted">{text.body}</span>
           ) : null}
           <span className="num mt-1 block text-xs text-muted">
-            {format.relativeTime(new Date(notification.created_at), now)}
+            {words(new Date(notification.created_at), now)}
           </span>
         </span>
       </button>

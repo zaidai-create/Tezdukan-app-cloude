@@ -23,6 +23,7 @@ import { formatTime, TIME_ZONE } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { listen } from "@/lib/supabase/live";
 import { requestSupportTeam, sendChatMessage } from "../actions";
 import { chatErrorKey } from "../errors";
 import {
@@ -115,10 +116,8 @@ export function ChatThread({
 
   // Live: messages from the other side (and our own, from another device).
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    const channel = supabase
-      .channel(`chat:${conversation.id}`)
-      .on(
+    return listen((supabase) =>
+      supabase.channel(`chat:${conversation.id}`).on(
         "postgres_changes",
         {
           event: "INSERT",
@@ -146,11 +145,8 @@ export function ChatThread({
             if (document.visibilityState === "visible") markRead();
           }
         },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+      ),
+    );
   }, [conversation.id, mySide, markRead]);
 
   // Follow the conversation down unless the reader scrolled up to read older messages.

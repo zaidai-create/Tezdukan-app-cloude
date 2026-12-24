@@ -3904,6 +3904,68 @@ export type Database = {
           },
         ];
       };
+      order_alerts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string;
+          id: string;
+          late_at: string | null;
+          reminded_at: string | null;
+          reminders: number;
+          shop_id: string;
+          step: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id: string;
+          id?: string;
+          late_at?: string | null;
+          reminded_at?: string | null;
+          reminders?: number;
+          shop_id: string;
+          step: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string;
+          id?: string;
+          late_at?: string | null;
+          reminded_at?: string | null;
+          reminders?: number;
+          shop_id?: string;
+          step?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_alerts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_alerts_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_alerts_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_items: {
         Row: {
           barcode: string | null;
@@ -7174,6 +7236,49 @@ export type Database = {
           },
         ];
       };
+      shop_closings: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          missed_orders: number;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          missed_orders: number;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          missed_orders?: number;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_closings_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_closings_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_customers: {
         Row: {
           address_line: string | null;
@@ -9755,6 +9860,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_live: { Args: { p_area?: string }; Returns: Json };
       admin_message_group: {
         Args: {
           p_body: string;
@@ -9844,6 +9950,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_remind_shop: { Args: { p_order_id: string }; Returns: Json };
       admin_report: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
       admin_reviews: {
         Args: {

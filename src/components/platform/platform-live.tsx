@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useMunshi } from "@/components/munshi/munshi-store";
 import { rememberLaunchAd } from "@/features/launch-ad/boot";
 import { useRouter } from "@/i18n/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { listen } from "@/lib/supabase/live";
 
 /**
  * Keeps an open app in step with the control panel: when the team saves a setting, the screen
@@ -30,18 +30,22 @@ export function PlatformLive({
   useEffect(() => useMunshi.setState({ available: assistant }), [assistant]);
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const channel = supabase
-      .channel("platform-settings")
-      .on("postgres_changes", { event: "*", schema: "public", table: "platform_settings" }, () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => refresh.current(), Math.random() * spreadMs);
-      })
-      .subscribe();
+    const stop = listen((supabase) =>
+      supabase
+        .channel("platform-settings")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "platform_settings" },
+          () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => refresh.current(), Math.random() * spreadMs);
+          },
+        ),
+    );
     return () => {
       clearTimeout(timer);
-      void supabase.removeChannel(channel);
+      stop();
     };
   }, [spreadMs]);
 

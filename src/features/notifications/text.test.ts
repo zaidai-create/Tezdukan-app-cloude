@@ -122,3 +122,22 @@ describe("inScope", () => {
     expect(inScope(customer, { shop_id: "shop-1", org_id: null })).toBe(false);
   });
 });
+
+describe("notificationText for orders that wait too long", () => {
+  const facts = { order_number: "C-1", shop_name: "Madina Mart", minutes: 12, orders: 3, count: 4 };
+  const say = (event: string, more = {}) =>
+    notificationText(tEn, { title: "x", body: "y", data: { event, ...facts, ...more } });
+  it("reminds the dukan in the words of the step", () => {
+    expect(say("customer_order.remind", { step: "accept" }).title).toBe("Order C-1 is waiting");
+    expect(say("customer_order.remind", { step: "pack" }).title).toBe("Is order C-1 packed?");
+    expect(say("customer_order.remind", { step: "road" }).title).toBe("Is order C-1 delivered?");
+  });
+  it("tells the shopper, the dukan and the team what happened", () => {
+    expect(say("customer_order.no_answer").title).toBe("Madina Mart did not answer");
+    expect(say("customer_order.missed").body).toContain("12 minutes");
+    expect(say("shop.closed_by_itself").body).toContain("3 orders in a row");
+    expect(say("order.late", { step: "pack" }).body).toContain("still packing after 12 minutes");
+    expect(say("orders.late").title).toBe("4 orders are late");
+    expect(say("shop.missed_orders").title).toBe("Madina Mart is closed in the app");
+  });
+});

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { listen } from "@/lib/supabase/live";
 
 /** Tables whose changes should show on an open dashboard without anybody pressing reload. */
 const tables = [
@@ -12,6 +12,7 @@ const tables = [
   "platform_settings",
   "crm_leads",
   "crm_tasks",
+  "order_alerts",
 ] as const;
 
 /**
@@ -26,7 +27,6 @@ export function AdminLive() {
   });
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let missed = false;
     const bump = () => {
@@ -43,16 +43,18 @@ export function AdminLive() {
         bump();
       }
     };
-    let channel = supabase.channel("admin-live");
-    for (const table of tables) {
-      channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, bump);
-    }
-    channel.subscribe();
+    const stop = listen((supabase) =>
+      tables.reduce(
+        (channel, table) =>
+          channel.on("postgres_changes", { event: "*", schema: "public", table }, bump),
+        supabase.channel("admin-live"),
+      ),
+    );
     document.addEventListener("visibilitychange", onShow);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onShow);
-      void supabase.removeChannel(channel);
+      stop();
     };
   }, []);
 

@@ -52,7 +52,10 @@ export async function OrderProgress({ order }: { order: CustomerOrder }) {
     return (
       <div className="rounded-lg bg-danger-soft px-4 py-3 text-danger-ink">
         <p className="font-semibold">{t(`status.${order.status}`)}</p>
-        {reason ? <p className="text-sm">{reason}</p> : null}
+        {reason ? (
+          // Written by the database when nobody answered (private.miss_order).
+          <p className="text-sm">{reason === "no_answer" ? t("noAnswer") : reason}</p>
+        ) : null}
       </div>
     );
   }

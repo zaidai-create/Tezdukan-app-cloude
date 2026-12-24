@@ -26,6 +26,7 @@ export const wordParts = {
     "launchAd",
     "posters",
     "platform",
+    "relative",
   ],
   legal: ["legal", "dataDeletion"],
   panel: ["admin"],

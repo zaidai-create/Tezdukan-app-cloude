@@ -777,7 +777,27 @@
         "review_bad": "5 mein se {stars, number} sitare diye"
       },
       "couponSorry": "Agle order par {amount} ki riayat",
-      "couponSorryBody": "Pichli baar ke liye maazrat. Cart mein {code} likhein, {date} tak."
+      "couponSorryBody": "Pichli baar ke liye maazrat. Cart mein {code} likhein, {date} tak.",
+      "remindAccept": "Order {number} intezar mein hai",
+      "remindAcceptBody": "{minutes} minute se jawab nahi. Qubool karein ya mana kar dein.",
+      "remindPack": "Kya order {number} pack ho gaya?",
+      "remindPackBody": "{minutes} minute pehle qubool kiya tha.",
+      "remindRoad": "Kya order {number} pohanch gaya?",
+      "remindRoadBody": "Pohanch gaya ho to delivered kar dein.",
+      "noAnswer": "{shop} ne jawab nahi diya",
+      "noAnswerBody": "Order {number} cancel ho gaya. Aap ko kuch nahi dena. Koi aur dukan dekhein.",
+      "missedOrder": "Order {number} aap se chhoot gaya",
+      "missedOrderBody": "{minutes} minute tak jawab nahi mila, is liye cancel ho gaya.",
+      "closedByItself": "Aap ki dukan app mein band hai",
+      "closedByItselfBody": "Lagatar {orders} orders ka jawab nahi mila. Jab order le sakein to dukan khol dein.",
+      "orderLate": "Order {number} late hai",
+      "orderLateAccept": "{shop} ne {minutes} minute se jawab nahi diya.",
+      "orderLatePack": "{shop} mein {minutes} minute baad bhi packing jari hai.",
+      "orderLateRoad": "{shop}: packing ke {minutes} minute baad bhi nahi pohancha.",
+      "ordersLate": "{count} orders late hain",
+      "ordersLateBody": "Live board par dekhein.",
+      "shopMissed": "{shop} app mein band hai",
+      "shopMissedBody": "Lagatar {orders} orders ka jawab nahi diya. Phone karein."
     },
     "push": {
       "title": "Phone par notifications",
@@ -1925,7 +1945,8 @@
     "limits": {
       "order_too_big": "Aik order {amount} tak ho sakta hai. Kuch cheezein nikal dein.",
       "first_order_too_big": "Aap ka pehla order {amount} tak ho sakta hai. Pohanchne ke baad zyada order kar sakte hain."
-    }
+    },
+    "noAnswer": "Dukan ne waqt par jawab nahi diya."
   },
   "shopDash": {
     "online": "Online",
@@ -2432,7 +2453,8 @@
       "title": "Taaza tareen orders",
       "all": "Tamam orders",
       "empty": "Abhi koi order nahi.",
-      "emptyHint": "Naye orders yahan khud aa jate hain."
+      "emptyHint": "Naye orders yahan khud aa jate hain.",
+      "board": "Live board"
     },
     "top": {
       "title": "Behtareen dukanein",
@@ -2626,7 +2648,6 @@
       "noneLate": "Koi order late nahi",
       "emptyHint": "Naye orders yahan khud aa jate hain.",
       "lateTitle": "Is order ka kisi ne jawab nahi diya",
-      "lateCustomer": "Gahak 20 minute se zyada se intezar mein hai. Dukan ko call karein, ya us ki taraf se order qabool karein.",
       "lateB2b": "Dukan 2 ghante se zyada se intezar mein hai. Distributor ko call karein, ya us ki taraf se order confirm karein.",
       "move": "Aage barhaein: {status}",
       "moveTitle": "Is order ko \"{status}\" kar dein?",
@@ -2679,7 +2700,25 @@
         "refunded": "Paise wapas kar diye"
       },
       "review": "Khareedar ne kya kaha",
-      "stars": "5 mein se {rating, number}"
+      "stars": "5 mein se {rating, number}",
+      "lateTitleStep": {
+        "accept": "Is order ka kisi ne jawab nahi diya",
+        "pack": "Packing mein der ho rahi hai",
+        "road": "Ab tak darwaze par hona chahiye tha"
+      },
+      "lateBodyStep": {
+        "accept": "Dukan ke paas {limit} the. Phone karein, ya un ki taraf se qubool karein.",
+        "pack": "Pack karne ke {limit} the. Poochein kya kami hai.",
+        "road": "Packing ke baad {limit} the. Pohanch gaya ho to delivered kar dein."
+      },
+      "alerts": {
+        "reminded": "Dukan ko {count, plural, one {# baar} other {# baar}} yaad dilaya",
+        "late": {
+          "accept": "Late: abhi jawab nahi",
+          "pack": "Late: abhi pack nahi hua",
+          "road": "Late: abhi nahi pohancha"
+        }
+      }
     },
     "settings": {
       "title": "Settings",
@@ -2889,6 +2928,15 @@
           "on": "Barish, tehwar ya kam rider: delivery thori mehngi aur thori der se hoti hai.",
           "ends_at": "Us waqt khud band ho jayega. Khali: jab tak aap band na karein.",
           "extra_fee_paisa": "Muft delivery wale order muft hi rehte hain."
+        },
+        "speed": {
+          "accept_minutes": "Raat ke order mein dukan khulne se ginti shuru hoti hai",
+          "pack_minutes": "Qubool hone se pack hone tak",
+          "road_minutes": "Pack hone se darwaze tak",
+          "remind_dukan": "Jawab ka aadha waqt guzarne par, aur har marhale ki der par, un ke phone par message",
+          "tell_team": "Orders desk par sab ko message",
+          "cancel_minutes": "Khali chhorein to sirf koi shakhs cancel kar sakta hai",
+          "pause_after": "Lagatar itne order chhootein to dukan app mein band, jab tak malik khud na khole"
         }
       },
       "options": {
@@ -3082,7 +3130,8 @@
         "reports": "Reports",
         "team": "Team",
         "activity": "Sargarmi",
-        "crm": "CRM"
+        "crm": "CRM",
+        "live": "Live"
       },
       "hints": {
         "overview": "Sales, orders aur kya intezar mein hai",
@@ -3103,7 +3152,8 @@
         "reports": "Dukan, ilaqe aur product ke hisab se sales",
         "team": "Kaun yeh panel chala sakta hai",
         "activity": "Kis ne kya badla, wapas karne ke saath",
-        "crm": "Nayi dukanein, raabte aur gahakon ke groups"
+        "crm": "Nayi dukanein, raabte aur gahakon ke groups",
+        "live": "Raste mein har order, minute minute ke hisab se"
       }
     },
     "jumps": {
@@ -3194,6 +3244,14 @@
       "crmResults": {
         "label": "CRM ke nateeje",
         "words": "funnel conversion team performance nateeja"
+      },
+      "orderTimes": {
+        "label": "Order ke waqt ki had",
+        "words": "speed late minutes remind cancel der jaldi yaad dehani"
+      },
+      "liveMap": {
+        "label": "Orders ka naqsha",
+        "words": "live map where track naqsha kahan"
       }
     },
     "noDesk": {
@@ -3621,7 +3679,10 @@
         "org_card_saved": "Tags badle gaye",
         "person_limits_added": "Order ki hadd badli gayi",
         "person_limits_saved": "Order ki hadd badli gayi",
-        "coupon_given": "Coupon diya gaya"
+        "coupon_given": "Coupon diya gaya",
+        "order_missed": "Order cancel: jawab nahi mila",
+        "order_reminded": "Dukan ko order yaad dilaya",
+        "shop_closed": "Chhoote orders par dukan band"
       },
       "recent": "Haal ki tabdeeliyan",
       "recentHint": "Aik button se tabdeeli wapas.",
@@ -3901,6 +3962,9 @@
         "normal": "Sab ki tarah",
         "trusted": "Koi hadd nahi",
         "own": "Apni hadd"
+      },
+      "reason": {
+        "no_answer": "Waqt par kisi ne jawab nahi diya"
       }
     },
     "shops": {
@@ -4732,7 +4796,8 @@
         "jobs": {
           "planned": "Tay shuda tabdeeliyan",
           "messages": "Phone ke paigham",
-          "followups": "Follow-up ki yaad dehaniyan"
+          "followups": "Follow-up ki yaad dehaniyan",
+          "orders": "Orders par nazar"
         },
         "failedPlans": "Tay shuda tabdeeliyan jo nahi huin",
         "lastWeek": "Pichle 7 din",
@@ -5122,11 +5187,114 @@
         "code": "Code {code}"
       },
       "makeOpen": "Form kholein"
+    },
+    "live": {
+      "title": "Live",
+      "hint": "Raste mein har order, minute minute ke hisab se.",
+      "tabs": {
+        "board": "Board",
+        "map": "Naqsha",
+        "rules": "Waqt ki had"
+      },
+      "allAreas": "Tamam ilaqe",
+      "late": "Abhi late",
+      "lateNone": "Sab kuch waqt par hai",
+      "going": "Abhi chal rahe hain",
+      "answer": "Jawab ka waqt",
+      "door": "Darwaze tak ka waqt",
+      "typical": "Aaj ka aam waqt",
+      "nothingYet": "Aaj abhi napne ko kuch nahi",
+      "delivered": "Aaj pohanch gaye",
+      "deliveredOf": "{count, plural, one {# order} other {# orders}} mein se",
+      "missedToday": "{count, plural, other {# ka jawab nahi mila}}",
+      "minutes": "{minutes} min",
+      "time": {
+        "minutes": "{value} min",
+        "hours": "{value} ghante",
+        "days": "{value} din"
+      },
+      "left": "{time} baqi",
+      "over": "{time} late",
+      "opens": "Dukan {time} par khulegi",
+      "columns": {
+        "placed": "Naye",
+        "accepted": "Pack ho rahe hain",
+        "packed": "Jane ko tayyar",
+        "out_for_delivery": "Raste mein"
+      },
+      "columnHints": {
+        "placed": "Dukan ki haan ka intezar",
+        "accepted": "Dukan pack kar rahi hai",
+        "packed": "Pack hai, abhi bheja nahi",
+        "out_for_delivery": "Darwaze ke qareeb"
+      },
+      "all": "Sab",
+      "columnEmpty": "Yahan koi nahi",
+      "empty": "Abhi koi order nahi chal raha",
+      "emptyHint": "Naya order khud yahan aa jayega aur us ki ghari chalne lagegi.",
+      "first": "Pehla order",
+      "hasNote": "Note hai",
+      "reminded": "{count, plural, one {# baar yaad dilaya} other {# baar yaad dilaya}}",
+      "remind": "Dukan ko yaad dilayein",
+      "remindDone": "Dukan ko yaad dila diya",
+      "remindSoon": "Abhi yaad dilaya hai. Do minute dein.",
+      "remindNobody": "Is dukan mein kisi ko message nahi jata. Phone karein.",
+      "callDukan": "Dukan ko phone karein",
+      "callBuyer": "Gahak ko phone karein",
+      "next": {
+        "accepted": "Qubool karein",
+        "packed": "Pack ho gaya",
+        "out_for_delivery": "Bhej diya",
+        "delivered": "Pohanch gaya"
+      },
+      "stock": "{count, plural, one {# stock order distributor ke intezar mein hai} other {# stock orders distributor ke intezar mein hain}}",
+      "stockOpen": "Kholein",
+      "closed": {
+        "title": "{name} app mein band hai",
+        "body": "Lagatar {orders} orders ka jawab nahi diya. Phone karein, phir khol dein.",
+        "open": "Khol dein",
+        "opened": "Dukan dobara khul gayi"
+      },
+      "sound": {
+        "on": "Awaz chalu",
+        "off": "Awaz band",
+        "hint": "Har naye aur har late order par ghanti"
+      },
+      "map": {
+        "label": "Chalte orders wali dukanon aur gahakon ka naqsha",
+        "fit": "Sab dikhayein",
+        "dukan": "{name}: {count, plural, one {# order} other {# orders}}",
+        "home": "Order {number}: {name}",
+        "show": "Naqshe par dikhayein",
+        "noPlace": "Is gahak ki jagah naqshe par nahi"
+      },
+      "rules": {
+        "clock": "Har marhale ka waqt",
+        "clockHint": "Jo order is se zyada waqt le, woh yahan laal ho jata hai.",
+        "late": "Jab order late ho",
+        "lateHint": "Din raat khud ba khud kya ho.",
+        "missed": "Jab koi jawab hi na de",
+        "missedHint": "Gahak soyi hui dukan ka intezar na kare.",
+        "example": "Misaal: {start} ka order",
+        "steps": {
+          "placed": "Dukan ko milta hai",
+          "remind": "Dukan ko yaad dilaya jata hai",
+          "late": "Late ho gaya. Team ko khabar.",
+          "lateQuiet": "Late ho gaya, yahan laal",
+          "cancel": "Order cancel, gahak ko khabar"
+        }
+      },
+      "lateOf": "{count, plural, one {# chalte order} other {# chalte orders}} mein se",
+      "lateCount": "{count, plural, one {# late} other {# late}}",
+      "more": "Order {number} ke liye aur",
+      "chatDukan": "Dukan ko WhatsApp",
+      "openDukan": "Dukan ka safha kholein"
     }
   },
   "map": {
     "zoomIn": "Qareeb karein",
-    "zoomOut": "Door karein"
+    "zoomOut": "Door karein",
+    "showAll": "Sab dikhayein"
   },
   "addresses": {
     "title": "Mere pate",
@@ -5352,6 +5520,27 @@
       "dukans": "Hum abhi nayi dukanein nahi le rahe",
       "distributors": "Hum abhi naye distributor nahi le rahe",
       "hint": "Humein message chhor dein, khulte hi aap ko bata denge."
+    }
+  },
+  "relative": {
+    "now": "abhi",
+    "past": {
+      "seconds": "{count, plural, one {# second} other {# second}} pehle",
+      "minutes": "{count, plural, one {# minute} other {# minute}} pehle",
+      "hours": "{count, plural, one {# ghanta} other {# ghante}} pehle",
+      "days": "{count, plural, one {# din} other {# din}} pehle",
+      "weeks": "{count, plural, one {# hafta} other {# hafte}} pehle",
+      "months": "{count, plural, one {# mahina} other {# mahine}} pehle",
+      "years": "{count, plural, one {# saal} other {# saal}} pehle"
+    },
+    "future": {
+      "seconds": "{count, plural, one {# second} other {# second}} mein",
+      "minutes": "{count, plural, one {# minute} other {# minute}} mein",
+      "hours": "{count, plural, one {# ghanta} other {# ghante}} mein",
+      "days": "{count, plural, one {# din} other {# din}} mein",
+      "weeks": "{count, plural, one {# hafta} other {# hafte}} mein",
+      "months": "{count, plural, one {# mahina} other {# mahine}} mein",
+      "years": "{count, plural, one {# saal} other {# saal}} mein"
     }
   }
 }

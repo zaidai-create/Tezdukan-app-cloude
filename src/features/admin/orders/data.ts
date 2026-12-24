@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { read } from "../core/rpc";
+import { clockSchema, clockSteps } from "../live/schemas";
 import type { OrderKind } from "../ui/tags";
 
 export const orderKinds = ["all", "customer", "b2b"] as const;
@@ -68,6 +69,18 @@ const orderSchema = z.object({
   status: z.string(),
   stage: orderRowSchema.shape.stage,
   created_at: z.string(),
+  /** The step it waits in and until when; none for a finished order or a stock order. */
+  clock: clockSchema.nullish(),
+  alerts: z
+    .array(
+      z.object({
+        step: z.enum(clockSteps),
+        reminders: z.number(),
+        reminded_at: z.string().nullable(),
+        late_at: z.string().nullable(),
+      }),
+    )
+    .default([]),
   notes: z.string().nullable(),
   if_unavailable: z.string().nullable(),
   reason: z.string().nullable(),
@@ -82,6 +95,8 @@ const orderSchema = z.object({
   address: z
     .object({
       label: z.string().nullish(),
+      /** A customer's order keeps the whole address in one line, a stock order in parts. */
+      text: z.string().nullish(),
       line1: z.string().nullish(),
       line2: z.string().nullish(),
       landmark: z.string().nullish(),

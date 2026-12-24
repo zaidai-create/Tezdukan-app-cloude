@@ -15,6 +15,14 @@ function duesBalance(t: NotificationsT, balance: number): string {
   return balance < 0 ? t("events.duesWeOwe", { amount }) : t("events.duesClear");
 }
 
+const steps = ["accept", "pack", "road"] as const;
+const stepOf = (d: AppNotification["data"]) => steps.find((item) => item === d.step) ?? "accept";
+const stepKeys = {
+  accept: { title: "remindAccept", body: "remindAcceptBody", late: "orderLateAccept" },
+  pack: { title: "remindPack", body: "remindPackBody", late: "orderLatePack" },
+  road: { title: "remindRoad", body: "remindRoadBody", late: "orderLateRoad" },
+} as const;
+
 const taskRules = ["dukan_new", "dukan_quiet", "dukan_missed", "review_bad"] as const;
 
 /** What a follow-up asks for: a person's own words, or those of the rule that made it. */
@@ -103,6 +111,46 @@ export function notificationText(
       return {
         title: t("events.customerOrderCancelledByCustomer", { name: str(d.customer_name), number }),
         body: null,
+      };
+    case "customer_order.remind": {
+      const keys = stepKeys[stepOf(d)];
+      return {
+        title: t(`events.${keys.title}`, { number }),
+        body: t(`events.${keys.body}`, { minutes: String(num(d.minutes)) }),
+      };
+    }
+    case "customer_order.no_answer":
+      return {
+        title: t("events.noAnswer", { shop: str(d.shop_name) }),
+        body: t("events.noAnswerBody", { number }),
+      };
+    case "customer_order.missed":
+      return {
+        title: t("events.missedOrder", { number }),
+        body: t("events.missedOrderBody", { minutes: String(num(d.minutes)) }),
+      };
+    case "shop.closed_by_itself":
+      return {
+        title: t("events.closedByItself"),
+        body: t("events.closedByItselfBody", { orders: String(num(d.orders)) }),
+      };
+    case "order.late":
+      return {
+        title: t("events.orderLate", { number }),
+        body: t(`events.${stepKeys[stepOf(d)].late}`, {
+          shop: str(d.shop_name),
+          minutes: String(num(d.minutes)),
+        }),
+      };
+    case "orders.late":
+      return {
+        title: t("events.ordersLate", { count: String(num(d.count)) }),
+        body: t("events.ordersLateBody"),
+      };
+    case "shop.missed_orders":
+      return {
+        title: t("events.shopMissed", { shop: str(d.shop_name) }),
+        body: t("events.shopMissedBody", { orders: String(num(d.orders)) }),
       };
     case "customer_order.moved_by_team":
     case "order.moved_by_team":

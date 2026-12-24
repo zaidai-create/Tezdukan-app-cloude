@@ -1,4 +1,5 @@
 import {
+  Activity,
   BadgeCheck,
   Boxes,
   ChartNoAxesCombined,
@@ -24,6 +25,7 @@ import type { AdminPageId } from "./nav";
 
 export const adminIcons: Record<AdminPageId, LucideIcon> = {
   overview: Gauge,
+  live: Activity,
   approvals: BadgeCheck,
   crm: Handshake,
   shops: Store,

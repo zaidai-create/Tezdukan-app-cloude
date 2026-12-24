@@ -7,6 +7,8 @@ export const badgesSchema = z.object({
   customers: z.number().int(),
   /** Follow-ups of this person that are due. */
   crm: z.number().int(),
+  /** Customers' orders that are late right now, in any step. */
+  live: z.number().int(),
 });
 export type Badges = z.infer<typeof badgesSchema>;
 

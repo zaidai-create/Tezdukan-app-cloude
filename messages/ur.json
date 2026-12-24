@@ -777,7 +777,27 @@
         "review_bad": "5 میں سے {stars, number} ستارے دیے"
       },
       "couponSorry": "اگلے آرڈر پر {amount} کی رعایت",
-      "couponSorryBody": "پچھلی بار کے لیے معذرت۔ کارٹ میں {code} لکھیں، {date} تک۔"
+      "couponSorryBody": "پچھلی بار کے لیے معذرت۔ کارٹ میں {code} لکھیں، {date} تک۔",
+      "remindAccept": "آرڈر {number} انتظار میں ہے",
+      "remindAcceptBody": "{minutes} منٹ سے جواب نہیں۔ قبول کریں یا منع کر دیں۔",
+      "remindPack": "کیا آرڈر {number} پیک ہو گیا؟",
+      "remindPackBody": "{minutes} منٹ پہلے قبول کیا تھا۔",
+      "remindRoad": "کیا آرڈر {number} پہنچ گیا؟",
+      "remindRoadBody": "پہنچ گیا ہو تو ڈیلیور کر دیں۔",
+      "noAnswer": "{shop} نے جواب نہیں دیا",
+      "noAnswerBody": "آرڈر {number} منسوخ ہو گیا۔ آپ کو کچھ نہیں دینا۔ کوئی اور دکان دیکھیں۔",
+      "missedOrder": "آرڈر {number} آپ سے چھوٹ گیا",
+      "missedOrderBody": "{minutes} منٹ تک جواب نہیں ملا، اس لیے منسوخ ہو گیا۔",
+      "closedByItself": "آپ کی دکان ایپ میں بند ہے",
+      "closedByItselfBody": "لگاتار {orders} آرڈرز کا جواب نہیں ملا۔ جب آرڈر لے سکیں تو دکان کھول دیں۔",
+      "orderLate": "آرڈر {number} دیر سے ہے",
+      "orderLateAccept": "{shop} نے {minutes} منٹ سے جواب نہیں دیا۔",
+      "orderLatePack": "{shop} میں {minutes} منٹ بعد بھی پیکنگ جاری ہے۔",
+      "orderLateRoad": "{shop}: پیکنگ کے {minutes} منٹ بعد بھی نہیں پہنچا۔",
+      "ordersLate": "{count} آرڈر دیر سے ہیں",
+      "ordersLateBody": "لائیو بورڈ پر دیکھیں۔",
+      "shopMissed": "{shop} ایپ میں بند ہے",
+      "shopMissedBody": "لگاتار {orders} آرڈرز کا جواب نہیں دیا۔ فون کریں۔"
     },
     "push": {
       "title": "فون پر اطلاعات",
@@ -1925,7 +1945,8 @@
     "limits": {
       "order_too_big": "ایک آرڈر {amount} تک ہو سکتا ہے۔ کچھ چیزیں نکال دیں۔",
       "first_order_too_big": "آپ کا پہلا آرڈر {amount} تک ہو سکتا ہے۔ پہنچ جانے کے بعد زیادہ آرڈر کر سکتے ہیں۔"
-    }
+    },
+    "noAnswer": "دکان نے وقت پر جواب نہیں دیا۔"
   },
   "shopDash": {
     "online": "آن لائن",
@@ -2432,7 +2453,8 @@
       "title": "تازہ ترین آرڈرز",
       "all": "تمام آرڈرز",
       "empty": "ابھی کوئی آرڈر نہیں۔",
-      "emptyHint": "نئے آرڈر یہاں خود آ جاتے ہیں۔"
+      "emptyHint": "نئے آرڈر یہاں خود آ جاتے ہیں۔",
+      "board": "لائیو بورڈ"
     },
     "top": {
       "title": "بہترین دکانیں",
@@ -2626,7 +2648,6 @@
       "noneLate": "کوئی آرڈر لیٹ نہیں",
       "emptyHint": "نئے آرڈر یہاں خود آ جاتے ہیں۔",
       "lateTitle": "اس آرڈر کا کسی نے جواب نہیں دیا",
-      "lateCustomer": "گاہک 20 منٹ سے زیادہ سے انتظار میں ہے۔ دکان کو فون کریں، یا اس کی طرف سے آرڈر قبول کریں۔",
       "lateB2b": "دکان 2 گھنٹے سے زیادہ سے انتظار میں ہے۔ ڈسٹری بیوٹر کو فون کریں، یا اس کی طرف سے آرڈر پکا کریں۔",
       "move": "آگے بڑھائیں: {status}",
       "moveTitle": "اس آرڈر کو \"{status}\" کر دیں؟",
@@ -2679,7 +2700,25 @@
         "refunded": "پیسے واپس کر دیے"
       },
       "review": "خریدار نے کیا کہا",
-      "stars": "5 میں سے {rating, number}"
+      "stars": "5 میں سے {rating, number}",
+      "lateTitleStep": {
+        "accept": "اس آرڈر کا کسی نے جواب نہیں دیا",
+        "pack": "پیکنگ میں دیر ہو رہی ہے",
+        "road": "اب تک دروازے پر ہونا چاہیے تھا"
+      },
+      "lateBodyStep": {
+        "accept": "دکان کے پاس {limit} تھے۔ فون کریں، یا ان کی طرف سے قبول کریں۔",
+        "pack": "پیک کرنے کے {limit} تھے۔ پوچھیں کیا کمی ہے۔",
+        "road": "پیکنگ کے بعد {limit} تھے۔ پہنچ گیا ہو تو ڈیلیور کر دیں۔"
+      },
+      "alerts": {
+        "reminded": "دکان کو {count, plural, one {# بار} other {# بار}} یاد دلایا",
+        "late": {
+          "accept": "دیر: ابھی جواب نہیں",
+          "pack": "دیر: ابھی پیک نہیں ہوا",
+          "road": "دیر: ابھی نہیں پہنچا"
+        }
+      }
     },
     "settings": {
       "title": "سیٹنگز",
@@ -2889,6 +2928,15 @@
           "on": "بارش، تہوار یا کم رائیڈر: ڈیلیوری تھوڑی مہنگی اور تھوڑی دیر سے ہوتی ہے۔",
           "ends_at": "اس وقت خود بند ہو جائے گا۔ خالی: جب تک آپ بند نہ کریں۔",
           "extra_fee_paisa": "مفت ڈیلیوری والے آرڈر مفت ہی رہتے ہیں۔"
+        },
+        "speed": {
+          "accept_minutes": "رات کے آرڈر میں دکان کھلنے سے گنتی شروع ہوتی ہے",
+          "pack_minutes": "قبول ہونے سے پیک ہونے تک",
+          "road_minutes": "پیک ہونے سے دروازے تک",
+          "remind_dukan": "جواب کا آدھا وقت گزرنے پر، اور ہر مرحلے کی دیر پر، ان کے فون پر پیغام",
+          "tell_team": "آرڈر ڈیسک پر سب کو پیغام",
+          "cancel_minutes": "خالی چھوڑیں تو صرف کوئی شخص منسوخ کر سکتا ہے",
+          "pause_after": "لگاتار اتنے آرڈر چھوٹیں تو دکان ایپ میں بند، جب تک مالک خود نہ کھولے"
         }
       },
       "options": {
@@ -3082,7 +3130,8 @@
         "reports": "رپورٹس",
         "team": "ٹیم",
         "activity": "سرگرمی",
-        "crm": "سی آر ایم"
+        "crm": "سی آر ایم",
+        "live": "لائیو"
       },
       "hints": {
         "overview": "سیل، آرڈرز اور انتظار میں کیا ہے",
@@ -3103,7 +3152,8 @@
         "reports": "دکان، علاقے اور پروڈکٹ کے حساب سے سیل",
         "team": "کون یہ پینل چلا سکتا ہے",
         "activity": "کس نے کیا بدلا، واپس کرنے کے ساتھ",
-        "crm": "نئی دکانیں، رابطے اور گاہکوں کے گروپ"
+        "crm": "نئی دکانیں، رابطے اور گاہکوں کے گروپ",
+        "live": "راستے میں ہر آرڈر، منٹ منٹ کے حساب سے"
       }
     },
     "jumps": {
@@ -3194,6 +3244,14 @@
       "crmResults": {
         "label": "سی آر ایم کے نتیجے",
         "words": "funnel conversion team performance نتیجہ"
+      },
+      "orderTimes": {
+        "label": "آرڈر کے وقت کی حد",
+        "words": "speed late minutes remind cancel دیر جلدی یاد دہانی"
+      },
+      "liveMap": {
+        "label": "آرڈرز کا نقشہ",
+        "words": "live map where track نقشہ کہاں"
       }
     },
     "noDesk": {
@@ -3621,7 +3679,10 @@
         "org_card_saved": "نشان بدلے گئے",
         "person_limits_added": "آرڈر کی حد بدلی گئی",
         "person_limits_saved": "آرڈر کی حد بدلی گئی",
-        "coupon_given": "کوپن دیا گیا"
+        "coupon_given": "کوپن دیا گیا",
+        "order_missed": "آرڈر منسوخ: جواب نہیں ملا",
+        "order_reminded": "دکان کو آرڈر یاد دلایا",
+        "shop_closed": "چھوٹے آرڈرز پر دکان بند"
       },
       "recent": "حالیہ تبدیلیاں",
       "recentHint": "ایک بٹن سے تبدیلی واپس۔",
@@ -3901,6 +3962,9 @@
         "normal": "سب کی طرح",
         "trusted": "کوئی حد نہیں",
         "own": "اپنی حد"
+      },
+      "reason": {
+        "no_answer": "وقت پر کسی نے جواب نہیں دیا"
       }
     },
     "shops": {
@@ -4732,7 +4796,8 @@
         "jobs": {
           "planned": "طے شدہ تبدیلیاں",
           "messages": "فون کے پیغام",
-          "followups": "رابطے کی یاد دہانیاں"
+          "followups": "رابطے کی یاد دہانیاں",
+          "orders": "آرڈرز پر نظر"
         },
         "failedPlans": "طے شدہ تبدیلیاں جو نہیں ہوئیں",
         "lastWeek": "پچھلے 7 دن",
@@ -5122,11 +5187,114 @@
         "code": "کوڈ {code}"
       },
       "makeOpen": "فارم کھولیں"
+    },
+    "live": {
+      "title": "لائیو",
+      "hint": "راستے میں ہر آرڈر، منٹ منٹ کے حساب سے۔",
+      "tabs": {
+        "board": "بورڈ",
+        "map": "نقشہ",
+        "rules": "وقت کی حد"
+      },
+      "allAreas": "تمام علاقے",
+      "late": "ابھی دیر سے",
+      "lateNone": "سب کچھ وقت پر ہے",
+      "going": "ابھی چل رہے ہیں",
+      "answer": "جواب کا وقت",
+      "door": "دروازے تک کا وقت",
+      "typical": "آج کا عام وقت",
+      "nothingYet": "آج ابھی ناپنے کو کچھ نہیں",
+      "delivered": "آج پہنچ گئے",
+      "deliveredOf": "{count, plural, one {# آرڈر} other {# آرڈرز}} میں سے",
+      "missedToday": "{count, plural, other {# کا جواب نہیں ملا}}",
+      "minutes": "{minutes} منٹ",
+      "time": {
+        "minutes": "{value} منٹ",
+        "hours": "{value} گھنٹے",
+        "days": "{value} دن"
+      },
+      "left": "{time} باقی",
+      "over": "{time} دیر",
+      "opens": "دکان {time} پر کھلے گی",
+      "columns": {
+        "placed": "نئے",
+        "accepted": "پیک ہو رہے ہیں",
+        "packed": "جانے کو تیار",
+        "out_for_delivery": "راستے میں"
+      },
+      "columnHints": {
+        "placed": "دکان کی ہاں کا انتظار",
+        "accepted": "دکان پیک کر رہی ہے",
+        "packed": "پیک ہے، ابھی بھیجا نہیں",
+        "out_for_delivery": "دروازے کے قریب"
+      },
+      "all": "سب",
+      "columnEmpty": "یہاں کوئی نہیں",
+      "empty": "ابھی کوئی آرڈر نہیں چل رہا",
+      "emptyHint": "نیا آرڈر خود یہاں آ جائے گا اور اس کی گھڑی چلنے لگے گی۔",
+      "first": "پہلا آرڈر",
+      "hasNote": "نوٹ ہے",
+      "reminded": "{count, plural, one {# بار یاد دلایا} other {# بار یاد دلایا}}",
+      "remind": "دکان کو یاد دلائیں",
+      "remindDone": "دکان کو یاد دلا دیا",
+      "remindSoon": "ابھی یاد دلایا ہے۔ دو منٹ دیں۔",
+      "remindNobody": "اس دکان میں کسی کو پیغام نہیں جاتا۔ فون کریں۔",
+      "callDukan": "دکان کو فون کریں",
+      "callBuyer": "گاہک کو فون کریں",
+      "next": {
+        "accepted": "قبول کریں",
+        "packed": "پیک ہو گیا",
+        "out_for_delivery": "بھیج دیا",
+        "delivered": "پہنچ گیا"
+      },
+      "stock": "{count, plural, one {# تھوک آرڈر ڈسٹری بیوٹر کے انتظار میں ہے} other {# تھوک آرڈر ڈسٹری بیوٹر کے انتظار میں ہیں}}",
+      "stockOpen": "کھولیں",
+      "closed": {
+        "title": "{name} ایپ میں بند ہے",
+        "body": "لگاتار {orders} آرڈرز کا جواب نہیں دیا۔ فون کریں، پھر کھول دیں۔",
+        "open": "کھول دیں",
+        "opened": "دکان دوبارہ کھل گئی"
+      },
+      "sound": {
+        "on": "آواز چالو",
+        "off": "آواز بند",
+        "hint": "ہر نئے اور ہر دیر والے آرڈر پر گھنٹی"
+      },
+      "map": {
+        "label": "چلتے آرڈرز والی دکانوں اور گاہکوں کا نقشہ",
+        "fit": "سب دکھائیں",
+        "dukan": "{name}: {count, plural, one {# آرڈر} other {# آرڈرز}}",
+        "home": "آرڈر {number}: {name}",
+        "show": "نقشے پر دکھائیں",
+        "noPlace": "اس گاہک کی جگہ نقشے پر نہیں"
+      },
+      "rules": {
+        "clock": "ہر مرحلے کا وقت",
+        "clockHint": "جو آرڈر اس سے زیادہ وقت لے، وہ یہاں سرخ ہو جاتا ہے۔",
+        "late": "جب آرڈر دیر کرے",
+        "lateHint": "دن رات خود بخود کیا ہو۔",
+        "missed": "جب کوئی جواب ہی نہ دے",
+        "missedHint": "گاہک سوئی ہوئی دکان کا انتظار نہ کرے۔",
+        "example": "مثال: {start} کا آرڈر",
+        "steps": {
+          "placed": "دکان کو ملتا ہے",
+          "remind": "دکان کو یاد دلایا جاتا ہے",
+          "late": "دیر ہو گئی۔ ٹیم کو خبر۔",
+          "lateQuiet": "دیر ہو گئی، یہاں سرخ",
+          "cancel": "آرڈر منسوخ، گاہک کو خبر"
+        }
+      },
+      "lateOf": "{count, plural, one {# چلتے آرڈر} other {# چلتے آرڈرز}} میں سے",
+      "lateCount": "{count, plural, one {# دیر سے} other {# دیر سے}}",
+      "more": "آرڈر {number} کے لیے مزید",
+      "chatDukan": "دکان کو واٹس ایپ",
+      "openDukan": "دکان کھولیں"
     }
   },
   "map": {
     "zoomIn": "قریب کریں",
-    "zoomOut": "دور کریں"
+    "zoomOut": "دور کریں",
+    "showAll": "سب دکھائیں"
   },
   "addresses": {
     "title": "میرے پتے",
@@ -5352,6 +5520,27 @@
       "dukans": "ہم ابھی نئی دکانیں نہیں لے رہے",
       "distributors": "ہم ابھی نئے ڈسٹری بیوٹر نہیں لے رہے",
       "hint": "ہمیں پیغام چھوڑ دیں، کھلتے ہی آپ کو بتا دیں گے۔"
+    }
+  },
+  "relative": {
+    "now": "ابھی",
+    "past": {
+      "seconds": "{count, plural, one {# سیکنڈ} other {# سیکنڈ}} پہلے",
+      "minutes": "{count, plural, one {# منٹ} other {# منٹ}} پہلے",
+      "hours": "{count, plural, one {# گھنٹہ} other {# گھنٹے}} پہلے",
+      "days": "{count, plural, one {# دن} other {# دن}} پہلے",
+      "weeks": "{count, plural, one {# ہفتہ} other {# ہفتے}} پہلے",
+      "months": "{count, plural, one {# ماہ} other {# ماہ}} پہلے",
+      "years": "{count, plural, one {# سال} other {# سال}} پہلے"
+    },
+    "future": {
+      "seconds": "{count, plural, one {# سیکنڈ} other {# سیکنڈ}} میں",
+      "minutes": "{count, plural, one {# منٹ} other {# منٹ}} میں",
+      "hours": "{count, plural, one {# گھنٹہ} other {# گھنٹے}} میں",
+      "days": "{count, plural, one {# دن} other {# دن}} میں",
+      "weeks": "{count, plural, one {# ہفتہ} other {# ہفتے}} میں",
+      "months": "{count, plural, one {# ماہ} other {# ماہ}} میں",
+      "years": "{count, plural, one {# سال} other {# سال}} میں"
     }
   }
 }

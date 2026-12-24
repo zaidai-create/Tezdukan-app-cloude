@@ -11,6 +11,7 @@ import { deltaOf } from "../core/change-text";
 import { stretchColumns } from "../core/days";
 import { first, hrefWith, idOf, oneOf, type SearchParams } from "../core/params";
 import { addDays, dayText, daysIn, periodOf, periodQuery } from "../core/period";
+import { reasonWord } from "../orders/reason";
 import { Columns } from "../ui/charts";
 import { DownloadButton, PrintButton } from "../ui/file-buttons";
 import { FilterPick } from "../ui/filter-pick";
@@ -215,7 +216,7 @@ async function Reports({ searchParams }: { searchParams: SearchParams }) {
                 label={t("reports.why.title")}
                 items={report.reasons.map((row) => ({
                   key: row.reason ?? "none",
-                  name: row.reason ?? t("reports.why.unsaid"),
+                  name: row.reason === null ? t("reports.why.unsaid") : reasonWord(t, row.reason),
                   value: row.orders,
                   text: formatNumber(row.orders),
                 }))}

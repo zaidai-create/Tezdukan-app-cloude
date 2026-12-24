@@ -9,6 +9,7 @@ export type AdminNavGroup = (typeof navGroupIds)[number];
 
 export type AdminPageId =
   | "overview"
+  | "live"
   | "approvals"
   | "crm"
   | "shops"
@@ -28,7 +29,7 @@ export type AdminPageId =
   | "team"
   | "activity";
 
-export type AdminBadge = "approvals" | "orders" | "support" | "crm";
+export type AdminBadge = "approvals" | "orders" | "support" | "crm" | "live";
 
 export type AdminNavItem = {
   id: AdminPageId;
@@ -41,6 +42,13 @@ export type AdminNavItem = {
 
 export const adminNav: readonly AdminNavItem[] = [
   { id: "overview", href: "/admin", group: "home", desks: [] },
+  {
+    id: "live",
+    href: "/admin/live",
+    group: "home",
+    desks: ["orders", "support", "delivery"],
+    badge: "live",
+  },
   {
     id: "approvals",
     href: "/admin/approvals",

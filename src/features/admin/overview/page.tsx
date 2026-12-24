@@ -162,9 +162,16 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
           flush
           className="lg:col-span-3"
           action={
-            <Link href="/admin/orders" className={more}>
-              {t("feed.all")}
-            </Link>
+            <span className="flex flex-wrap justify-end gap-x-4">
+              {hasDesk(access, "orders", "support", "delivery") ? (
+                <Link href="/admin/live" className={more}>
+                  {t("feed.board")}
+                </Link>
+              ) : null}
+              <Link href="/admin/orders" className={more}>
+                {t("feed.all")}
+              </Link>
+            </span>
           }
         >
           {data.feed.length === 0 ? (
@@ -279,7 +286,9 @@ async function Waiting({
       colour: "brick",
       label: t("stuckCustomer"),
       count: attention.stuck_customer_orders,
-      href: "/admin/orders?kind=customer&view=late",
+      href: hasDesk(access, "orders", "support", "delivery")
+        ? "/admin/live"
+        : "/admin/orders?kind=customer&view=late",
       open: true,
     },
     {

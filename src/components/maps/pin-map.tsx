@@ -3,12 +3,11 @@
 import "leaflet/dist/leaflet.css";
 import { cn } from "cn";
 import type { Circle, Map as LeafletMap } from "leaflet";
-import { Minus, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
-import { publicEnv } from "@/lib/env";
+import { mapCanvas, type MapPoint, openMap, STREET_ZOOM } from "./base";
+import { ZoomButtons } from "./zoom-buttons";
 
-export type MapPoint = { lat: number; lng: number };
+export type { MapPoint };
 export type PinMapHandle = {
   /**
    * Centres the map (and so the pin) on a point, zooming in to street level if needed.
@@ -16,13 +15,6 @@ export type PinMapHandle = {
    */
   moveTo: (point: MapPoint, closest?: number) => boolean;
 };
-
-const STREET_ZOOM = 17;
-
-// OpenStreetMap asks for a link to its copyright page wherever its tiles are shown.
-const attribution = publicEnv.NEXT_PUBLIC_MAP_TILE_URL.includes("openstreetmap.org")
-  ? `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">${publicEnv.NEXT_PUBLIC_MAP_ATTRIBUTION}</a>`
-  : publicEnv.NEXT_PUBLIC_MAP_ATTRIBUTION;
 
 /**
  * A map with the pin fixed in the middle: the person slides the map under it until the pin
@@ -54,7 +46,6 @@ export function PinMap({
   /** Extra controls drawn over the map. */
   children?: ReactNode;
 }) {
-  const t = useTranslations("map");
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const circle = useRef<Circle | null>(null);
@@ -75,25 +66,8 @@ export function PinMap({
       const leaflet = await import("leaflet");
       const element = container.current;
       if (cancelled || !element) return;
-      created = leaflet.map(element, {
-        center: [start.current.initial.lat, start.current.initial.lng],
-        zoom: start.current.initialZoom,
-        minZoom: 6,
-        maxZoom: 19,
-        zoomControl: false,
-      });
-      // Leaflet's default credit carries a flag emoji; the map data's credit is what matters.
-      created.attributionControl.setPrefix(false);
-      leaflet
-        .tileLayer(publicEnv.NEXT_PUBLIC_MAP_TILE_URL, {
-          attribution,
-          maxZoom: 19,
-          // Sharper streets on phone screens.
-          detectRetina: true,
-          // Tiles fetched with CORS can be cached by the service worker.
-          crossOrigin: true,
-        })
-        .addTo(created);
+      const { initial, initialZoom } = start.current;
+      created = openMap(leaflet, element, { centre: initial, zoom: initialZoom });
       created.on("movestart", () => {
         setMoving(true);
         handlers.current.onMoveStart?.();
@@ -175,20 +149,7 @@ export function PinMap({
         className,
       )}
     >
-      {/* Leaflet adds its own classes to this element. React rewrites the whole class
-          attribute whenever its own list changes, which would wipe them, so this list never
-          changes: the fade-in hangs off the wrapper's data-ready instead. */}
-      <div
-        ref={container}
-        role="application"
-        aria-label={label}
-        className={cn(
-          "size-full bg-subtle font-sans opacity-0 transition-opacity duration-200 ease-out outline-none group-data-[ready=true]:opacity-100 motion-reduce:transition-none",
-          "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
-          "[&_.leaflet-control-attribution]:rounded-ss-md [&_.leaflet-control-attribution]:bg-surface/85 [&_.leaflet-control-attribution]:px-1.5 [&_.leaflet-control-attribution]:text-xs [&_.leaflet-control-attribution]:text-muted",
-          "[&_.leaflet-control-attribution_a]:text-ink",
-        )}
-      />
+      <div ref={container} role="application" aria-label={label} className={mapCanvas} />
 
       {/* The pin: its tip marks the exact spot. It lifts while the map moves. */}
       <div
@@ -220,25 +181,7 @@ export function PinMap({
         </div>
       </div>
 
-      <div className="absolute end-3 top-3 z-[1000] flex flex-col overflow-hidden rounded-full border border-border/70 bg-surface shadow-raised">
-        <button
-          type="button"
-          aria-label={t("zoomIn")}
-          onClick={() => map.current?.zoomIn()}
-          className="flex size-12 items-center justify-center text-ink active:bg-subtle"
-        >
-          <Plus aria-hidden className="size-5" strokeWidth={1.75} />
-        </button>
-        <span aria-hidden className="mx-2 h-px bg-border" />
-        <button
-          type="button"
-          aria-label={t("zoomOut")}
-          onClick={() => map.current?.zoomOut()}
-          className="flex size-12 items-center justify-center text-ink active:bg-subtle"
-        >
-          <Minus aria-hidden className="size-5" strokeWidth={1.75} />
-        </button>
-      </div>
+      <ZoomButtons onIn={() => map.current?.zoomIn()} onOut={() => map.current?.zoomOut()} />
 
       {children ? <div className="absolute inset-x-3 top-3 z-[1000] me-16">{children}</div> : null}
     </div>

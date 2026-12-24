@@ -777,7 +777,27 @@
         "review_bad": "Gave {stars, number} of 5 stars"
       },
       "couponSorry": "{amount} off your next order",
-      "couponSorryBody": "Sorry about last time. Type {code} in the cart, until {date}."
+      "couponSorryBody": "Sorry about last time. Type {code} in the cart, until {date}.",
+      "remindAccept": "Order {number} is waiting",
+      "remindAcceptBody": "{minutes} minutes without an answer. Accept it or say no.",
+      "remindPack": "Is order {number} packed?",
+      "remindPackBody": "Accepted {minutes} minutes ago.",
+      "remindRoad": "Is order {number} delivered?",
+      "remindRoadBody": "If it is, mark it as delivered.",
+      "noAnswer": "{shop} did not answer",
+      "noAnswerBody": "Order {number} was cancelled. You pay nothing. Please try another dukan.",
+      "missedOrder": "You missed order {number}",
+      "missedOrderBody": "Nobody answered for {minutes} minutes, so it was cancelled.",
+      "closedByItself": "Your dukan is closed in the app",
+      "closedByItselfBody": "{orders} orders in a row had no answer. Switch your dukan on when you can take orders again.",
+      "orderLate": "Order {number} is late",
+      "orderLateAccept": "{shop} has not answered for {minutes} minutes.",
+      "orderLatePack": "{shop} is still packing after {minutes} minutes.",
+      "orderLateRoad": "{shop}: not delivered {minutes} minutes after packing.",
+      "ordersLate": "{count} orders are late",
+      "ordersLateBody": "See them on the live board.",
+      "shopMissed": "{shop} is closed in the app",
+      "shopMissedBody": "It missed {orders} orders in a row. Please call them."
     },
     "push": {
       "title": "Phone notifications",
@@ -1925,7 +1945,8 @@
     "limits": {
       "order_too_big": "One order can be up to {amount}. Take a few items out.",
       "first_order_too_big": "Your first order can be up to {amount}. After it arrives you can order more."
-    }
+    },
+    "noAnswer": "The dukan did not answer in time."
   },
   "shopDash": {
     "online": "Online",
@@ -2432,7 +2453,8 @@
       "title": "Newest orders",
       "all": "All orders",
       "empty": "No orders yet.",
-      "emptyHint": "New orders show here by themselves."
+      "emptyHint": "New orders show here by themselves.",
+      "board": "Live board"
     },
     "top": {
       "title": "Top dukans",
@@ -2626,7 +2648,6 @@
       "noneLate": "Nothing is late",
       "emptyHint": "New orders show up here by themselves.",
       "lateTitle": "Nobody has answered this order",
-      "lateCustomer": "The customer has waited more than 20 minutes. Call the dukan, or accept the order for it.",
       "lateB2b": "The dukan has waited more than 2 hours. Call the distributor, or confirm the order for them.",
       "move": "Move to: {status}",
       "moveTitle": "Move this order to \"{status}\"?",
@@ -2679,7 +2700,25 @@
         "refunded": "Refunded"
       },
       "review": "What the buyer said",
-      "stars": "{rating, number} of 5"
+      "stars": "{rating, number} of 5",
+      "lateTitleStep": {
+        "accept": "Nobody has answered this order",
+        "pack": "Packing takes too long",
+        "road": "It should be at the door by now"
+      },
+      "lateBodyStep": {
+        "accept": "The dukan had {limit}. Call them, or accept the order for them.",
+        "pack": "The dukan had {limit} to pack it. Ask what is missing.",
+        "road": "It had {limit} after packing. If it arrived, mark it as delivered."
+      },
+      "alerts": {
+        "reminded": "Dukan reminded, {count, plural, one {# time} other {# times}}",
+        "late": {
+          "accept": "Late: no answer yet",
+          "pack": "Late: still being packed",
+          "road": "Late: not delivered yet"
+        }
+      }
     },
     "settings": {
       "title": "Settings",
@@ -2889,6 +2928,15 @@
           "on": "Rain, a holiday or too few riders: delivery costs a little more and takes a little longer.",
           "ends_at": "It switches itself off then. Empty: until you switch it off.",
           "extra_fee_paisa": "Orders that get free delivery stay free."
+        },
+        "speed": {
+          "accept_minutes": "Counts from when the dukan opens, for an order at night",
+          "pack_minutes": "From accepted to packed",
+          "road_minutes": "From packed to the door",
+          "remind_dukan": "A message on their phone when half the time to answer is over, and when any step is late",
+          "tell_team": "A message to everyone on the orders desk",
+          "cancel_minutes": "Leave it empty and only a person can cancel",
+          "pause_after": "So many missed in a row close the dukan in the app, until its owner opens it again"
         }
       },
       "options": {
@@ -3082,7 +3130,8 @@
         "reports": "Reports",
         "team": "Team",
         "activity": "Activity",
-        "crm": "CRM"
+        "crm": "CRM",
+        "live": "Live"
       },
       "hints": {
         "overview": "Sales, orders and what is waiting",
@@ -3103,7 +3152,8 @@
         "reports": "Sales by dukan, area and product",
         "team": "Who may use this panel",
         "activity": "Who changed what, with Undo",
-        "crm": "New dukans, follow-ups and customer groups"
+        "crm": "New dukans, follow-ups and customer groups",
+        "live": "Every order on its way, minute by minute"
       }
     },
     "jumps": {
@@ -3194,6 +3244,14 @@
       "crmResults": {
         "label": "CRM results",
         "words": "funnel conversion team performance nateeja"
+      },
+      "orderTimes": {
+        "label": "Time limits for orders",
+        "words": "speed late minutes remind cancel auto accept jaldi der"
+      },
+      "liveMap": {
+        "label": "Map of orders",
+        "words": "live map where track naqsha"
       }
     },
     "noDesk": {
@@ -3621,7 +3679,10 @@
         "org_card_saved": "Tags changed",
         "person_limits_added": "Order limits changed",
         "person_limits_saved": "Order limits changed",
-        "coupon_given": "Coupon given"
+        "coupon_given": "Coupon given",
+        "order_missed": "Order cancelled: no answer",
+        "order_reminded": "Dukan reminded of an order",
+        "shop_closed": "Dukan closed after missed orders"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -3901,6 +3962,9 @@
         "normal": "Like everyone",
         "trusted": "No limits",
         "own": "Own limits"
+      },
+      "reason": {
+        "no_answer": "Nobody answered in time"
       }
     },
     "shops": {
@@ -4732,7 +4796,8 @@
         "jobs": {
           "planned": "Planned changes",
           "messages": "Messages to phones",
-          "followups": "Reminders for follow-ups"
+          "followups": "Reminders for follow-ups",
+          "orders": "Watching the orders"
         },
         "failedPlans": "Planned changes that did not work",
         "lastWeek": "The last 7 days",
@@ -5122,11 +5187,114 @@
         "code": "Code {code}"
       },
       "makeOpen": "Open the form"
+    },
+    "live": {
+      "title": "Live",
+      "hint": "Every order on its way, minute by minute.",
+      "tabs": {
+        "board": "Board",
+        "map": "Map",
+        "rules": "Time limits"
+      },
+      "allAreas": "All areas",
+      "late": "Late now",
+      "lateNone": "Everything is on time",
+      "going": "On the way now",
+      "answer": "Answer time",
+      "door": "Time to the door",
+      "typical": "Usual time today",
+      "nothingYet": "Nothing to measure yet today",
+      "delivered": "Delivered today",
+      "deliveredOf": "of {count, plural, one {# order} other {# orders}}",
+      "missedToday": "{count, plural, one {# missed} other {# missed}}",
+      "minutes": "{minutes} min",
+      "time": {
+        "minutes": "{value} min",
+        "hours": "{value} h",
+        "days": "{value} days"
+      },
+      "left": "{time} left",
+      "over": "{time} late",
+      "opens": "Dukan opens at {time}",
+      "columns": {
+        "placed": "New",
+        "accepted": "Being packed",
+        "packed": "Ready to go",
+        "out_for_delivery": "On the way"
+      },
+      "columnHints": {
+        "placed": "Waiting for the dukan to say yes",
+        "accepted": "The dukan is packing",
+        "packed": "Packed, not sent yet",
+        "out_for_delivery": "Almost at the door"
+      },
+      "all": "All",
+      "columnEmpty": "Nobody here",
+      "empty": "No orders on the way",
+      "emptyHint": "A new order shows up here by itself, with its clock running.",
+      "first": "First order",
+      "hasNote": "Has a note",
+      "reminded": "Reminded {count, plural, one {# time} other {# times}}",
+      "remind": "Remind the dukan",
+      "remindDone": "The dukan was reminded",
+      "remindSoon": "Reminded a moment ago. Give them two minutes.",
+      "remindNobody": "Nobody at this dukan gets messages. Please call.",
+      "callDukan": "Call the dukan",
+      "callBuyer": "Call the customer",
+      "next": {
+        "accepted": "Accept",
+        "packed": "Packed",
+        "out_for_delivery": "Sent",
+        "delivered": "Delivered"
+      },
+      "stock": "{count, plural, one {# stock order waits for a distributor} other {# stock orders wait for a distributor}}",
+      "stockOpen": "Open them",
+      "closed": {
+        "title": "{name} is closed in the app",
+        "body": "It missed {orders} orders in a row. Call them, then switch it on.",
+        "open": "Switch on",
+        "opened": "The dukan is open again"
+      },
+      "sound": {
+        "on": "Sound on",
+        "off": "Sound off",
+        "hint": "A chime for each new order and each late one"
+      },
+      "map": {
+        "label": "Map of dukans and customers with an order on its way",
+        "fit": "Show all",
+        "dukan": "{name}: {count, plural, one {# order} other {# orders}}",
+        "home": "Order {number}: {name}",
+        "show": "Show on the map",
+        "noPlace": "No place on the map for this customer"
+      },
+      "rules": {
+        "clock": "How long each step may take",
+        "clockHint": "An order that takes longer turns red here.",
+        "late": "When an order is late",
+        "lateHint": "What happens by itself, day and night.",
+        "missed": "When nobody answers at all",
+        "missedHint": "The customer should not wait for a dukan that is asleep.",
+        "example": "Example: an order at {start}",
+        "steps": {
+          "placed": "The dukan gets it",
+          "remind": "The dukan is reminded",
+          "late": "It is late. The team is told.",
+          "lateQuiet": "It is late and turns red here",
+          "cancel": "It is cancelled and the customer is told"
+        }
+      },
+      "lateOf": "of {count, plural, one {# order on its way} other {# orders on their way}}",
+      "lateCount": "{count, plural, one {# late} other {# late}}",
+      "more": "More for order {number}",
+      "chatDukan": "WhatsApp to the dukan",
+      "openDukan": "Open the dukan"
     }
   },
   "map": {
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "showAll": "Show everything"
   },
   "addresses": {
     "title": "My addresses",
@@ -5352,6 +5520,27 @@
       "dukans": "We are not taking new dukans right now",
       "distributors": "We are not taking new distributors right now",
       "hint": "Leave us a message and we will tell you when it opens."
+    }
+  },
+  "relative": {
+    "now": "now",
+    "past": {
+      "seconds": "{count, plural, one {# second} other {# seconds}} ago",
+      "minutes": "{count, plural, one {# minute} other {# minutes}} ago",
+      "hours": "{count, plural, one {# hour} other {# hours}} ago",
+      "days": "{count, plural, one {# day} other {# days}} ago",
+      "weeks": "{count, plural, one {# week} other {# weeks}} ago",
+      "months": "{count, plural, one {# month} other {# months}} ago",
+      "years": "{count, plural, one {# year} other {# years}} ago"
+    },
+    "future": {
+      "seconds": "in {count, plural, one {# second} other {# seconds}}",
+      "minutes": "in {count, plural, one {# minute} other {# minutes}}",
+      "hours": "in {count, plural, one {# hour} other {# hours}}",
+      "days": "in {count, plural, one {# day} other {# days}}",
+      "weeks": "in {count, plural, one {# week} other {# weeks}}",
+      "months": "in {count, plural, one {# month} other {# months}}",
+      "years": "in {count, plural, one {# year} other {# years}}"
     }
   }
 }

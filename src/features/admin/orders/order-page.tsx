@@ -1,7 +1,10 @@
+import { cn } from "cn";
 import {
   ArrowRight,
   Ban,
+  BellRing,
   ClipboardList,
+  Clock3,
   History,
   MapPin,
   MessageSquareText,
@@ -26,6 +29,7 @@ import { RecentChanges } from "../activity/list";
 import { idOf } from "../core/params";
 import { GiftButton } from "../crm/gift-sheet";
 import { mayGive } from "../crm/may-give";
+import { RemindButton } from "../live/remind-button";
 import type { T } from "../shops/fields";
 import { ActionButton } from "../ui/action-button";
 import { Ago } from "../ui/ago";
@@ -36,6 +40,7 @@ import { Facts, IconTile, Panel } from "../ui/panel";
 import { PhoneText } from "../ui/phone-text";
 import { type OrderKind, orderStatusWord, OrderTag } from "../ui/tags";
 import { type AdminOrder, getOrder } from "./data";
+import { reasonWord } from "./reason";
 import { nextStep, stopStep } from "./steps";
 
 type PageParams = Promise<{ kind: string; id: string }>;
@@ -135,12 +140,14 @@ async function Order({ params }: { params: PageParams }) {
       }
     >
       {order.stage === "late" ? (
-        <Note tone="danger" title={t("orders.lateTitle")}>
-          {kind === "customer" ? t("orders.lateCustomer") : t("orders.lateB2b")}
-        </Note>
+        <Late
+          t={t}
+          clock={order.clock}
+          remind={hasDesk(access, "orders", "support") ? order.id : null}
+        />
       ) : null}
       {order.reason ? (
-        <Note title={t("list.reason", { reason: order.reason })}>
+        <Note title={t("list.reason", { reason: reasonWord(t, order.reason) })}>
           {order.cancelled_by
             ? t("orders.stoppedBy", {
                 name:
@@ -214,6 +221,39 @@ async function Order({ params }: { params: PageParams }) {
       </div>
       <RecentChanges entityId={order.id} />
     </AdminPage>
+  );
+}
+
+/** Which step takes too long, how long it had, and one tap to remind the dukan. */
+function Late({
+  t,
+  clock,
+  remind,
+}: {
+  t: T;
+  clock: AdminOrder["clock"];
+  /** The order to send a reminder about; null for desks that only look on. */
+  remind: string | null;
+}) {
+  if (!clock) {
+    return (
+      <Note tone="danger" title={t("orders.lateTitle")}>
+        {t("orders.lateB2b")}
+      </Note>
+    );
+  }
+  const minutes = Math.round((Date.parse(clock.due) - Date.parse(clock.since)) / 60_000);
+  return (
+    <Note
+      tone="danger"
+      icon={Clock3}
+      title={t(`orders.lateTitleStep.${clock.step}`)}
+      action={remind ? <RemindButton orderId={remind} /> : null}
+    >
+      {t(`orders.lateBodyStep.${clock.step}`, {
+        limit: t("live.minutes", { minutes: formatNumber(minutes) }),
+      })}
+    </Note>
   );
 }
 
@@ -311,17 +351,50 @@ function Items({ t, order }: { t: T; order: AdminOrder }) {
 }
 
 async function Timeline({ t, order, kind }: { t: T; order: AdminOrder; kind: OrderKind }) {
-  const steps = await Promise.all(
+  const moved = await Promise.all(
     order.timeline.map(async (step) => ({
-      ...step,
+      key: step.status,
+      at: step.at,
+      by: step.by,
+      note: step.note,
       word: await orderStatusWord(kind, step.status),
+      icon: null,
     })),
   );
+  // What the clock did in between: reminders to the dukan, and the moment a step became late.
+  const alerts = order.alerts.flatMap((alert) => [
+    ...(alert.reminded_at
+      ? [
+          {
+            key: `${alert.step}-reminded`,
+            at: alert.reminded_at,
+            by: null,
+            note: null,
+            word: t("orders.alerts.reminded", { count: alert.reminders }),
+            icon: BellRing,
+          },
+        ]
+      : []),
+    ...(alert.late_at
+      ? [
+          {
+            key: `${alert.step}-late`,
+            at: alert.late_at,
+            by: null,
+            note: null,
+            word: t(`orders.alerts.late.${alert.step}`),
+            icon: Clock3,
+          },
+        ]
+      : []),
+  ]);
+  const steps = [...moved, ...alerts].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const last = moved.at(-1)?.key;
   return (
     <Panel icon={History} colour="ocean" title={t("orders.timeline")}>
       <ol className="flex flex-col">
         {steps.map((step, index) => (
-          <li key={`${step.status}-${step.at}`} className="relative flex gap-3.5 pb-5 last:pb-0">
+          <li key={`${step.key}-${step.at}`} className="relative flex gap-3.5 pb-5 last:pb-0">
             {index < steps.length - 1 ? (
               <span
                 aria-hidden
@@ -330,12 +403,23 @@ async function Timeline({ t, order, kind }: { t: T; order: AdminOrder; kind: Ord
             ) : null}
             <span
               aria-hidden
-              className={`mt-1.5 size-3 shrink-0 rounded-full ${
-                index === steps.length - 1 ? "bg-primary" : "bg-border-strong"
-              }`}
+              className={cn(
+                "mt-1.5 size-3 shrink-0 rounded-full",
+                step.icon ? "bg-awning" : step.key === last ? "bg-primary" : "bg-border-strong",
+              )}
             />
             <span className="min-w-0">
-              <span className="block text-base font-semibold text-ink">{step.word}</span>
+              <span
+                className={cn(
+                  "flex items-center gap-1.5 text-base",
+                  step.icon ? "text-muted" : "font-semibold text-ink",
+                )}
+              >
+                {step.icon ? (
+                  <step.icon aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+                ) : null}
+                {step.word}
+              </span>
               <span className="num block text-sm text-muted">
                 <bdi dir="ltr">{formatDateTime(step.at)}</bdi>
                 {step.by ? (
@@ -410,7 +494,9 @@ function Side({
 function Address({ t, order }: { t: T; order: AdminOrder }) {
   const { address } = order;
   if (!address) return null;
-  const lines = [address.line1, address.line2, address.landmark, address.city].filter(Boolean);
+  const lines = [address.text, address.line1, address.line2, address.landmark, address.city].filter(
+    Boolean,
+  );
   return (
     <Panel icon={MapPin} colour="brick" title={t("orders.address")}>
       <div className="flex flex-col gap-3">

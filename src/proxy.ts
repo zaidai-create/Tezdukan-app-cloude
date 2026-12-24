@@ -8,6 +8,7 @@ import {
   isAuthPath,
   isPublicPath,
   parseContext,
+  PATH_HEADER,
   roleHome,
   WELCOMED_COOKIE,
 } from "@/lib/auth/roles";
@@ -37,6 +38,8 @@ export default async function proxy(request: NextRequest) {
 }
 
 async function route(request: NextRequest) {
+  // Set before the locale rewrite, which passes the request's headers on to the page.
+  request.headers.set(PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const response = handleI18n(request);
   if (response.headers.has("location")) return response;
 
