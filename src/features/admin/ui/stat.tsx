@@ -25,6 +25,14 @@ export function DeltaMark({ delta }: { delta: Delta }) {
   );
 }
 
+/** A long figure gets smaller letters on a phone, so nothing of it is cut off. */
+const sizeFor = (value: ReactNode) => {
+  const letters = typeof value === "string" ? value.length : 0;
+  if (letters >= 12) return "text-xl lg:text-[28px]";
+  if (letters >= 10) return "text-2xl lg:text-[32px]";
+  return "text-[28px] lg:text-[32px]";
+};
+
 /** One big number. The unit and the words stay small, so the eye lands on the figure. */
 export function Stat({
   label,
@@ -51,8 +59,13 @@ export function Stat({
         {icon ? <IconTile icon={icon} colour={colour} size="sm" /> : null}
         <span className="min-w-0 truncate">{label}</span>
       </span>
-      <span className="num mt-2 block truncate font-heading text-[28px] leading-tight font-bold text-ink lg:text-[32px] ltr:tracking-tight">
-        {value}
+      <span
+        className={cn(
+          "num mt-2 flex min-h-9 items-center truncate font-heading leading-tight font-bold text-ink lg:min-h-10 ltr:tracking-tight",
+          sizeFor(value),
+        )}
+      >
+        <bdi>{value}</bdi>
       </span>
       {delta ? <DeltaMark delta={delta} /> : null}
       {children}

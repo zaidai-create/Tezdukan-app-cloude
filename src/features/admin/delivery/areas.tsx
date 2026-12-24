@@ -1,7 +1,7 @@
 import { MapPinned, Pencil, Plus } from "lucide-react";
 import type { getTranslations } from "next-intl/server";
 import { formatNumber } from "@/lib/format";
-import { formatRs, paisaToRupees } from "@/lib/money";
+import { formatRs } from "@/lib/money";
 import type { AdminArea } from "../core/areas";
 import type { FieldGroup, Option } from "../core/fields";
 import { EditSheet } from "../ui/edit-sheet";
@@ -9,13 +9,11 @@ import { ListPanel, NothingHere, PlainRow } from "../ui/list";
 import { LiveSwitch } from "../ui/live-switch";
 import { Panel } from "../ui/panel";
 import { inherited, type Terms } from "./fees";
+import { termFields } from "./term-fields";
 
 type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
 
 const columns = "lg:grid-cols-[minmax(0,1.7fr)_72px_repeat(4,minmax(0,1fr))_64px_44px] lg:gap-x-4";
-
-/** Rupees as they are typed, for the grey hint inside an empty box. */
-const typed = (paisa: number | null) => (paisa === null ? undefined : String(paisaToRupees(paisa)));
 
 function groupsFor(t: T, area: AdminArea | null, cities: Option[], from: Terms): FieldGroup[] {
   const f = (name: string) => t(`fields.${name}` as "fields.name");
@@ -24,39 +22,7 @@ function groupsFor(t: T, area: AdminArea | null, cities: Option[], from: Terms):
     {
       title: t("areas.termsTitle"),
       hint: isCity ? t("areas.termsHintCity") : t("areas.termsHint"),
-      fields: [
-        {
-          kind: "rupees",
-          name: "delivery_fee_paisa",
-          label: f("delivery_fee_paisa"),
-          placeholder: typed(from.fee),
-          half: true,
-        },
-        {
-          kind: "rupees",
-          name: "free_delivery_above_paisa",
-          label: f("free_delivery_above_paisa"),
-          placeholder: typed(from.freeAbove),
-          half: true,
-        },
-        {
-          kind: "rupees",
-          name: "min_order_paisa",
-          label: f("min_order_paisa"),
-          placeholder: typed(from.minOrder),
-          half: true,
-        },
-        {
-          kind: "number",
-          name: "eta_minutes",
-          label: f("eta_minutes"),
-          placeholder: from.eta === null ? undefined : String(from.eta),
-          suffix: t("units.minutes"),
-          min: 5,
-          max: 240,
-          half: true,
-        },
-      ],
+      fields: termFields(t, from),
     },
     {
       title: t("areas.placeTitle"),

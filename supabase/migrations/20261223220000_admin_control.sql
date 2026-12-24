@@ -267,19 +267,21 @@ as $$
               "is_active","starts_at","ends_at"]}'::jsonb
     when 'scheme' then '{"table":"schemes","desk":"growth","cols":["is_active","ends_at"]}'::jsonb
     when 'review' then '{"table":"reviews","desk":"growth","cols":["is_published"]}'::jsonb
-    when 'shop' then '{"table":"shops","desk":"people",
+    when 'shop' then '{"table":"shops","desk":"people","create":true,
+      "need":["name","phone","address_line","area_id","lat","lng"],
       "cols":["name","kind","phone","whatsapp","address_line","area_id","lat","lng","description","tier",
               "photo_path","cover_path","ntn","strn"]}'::jsonb
     when 'storefront' then '{"table":"storefront_settings","key":"shop_id","desk":"people",
-      "cols":["is_live","tagline","about","announcement","theme","delivery_radius_m","serves_all_city",
-              "pickup_enabled","accept_orders_when_closed","timings"]}'::jsonb
+      "cols":["is_live","tagline","announcement","theme","gallery_paths","delivery_radius_m","serves_all_city",
+              "accept_orders_when_closed","timings"]}'::jsonb
     when 'terms' then '{"table":"shop_overrides","key":"shop_id","desk":"people",
       "cols":["delivery_fee_paisa","free_delivery_above_paisa","min_order_paisa","eta_minutes",
               "commission_bps","is_featured","note"]}'::jsonb
     when 'shop_product' then '{"table":"shop_inventory","desk":"people",
       "cols":["name","name_ur","selling_price_paisa","mrp_paisa","is_visible_online","is_active","image_path",
-              "category_id","brand_id","pack_size_label"]}'::jsonb
-    when 'org' then '{"table":"organizations","desk":"people",
+              "category_id","brand_id","pack_size_label","qty_on_hand"]}'::jsonb
+    when 'org' then '{"table":"organizations","desk":"people","create":true,
+      "need":["name","phone","address_line","area_id","lat","lng"],
       "cols":["name","legal_name","description","phone","email","address_line","area_id","lat","lng",
               "min_order_paisa","delivery_fee_paisa","free_delivery_above_paisa","served_area_ids",
               "logo_path","cover_path","ntn","strn","theme"]}'::jsonb
@@ -318,6 +320,7 @@ declare
   v_org uuid;
   v_name text;
   v_created boolean := p_id is null;
+  v_owner uuid;
   v_column text;
   v_constraint text;
 begin
@@ -352,6 +355,17 @@ begin
      where v_patch ->> k is not null
        and (v_patch ->> k !~ '^[A-Za-z0-9][A-Za-z0-9/_-]*[.][A-Za-z0-9]+$' or char_length(v_patch ->> k) > 300) limit 1;
   end if;
+  if v_bad is null and jsonb_typeof(v_patch -> 'gallery_paths') = 'array' and (
+    jsonb_array_length(v_patch -> 'gallery_paths') > 8 or exists (
+      select 1 from jsonb_array_elements_text(v_patch -> 'gallery_paths') g
+       where g !~ '^[A-Za-z0-9][A-Za-z0-9/_-]*[.][A-Za-z0-9]+$' or char_length(g) > 300
+    )
+  ) then
+    v_bad := 'gallery_paths';
+  end if;
+  if v_bad is null and jsonb_typeof(v_patch -> 'qty_on_hand') = 'number' and (v_patch ->> 'qty_on_hand')::numeric < 0 then
+    v_bad := 'qty_on_hand';
+  end if;
   if v_bad is not null then
     raise exception 'invalid_input' using errcode = '22023', detail = v_bad;
   end if;
@@ -366,7 +380,21 @@ begin
       if v_bad is not null then
         raise exception 'invalid_input' using errcode = '22023', detail = v_bad;
       end if;
+      -- A dukan or distributor belongs to the account with its number. Without one it waits, and
+      -- becomes theirs the moment they sign up (private.link_pending_memberships).
+      if p_entity in ('shop', 'org') then
+        v_owner := private.profile_id_by_phone(v_patch ->> 'phone');
+        if private.is_blocked(v_owner) then
+          raise exception 'person_blocked' using errcode = '55000';
+        end if;
+      end if;
       v_patch := jsonb_strip_nulls(v_patch) || case p_entity
+        when 'shop' then jsonb_build_object(
+          'slug', private.unique_slug('shops', v_patch ->> 'name'), 'status', 'approved', 'owner_id', v_owner,
+          'submitted_at', now(), 'approved_at', now(), 'approved_by', auth.uid())
+        when 'org' then jsonb_build_object(
+          'slug', private.unique_slug('organizations', v_patch ->> 'name'), 'status', 'approved',
+          'submitted_at', now(), 'approved_at', now(), 'approved_by', auth.uid())
         when 'brand' then jsonb_build_object('slug', private.unique_slug('brands', v_patch ->> 'name'))
         when 'category' then jsonb_build_object('slug', private.unique_slug('categories', v_patch ->> 'name'))
         when 'banner' then jsonb_build_object('owner_type', 'platform')
@@ -395,6 +423,8 @@ begin
     else
       if p_entity = 'terms' then
         insert into public.shop_overrides (shop_id) values (p_id) on conflict (shop_id) do nothing;
+      elsif p_entity = 'storefront' then
+        insert into public.storefront_settings (shop_id) values (p_id) on conflict (shop_id) do nothing;
       end if;
       execute format('select to_jsonb(t) from public.%I t where t.%I = $1 for update', v_table, v_key)
         into v_before using p_id;
@@ -451,7 +481,28 @@ begin
   );
 
   -- What else follows from the change.
-  if p_entity = 'area' then
+  if v_created and p_entity = 'shop' then
+    insert into public.storefront_settings (shop_id) values (v_id);
+    if v_owner is not null then
+      insert into public.shop_staff (shop_id, user_id, role, status, phone, joined_at)
+      values (v_id, v_owner, 'owner', 'active', v_after ->> 'phone', now());
+      perform private.notify_shop(
+        v_id, array['settings'], 'approval', 'Your dukan is on TezDukan', v_name,
+        jsonb_build_object('event', 'shop.approved', 'shop_id', v_id), '/dukan'
+      );
+    end if;
+  elsif v_created and p_entity = 'org' then
+    insert into public.org_members (org_id, user_id, role, status, phone, joined_at)
+    values (v_id, v_owner, 'owner', (case when v_owner is null then 'invited' else 'active' end)::public.member_status,
+            v_after ->> 'phone', case when v_owner is not null then now() end);
+    insert into public.warehouses (org_id, name, code, address_line, area_id, lat, lng, is_default)
+    select g.id, 'Main warehouse', 'MAIN', g.address_line, g.area_id, g.lat, g.lng, true
+      from public.organizations g where g.id = v_id;
+    perform private.notify_org(
+      v_id, array['settings.manage'], 'approval', 'Your company is on TezDukan', v_name,
+      jsonb_build_object('event', 'organization.approved', 'org_id', v_id), '/distributor'
+    );
+  elsif p_entity = 'area' then
     perform private.sync_delivery_terms(array(
       select s.id from public.shops s
         join public.service_areas a on a.id = s.area_id
@@ -481,6 +532,11 @@ begin
       jsonb_build_object('event', 'shop.terms_changed', 'shop_id', v_id), '/dukan/store'
     );
   elsif p_entity = 'shop_product' then
+    if v_to ? 'qty_on_hand' then
+      insert into public.shop_stock_movements (shop_id, inventory_id, movement_type, qty, balance_after, unit_cost_paisa, reason)
+      values (v_shop, v_id, 'count', (v_to ->> 'qty_on_hand')::numeric - (v_from ->> 'qty_on_hand')::numeric,
+              (v_to ->> 'qty_on_hand')::numeric, coalesce((v_after ->> 'cost_price_paisa')::bigint, 0), 'counted by TezDukan');
+    end if;
     perform private.notify_shop(
       v_shop, array['settings', 'storefront'], 'stock', 'TezDukan updated ' || v_name, null,
       jsonb_build_object('event', 'shop.product_changed', 'inventory_id', v_id, 'product', v_name), '/dukan/products'
@@ -815,8 +871,11 @@ $$;
 -- The catalog and promotion desks upload their own pictures, and tidy search words.
 create policy product_images_insert_desk on storage.objects for insert to authenticated
   with check (
-    bucket_id = 'product-images' and (storage.foldername(name))[1] in ('master', 'categories', 'brands')
-    and (select private.has_desk('catalog'))
+    bucket_id = 'product-images' and (
+      ((storage.foldername(name))[1] in ('master', 'categories', 'brands') and (select private.has_desk('catalog')))
+      -- One dukan's or distributor's own photo of a product.
+      or ((storage.foldername(name))[1] = 'shelf' and (select private.has_desk('people')))
+    )
   );
 create policy shop_media_insert_desk on storage.objects for insert to authenticated
   with check (
@@ -1004,7 +1063,9 @@ begin
     when 'status' then
       if p_target ->> 'entity' = 'shop' then
         select s.status::text into v_now from public.shops s where s.id = v_id;
-        if v_now = 'pending' and v_to = 'approved' then
+        if v_now in ('pending', 'rejected') and v_to = 'approved' then
+          -- approve_shop() takes only one that is waiting; the team may also change its mind.
+          update public.shops set status = 'pending' where id = v_id and status = 'rejected';
           perform public.approve_shop(v_id);
         elsif v_now = 'pending' then
           perform public.reject_shop(v_id, p_patch ->> 'reason');
@@ -1013,7 +1074,8 @@ begin
         end if;
       elsif p_target ->> 'entity' = 'org' then
         select g.status::text into v_now from public.organizations g where g.id = v_id;
-        if v_now = 'pending' and v_to = 'approved' then
+        if v_now in ('pending', 'rejected') and v_to = 'approved' then
+          update public.organizations set status = 'pending' where id = v_id and status = 'rejected';
           perform public.approve_organization(v_id);
         elsif v_now = 'pending' then
           perform public.reject_organization(v_id, p_patch ->> 'reason');

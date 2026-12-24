@@ -14,16 +14,17 @@ import {
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
-import { TIME_ZONE, formatDate, formatNumber } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import { type AdminAccess, getAdminAccess, hasDesk } from "../access";
 import { deltaOf } from "../core/change-text";
+import { dayColumns } from "../core/days";
 import { oneOf, type SearchParams } from "../core/params";
 import { read } from "../core/rpc";
 import { adminNav, groupColour, mayOpen } from "../shell/nav";
 import { adminIcons } from "../shell/nav-icons";
 import { Ago } from "../ui/ago";
-import { type Column, Columns } from "../ui/charts";
+import { Columns } from "../ui/charts";
 import { NothingHere } from "../ui/list";
 import { BarList, LiveDot, Spark } from "../ui/marks";
 import { AdminPage, AdminPageSkeleton } from "../ui/page";
@@ -33,8 +34,6 @@ import { Stat } from "../ui/stat";
 import { OrderTag } from "../ui/tags";
 import { AppNow } from "./app-now";
 import { type OverviewRange, overviewRanges, overviewSchema } from "./schemas";
-
-const noon = (day: string) => new Date(`${day}T12:00:00+05:00`);
 
 const more =
   "inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold text-primary-strong transition-colors hover:bg-glass-hover";
@@ -63,14 +62,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
   const sales = kpis.customer_paisa + kpis.b2b_paisa;
   const orders = kpis.customer_orders + kpis.b2b_orders;
 
-  const weekday = new Intl.DateTimeFormat(locale === "ur" ? "ur-PK" : "en-PK", {
-    weekday: "short",
-    timeZone: TIME_ZONE,
-  });
-  const columns: Column[] = series.map((entry, index) => ({
-    key: entry.day,
-    label: `${weekday.format(noon(entry.day))} · ${formatDate(noon(entry.day))}`,
-    tick: index % 2 === (series.length - 1) % 2 ? String(Number(entry.day.slice(8, 10))) : "",
+  const columns = dayColumns(series, locale, 2, (entry) => ({
     values: [entry.customer_paisa, entry.b2b_paisa],
     texts: [formatRs(entry.customer_paisa), formatRs(entry.b2b_paisa)],
   }));
@@ -153,6 +145,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
             series={[t("chart.customer"), t("chart.b2b")]}
             label={t("chart.title")}
             heading={t("chart.day")}
+            empty={t("chart.empty")}
             money
           />
         </Panel>

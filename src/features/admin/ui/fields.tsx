@@ -23,6 +23,7 @@ import { storageUrl } from "@/features/ordering/images";
 import { uploadImage } from "@/lib/images/upload";
 import { formatPkMobileInput } from "@/lib/phone";
 import type { FieldInput, FieldSpec } from "../core/fields";
+import { HoursBox } from "./hours-box";
 import { OptionList } from "./option-list";
 import { SectionsBox } from "./sections-box";
 import { SpotBox } from "./spot-box";
@@ -230,6 +231,8 @@ function Box({ spec, ...props }: FieldProps) {
       return <SectionsBox {...props} spec={spec} />;
     case "spot":
       return <SpotBox {...props} spec={spec} />;
+    case "hours":
+      return <HoursBox {...props} spec={spec} />;
     case "choice":
       return <ChoiceBox {...props} spec={spec} />;
     case "pick":

@@ -21,6 +21,17 @@ All notable changes, newest first. Dates are Asia/Karachi.
   by, and the order of categories are all there. An edit reaches every dukan and distributor that
   copied the product, except where they wrote their own words, and "off" really takes it out of the
   shop, wholesale and old carts.
+- Dukans: everything about a dukan on one page, and all of it can be changed: name, photo, place on
+  the map, opening hours, fees or a deal of its own, words and colour, photos, prices and stock. The
+  team can add a dukan itself, fill its shelf from the master list, show it first, pause it with a
+  reason and start it again.
+- Distributors, the same way: their fees, the areas they serve, their products and prices.
+- Approvals: each new dukan or distributor with its papers beside it, and a yes or no in one tap. A
+  dukan that was rejected can be approved later.
+- Customers: what each person bought, their addresses and orders, blocking with a reason, and the
+  requests to delete an account, which now really delete it.
+- Orders: every customer and wholesale order with what is late marked, its whole story on one page,
+  and the team can move it a step or cancel it. Both sides are told.
 - Every change can wait for a time you pick, asks once more when it would stop people from ordering,
   and can be undone.
 - Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the
@@ -38,6 +49,8 @@ All notable changes, newest first. Dates are Asia/Karachi.
 - Dukandars see which delivery terms the team has set for them (with a lock), why their dukan is
   paused, and their account with TezDukan: commission, coupon money, payments.
 - An area where delivery is paused says so when choosing where to deliver.
+- Opening hours now mean something: a dukan shows "Open until 11 pm" or "Opens at 8 am", and one that
+  does not take orders at night says so in the cart instead of after the order.
 - Terms, privacy and refund pages, and any words in the app, can be rewritten from the panel.
 - Fixed: the "Design my store" card had white text on white in light mode; a clock warning on every
   screen in development.

@@ -61,7 +61,12 @@ export function AdminPage({
             </div>
           </div>
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          // On a phone several buttons share the row; one alone keeps its own width.
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:not-only:grow">
+            {actions}
+          </div>
+        ) : null}
       </header>
       {children}
     </div>

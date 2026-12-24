@@ -4,6 +4,7 @@ import { z } from "zod";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import { formatPkMobile } from "@/lib/phone";
+import { hoursToLines, modeOf, readDay, slotsLabel } from "./hours";
 
 /** What a change does, as the database rehearsed it (private.rehearse). */
 export const previewSchema = z.object({
@@ -68,6 +69,12 @@ export async function getDescriber() {
       return ids || words.length !== raw.length
         ? t("describe.count", { count: raw.length })
         : words.map((word) => option(field, word)).join(", ");
+    }
+    if (field === "timings") {
+      const lines = hoursToLines(raw);
+      const mode = modeOf(lines);
+      if (mode !== "same") return t(`form.hours.${mode}`);
+      return slotsLabel(readDay(lines[0])) || t("form.hours.closed");
     }
     if (typeof raw === "object") return t("describe.changed");
     const text = String(raw);

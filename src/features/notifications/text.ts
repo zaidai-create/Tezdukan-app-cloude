@@ -103,6 +103,24 @@ export function notificationText(
         title: t("events.productChanged", { product: str(d.product) }),
         body: t("events.productChangedBody"),
       };
+    case "shop.shelf_filled":
+      return {
+        title: t("events.shelfFilled"),
+        body: t("events.shelfFilledBody", { count: num(d.count) }),
+      };
+    // The body is the name, or the reason the team wrote.
+    case "shop.approved":
+      return { title: t("events.shopApproved"), body: n.body };
+    case "shop.rejected":
+      return { title: t("events.shopRejected"), body: n.body };
+    case "shop.suspended":
+      return { title: t("events.shopPaused"), body: n.body };
+    case "organization.approved":
+      return { title: t("events.orgApproved"), body: n.body };
+    case "organization.rejected":
+      return { title: t("events.orgRejected"), body: n.body };
+    case "organization.suspended":
+      return { title: t("events.orgPaused"), body: n.body };
     case "dues.payment":
       return {
         title: t("events.duesPayment", { amount: formatRs(num(d.amount_paisa)) }),

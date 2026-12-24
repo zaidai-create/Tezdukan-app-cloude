@@ -755,7 +755,15 @@
       "duesClear": "Nothing is left to pay.",
       "teamAdded": "You are on the TezDukan team",
       "teamAddedBody": "Open the control panel from the role button at the top.",
-      "scheduleFailed": "A planned change did not go through"
+      "scheduleFailed": "A planned change did not go through",
+      "shopApproved": "Your dukan is active on TezDukan",
+      "shopRejected": "Your dukan's form needs a change",
+      "shopPaused": "Your dukan is paused",
+      "orgApproved": "Your company is active on TezDukan",
+      "orgRejected": "Your company's form needs a change",
+      "orgPaused": "Your company is paused",
+      "shelfFilled": "TezDukan put products on your shelf",
+      "shelfFilledBody": "{count, plural, one {# new product} other {# new products}}. Check the prices."
     },
     "push": {
       "title": "Phone notifications",
@@ -1641,6 +1649,22 @@
         "title": "Late night cravings",
         "hint": "Snacks and cold drinks, still on time"
       }
+    },
+    "hours": {
+      "until": "Open until {time}",
+      "opensToday": "Closed · opens {time}",
+      "opensTomorrow": "Closed · opens {time} tomorrow",
+      "opensOn": "Closed · opens {day} {time}",
+      "closed": "Closed right now",
+      "days": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
     }
   },
   "customerOrders": {
@@ -1743,7 +1767,8 @@
       "coupon_used_up": "This coupon has run out.",
       "coupon_minimum": "Add a little more to use this coupon.",
       "coupon_nothing_off": "This coupon takes nothing off this bill.",
-      "too_many_requests": "Too many tries. Please wait a few minutes."
+      "too_many_requests": "Too many tries. Please wait a few minutes.",
+      "dukan_closed": "This dukan is closed right now. Your cart is safe; please order when it opens."
     },
     "hero": {
       "placed": "Waiting for {shop} to accept",
@@ -2285,7 +2310,8 @@
       "pages": "Pages",
       "range": "{from} to {to} of {total}",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "invited": "Not signed up yet"
     },
     "actions": {
       "approve": "Approve",
@@ -2308,6 +2334,20 @@
         "not_allowed": "Only an admin can do this.",
         "reason_required": "Please write a reason (at least 3 letters).",
         "invalid": "This cannot be done in its current state."
+      },
+      "rejectTitle": "Reject {name}?",
+      "rejectBody": "The owner is told why and can send the form again.",
+      "pauseTitle": "Pause {name}?",
+      "pauseBody": "It goes offline at once and takes no new orders. You can start it again any time.",
+      "reasons": {
+        "photo": "The dukan photo is not clear",
+        "cnic": "The CNIC photo is not clear",
+        "address": "The address does not match",
+        "phone": "The phone does not answer",
+        "late": "Orders are late too often",
+        "complaints": "Customers complained",
+        "dues": "Payment to TezDukan is pending",
+        "asked": "The owner asked for it"
       }
     },
     "overview": {
@@ -2355,7 +2395,8 @@
       "title": "Sales, last 14 days",
       "customer": "Customer orders",
       "b2b": "Stock orders",
-      "day": "Day"
+      "day": "Day",
+      "empty": "Nothing sold in these days"
     },
     "feed": {
       "title": "Newest orders",
@@ -2393,9 +2434,13 @@
       "cnicFront": "CNIC front",
       "cnicBack": "CNIC back",
       "placePhoto": "Place photo",
-      "noDocuments": "Registered before documents were needed. Ask for CNIC on a call.",
+      "noDocuments": "No documents were sent. Ask for the CNIC on a call.",
       "ntn": "NTN",
-      "strn": "STRN"
+      "strn": "STRN",
+      "show": "Show the documents",
+      "privateHint": "CNIC and photos. Only the people desk can open them.",
+      "autoOn": "On: nobody checks a new dukan before it opens.",
+      "autoOff": "Off: the team looks at each new dukan and says yes or no."
     },
     "directory": {
       "shopsTitle": "Dukans",
@@ -2410,27 +2455,185 @@
       "emptySearch": "Try another name or phone number."
     },
     "users": {
-      "title": "Users",
+      "title": "Customers",
       "search": "Name or phone number",
       "noName": "No name yet",
-      "joined": "Joined {date}",
-      "orders": "{count, plural, one {# order} other {# orders}}",
-      "role": {
-        "admin": "Admin",
-        "support": "Support"
+      "hint": "Everyone with an account: customers, dukandars, distributors and the team.",
+      "views": {
+        "all": "All",
+        "customers": "Customers",
+        "dukandars": "Dukandars",
+        "distributors": "Distributors",
+        "team": "Team",
+        "blocked": "Blocked",
+        "leaving": "Want to leave"
+      },
+      "noMatch": "No one matches",
+      "role": "What they are",
+      "roles": {
+        "team": "Team",
+        "dukandar": "Dukandar",
+        "distributor": "Distributor",
+        "customer": "Customer"
+      },
+      "ordersTitle": "Orders",
+      "spent": "Bought for",
+      "joinedTitle": "Joined",
+      "seenTitle": "Last seen",
+      "localeHint": "Notifications to this person use it.",
+      "team": {
+        "owner": "Owner of the panel",
+        "staff": "On the team"
+      },
+      "chat": "Support chat",
+      "blockedTitle": "This account is blocked",
+      "blockedNote": "Blocked on {date} by {name}. They cannot order or sell until you unblock them.",
+      "leavingTitle": "This person asked us to delete the account",
+      "leavingOpen": "Open the request",
+      "average": "{value} per order",
+      "nothingYet": "Nothing yet",
+      "delivered": "{count, plural, one {# delivered} other {# delivered}}",
+      "cancelled": "Cancelled",
+      "lastOrder": "Last order",
+      "latestOrders": "Latest orders",
+      "noOrders": "No orders yet",
+      "allOrders": "See all {count, number}",
+      "about": "About them",
+      "push": "Notifications",
+      "pushOn": "Reach their phone",
+      "pushOff": "Only inside the app",
+      "blockedBefore": "Blocked before",
+      "times": "{count, plural, one {# time} other {# times}}",
+      "places": "Dukans and companies",
+      "addresses": "Addresses",
+      "usual": "Usual",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blocked": "Blocked. They have been told.",
+      "unblocked": "Unblocked",
+      "blockTitle": "Block {name}?",
+      "blockBody": "They can look around the app, but cannot order, sell or send messages. You can take it back any time.",
+      "reasons": {
+        "refuses": "Refuses orders at the door",
+        "fake": "Fake orders",
+        "rude": "Rude to dukandars or riders",
+        "fraud": "Fraud"
+      },
+      "leaving": {
+        "empty": "Nobody is waiting",
+        "emptyHint": "When someone asks to delete their account, it shows here.",
+        "onTeam": "On the team. Take them off the team first.",
+        "openOrders": "{count, plural, one {# order is still open. Finish it first.} other {# orders are still open. Finish them first.}}",
+        "owns": "Owns {names}. Pause it or give it to someone else first.",
+        "noReason": "They gave no reason.",
+        "past": "Decided",
+        "gone": "Account deleted",
+        "status": {
+          "requested": "New",
+          "in_review": "Being checked",
+          "completed": "Deleted",
+          "rejected": "Refused"
+        },
+        "review": "I am checking it",
+        "refuse": "Refuse",
+        "delete": "Delete the account",
+        "finish": "Finish",
+        "notes": "Note for the team (optional)",
+        "deleteTitle": "Delete the account of {name}?",
+        "deleteBody": "Name, number, photo, addresses and chats go for good. Old orders stay without the name. This cannot be undone.",
+        "refuseTitle": "Refuse the request of {name}?",
+        "refuseBody": "The account stays. Write why, for the team's record.",
+        "done": {
+          "in_review": "Marked as being checked",
+          "completed": "The account is deleted",
+          "rejected": "The request is refused"
+        }
       }
     },
     "orders": {
       "title": "Orders",
-      "subtitle": "Customer orders and dukan orders, newest first",
       "kind": {
         "all": "All",
-        "customer": "Customers",
-        "b2b": "Dukans"
+        "customer": "From customers",
+        "b2b": "From dukans"
       },
-      "search": "Order number, dukan, customer or phone",
-      "empty": "No orders found",
-      "items": "{count, plural, one {# item} other {# items}}"
+      "search": "Order number, name or phone",
+      "empty": "No orders here",
+      "hint": "Every order, as it happens. Open one to help it along or cancel it.",
+      "kindLabel": "Which orders",
+      "kindOne": {
+        "customer": "Customer order",
+        "b2b": "Stock order of a dukan"
+      },
+      "bought": "Stock it ordered",
+      "views": {
+        "all": "All",
+        "waiting": "Waiting",
+        "late": "Late",
+        "moving": "On the way",
+        "done": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "order": "Order",
+      "buyer": "Buyer",
+      "seller": "Seller",
+      "items": "Items",
+      "total": "Total",
+      "late": "Late",
+      "noneLate": "Nothing is late",
+      "emptyHint": "New orders show up here by themselves.",
+      "lateTitle": "Nobody has answered this order",
+      "lateCustomer": "The customer has waited more than 20 minutes. Call the dukan, or accept the order for it.",
+      "lateB2b": "The dukan has waited more than 2 hours. Call the distributor, or confirm the order for them.",
+      "move": "Move to: {status}",
+      "moveTitle": "Move this order to \"{status}\"?",
+      "moveBody": "The buyer and the seller are both told. An order cannot go back a step.",
+      "moveConfirm": "Move it",
+      "moved": "The order moved. Both sides are told.",
+      "stop": "Cancel order",
+      "stopTitle": "Cancel order {number}?",
+      "stopBody": "The buyer and the seller both see the reason. This cannot be undone.",
+      "stopConfirm": "Cancel the order",
+      "stopped": "The order is cancelled. Both sides are told.",
+      "stoppedBy": "Cancelled by {name}",
+      "reasons": {
+        "customer": "The customer asked",
+        "stock": "Out of stock",
+        "answer": "The dukan does not answer",
+        "address": "Address not found"
+      },
+      "itemsTitle": "{count, plural, one {# item} other {# items}}",
+      "itemRemoved": "{item} was taken out: not available",
+      "itemReplaced": "{item} was replaced with {other}",
+      "subtotal": "Items",
+      "discount": "Discount",
+      "ifMissing": "If something is missing:",
+      "missing": {
+        "call_me": "call the customer",
+        "replace": "send something similar",
+        "remove": "leave it out"
+      },
+      "timeline": "What happened when",
+      "address": "Deliver to",
+      "buyerHistory": "{orders, plural, one {# order delivered} other {# orders delivered}} · {cancelled, plural, one {# cancelled} other {# cancelled}}",
+      "payment": "Payment",
+      "payWith": "Pays with",
+      "pay": {
+        "cod": "Cash on delivery",
+        "credit": "Khata",
+        "jazzcash": "JazzCash",
+        "easypaisa": "Easypaisa",
+        "raast": "Raast",
+        "bank_transfer": "Bank transfer"
+      },
+      "payStatus": {
+        "unpaid": "Not paid yet",
+        "partially_paid": "Paid in part",
+        "paid": "Paid",
+        "refunded": "Refunded"
+      },
+      "review": "What the buyer said",
+      "stars": "{rating, number} of 5"
     },
     "settings": {
       "title": "Settings",
@@ -2868,7 +3071,9 @@
       "invalid_status": "That status is not possible now.",
       "open_orders": "Finish the open orders first.",
       "owns_dukan": "This person owns a dukan or a company. Close it first.",
-      "rate_limited": "Too many at once. Wait a little."
+      "rate_limited": "Too many at once. Wait a little.",
+      "no_server_key": "The server cannot remove accounts yet: its secret key is not set.",
+      "account_left": "The details are cleared, but the account is still there. Press \"Finish\" to try again."
     },
     "reason": {
       "label": "Why?",
@@ -2906,7 +3111,8 @@
         "long": "Too long: {max} letters at most",
         "refused": "This value is not possible. Check it.",
         "link": "Start with https:// or /",
-        "spot": "Write it like 25.3960, 68.3578"
+        "spot": "Write it like 25.3960, 68.3578",
+        "hours": "Fill in every time"
       },
       "otherLink": "Another address",
       "moveUp": "Move {name} up",
@@ -2914,7 +3120,18 @@
       "spotPlaceholder": "25.3960, 68.3578 or a Google Maps link",
       "spotPut": "Put it on the map",
       "spotMove": "Move the pin",
-      "spotSlide": "Slide the map until the pin is on the place"
+      "spotSlide": "Slide the map until the pin is on the place",
+      "hours": {
+        "always": "Always open",
+        "same": "Same every day",
+        "each": "Day by day",
+        "closed": "Closed",
+        "opens": "Opens",
+        "closes": "Closes",
+        "openOn": "Open on {day}",
+        "again": "Open a second time that day",
+        "remove": "Remove this time"
+      }
     },
     "now": {
       "title": "The app right now",
@@ -3002,12 +3219,10 @@
       "strn": "STRN",
       "is_live": "Takes online orders",
       "tagline": "Short line",
-      "about": "About",
       "announcement": "Announcement",
       "theme": "Colour",
       "delivery_radius_m": "Delivers within",
       "serves_all_city": "Delivers in the whole city",
-      "pickup_enabled": "Pickup from the dukan",
       "accept_orders_when_closed": "Orders while closed",
       "timings": "Opening hours",
       "commission_bps": "Commission",
@@ -3031,7 +3246,10 @@
       "enabled": "On",
       "audience": "Goes to",
       "body": "Message",
-      "path": "Photo"
+      "path": "Photo",
+      "qty_on_hand": "Stock",
+      "gallery_paths": "Photos of the dukan",
+      "products": "Products"
     },
     "places": {
       "none": "Nothing",
@@ -3176,7 +3394,10 @@
         "product_aliases_delete": "Other name removed",
         "photo_added": "Photo added",
         "photo_saved": "Photo changed",
-        "product_images_delete": "Photo removed"
+        "product_images_delete": "Photo removed",
+        "shop_added": "Dukan added",
+        "org_added": "Distributor added",
+        "shelf_filled": "Products put on the shelf"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -3336,7 +3557,228 @@
         "teal": "Teal",
         "sand": "Sand",
         "sky": "Sky"
+      },
+      "kind": {
+        "kirana": "Kiryana",
+        "general_store": "General store",
+        "mini_mart": "Mini mart",
+        "wholesale": "Wholesale",
+        "medical": "Medical store",
+        "bakery": "Bakery",
+        "other": "Other"
+      },
+      "tier": {
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      },
+      "theme": {
+        "green": "Green",
+        "amber": "Amber",
+        "ocean": "Blue",
+        "brick": "Red",
+        "teal": "Teal",
+        "plum": "Purple"
+      },
+      "locale": {
+        "en": "English",
+        "ur": "Urdu",
+        "ur-Latn": "Roman Urdu",
+        "sd": "Sindhi"
       }
+    },
+    "shops": {
+      "title": "Dukans",
+      "hint": "Every dukan on TezDukan. Open one to change anything about it.",
+      "add": "Add a dukan",
+      "addHint": "It is active at once. The owner signs in with the phone number below.",
+      "search": "Dukan, owner, area or phone",
+      "sort": "Order",
+      "sorts": {
+        "new": "Newest first",
+        "sales": "Most sales first",
+        "name": "By name"
+      },
+      "views": {
+        "all": "All",
+        "live": "Online",
+        "offline": "Offline",
+        "pending": "Waiting",
+        "suspended": "Paused",
+        "rejected": "Rejected",
+        "featured": "Featured"
+      },
+      "empty": "No dukans yet",
+      "emptyHint": "Add the first one, or wait for a dukandar to register.",
+      "noMatch": "No dukan matches",
+      "noMatchHint": "Try another word, or take a filter away.",
+      "orders30": "Orders (30 days)",
+      "sales30": "Sales (30 days)",
+      "online": "Online",
+      "onlineLabel": "{name} takes online orders",
+      "featured": "Featured",
+      "noOwner": "No owner yet",
+      "noOwnerHint": "It becomes theirs when someone signs up with this number.",
+      "photoHint": "The front of the dukan. It shows in the list of dukans.",
+      "phoneHint": "Customers call this number.",
+      "whatsappHint": "Empty: the phone number is used.",
+      "tierHint": "Distributors see it, and wholesale deals can be for one level.",
+      "place": "Where it is",
+      "placeHint": "The pin decides which customers it can deliver to.",
+      "pin": "Pin on the map",
+      "more": "More",
+      "aboutHint": "A few words customers read on the dukan's page.",
+      "taglineHint": "Under the dukan's name.",
+      "announcementHint": "A strip on the dukan's page, for example a deal of the day.",
+      "whileClosedHint": "On: customers can order at night and the dukan packs it when it opens.",
+      "whileClosedYes": "It takes orders while closed and sends them when it opens.",
+      "whileClosedNo": "No orders while it is closed.",
+      "wholeCityHint": "On: the distance below is not used.",
+      "radiusHint": "Counted from the pin.",
+      "commissionHint": "What TezDukan keeps from each delivered order of this dukan.",
+      "noteHint": "Only the team reads this.",
+      "open": "Open in the app",
+      "pausedTitle": "This dukan is paused",
+      "rejectedTitle": "This dukan was rejected",
+      "sections": "Parts of this page",
+      "tabs": {
+        "overview": "Overview",
+        "products": "Products",
+        "orders": "Orders"
+      },
+      "onlineTag": "Online",
+      "offlineTag": "Offline",
+      "inAll": "{value} in all",
+      "cancelled": "{count, plural, one {# cancelled} other {# cancelled}}",
+      "reviews": "{count, plural, one {# review} other {# reviews}}",
+      "answers": "Answers in",
+      "customers": "{count, plural, one {# customer} other {# customers}}",
+      "chart": "Sales, last 30 days",
+      "details": "Details",
+      "since": "On TezDukan since",
+      "onlineDukan": "Online dukan",
+      "onlineDukanHint": "Each switch works in the app at once.",
+      "takesOrders": "Takes online orders",
+      "takesOrdersHint": "Off: customers cannot see or order from it.",
+      "held": "Off for now: this dukan or its area is paused.",
+      "heldBecause": "Off for now: {reason}",
+      "setHours": "Set hours",
+      "featuredLabel": "Show it first",
+      "featuredHint": "It comes first in the list of dukans and on the home screen.",
+      "terms": "Delivery and commission",
+      "termsBy": {
+        "dukan": "The dukandar set these.",
+        "platform": "From Delivery and fees.",
+        "admin": "A deal for this dukan only, set by the team."
+      },
+      "setDeal": "Give it a deal",
+      "changeDeal": "Change the deal",
+      "removeDeal": "Remove",
+      "dealHint": "Only for {name}. An empty box keeps the number in grey.",
+      "free": "Free",
+      "never": "Never",
+      "reach": "Delivers to",
+      "wholeCity": "The whole city",
+      "within": "Within {km} km of the dukan",
+      "usualCommission": "The usual rate for every dukan",
+      "ownCommission": "This dukan's own rate",
+      "look": "Its page in the app",
+      "lookHint": "The cover, the words and the photos customers see.",
+      "words": "Words and colour",
+      "gallery": "Photos of the dukan, up to 8",
+      "who": "Owner and staff",
+      "seen": "in the app",
+      "noStaff": "Nobody else works here yet."
+    },
+    "shelf": {
+      "search": "Product name or barcode",
+      "views": {
+        "all": "On the shelf",
+        "visible": "Customers see",
+        "hidden": "Hidden",
+        "out": "Out of stock",
+        "removed": "Taken off"
+      },
+      "empty": "The shelf is empty",
+      "emptyHint": "Fill it from the master list: tick the products and put them on the shelf.",
+      "price": "Price",
+      "stock": "Stock",
+      "shown": "Online",
+      "noPhoto": "No photo, so hidden",
+      "noPhotoHint": "No photo yet, so customers will not see it",
+      "priceOf": "Price of {name}",
+      "stockOf": "Stock of {name}",
+      "putBack": "Put back",
+      "photoHint": "Only for this dukan. The master photo is in Catalog.",
+      "visibleHint": "Off: only the dukandar sees it, for the counter.",
+      "onShelf": "On the shelf",
+      "onShelfHint": "Off: the dukan does not sell it any more.",
+      "fill": "Fill the shelf",
+      "fillTitle": "Fill the shelf of {name}",
+      "fillHint": "Products of the master list this dukan does not sell yet.",
+      "everyCategory": "Every category",
+      "chooseShown": "Choose all shown ({count, number})",
+      "stockEach": "Stock for each",
+      "hasAll": "This dukan sells everything on the master list.",
+      "noPrice": "No price",
+      "more": "Show {count, number} more",
+      "tooMany": "At most {most, number} at once",
+      "needPrice": "{count, plural, one {# product needs a price} other {# products need a price}}",
+      "tellHint": "The dukandar is told.",
+      "put": "Put on the shelf",
+      "filled": "{count, plural, one {# product is on the shelf} other {# products are on the shelf}}",
+      "putCount": "Put on the shelf ({count, number})"
+    },
+    "orgs": {
+      "title": "Distributors",
+      "hint": "Every distributor on TezDukan. Open one to change anything about it.",
+      "add": "Add a distributor",
+      "addHint": "It is active at once. The owner signs in with the phone number below.",
+      "search": "Company, owner, area or phone",
+      "views": {
+        "all": "All",
+        "approved": "Active",
+        "pending": "Waiting",
+        "suspended": "Paused",
+        "rejected": "Rejected"
+      },
+      "noMatch": "No distributor matches",
+      "empty": "No distributors yet",
+      "emptyHint": "Add the first one, or wait for a company to register.",
+      "dukans30": "Dukans (30 days)",
+      "phoneHint": "Dukandars call this number.",
+      "aboutHint": "A few words dukandars read on the company's page.",
+      "freeAboveHint": "Empty: delivery is never free.",
+      "areasHint": "Only dukans in these areas see its products. None picked: every dukan sees them.",
+      "everywhere": "Every area",
+      "productPhotoHint": "The product on a white background.",
+      "tradeHint": "What a dukan pays for one piece.",
+      "sells": "Sells this",
+      "sellsHint": "Off: dukans cannot see or order it.",
+      "sellsShort": "On",
+      "sellsLabel": "{name}: dukans can order it",
+      "shelfViews": {
+        "all": "All",
+        "active": "On",
+        "off": "Off"
+      },
+      "noProducts": "No products yet",
+      "trade": "Trade price",
+      "printed": "Printed price",
+      "tradeOf": "Trade price of {name}",
+      "printedOf": "Printed price of {name}",
+      "pausedTitle": "This distributor is paused",
+      "rejectedTitle": "This distributor was rejected",
+      "dukans": "Dukans it serves",
+      "dukansHint": "that have ordered from it",
+      "ratingHint": "given by dukandars",
+      "terms": "Orders and delivery",
+      "termsHint": "What dukans pay, and which dukans see it.",
+      "look": "Its page in the app",
+      "lookHint": "What dukandars see when they open it.",
+      "who": "Who runs it",
+      "noMembers": "Nobody has signed up for it yet.",
+      "noProductsHint": "The distributor adds its own products in the app."
     }
   },
   "map": {

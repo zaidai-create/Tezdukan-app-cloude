@@ -755,7 +755,15 @@
       "duesClear": "Ab kuch baqi nahi.",
       "teamAdded": "Aap TezDukan team mein shamil hain",
       "teamAddedBody": "Upar role wale button se control panel kholein.",
-      "scheduleFailed": "Tay shuda tabdeeli nahi ho saki"
+      "scheduleFailed": "Tay shuda tabdeeli nahi ho saki",
+      "shopApproved": "Aap ki dukan TezDukan par chalu hai",
+      "shopRejected": "Aap ki dukan ke form mein tabdeeli chahiye",
+      "shopPaused": "Aap ki dukan rok di gayi hai",
+      "orgApproved": "Aap ki company TezDukan par chalu hai",
+      "orgRejected": "Aap ki company ke form mein tabdeeli chahiye",
+      "orgPaused": "Aap ki company rok di gayi hai",
+      "shelfFilled": "TezDukan ne aap ki shelf par products rakh diye",
+      "shelfFilledBody": "{count, plural, one {# naya product} other {# naye products}}. Qeematein dekh lein."
     },
     "push": {
       "title": "Phone par notifications",
@@ -1641,6 +1649,22 @@
         "title": "Raat ki bhook",
         "hint": "Snacks aur thande mashroobat, abhi bhi waqt par"
       }
+    },
+    "hours": {
+      "until": "{time} tak khuli hai",
+      "opensToday": "Band hai · {time} par khulegi",
+      "opensTomorrow": "Band hai · kal {time} par khulegi",
+      "opensOn": "Band hai · {day} ko {time} par khulegi",
+      "closed": "Abhi band hai",
+      "days": {
+        "mon": "peer",
+        "tue": "mangal",
+        "wed": "budh",
+        "thu": "jumerat",
+        "fri": "juma",
+        "sat": "hafta",
+        "sun": "itwar"
+      }
     }
   },
   "customerOrders": {
@@ -1743,7 +1767,8 @@
       "coupon_used_up": "Ye coupon khatam ho gaya hai.",
       "coupon_minimum": "Ye coupon lagane ke liye thora aur saman dalein.",
       "coupon_nothing_off": "Is bill par is coupon se koi kami nahi hoti.",
-      "too_many_requests": "Bohat zyada koshishein ho gayin. Chand minute rukein."
+      "too_many_requests": "Bohat zyada koshishein ho gayin. Chand minute rukein.",
+      "dukan_closed": "Yeh dukan abhi band hai. Aap ki tokri mehfooz hai; khulne par order karein."
     },
     "hero": {
       "placed": "{shop} ke qubool karne ka intezar",
@@ -2285,7 +2310,8 @@
       "pages": "Pages",
       "range": "{total} mein se {from} se {to}",
       "previous": "Pichla",
-      "next": "Agla"
+      "next": "Agla",
+      "invited": "Abhi account nahi banaya"
     },
     "actions": {
       "approve": "Manzoor karein",
@@ -2308,6 +2334,20 @@
         "not_allowed": "Ye sirf admin kar sakta hai.",
         "reason_required": "Wajah likhein (kam az kam 3 huroof).",
         "invalid": "Maujooda haalat mein ye nahi ho sakta."
+      },
+      "rejectTitle": "{name} ko namanzoor karein?",
+      "rejectBody": "Malik ko wajah batai jaye gi aur woh form dobara bhej sakta hai.",
+      "pauseTitle": "{name} ko rokein?",
+      "pauseBody": "Yeh foran offline ho jaye gi aur naye order nahi le gi. Aap kabhi bhi dobara chala sakte hain.",
+      "reasons": {
+        "photo": "Dukan ki tasveer saaf nahi",
+        "cnic": "CNIC ki tasveer saaf nahi",
+        "address": "Pata nahi milta",
+        "phone": "Phone nahi uthate",
+        "late": "Order aksar der se jate hain",
+        "complaints": "Gahakon ki shikayat",
+        "dues": "TezDukan ki raqam baqi hai",
+        "asked": "Malik ne khud kaha"
       }
     },
     "overview": {
@@ -2355,7 +2395,8 @@
       "title": "Sale, pichle 14 din",
       "customer": "Customer orders",
       "b2b": "Stock orders",
-      "day": "Din"
+      "day": "Din",
+      "empty": "In dino mein kuch nahi bika"
     },
     "feed": {
       "title": "Taaza tareen orders",
@@ -2393,9 +2434,13 @@
       "cnicFront": "CNIC saamna",
       "cnicBack": "CNIC pusht",
       "placePhoto": "Jagah ki tasveer",
-      "noDocuments": "Kaghazaat zaroori hone se pehle register hui. Call par CNIC mangein.",
+      "noDocuments": "Koi kaghaz nahi bheja gaya. Call par CNIC maangein.",
       "ntn": "NTN",
-      "strn": "STRN"
+      "strn": "STRN",
+      "show": "Kaghzat dikhaein",
+      "privateHint": "CNIC aur tasveerein. Sirf people desk khol sakta hai.",
+      "autoOn": "On: nayi dukan khulne se pehle koi nahi dekhta.",
+      "autoOff": "Off: team har nayi dukan dekh kar haan ya na karti hai."
     },
     "directory": {
       "shopsTitle": "Dukanein",
@@ -2410,27 +2455,185 @@
       "emptySearch": "Koi aur naam ya phone number aazmayein."
     },
     "users": {
-      "title": "Users",
+      "title": "Gahak",
       "search": "Naam ya phone number",
       "noName": "Abhi naam nahi",
-      "joined": "Shamil hue {date}",
-      "orders": "{count, plural, one {# order} other {# orders}}",
-      "role": {
-        "admin": "Admin",
-        "support": "Support"
+      "hint": "Jis ka bhi account hai: gahak, dukandar, distributor aur team.",
+      "views": {
+        "all": "Sab",
+        "customers": "Gahak",
+        "dukandars": "Dukandar",
+        "distributors": "Distributors",
+        "team": "Team",
+        "blocked": "Block",
+        "leaving": "Account mitwana chahte hain"
+      },
+      "noMatch": "Koi nahi mila",
+      "role": "Kaun hain",
+      "roles": {
+        "team": "Team",
+        "dukandar": "Dukandar",
+        "distributor": "Distributor",
+        "customer": "Gahak"
+      },
+      "ordersTitle": "Orders",
+      "spent": "Khareedari",
+      "joinedTitle": "Shamil hue",
+      "seenTitle": "Aakhri baar aaye",
+      "localeHint": "Is shakhs ko notifications isi zaban mein jate hain.",
+      "team": {
+        "owner": "Panel ke malik",
+        "staff": "Team mein hain"
+      },
+      "chat": "Support chat",
+      "blockedTitle": "Yeh account block hai",
+      "blockedNote": "{date} ko {name} ne block kiya. Kholne tak yeh na order kar sakte hain na bech sakte hain.",
+      "leavingTitle": "Is shakhs ne account mitane ko kaha hai",
+      "leavingOpen": "Darkhwast kholein",
+      "average": "Fi order {value}",
+      "nothingYet": "Abhi kuch nahi",
+      "delivered": "{count, plural, one {# pahuncha} other {# pahunche}}",
+      "cancelled": "Cancel",
+      "lastOrder": "Aakhri order",
+      "latestOrders": "Taza orders",
+      "noOrders": "Abhi koi order nahi",
+      "allOrders": "Sab {count, number} dekhein",
+      "about": "In ke baare mein",
+      "push": "Notifications",
+      "pushOn": "Phone par pahunchte hain",
+      "pushOff": "Sirf app ke andar",
+      "blockedBefore": "Pehle block hue",
+      "times": "{count, plural, one {# baar} other {# baar}}",
+      "places": "Dukanein aur companies",
+      "addresses": "Pate",
+      "usual": "Aam",
+      "block": "Block karein",
+      "unblock": "Block kholein",
+      "blocked": "Block ho gaya. Unhein bata diya gaya.",
+      "unblocked": "Block khul gaya",
+      "blockTitle": "{name} ko block karein?",
+      "blockBody": "Woh app dekh sakein ge, magar na order kar sakein ge, na bech sakein ge, na message bhej sakein ge. Aap kabhi bhi wapas le sakte hain.",
+      "reasons": {
+        "refuses": "Darwaze par order wapas karte hain",
+        "fake": "Jali orders",
+        "rude": "Dukandar ya rider se badtameezi",
+        "fraud": "Dhoka"
+      },
+      "leaving": {
+        "empty": "Koi intezar mein nahi",
+        "emptyHint": "Jab koi account mitane ko kahe ga to yahan nazar aaye ga.",
+        "onTeam": "Team mein hain. Pehle team se hataein.",
+        "openOrders": "{count, plural, one {# order abhi khula hai. Pehle use mukammal karein.} other {# orders abhi khule hain. Pehle unhein mukammal karein.}}",
+        "owns": "{names} in ki hai. Pehle use rokein ya kisi aur ko dein.",
+        "noReason": "Unhon ne wajah nahi batai.",
+        "past": "Faisla ho chuka",
+        "gone": "Account mit gaya",
+        "status": {
+          "requested": "Nayi",
+          "in_review": "Dekhi ja rahi hai",
+          "completed": "Mita diya",
+          "rejected": "Inkaar"
+        },
+        "review": "Main dekh raha hoon",
+        "refuse": "Inkaar karein",
+        "delete": "Account mitaein",
+        "finish": "Mukammal karein",
+        "notes": "Team ke liye note (ikhtiyari)",
+        "deleteTitle": "{name} ka account mitaein?",
+        "deleteBody": "Naam, number, photo, pate aur chat hamesha ke liye mit jaein ge. Purane orders baghair naam ke rahein ge. Yeh wapas nahi ho sakta.",
+        "refuseTitle": "{name} ki darkhwast se inkaar karein?",
+        "refuseBody": "Account rahe ga. Team ke record ke liye wajah likhein.",
+        "done": {
+          "in_review": "\"Dekhi ja rahi hai\" likh diya",
+          "completed": "Account mit gaya",
+          "rejected": "Darkhwast se inkaar kar diya"
+        }
       }
     },
     "orders": {
       "title": "Orders",
-      "subtitle": "Gahakon aur dukanon ke orders, taaza tareen pehle",
       "kind": {
-        "all": "Tamam",
-        "customer": "Gahak",
-        "b2b": "Dukanein"
+        "all": "Sab",
+        "customer": "Gahakon ke",
+        "b2b": "Dukanon ke"
       },
-      "search": "Order number, dukan, gahak ya phone",
-      "empty": "Koi order nahi mila",
-      "items": "{count, plural, one {# cheez} other {# cheezein}}"
+      "search": "Order number, naam ya phone",
+      "empty": "Yahan koi order nahi",
+      "hint": "Har order, usi waqt. Kisi ko kholein, aage barhaein ya cancel karein.",
+      "kindLabel": "Kaun se orders",
+      "kindOne": {
+        "customer": "Gahak ka order",
+        "b2b": "Dukan ka maal ka order"
+      },
+      "bought": "Mangwaya hua maal",
+      "views": {
+        "all": "Sab",
+        "waiting": "Intezar mein",
+        "late": "Dair ho gayi",
+        "moving": "Raaste mein",
+        "done": "Pahunch gaye",
+        "cancelled": "Cancel"
+      },
+      "order": "Order",
+      "buyer": "Khareedar",
+      "seller": "Bechne wala",
+      "items": "Cheezein",
+      "total": "Total",
+      "late": "Dair",
+      "noneLate": "Koi order late nahi",
+      "emptyHint": "Naye orders yahan khud aa jate hain.",
+      "lateTitle": "Is order ka kisi ne jawab nahi diya",
+      "lateCustomer": "Gahak 20 minute se zyada se intezar mein hai. Dukan ko call karein, ya us ki taraf se order qabool karein.",
+      "lateB2b": "Dukan 2 ghante se zyada se intezar mein hai. Distributor ko call karein, ya us ki taraf se order confirm karein.",
+      "move": "Aage barhaein: {status}",
+      "moveTitle": "Is order ko \"{status}\" kar dein?",
+      "moveBody": "Khareedar aur bechne wale dono ko bataya jaye ga. Order peeche nahi ja sakta.",
+      "moveConfirm": "Barha dein",
+      "moved": "Order aage barh gaya. Dono ko bata diya.",
+      "stop": "Order cancel karein",
+      "stopTitle": "Order {number} cancel karein?",
+      "stopBody": "Khareedar aur bechne wala dono wajah dekhein ge. Yeh wapas nahi ho sakta.",
+      "stopConfirm": "Order cancel kar dein",
+      "stopped": "Order cancel ho gaya. Dono ko bata diya.",
+      "stoppedBy": "{name} ne cancel kiya",
+      "reasons": {
+        "customer": "Gahak ne kaha",
+        "stock": "Maal khatam hai",
+        "answer": "Dukan jawab nahi deti",
+        "address": "Pata nahi mila"
+      },
+      "itemsTitle": "{count, plural, one {# cheez} other {# cheezein}}",
+      "itemRemoved": "{item} nikaal di gayi: maujood nahi thi",
+      "itemReplaced": "{item} ki jagah {other} di gayi",
+      "subtotal": "Cheezein",
+      "discount": "Riayat",
+      "ifMissing": "Agar kuch na mile:",
+      "missing": {
+        "call_me": "gahak ko call karein",
+        "replace": "milti julti cheez bhejein",
+        "remove": "nikaal dein"
+      },
+      "timeline": "Kab kya hua",
+      "address": "Kahan pahunchana hai",
+      "buyerHistory": "{orders, plural, one {# order pahuncha} other {# orders pahunche}} · {cancelled, plural, one {# cancel} other {# cancel}}",
+      "payment": "Payment",
+      "payWith": "Kaise dega",
+      "pay": {
+        "cod": "Cash on delivery",
+        "credit": "Khata",
+        "jazzcash": "JazzCash",
+        "easypaisa": "Easypaisa",
+        "raast": "Raast",
+        "bank_transfer": "Bank transfer"
+      },
+      "payStatus": {
+        "unpaid": "Abhi payment nahi hui",
+        "partially_paid": "Kuch payment hui",
+        "paid": "Payment ho gayi",
+        "refunded": "Paise wapas kar diye"
+      },
+      "review": "Khareedar ne kya kaha",
+      "stars": "5 mein se {rating, number}"
     },
     "settings": {
       "title": "Settings",
@@ -2868,7 +3071,9 @@
       "invalid_status": "Yeh status abhi mumkin nahi.",
       "open_orders": "Pehle khule orders mukammal karein.",
       "owns_dukan": "Yeh shakhs dukan ya company ka malik hai. Pehle use band karein.",
-      "rate_limited": "Ek saath bohat zyada. Thora intezar karein."
+      "rate_limited": "Ek saath bohat zyada. Thora intezar karein.",
+      "no_server_key": "Server abhi account nahi hata sakta: us ki secret key nahi lagi.",
+      "account_left": "Tafseel mit gayi, magar account abhi baqi hai. Dobara koshish ke liye \"Mukammal karein\" dabaein."
     },
     "reason": {
       "label": "Kyun?",
@@ -2906,7 +3111,8 @@
         "long": "Bohat lamba: zyada se zyada {max} huroof",
         "refused": "Yeh value mumkin nahi. Dekh lein.",
         "link": "https:// ya / se shuru karein",
-        "spot": "Aise likhein: 25.3960, 68.3578"
+        "spot": "Aise likhein: 25.3960, 68.3578",
+        "hours": "Har waqt bharein"
       },
       "otherLink": "Koi aur address",
       "moveUp": "{name} upar karein",
@@ -2914,7 +3120,18 @@
       "spotPlaceholder": "25.3960, 68.3578 ya Google Maps ka link",
       "spotPut": "Naqshe par lagayein",
       "spotMove": "Pin hilayein",
-      "spotSlide": "Naqsha sarkayein, pin jagah par le aayein"
+      "spotSlide": "Naqsha sarkayein, pin jagah par le aayein",
+      "hours": {
+        "always": "Har waqt khuli",
+        "same": "Roz ek jaisa",
+        "each": "Din ke hisab se",
+        "closed": "Band",
+        "opens": "Khulti hai",
+        "closes": "Band hoti hai",
+        "openOn": "{day} ko khuli",
+        "again": "Us din dobara khulne ka waqt",
+        "remove": "Yeh waqt hataein"
+      }
     },
     "now": {
       "title": "App is waqt",
@@ -3002,12 +3219,10 @@
       "strn": "STRN",
       "is_live": "Online orders leti hai",
       "tagline": "Chhoti si line",
-      "about": "Taaruf",
       "announcement": "Elaan",
       "theme": "Rang",
       "delivery_radius_m": "Kitni door tak delivery",
       "serves_all_city": "Poore shehar mein delivery",
-      "pickup_enabled": "Dukan se khud lena",
       "accept_orders_when_closed": "Band waqt mein orders",
       "timings": "Khulne ka waqt",
       "commission_bps": "Commission",
@@ -3031,7 +3246,10 @@
       "enabled": "Chalu",
       "audience": "Kis ko",
       "body": "Paigham",
-      "path": "Photo"
+      "path": "Photo",
+      "qty_on_hand": "Stock",
+      "gallery_paths": "Dukan ki tasveerein",
+      "products": "Products"
     },
     "places": {
       "none": "Kuch nahi",
@@ -3176,7 +3394,10 @@
         "product_aliases_delete": "Doosra naam hataya",
         "photo_added": "Photo lagayi",
         "photo_saved": "Photo badli",
-        "product_images_delete": "Photo hatayi"
+        "product_images_delete": "Photo hatayi",
+        "shop_added": "Dukan shamil hui",
+        "org_added": "Distributor shamil hua",
+        "shelf_filled": "Shelf par products rakhi gayin"
       },
       "recent": "Haal ki tabdeeliyan",
       "recentHint": "Aik button se tabdeeli wapas.",
@@ -3336,7 +3557,228 @@
         "teal": "Feroza",
         "sand": "Sand",
         "sky": "Aasmani"
+      },
+      "kind": {
+        "kirana": "Kiryana",
+        "general_store": "General store",
+        "mini_mart": "Mini mart",
+        "wholesale": "Wholesale",
+        "medical": "Medical store",
+        "bakery": "Bakery",
+        "other": "Doosri"
+      },
+      "tier": {
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      },
+      "theme": {
+        "green": "Sabz",
+        "amber": "Peela",
+        "ocean": "Neela",
+        "brick": "Laal",
+        "teal": "Ferozi",
+        "plum": "Jamni"
+      },
+      "locale": {
+        "en": "English",
+        "ur": "Urdu",
+        "ur-Latn": "Roman Urdu",
+        "sd": "Sindhi"
       }
+    },
+    "shops": {
+      "title": "Dukanein",
+      "hint": "TezDukan ki har dukan. Koi kholein aur uski har cheez badlein.",
+      "add": "Dukan shamil karein",
+      "addHint": "Yeh foran chalu ho jati hai. Malik neeche wale number se sign in kare.",
+      "search": "Dukan, malik, ilaqa ya phone",
+      "sort": "Tarteeb",
+      "sorts": {
+        "new": "Nayi pehle",
+        "sales": "Zyada sale pehle",
+        "name": "Naam se"
+      },
+      "views": {
+        "all": "Sab",
+        "live": "Online",
+        "offline": "Offline",
+        "pending": "Muntazir",
+        "suspended": "Roki hui",
+        "rejected": "Namanzoor",
+        "featured": "Numayan"
+      },
+      "empty": "Abhi koi dukan nahi",
+      "emptyHint": "Pehli khud shamil karein, ya kisi dukandar ke register hone ka intezar karein.",
+      "noMatch": "Koi dukan nahi mili",
+      "noMatchHint": "Koi aur lafz likhein, ya filter hataein.",
+      "orders30": "Orders (30 din)",
+      "sales30": "Sale (30 din)",
+      "online": "Online",
+      "onlineLabel": "{name} online order le",
+      "featured": "Numayan",
+      "noOwner": "Abhi malik nahi",
+      "noOwnerHint": "Jab koi is number se account banaye ga to dukan uski ho jaye gi.",
+      "photoHint": "Dukan ka samne ka hissa. Yeh dukano ki list mein dikhta hai.",
+      "phoneHint": "Gahak is number par call karte hain.",
+      "whatsappHint": "Khali ho to phone number istemal hota hai.",
+      "tierHint": "Distributor yeh dekhte hain, aur wholesale deal kisi ek level ke liye ho sakti hai.",
+      "place": "Kahan hai",
+      "placeHint": "Pin se tay hota hai ke kin gahakon tak delivery ho sakti hai.",
+      "pin": "Naqshe par pin",
+      "more": "Mazeed",
+      "aboutHint": "Chand alfaz jo gahak dukan ke page par parhte hain.",
+      "taglineHint": "Dukan ke naam ke neeche.",
+      "announcementHint": "Dukan ke page par ek patti, jaise aaj ki deal.",
+      "whileClosedHint": "On: gahak raat ko bhi order kar sakte hain, dukan khulne par pack kare gi.",
+      "whileClosedYes": "Band hone par bhi order leti hai, khulne par bhejti hai.",
+      "whileClosedNo": "Band hone par order nahi.",
+      "wholeCityHint": "On: neeche wala fasla istemal nahi hota.",
+      "radiusHint": "Pin se gina jata hai.",
+      "commissionHint": "Is dukan ke har pohanche hue order se TezDukan ka hissa.",
+      "noteHint": "Yeh sirf team parhti hai.",
+      "open": "App mein kholein",
+      "pausedTitle": "Yeh dukan roki hui hai",
+      "rejectedTitle": "Yeh dukan namanzoor hui",
+      "sections": "Is page ke hissay",
+      "tabs": {
+        "overview": "Khulasa",
+        "products": "Products",
+        "orders": "Orders"
+      },
+      "onlineTag": "Online",
+      "offlineTag": "Offline",
+      "inAll": "Kul {value}",
+      "cancelled": "{count, plural, one {# cancel} other {# cancel}}",
+      "reviews": "{count, plural, one {# review} other {# reviews}}",
+      "answers": "Jawab ka waqt",
+      "customers": "{count, plural, one {# gahak} other {# gahak}}",
+      "chart": "Sale, pichle 30 din",
+      "details": "Tafseel",
+      "since": "TezDukan par kab se",
+      "onlineDukan": "Online dukan",
+      "onlineDukanHint": "Har switch foran app mein lag jata hai.",
+      "takesOrders": "Online order leti hai",
+      "takesOrdersHint": "Off: gahak ise na dekh sakte hain na order kar sakte hain.",
+      "held": "Filhal band: yeh dukan ya iska ilaqa roka hua hai.",
+      "heldBecause": "Filhal band: {reason}",
+      "setHours": "Auqat lagaein",
+      "featuredLabel": "Sab se pehle dikhaein",
+      "featuredHint": "Dukano ki list aur home screen par sab se pehle aati hai.",
+      "terms": "Delivery aur commission",
+      "termsBy": {
+        "dukan": "Yeh dukandar ne rakhe hain.",
+        "platform": "Delivery aur fees ke page se.",
+        "admin": "Sirf is dukan ki deal, team ne rakhi hai."
+      },
+      "setDeal": "Ise deal dein",
+      "changeDeal": "Deal badlein",
+      "removeDeal": "Hataein",
+      "dealHint": "Sirf {name} ke liye. Khali khane mein halka likha number rahe ga.",
+      "free": "Muft",
+      "never": "Kabhi nahi",
+      "reach": "Delivery kahan tak",
+      "wholeCity": "Poora shehar",
+      "within": "Dukan se {km} km tak",
+      "usualCommission": "Har dukan ka aam rate",
+      "ownCommission": "Is dukan ka apna rate",
+      "look": "App mein iska page",
+      "lookHint": "Cover, alfaz aur tasveerein jo gahak dekhte hain.",
+      "words": "Alfaz aur rang",
+      "gallery": "Dukan ki tasveerein, zyada se zyada 8",
+      "who": "Malik aur amla",
+      "seen": "app mein",
+      "noStaff": "Abhi yahan koi aur kaam nahi karta."
+    },
+    "shelf": {
+      "search": "Product ka naam ya barcode",
+      "views": {
+        "all": "Shelf par",
+        "visible": "Gahak dekhte hain",
+        "hidden": "Chhupi hui",
+        "out": "Stock khatam",
+        "removed": "Hatai hui"
+      },
+      "empty": "Shelf khali hai",
+      "emptyHint": "Master list se bharein: products chunein aur shelf par rakhein.",
+      "price": "Qeemat",
+      "stock": "Stock",
+      "shown": "Online",
+      "noPhoto": "Tasveer nahi, is liye chhupi",
+      "noPhotoHint": "Abhi tasveer nahi, is liye gahak nahi dekhein ge",
+      "priceOf": "{name} ki qeemat",
+      "stockOf": "{name} ka stock",
+      "putBack": "Wapas rakhein",
+      "photoHint": "Sirf is dukan ke liye. Asal tasveer Catalog mein hai.",
+      "visibleHint": "Off: sirf dukandar dekhta hai, counter ke liye.",
+      "onShelf": "Shelf par",
+      "onShelfHint": "Off: dukan ab yeh nahi bechti.",
+      "fill": "Shelf bharein",
+      "fillTitle": "{name} ka shelf bharein",
+      "fillHint": "Master list ki woh products jo yeh dukan abhi nahi bechti.",
+      "everyCategory": "Har category",
+      "chooseShown": "Dikhai gayi sab chunein ({count, number})",
+      "stockEach": "Har ek ka stock",
+      "hasAll": "Yeh dukan master list ki har cheez bechti hai.",
+      "noPrice": "Qeemat nahi",
+      "more": "{count, number} aur dikhaein",
+      "tooMany": "Ek baar mein zyada se zyada {most, number}",
+      "needPrice": "{count, plural, one {# product ki qeemat likhein} other {# products ki qeemat likhein}}",
+      "tellHint": "Dukandar ko bataya jaye ga.",
+      "put": "Shelf par rakhein",
+      "filled": "{count, plural, one {# product shelf par aa gayi} other {# products shelf par aa gayin}}",
+      "putCount": "Shelf par rakhein ({count, number})"
+    },
+    "orgs": {
+      "title": "Distributors",
+      "hint": "TezDukan ke sab distributors. Kisi ko kholein aur jo chahein badlein.",
+      "add": "Distributor shamil karein",
+      "addHint": "Yeh foran chalu ho jaye ga. Malik neeche wale phone number se login kare ga.",
+      "search": "Company, malik, ilaqa ya phone",
+      "views": {
+        "all": "Sab",
+        "approved": "Chalu",
+        "pending": "Intezar mein",
+        "suspended": "Roke hue",
+        "rejected": "Namanzoor"
+      },
+      "noMatch": "Koi distributor nahi mila",
+      "empty": "Abhi koi distributor nahi",
+      "emptyHint": "Pehla shamil karein, ya kisi company ke register hone ka intezar karein.",
+      "dukans30": "Dukanein (30 din)",
+      "phoneHint": "Dukandar is number par call karte hain.",
+      "aboutHint": "Chand alfaaz jo dukandar company ke page par parhte hain.",
+      "freeAboveHint": "Khali: delivery kabhi muft nahi.",
+      "areasHint": "Sirf in ilaqon ki dukanein is ke products dekhti hain. Kuch na chunein to har dukan dekhe gi.",
+      "everywhere": "Har ilaqa",
+      "productPhotoHint": "Safed background par product.",
+      "tradeHint": "Dukan ek piece ke kitne deti hai.",
+      "sells": "Yeh bechta hai",
+      "sellsHint": "Off: dukanein ise na dekh sakti hain na mangwa sakti hain.",
+      "sellsShort": "On",
+      "sellsLabel": "{name}: dukanein mangwa sakti hain",
+      "shelfViews": {
+        "all": "Sab",
+        "active": "On",
+        "off": "Off"
+      },
+      "noProducts": "Abhi koi product nahi",
+      "trade": "Trade rate",
+      "printed": "Chapi qeemat",
+      "tradeOf": "{name} ka trade rate",
+      "printedOf": "{name} ki chapi qeemat",
+      "pausedTitle": "Yeh distributor roka hua hai",
+      "rejectedTitle": "Yeh distributor namanzoor hua tha",
+      "dukans": "Dukanein jinhein maal deta hai",
+      "dukansHint": "jinhon ne is se mangwaya hai",
+      "ratingHint": "dukandaron ne di",
+      "terms": "Orders aur delivery",
+      "termsHint": "Dukanein kya deti hain, aur kaun si dukanein ise dekhti hain.",
+      "look": "App mein is ka page",
+      "lookHint": "Dukandar ise kholein to kya dekhte hain.",
+      "who": "Kaun chalata hai",
+      "noMembers": "Abhi kisi ne is ke liye sign up nahi kiya.",
+      "noProductsHint": "Distributor apni products khud app mein daalta hai."
     }
   },
   "map": {

@@ -1077,6 +1077,53 @@ as $$
     ) n
 $$;
 
+-- A dukan's opening hours, answered for one moment: {"open": true, "until": "23:00"} or
+-- {"open": false, "opens": "08:00", "day": "tue", "in_days": 1}. Null when it has set none (always
+-- open). A slot that ends where the next one starts has no "until"; one that ends when it starts is
+-- a whole day.
+create or replace function private.hours_now(p_timings jsonb, p_at timestamptz default now())
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  with clock as (select p_at at time zone 'Asia/Karachi' as local),
+  slots as (
+    select d.name, d.day + (s.value ->> 'open')::interval as starts,
+           d.day + (s.value ->> 'close')::interval
+             + case when (s.value ->> 'close')::interval <= (s.value ->> 'open')::interval then interval '1 day' else interval '0' end as ends
+      from clock c
+     cross join lateral (
+       select x.day, (array['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])[extract(isodow from x.day)::integer] as name
+         from (select c.local::date::timestamp + make_interval(days => n) as day from generate_series(-1, 7) n) x
+     ) d
+     cross join lateral jsonb_array_elements(coalesce(p_timings -> d.name, '[]'::jsonb)) s
+  ),
+  now_in as (select max(sl.ends) as ends from slots sl, clock c where sl.starts <= c.local and c.local < sl.ends)
+  select case
+    when p_timings is null or p_timings = '{}'::jsonb then null
+    when n.ends is not null then jsonb_build_object(
+      'open', true,
+      'until', case when not exists (select 1 from slots sl where sl.starts <= n.ends and sl.ends > n.ends)
+        then to_char(n.ends, 'HH24:MI') end
+    )
+    else coalesce(
+      (select jsonb_build_object(
+                'open', false, 'opens', to_char(sl.starts, 'HH24:MI'), 'day', sl.name, 'in_days', sl.starts::date - c.local::date
+              )
+         from slots sl, clock c where sl.starts > c.local order by sl.starts limit 1),
+      jsonb_build_object('open', false)
+    )
+  end
+    from now_in n
+$$;
+revoke all on function private.hours_now(jsonb, timestamptz) from public, anon, authenticated;
+
+-- Hours were kept but nothing obeyed them. Every dukan goes on taking orders at any hour, as
+-- today, until someone turns that off for it.
+alter table public.storefront_settings alter column accept_orders_when_closed set default true;
+update public.storefront_settings set accept_orders_when_closed = true where not accept_orders_when_closed;
+
 create or replace function private.tg_order_gate()
 returns trigger
 language plpgsql
@@ -1108,6 +1155,13 @@ begin
   if not private.within_order_hours() then
     raise exception 'outside_hours' using errcode = '55000',
       detail = concat_ws('-', v_ordering ->> 'opens_at', v_ordering ->> 'closes_at');
+  end if;
+  if exists (
+    select 1 from public.storefront_settings ss
+     where ss.shop_id = new.shop_id and not ss.accept_orders_when_closed
+       and not coalesce((private.hours_now(ss.timings) ->> 'open')::boolean, true)
+  ) then
+    raise exception 'dukan_closed' using errcode = '55000';
   end if;
   v_lat := (new.delivery_address ->> 'lat')::numeric;
   v_lng := (new.delivery_address ->> 'lng')::numeric;

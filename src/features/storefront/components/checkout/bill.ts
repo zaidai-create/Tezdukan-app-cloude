@@ -1,6 +1,7 @@
 import type { SavedAddress } from "@/features/addresses/schemas";
 import type { CartLine } from "../../cart-store";
 import type { CouponOffer } from "@/features/customer-orders/schemas";
+import { takesOrdersNow } from "../../hours";
 import type { NearbyShop } from "../../schemas";
 
 /** One dukan's part of the cart: it becomes one order. */
@@ -87,7 +88,7 @@ export type Reach = "ok" | "out" | "closed" | "unknown";
 export function reachOf(shop: NearbyShop | undefined, address: SavedAddress | null): Reach {
   if (!address) return "unknown";
   if (!shop) return "out";
-  return shop.is_live ? "ok" : "closed";
+  return takesOrdersNow(shop) ? "ok" : "closed";
 }
 
 /** Notes worth offering for change on a bill: only those larger than it, at most three. */

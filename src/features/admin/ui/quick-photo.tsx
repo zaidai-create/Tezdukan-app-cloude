@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { Camera, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { Camera, ImageOff, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -24,8 +24,9 @@ export function QuickPhoto({
   folder,
   path,
   name,
-  wide = false,
+  look = "pack",
   required = false,
+  disabled = false,
   className,
 }: {
   entity: string;
@@ -35,9 +36,11 @@ export function QuickPhoto({
   folder: string;
   path: string | null;
   name: string;
-  /** Covers and banners fill their frame; packs and logos sit inside it. */
-  wide?: boolean;
+  /** A pack or a logo sits inside its frame; a photo of a place and a wide cover fill it. */
+  look?: "pack" | "place" | "wide";
   required?: boolean;
+  /** Someone who may look but not change: just the picture. */
+  disabled?: boolean;
   /** Its size, e.g. "size-14". */
   className?: string;
 }) {
@@ -47,6 +50,7 @@ export function QuickPhoto({
   const [open, setOpen] = useState(false);
   const { run } = useChanges();
   const url = storageUrl(path, bucket);
+  const fills = look !== "pack";
 
   const save = (value: string | null) =>
     run([{ kind: "entity", target: { entity, id }, patch: { [field]: value } }]);
@@ -55,7 +59,7 @@ export function QuickPhoto({
     if (!file) return;
     setBusy(true);
     try {
-      await save(await uploadImage(bucket, folder, file, wide ? 1600 : 1024));
+      await save(await uploadImage(bucket, folder, file, fills ? 1600 : 1024));
       setOpen(false);
     } catch {
       toast.error(t("failed"));
@@ -75,6 +79,24 @@ export function QuickPhoto({
     </span>
   ) : null;
 
+  if (disabled) {
+    return (
+      <span className={cn(frame, "bg-image-surface")}>
+        {url ? (
+          <Image
+            src={url}
+            alt=""
+            fill
+            sizes="160px"
+            className={fills ? "object-cover" : "object-contain p-1"}
+          />
+        ) : (
+          <ImageOff aria-hidden className="size-5 text-muted" strokeWidth={1.75} />
+        )}
+      </span>
+    );
+  }
+
   return (
     <>
       {url ? (
@@ -89,8 +111,8 @@ export function QuickPhoto({
                 src={url}
                 alt=""
                 fill
-                sizes={wide ? "480px" : "160px"}
-                className={wide ? "object-cover" : "object-contain p-1"}
+                sizes={look === "wide" ? "(min-width: 1024px) 800px, 100vw" : "160px"}
+                className={fills ? "object-cover" : "object-contain p-1"}
               />
               {wait}
             </button>
@@ -99,7 +121,11 @@ export function QuickPhoto({
             <span
               className={cn(
                 "relative block w-full overflow-hidden rounded-md bg-image-surface",
-                wide ? "aspect-[5/2]" : "aspect-square",
+                look === "wide"
+                  ? "aspect-[5/2]"
+                  : look === "place"
+                    ? "aspect-[4/3]"
+                    : "aspect-square",
               )}
             >
               <Image
@@ -107,7 +133,7 @@ export function QuickPhoto({
                 alt={name}
                 fill
                 sizes="288px"
-                className={wide ? "object-cover" : "object-contain p-3"}
+                className={fills ? "object-cover" : "object-contain p-3"}
               />
               {wait}
             </span>

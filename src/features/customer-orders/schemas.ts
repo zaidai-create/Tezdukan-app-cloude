@@ -182,6 +182,7 @@ export const orderErrors = [
   "ordering_paused",
   "outside_hours",
   "area_paused",
+  "dukan_closed",
   "account_blocked",
   ...couponErrors,
   "generic",

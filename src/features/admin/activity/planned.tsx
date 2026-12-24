@@ -21,7 +21,7 @@ export async function PlannedStrip() {
             label={titleOf(t, item.preview ?? { action: `${item.kind}.saved` })}
             hint={
               <span className="num">
-                {formatDateTime(item.run_at)}
+                <bdi dir="ltr">{formatDateTime(item.run_at)}</bdi>
                 {item.preview ? ` · ${sentence(item.preview)}` : null}
               </span>
             }

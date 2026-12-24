@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { shopHoursSchema } from "./hours";
 
 export const storefrontProductSchema = z.object({
   id: z.uuid(),
@@ -116,6 +117,7 @@ const shopTerms = {
   /** Average stars from delivered orders, one decimal; null until the first rating. */
   rating: z.number().min(1).max(5).nullable(),
   rating_count: z.number().int().nonnegative(),
+  hours: shopHoursSchema,
 };
 
 export const deliveryZoneSchema = z.object({
@@ -150,7 +152,6 @@ export const storefrontShopSchema = z.object({
   cover_path: z.string().nullable().optional(),
   area_name: z.string().nullable(),
   area_name_ur: z.string().nullable(),
-  pickup_enabled: z.boolean(),
   reviews: z.array(shopReviewSchema),
   products: shelfSchema,
   ...shopTerms,

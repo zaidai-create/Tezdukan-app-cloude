@@ -26,6 +26,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { haptic } from "@/lib/haptics";
 import { formatRs } from "@/lib/money";
 import { useCustomerCart } from "../cart-store";
+import { hoursLine } from "../hours";
 import type { DeliveryZone, NearbyShop } from "../schemas";
 import { AddressSection } from "./checkout/address-section";
 import { type CartGroup, billFor, changeNotesFor, groupByShop, reachOf } from "./checkout/bill";
@@ -361,11 +362,13 @@ function ShopItemsCard({
 }) {
   const t = useTranslations("storefront.cart");
   const tShop = useTranslations("storefront");
+  const tHours = useTranslations("storefront.hours");
   const setQuantity = useCustomerCart((state) => state.setQuantity);
   const clearShop = useCustomerCart((state) => state.clearShop);
   const bill = billFor(group, shop);
   const reach = reachOf(shop, address);
   const blocked = reach === "out" || reach === "closed";
+  const opens = shop?.is_live ? hoursLine(tHours, shop.hours) : null;
 
   return (
     <section className="overflow-hidden rounded-lg border border-border/60 bg-surface shadow-card">
@@ -452,9 +455,12 @@ function ShopItemsCard({
             className="flex items-start gap-2 rounded-md bg-awning-soft px-3 py-2.5 text-sm font-semibold text-awning-ink"
           >
             <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />
-            {reach === "out"
-              ? t("notDelivering", { shop: group.shopName })
-              : t("notOpen", { shop: group.shopName })}
+            <span>
+              {reach === "out"
+                ? t("notDelivering", { shop: group.shopName })
+                : t("notOpen", { shop: group.shopName })}
+              {reach === "closed" && opens ? <span className="num block">{opens}</span> : null}
+            </span>
           </p>
           <Button variant="secondary" onClick={() => clearShop(group.shopId)}>
             <Trash2 aria-hidden />

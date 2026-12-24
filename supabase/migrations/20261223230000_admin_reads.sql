@@ -28,6 +28,7 @@ as $$
              ss.free_delivery_above_paisa,
              coalesce(ss.delivery_radius_m, 3000) as delivery_radius_m,
              coalesce(o.is_featured, false) as is_featured,
+             private.hours_now(ss.timings) || jsonb_build_object('accepts', ss.accept_orders_when_closed) as hours,
              r.rating, r.rating_count,
              case
                when p_lat is null or p_lng is null or s.location is null then null
@@ -50,6 +51,50 @@ as $$
        order by coalesce(ss.is_live, false) desc, coalesce(o.is_featured, false) desc, distance_m nulls last, s.name
        limit least(greatest(coalesce(p_limit, 20), 1), 50)
     ) x
+$$;
+
+-- One dukan's page, now with whether it is open.
+create or replace function public.storefront_shop(p_slug text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+           'id', s.id, 'name', s.name, 'slug', s.slug, 'description', s.description,
+           'address_line', s.address_line, 'phone', s.phone, 'whatsapp', s.whatsapp,
+           'photo_path', s.photo_path, 'cover_path', s.cover_path,
+           'area_name', a.name, 'area_name_ur', a.name_ur,
+           'is_live', coalesce(ss.is_live, false), 'tagline', ss.tagline,
+           'eta_minutes', ss.eta_minutes, 'min_order_paisa', coalesce(ss.min_order_paisa, 0),
+           'delivery_fee_paisa', coalesce(ss.delivery_fee_paisa, 0),
+           'free_delivery_above_paisa', ss.free_delivery_above_paisa,
+           'pickup_enabled', coalesce(ss.pickup_enabled, false),
+           'hours', private.hours_now(ss.timings) || jsonb_build_object('accepts', ss.accept_orders_when_closed),
+           'rating', r.rating, 'rating_count', r.rating_count,
+           'reviews', (
+             select coalesce(jsonb_agg(v order by v.created_at desc), '[]'::jsonb)
+               from (
+                 select rv.id, rv.rating, rv.comment, rv.created_at
+                   from public.reviews rv
+                  where rv.target_type = 'shop' and rv.shop_id = s.id and rv.is_published
+                    and rv.comment is not null
+                  order by rv.created_at desc
+                  limit 5
+               ) v
+           ),
+           'products', public.storefront_products(null, null, s.id, 200)
+         )
+    from public.shops s
+    left join public.service_areas a on a.id = s.area_id
+    left join public.storefront_settings ss on ss.shop_id = s.id
+    cross join lateral (
+      select round(avg(rv.rating), 1) as rating, count(*)::integer as rating_count
+        from public.reviews rv
+       where rv.target_type = 'shop' and rv.shop_id = s.id and rv.is_published
+    ) r
+   where s.slug = p_slug and s.status = 'approved'
 $$;
 
 -- Areas to pick from; a paused one says so instead of disappearing.
@@ -185,12 +230,12 @@ begin
       ) end,
       'storefront', jsonb_build_object(
         'is_live', coalesce(ss.is_live, false), 'wants_live', coalesce(ss.wants_live, false),
-        'paused_reason', ss.paused_reason, 'tagline', ss.tagline, 'about', ss.about,
+        'paused_reason', ss.paused_reason, 'tagline', ss.tagline,
         'announcement', ss.announcement, 'theme', coalesce(ss.theme, 'green'),
+        'gallery_paths', to_jsonb(coalesce(ss.gallery_paths, '{}'::text[])),
         'delivery_radius_m', coalesce(ss.delivery_radius_m, 3000), 'serves_all_city', coalesce(ss.serves_all_city, false),
-        'pickup_enabled', coalesce(ss.pickup_enabled, false),
-        'accept_orders_when_closed', coalesce(ss.accept_orders_when_closed, false),
-        'timings', coalesce(ss.timings, '{}'::jsonb)
+        'accept_orders_when_closed', coalesce(ss.accept_orders_when_closed, true),
+        'timings', coalesce(ss.timings, '{}'::jsonb), 'hours', private.hours_now(ss.timings)
       ),
       'terms', jsonb_build_object(
         'by', coalesce(ss.terms_by, 'dukan'),
@@ -203,6 +248,7 @@ begin
           'delivery_fee_paisa', o.delivery_fee_paisa, 'free_delivery_above_paisa', o.free_delivery_above_paisa,
           'min_order_paisa', o.min_order_paisa, 'eta_minutes', o.eta_minutes, 'commission_bps', o.commission_bps
         ),
+        'commission_bps', coalesce((private.setting('money') ->> 'commission_bps')::integer, 0),
         'is_featured', coalesce(o.is_featured, false), 'note', o.note
       ),
       'stats', (
@@ -280,7 +326,8 @@ begin
   return (
     with base as (
       select i.id, i.name, i.name_ur, i.pack_size_label, i.selling_price_paisa, i.mrp_paisa, i.qty_on_hand,
-             i.is_visible_online, i.is_active, i.category_id, c.name as category,
+             i.is_visible_online, i.is_active, i.category_id, c.name as category, i.brand_id, i.is_loose,
+             i.master_product_id,
              coalesce(i.image_path, m.image_path) as image_path
         from public.shop_inventory i
         left join public.master_products m on m.id = i.master_product_id
@@ -316,6 +363,128 @@ begin
       'rows', coalesce((select jsonb_agg(to_jsonb(page) - 'n' order by page.n) from page), '[]'::jsonb)
     )
   );
+end;
+$$;
+
+-- What the master list has and this dukan does not, to fill its shelf from. A product that was
+-- taken off the shelf counts as missing.
+create or replace function public.admin_shelf_gaps(
+  p_shop_id uuid,
+  p_query text default null,
+  p_category uuid default null,
+  p_limit integer default 60,
+  p_offset integer default 0
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_like text := private.like_text(p_query);
+begin
+  perform private.require_desk('people');
+  return (
+    with missing as (
+      select m.id, m.name, m.name_ur, m.pack_size_label, m.image_path, m.mrp_paisa, b.name as brand, c.name as category,
+             row_number() over (order by c.sort_order, (m.image_path is null), lower(m.name), m.id) as n
+        from public.master_products m
+        join public.categories c on c.id = m.category_id
+        left join public.brands b on b.id = m.brand_id
+       where m.is_active
+         and (p_category is null or m.category_id = p_category or c.parent_id = p_category)
+         and (v_like is null or m.name ilike v_like or m.name_ur ilike v_like or b.name ilike v_like or m.barcode = btrim(p_query))
+         and not exists (
+           select 1 from public.shop_inventory i
+            where i.shop_id = p_shop_id and i.master_product_id = m.id and i.is_active
+         )
+    )
+    select jsonb_build_object(
+      'total', (select count(*) from missing),
+      'rows', coalesce((
+        select jsonb_agg(to_jsonb(x) - 'n' order by x.n)
+          from (
+            select * from missing order by n
+             limit least(greatest(coalesce(p_limit, 60), 1), 200) offset greatest(coalesce(p_offset, 0), 0)
+          ) x
+      ), '[]'::jsonb)
+    )
+  );
+end;
+$$;
+
+-- Puts products of the master list on a dukan's shelf: [{"id", "price_paisa", "qty"}]. Without a
+-- price it is the printed one. Something the dukan sells already keeps its price and stock.
+create or replace function public.admin_fill_shelf(p_shop_id uuid, p_items jsonb)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_name text;
+  v_count integer;
+begin
+  perform private.require_desk('people');
+  select s.name into v_name from public.shops s where s.id = p_shop_id;
+  if v_name is null then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) not between 1 and 200 then
+    raise exception 'invalid_input' using errcode = '22023';
+  end if;
+
+  with asked as (
+    select distinct on (e.value ->> 'id')
+           private.try_uuid(e.value ->> 'id') as id,
+           (e.value ->> 'price_paisa')::bigint as price,
+           coalesce((e.value ->> 'qty')::integer, 0) as qty
+      from jsonb_array_elements(p_items) e
+  ),
+  chosen as (
+    select m.*, coalesce(a.price, m.mrp_paisa) as price, greatest(a.qty, 0) as qty
+      from asked a
+      join public.master_products m on m.id = a.id and m.is_active
+     where coalesce(a.price, m.mrp_paisa) >= 0
+  ),
+  put as (
+    insert into public.shop_inventory as i (
+      shop_id, master_product_id, name, name_ur, category_id, brand_id, pack_size_label, barcode,
+      mrp_paisa, selling_price_paisa, image_path, low_stock_threshold, qty_on_hand
+    )
+    select p_shop_id, c.id, c.name, c.name_ur, c.category_id, c.brand_id, c.pack_size_label,
+           -- One barcode per dukan: another item may have it already.
+           case when not exists (select 1 from public.shop_inventory x where x.shop_id = p_shop_id and x.barcode = c.barcode)
+             then c.barcode end,
+           c.mrp_paisa, c.price, c.image_path, 3, c.qty
+      from chosen c
+    on conflict (shop_id, master_product_id) where master_product_id is not null
+    do update set is_active = true, is_visible_online = true, selling_price_paisa = excluded.selling_price_paisa,
+                  qty_on_hand = excluded.qty_on_hand
+            where not i.is_active
+    returning i.id, i.qty_on_hand
+  ),
+  counted as (
+    insert into public.shop_stock_movements (shop_id, inventory_id, movement_type, qty, balance_after, reason)
+    select p_shop_id, p.id, 'opening', p.qty_on_hand, p.qty_on_hand, 'put on the shelf by TezDukan'
+      from put p where p.qty_on_hand > 0
+    returning 1
+  )
+  select count(*) into v_count from put;
+
+  if v_count > 0 then
+    perform private.audit(
+      'shelf.filled', 'shop', p_shop_id, null, p_shop_id, null, jsonb_build_object('products', v_count),
+      jsonb_build_object('desk', 'people', 'name', v_name)
+    );
+    perform private.notify_shop(
+      p_shop_id, array['inventory', 'storefront'], 'stock', 'TezDukan put products on your shelf', v_count || ' products',
+      jsonb_build_object('event', 'shop.shelf_filled', 'count', v_count), '/dukan/products'
+    );
+  end if;
+  return jsonb_build_object('added', v_count);
 end;
 $$;
 
@@ -467,7 +636,8 @@ begin
   return (
     with base as (
       select d.id, d.name, d.name_ur, d.pack_size_label, d.trade_price_paisa, d.mrp_paisa, d.is_active,
-             d.category_id, c.name as category, coalesce(d.image_path, m.image_path) as image_path
+             d.category_id, c.name as category, d.brand_id, d.description, d.master_product_id,
+             coalesce(d.image_path, m.image_path) as image_path
         from public.distributor_products d
         left join public.master_products m on m.id = d.master_product_id
         left join public.categories c on c.id = d.category_id
@@ -1465,6 +1635,7 @@ begin
   foreach v_fn in array array[
     'public.admin_shop_list(text, text, uuid, text, integer, integer)', 'public.admin_shop(uuid)',
     'public.admin_shop_products(uuid, text, text, integer, integer)',
+    'public.admin_shelf_gaps(uuid, text, uuid, integer, integer)', 'public.admin_fill_shelf(uuid, jsonb)',
     'public.admin_org_list(text, text, integer, integer)', 'public.admin_org(uuid)',
     'public.admin_org_products(uuid, text, text, integer, integer)',
     'public.admin_people(text, text, integer, integer)', 'public.admin_person(uuid)',

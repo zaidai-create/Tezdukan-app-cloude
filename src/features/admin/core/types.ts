@@ -45,6 +45,8 @@ export const adminErrors = [
   "invalid_status",
   "open_orders",
   "owns_dukan",
+  "no_server_key",
+  "account_left",
   "rate_limited",
 ] as const;
 export type AdminErrorKey = (typeof adminErrors)[number];
@@ -52,6 +54,8 @@ export type AdminErrorKey = (typeof adminErrors)[number];
 export function adminErrorKey(message: string | undefined): AdminErrorKey {
   if (!message) return "generic";
   if (message === "not_authorized") return "not_allowed";
+  if (message === "cannot_cancel") return "invalid_transition";
+  if (message === "order_not_found") return "not_found";
   if ((adminErrors as readonly string[]).includes(message)) return message as AdminErrorKey;
   if (/^(invalid|unknown)_/.test(message)) return "invalid";
   return "generic";

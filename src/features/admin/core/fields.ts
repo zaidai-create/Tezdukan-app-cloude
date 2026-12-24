@@ -1,5 +1,6 @@
 import { paisaToRupees, parseRupees } from "@/lib/money";
 import { formatPkMobileInput, normalizePkMobile } from "@/lib/phone";
+import { hoursToLines, linesToHours } from "./hours";
 import type { PatchValue } from "./types";
 
 /**
@@ -64,6 +65,8 @@ export type FieldSpec = Common &
      * `radius` names the box that says how far around it, drawn as a circle.
      */
     | { kind: "spot"; lng: string; radius?: string }
+    /** A week of opening hours (core/hours.ts). */
+    | { kind: "hours" }
   );
 
 export type FieldGroup = { title?: string; hint?: string; fields: FieldSpec[] };
@@ -99,6 +102,8 @@ export function toInput(spec: FieldSpec, value: unknown): FieldInput {
       return Array.isArray(value)
         ? value.map((part: { id: string; on: boolean }) => (part.on ? part.id : `-${part.id}`))
         : [];
+    case "hours":
+      return hoursToLines(value);
     case "rupees":
       return typeof value === "number" ? String(paisaToRupees(value)) : "";
     case "number":
@@ -143,7 +148,7 @@ export function parseSpot(text: string): { lat: number; lng: number } | null {
 }
 
 export type FieldProblem =
-  "required" | "number" | "low" | "high" | "phone" | "code" | "long" | "link" | "spot";
+  "required" | "number" | "low" | "high" | "phone" | "code" | "long" | "link" | "spot" | "hours";
 
 /** A typed box back to what the database stores, or what is wrong with it. */
 export function toValue(
@@ -167,6 +172,10 @@ export function toValue(
       ok: true,
       value: list.map((part) => ({ id: part.replace(/^-/, ""), on: !part.startsWith("-") })),
     };
+  }
+  if (spec.kind === "hours") {
+    const week = linesToHours(Array.isArray(input) ? input : []);
+    return week ? { ok: true, value: week } : { ok: false, problem: "hours" };
   }
   const text = typeof input === "string" ? input.trim() : "";
   if (text === "") {

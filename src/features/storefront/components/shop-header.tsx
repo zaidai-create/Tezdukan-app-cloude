@@ -1,5 +1,13 @@
 import { cn } from "cn";
-import { Bike, Clock3, Megaphone, MessageSquareShare, Phone, ShoppingBag } from "lucide-react";
+import {
+  Bike,
+  Clock3,
+  DoorOpen,
+  Megaphone,
+  MessageSquareShare,
+  Phone,
+  ShoppingBag,
+} from "lucide-react";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Awning } from "@/components/brand/awning";
@@ -8,6 +16,7 @@ import { storageUrl } from "@/features/ordering/images";
 import { themeClass, type StorefrontDesign } from "@/features/store-design/schemas";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { formatRs } from "@/lib/money";
+import { hoursLine, isOpenNow } from "../hours";
 import type { StorefrontShop } from "../schemas";
 import { RatingBadge } from "./rating-badge";
 
@@ -23,7 +32,12 @@ export async function ShopHeader({
   design?: StorefrontDesign;
 }) {
   const theme = themeClass[design?.theme ?? "green"];
-  const [t, locale] = await Promise.all([getTranslations("storefront"), getLocale()]);
+  const [t, tHours, locale] = await Promise.all([
+    getTranslations("storefront"),
+    getTranslations("storefront.hours"),
+    getLocale(),
+  ]);
+  const hours = hoursLine(tHours, shop.hours);
   const area = locale === "ur" && shop.area_name_ur ? shop.area_name_ur : shop.area_name;
   const tel = telHref(shop.phone);
   const wa = whatsappHref(shop.whatsapp ?? shop.phone);
@@ -104,6 +118,19 @@ export async function ShopHeader({
         ) : null}
         {shop.is_live ? (
           <div className="flex flex-wrap gap-1.5">
+            {hours ? (
+              <span
+                className={cn(
+                  pill,
+                  isOpenNow(shop)
+                    ? "bg-primary-soft text-primary-strong"
+                    : "bg-awning-soft text-awning-ink",
+                )}
+              >
+                <DoorOpen aria-hidden className="size-3.5" />
+                {hours}
+              </span>
+            ) : null}
             {shop.eta_minutes ? (
               <span className={`${pill} bg-primary-soft text-primary-strong`}>
                 <Clock3 aria-hidden className="size-3.5" />

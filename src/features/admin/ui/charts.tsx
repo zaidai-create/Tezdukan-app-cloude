@@ -28,6 +28,7 @@ export function Columns({
   label,
   heading,
   money = false,
+  empty,
   className,
 }: {
   data: Column[];
@@ -37,6 +38,8 @@ export function Columns({
   heading: string;
   /** Values are paisa: the axis shows rupees. */
   money?: boolean;
+  /** Said in place of a chart with nothing in it. */
+  empty: string;
   className?: string;
 }) {
   const [at, setAt] = useState<number | null>(null);
@@ -51,6 +54,19 @@ export function Columns({
     if (getComputedStyle(element).direction === "rtl") ratio = 1 - ratio;
     setAt(Math.min(data.length - 1, Math.max(0, Math.floor(ratio * data.length))));
   };
+
+  if (totals.every((total) => total === 0)) {
+    return (
+      <p
+        className={cn(
+          "flex min-h-40 flex-1 items-center justify-center text-center text-base text-muted",
+          className,
+        )}
+      >
+        {empty}
+      </p>
+    );
+  }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") return setAt(null);

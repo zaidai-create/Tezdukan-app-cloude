@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AdminUsersPage } from "@/features/admin/pages/users-page";
+import { PeoplePage } from "@/features/admin/people/page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.users");
@@ -8,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page({ searchParams }: PageProps<"/[locale]/admin/users">) {
-  return <AdminUsersPage searchParams={searchParams} />;
+  return <PeoplePage searchParams={searchParams} />;
 }

@@ -9138,6 +9138,7 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_shop_id: string };
         Returns: Json;
       };
+      admin_fill_shelf: { Args: { p_items: Json; p_shop_id: string }; Returns: Json };
       admin_find: { Args: { p_each?: number; p_query: string }; Returns: Json };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_health: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -9266,6 +9267,16 @@ export type Database = {
         Returns: Json;
       };
       admin_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_shelf_gaps: {
+        Args: {
+          p_category?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_shop_id: string;
+        };
+        Returns: Json;
+      };
       admin_shelves: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_shop: { Args: { p_id: string }; Returns: Json };
       admin_shop_list: {
