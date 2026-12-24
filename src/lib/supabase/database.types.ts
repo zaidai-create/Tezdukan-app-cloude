@@ -510,6 +510,58 @@ export type Database = {
           },
         ];
       };
+      app_visits: {
+        Row: {
+          app_version: number | null;
+          created_at: string;
+          created_by: string | null;
+          day: string;
+          id: string;
+          platform: string;
+          role: Database["public"]["Enums"]["app_role"];
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          day?: string;
+          id?: string;
+          platform: string;
+          role: Database["public"]["Enums"]["app_role"];
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          app_version?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          day?: string;
+          id?: string;
+          platform?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_visits_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "app_visits_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -10247,6 +10299,10 @@ export type Database = {
       };
       admin_crm_results: { Args: { p_from: string; p_to: string }; Returns: Json };
       admin_crm_tags: { Args: { p_subject: string }; Returns: Json };
+      admin_customer_report: {
+        Args: { p_area?: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
       admin_decide_deletion: {
         Args: { p_id: string; p_notes?: string; p_status: string };
         Returns: Json;
@@ -10834,6 +10890,7 @@ export type Database = {
         Args: { p_conversation_id: string; p_topic_id: string };
         Returns: undefined;
       };
+      note_visit: { Args: { p_app_version?: number; p_platform: string }; Returns: undefined };
       open_conversation: {
         Args: {
           p_kind: Database["public"]["Enums"]["conversation_kind"];

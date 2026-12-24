@@ -5,6 +5,7 @@ import { useMunshi } from "@/components/munshi/munshi-store";
 import { rememberLaunchAd } from "@/features/launch-ad/boot";
 import { useRouter } from "@/i18n/navigation";
 import { listen } from "@/lib/supabase/live";
+import { useVisit } from "./use-visit";
 
 /**
  * Keeps an open app in step with the control panel: when the team saves a setting, the screen
@@ -26,6 +27,7 @@ export function PlatformLive({
     refresh.current = router.refresh;
   });
 
+  useVisit();
   useEffect(() => rememberLaunchAd(launchAd), [launchAd]);
   useEffect(() => useMunshi.setState({ available: assistant }), [assistant]);
 

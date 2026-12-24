@@ -5,12 +5,12 @@ import { hourLabel, peakIndex } from "@/features/shop-report/figures";
 import { Link } from "@/i18n/navigation";
 import { businessDay, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk, mayLookUp } from "../access";
+import { type AdminAccess, getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { areaOptions } from "../core/areas";
 import { deltaOf } from "../core/change-text";
 import { stretchColumns } from "../core/days";
-import { first, hrefWith, idOf, oneOf, type SearchParams } from "../core/params";
-import { addDays, dayText, daysIn, periodOf, periodQuery } from "../core/period";
+import { first, hrefWith, idOf, oneOf, type Params, type SearchParams } from "../core/params";
+import { addDays, dayText, daysIn, type Period, periodOf, periodQuery } from "../core/period";
 import { reasonWord } from "../orders/reason";
 import { Columns } from "../ui/charts";
 import { DownloadButton } from "../ui/download-button";
@@ -23,6 +23,7 @@ import { Panel } from "../ui/panel";
 import { PeriodPick } from "../ui/period-pick";
 import { Segments } from "../ui/segments";
 import { DeltaMark, MiniStat, Stat } from "../ui/stat";
+import { CustomerReport } from "./customer-report";
 import { getReport, type Report, reportLists } from "./data";
 import { rankingOf } from "./lists";
 import { Ranking } from "./ranking";
@@ -30,6 +31,7 @@ import { Ranking } from "./ranking";
 type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
 
 const path = "/admin/reports";
+const views = ["sales", "customers"] as const;
 /** What a list shows before "See all". */
 const SHORT = 10;
 
@@ -54,29 +56,14 @@ async function Reports({ searchParams }: { searchParams: SearchParams }) {
   const today = businessDay();
   const period = periodOf(params, today);
   const area = places.find((place) => place.value === idOf(params.area));
-  const report = await getReport({ ...period, area: area?.value ?? null });
-  const { totals, previous } = report;
-
-  const list = oneOf(reportLists, params.list);
-  const { heads, ranks, numbered } = rankingOf(t, locale, report, list, {
-    shops: mayLookUp(access),
-    catalog: hasDesk(access, "catalog"),
-  });
-  const all = first(params.all) === "1";
-  const shown = all ? ranks : ranks.slice(0, SHORT);
-
-  const { grain, columns } = stretchColumns(report.days, locale, (days) => {
-    const customers = days.reduce((sum, day) => sum + day.sales_paisa, 0);
-    const stock = days.reduce((sum, day) => sum + day.b2b_paisa, 0);
-    return { values: [customers, stock], texts: [formatRs(customers), formatRs(stock)] };
-  });
+  const view = oneOf(views, params.view);
   const before = { from: addDays(period.from, -daysIn(period)), to: addDays(period.from, -1) };
-  const back = totals.customers - totals.new_customers;
+  const list = oneOf(reportLists, params.list);
 
   return (
     <AdminPage
       title={t("reports.title")}
-      hint={t("reports.hint")}
+      hint={t(`reports.hints.${view}`)}
       tags={
         <p className="num text-sm text-muted">
           <span className="font-semibold text-ink">
@@ -92,19 +79,86 @@ async function Reports({ searchParams }: { searchParams: SearchParams }) {
       actions={<PeriodPick t={t} path={path} params={params} period={period} today={today} />}
     >
       <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <Segments
+          label={t("reports.title")}
+          items={views.map((item) => ({
+            href: hrefWith(path, params, {
+              view: item === views[0] ? null : item,
+              list: null,
+              all: null,
+            }),
+            label: t(`reports.views.${item}`),
+            active: item === view,
+          }))}
+        />
         <FilterPick param="area" label={t("fields.area_id")} options={places} />
         <span className="flex flex-wrap gap-2 sm:ms-auto">
-          <DownloadButton
-            href={hrefWith(
-              `/admin/export/${list}`,
-              {},
-              { ...periodQuery(period), area: area?.value },
-            )}
-          />
+          {view === "sales" ? (
+            <DownloadButton
+              href={hrefWith(
+                `/admin/export/${list}`,
+                {},
+                { ...periodQuery(period), area: area?.value },
+              )}
+            />
+          ) : null}
           <PrintButton />
         </span>
       </div>
+      <Suspense key={view} fallback={<Waiting />}>
+        {view === "customers" ? (
+          <CustomerReport t={t} locale={locale} period={period} area={area?.value ?? null} />
+        ) : (
+          <Sales
+            t={t}
+            locale={locale}
+            params={params}
+            period={period}
+            area={area?.value ?? null}
+            access={access}
+          />
+        )}
+      </Suspense>
+    </AdminPage>
+  );
+}
 
+const Waiting = () => <div aria-hidden className="glass-panel h-[60vh] animate-pulse rounded-xl" />;
+
+async function Sales({
+  t,
+  locale,
+  params,
+  period,
+  area,
+  access,
+}: {
+  t: T;
+  locale: string;
+  params: Params;
+  period: Period;
+  area: string | null;
+  access: AdminAccess;
+}) {
+  const report = await getReport({ ...period, area });
+  const { totals, previous } = report;
+  const list = oneOf(reportLists, params.list);
+  const { heads, ranks, numbered } = rankingOf(t, locale, report, list, {
+    shops: mayLookUp(access),
+    catalog: hasDesk(access, "catalog"),
+  });
+  const all = first(params.all) === "1";
+  const shown = all ? ranks : ranks.slice(0, SHORT);
+
+  const { grain, columns } = stretchColumns(report.days, locale, (days) => {
+    const customers = days.reduce((sum, day) => sum + day.sales_paisa, 0);
+    const stock = days.reduce((sum, day) => sum + day.b2b_paisa, 0);
+    return { values: [customers, stock], texts: [formatRs(customers), formatRs(stock)] };
+  });
+  const back = totals.customers - totals.new_customers;
+
+  return (
+    <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Stat
           label={t("reports.sales")}
@@ -226,7 +280,7 @@ async function Reports({ searchParams }: { searchParams: SearchParams }) {
           )}
         </Panel>
       </div>
-    </AdminPage>
+    </>
   );
 }
 

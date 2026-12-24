@@ -3456,6 +3456,14 @@
       "autoDues": {
         "label": "Remind dukans to pay",
         "words": "automatic unpaid commission dues reminder"
+      },
+      "comeBack": {
+        "label": "Do customers come back?",
+        "words": "retention repeat cohort report returning active users app versions"
+      },
+      "busyHours": {
+        "label": "Busiest hours",
+        "words": "report heat map weekday hour peak time orders"
       }
     },
     "noDesk": {
@@ -4948,7 +4956,56 @@
         "title": "Why orders were cancelled",
         "none": "No order was cancelled in these days.",
         "unsaid": "No reason given"
-      }
+      },
+      "hints": {
+        "sales": "What sold, where it sold, and when people order.",
+        "customers": "Whether customers come back, when they order, and who opens the app."
+      },
+      "views": {
+        "sales": "Sales",
+        "customers": "Customers"
+      },
+      "fresh": "New customers",
+      "again": "Came back",
+      "againOf": "{again, number} of {all, number} ordered again",
+      "everyDays": "Usually after {days, number} days",
+      "perCustomer": "Spent by each",
+      "ordersEach": "{count, number} orders each",
+      "grid": {
+        "title": "When people order",
+        "hint": "Every hour of the week. The stronger the colour, the more orders.",
+        "busiest": "Busiest: {day} after {hour}"
+      },
+      "months": {
+        "title": "Do they stay?",
+        "hint": "Everybody by the month of their first order, and how many ordered in the months after it.",
+        "none": "Nobody ordered yet.",
+        "began": "First order",
+        "people": "People",
+        "later": "{count, plural, one {# month later} other {# months later}}"
+      },
+      "opened": {
+        "day": "People who opened the app, by day",
+        "week": "People who opened the app each day, by week",
+        "month": "People who opened the app each day, by month",
+        "customers": "Customers",
+        "partners": "Dukandars, distributors and riders",
+        "since": "Counted since {day}",
+        "none": "Counting starts with the next person who opens the app",
+        "empty": "Nobody was counted in these days",
+        "on": "What they open it on",
+        "versions": "Android app versions",
+        "versionsHint": "Old versions can be asked to update under App control",
+        "noAndroid": "Nobody opened the Android app in these days.",
+        "unknown": "An old version",
+        "version": "Version {version}"
+      },
+      "kinds": {
+        "android": "Android app",
+        "installed": "Added to the home screen",
+        "web": "Browser"
+      },
+      "buyers": "Customers"
     },
     "team": {
       "title": "Team",

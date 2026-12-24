@@ -100,6 +100,9 @@ All notable changes, newest first. Dates are Asia/Karachi.
   for someone who stopped ordering, and after every few orders; a call for the team when a dukan gets
   no orders or a customer gives few stars; a reminder for a dukan that owes commission. Under each
   stands what it did in 30 days: how many it reached, orders, sales and what it cost.
+- Reports has a page about customers: how many are new, how many came back and after how many days,
+  what each spends, the busiest hour of every day of the week, how many still order months after
+  their first order, who opens the app each day and which Android version they have.
 - The control panel is in English for everybody; the app itself keeps all its languages.
 - A lock on the control panel: the password first, then a 4-digit PIN. It locks after 15 minutes
   without use, asks for the password again every 12 hours, and stops after five wrong tries. Files,

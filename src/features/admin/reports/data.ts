@@ -67,3 +67,51 @@ export const getReport = ({ from, to, area }: { from: string; to: string; area: 
 /** The lists of a report. Each is a view on the page and a file for Excel. */
 export const reportLists = ["dukans", "areas", "categories", "best", "days"] as const;
 export type ReportList = (typeof reportLists)[number];
+
+const buyersSchema = z.object({
+  customers: z.number(),
+  /** Their first order ever. */
+  fresh: z.number(),
+  /** Ordered before, or more than once in these days. */
+  again: z.number(),
+  orders: z.number(),
+  spent_paisa: z.number(),
+  /** Days between two orders of one person; null when nobody ordered twice. */
+  gap_days: z.number().nullable(),
+});
+
+export const appKinds = ["android", "installed", "web"] as const;
+
+const customerReportSchema = z.object({
+  totals: buyersSchema,
+  previous: buyersSchema,
+  /** Seven days from Monday, 24 hours each. */
+  grid: z.array(z.array(z.number()).length(24)).length(7),
+  months: z.array(z.object({ month: z.string(), back: z.array(z.number()) })),
+  days: z.array(z.object({ day: z.string(), customers: z.number(), partners: z.number() })),
+  opened: z.object({
+    people: z.number(),
+    week: z.number(),
+    day: z.number(),
+    platforms: z.array(z.object({ platform: z.enum(appKinds), people: z.number() })),
+    versions: z.array(z.object({ version: z.number().nullable(), people: z.number() })),
+  }),
+  counted_from: z.string().nullable(),
+});
+export type CustomerReport = z.infer<typeof customerReportSchema>;
+
+/** Who comes back, when people order, and who opens the app. */
+export const getCustomerReport = ({
+  from,
+  to,
+  area,
+}: {
+  from: string;
+  to: string;
+  area: string | null;
+}) =>
+  read(
+    "admin_customer_report",
+    { p_from: from, p_to: to, p_area: area ?? undefined },
+    customerReportSchema,
+  );

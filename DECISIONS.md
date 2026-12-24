@@ -513,6 +513,10 @@ section. Format: **decision** — reason (date).
   the coupons, follow-ups and notes it made; there is no separate list of runs. One code a day per
   rule. They run every 15 minutes and only in daytime. (2026-12-24)
 
+- **Opening the app is counted once a day** — `app_visits` holds the day, the role, the kind of app
+  and the Android version of a signed-in person. No pages, no places, no visitors, and the team is
+  left out of the figures. That is enough to see who stays and who has an old app. (2026-12-24)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on

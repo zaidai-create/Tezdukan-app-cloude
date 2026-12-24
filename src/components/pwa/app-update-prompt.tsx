@@ -5,24 +5,10 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
-import { ANDROID_APP_COOKIE, androidAppReferrer } from "@/lib/app-release";
 import type { AndroidRelease } from "@/lib/platform/contact";
+import { inAndroidApp, installedVersion } from "@/lib/pwa/app-kind";
 
-const SESSION_KEY = "td_in_android_app";
 const noopSubscribe = () => () => undefined;
-
-function sessionStore(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
-function installedVersion(): number {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${ANDROID_APP_COOKIE}=(\\d+)`));
-  return Number(match?.[1] ?? 0);
-}
 
 /**
  * Whether this page runs inside an outdated TezDukan Android app. Apps from 0.1.4 open the
@@ -30,9 +16,7 @@ function installedVersion(): number {
  * so an app launch without one is an old app. "must" = too old to go on using.
  */
 function readOutdated(release: Pick<AndroidRelease, "code" | "minCode">): "no" | "can" | "must" {
-  const session = sessionStore();
-  if (document.referrer.startsWith(androidAppReferrer)) session?.setItem(SESSION_KEY, "1");
-  if (session?.getItem(SESSION_KEY) !== "1") return "no";
+  if (!inAndroidApp()) return "no";
   const installed = installedVersion();
   if (installed < release.minCode) return "must";
   return installed < release.code ? "can" : "no";
