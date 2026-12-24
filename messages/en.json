@@ -2228,6 +2228,37 @@
         "payout": "TezDukan paid you",
         "adjustment": "Correction"
       }
+    },
+    "score": {
+      "title": "Your service",
+      "hint": "From the last 30 days: how you treat your customers.",
+      "fewHint": "Shows after {count, plural, one {# finished order} other {# finished orders}}.",
+      "outOf": "{score, number} out of 100",
+      "percent": "{value, number}%",
+      "bands": {
+        "good": "Very good",
+        "watch": "Can be better",
+        "poor": "Needs work",
+        "few": "Too few orders yet"
+      },
+      "parts": {
+        "kept": "Orders carried out",
+        "time": "At the door in time",
+        "stars": "Stars from customers",
+        "answer": "Quick answer"
+      },
+      "kept": "{done, number} of {all, number} orders",
+      "time": "Usually {minutes, number} minutes, the limit is {limit, number}",
+      "answer": "Usually {minutes, number} minutes, the limit is {limit, number}",
+      "stars": "{count, plural, one {# review} other {# reviews}}",
+      "noStars": "No reviews yet",
+      "nothing": "Nothing to measure yet",
+      "tips": {
+        "kept": "Say yes to more orders. If you are busy or closed, switch your online dukan off for a while.",
+        "time": "Send orders out sooner, and mark them delivered at the door.",
+        "stars": "Check dates and weights before you pack, and call if something is out.",
+        "answer": "Answer new orders faster: keep notifications and sound on."
+      }
     }
   },
   "onlineDukan": {
@@ -2880,6 +2911,12 @@
           "reach_m": "Rider at most this far from the dukan",
           "pay_paisa": "Rider earns per delivery",
           "cash_limit_paisa": "Cash a rider may hold"
+        },
+        "quality": {
+          "good_score": "Good from",
+          "poor_score": "Poor below",
+          "least_orders": "Orders needed for a score",
+          "show_dukan": "Dukans see their own score"
         }
       },
       "hints": {
@@ -2937,6 +2974,19 @@
           "tell_team": "A message to everyone on the orders desk",
           "cancel_minutes": "Leave it empty and only a person can cancel",
           "pause_after": "So many missed in a row close the dukan in the app, until its owner opens it again"
+        },
+        "quality": {
+          "good_score": "Out of 100",
+          "poor_score": "Out of 100. Between the two a dukan needs attention",
+          "least_orders": "With fewer, a dukan is not judged yet",
+          "show_dukan": "The dukandar finds it on their Hisab page, with one tip to do better"
+        },
+        "limits": {
+          "open_orders": "A customer finishes one before the next. Empty means no limit",
+          "cancelled_orders": "After so many of their own, no new order for a while",
+          "first_order_paisa": "Until something has been delivered to them once",
+          "order_paisa": "For everyone, at any time",
+          "gift_paisa": "The growth desk may give more"
         }
       },
       "options": {
@@ -3131,7 +3181,8 @@
         "team": "Team",
         "activity": "Activity",
         "crm": "CRM",
-        "live": "Live"
+        "live": "Live",
+        "quality": "Quality"
       },
       "hints": {
         "overview": "Sales, orders and what is waiting",
@@ -3153,7 +3204,8 @@
         "team": "Who may use this panel",
         "activity": "Who changed what, with Undo",
         "crm": "New dukans, follow-ups and customer groups",
-        "live": "Every order on its way, minute by minute"
+        "live": "Every order on its way, minute by minute",
+        "quality": "How well each dukan serves"
       }
     },
     "jumps": {
@@ -3252,6 +3304,14 @@
       "liveMap": {
         "label": "Map of orders",
         "words": "live map where track naqsha"
+      },
+      "scores": {
+        "label": "Scores of dukans",
+        "words": "quality rating score good bad weak meyar acha kharab"
+      },
+      "orderLimits": {
+        "label": "Order limits for customers",
+        "words": "limit fraud fake joke cancel block had jaali"
       }
     },
     "noDesk": {
@@ -3923,7 +3983,9 @@
         "best": "Best-selling products",
         "days": "Day by day",
         "leads": "Leads",
-        "group": "Customer group"
+        "group": "Customer group",
+        "scores": "Scores of dukans",
+        "risky": "Customers who cancel"
       },
       "role": {
         "owner": "Owner of the panel",
@@ -4466,7 +4528,22 @@
         "group": "Group",
         "firstOrder": "First order",
         "favourite": "Favourite dukan",
-        "alerts": "Phone alerts"
+        "alerts": "Phone alerts",
+        "score": "Score (of 100)",
+        "standing": "Standing",
+        "refused": "Refused",
+        "missed": "Not answered",
+        "dropped": "Cancelled by the dukan",
+        "keptShare": "Carried out (%)",
+        "timeShare": "At the door in time (%)",
+        "answerMinutes": "Usual answer (minutes)",
+        "doorMinutes": "Usual time to the door (minutes)",
+        "stars": "Stars",
+        "closings": "Closed by itself",
+        "changedMind": "Cancelled by the customer",
+        "notTaken": "Nobody took it",
+        "worth": "Worth (Rs)",
+        "limits": "Order limits"
       }
     },
     "money": {
@@ -5289,6 +5366,106 @@
       "more": "More for order {number}",
       "chatDukan": "WhatsApp to the dukan",
       "openDukan": "Open the dukan"
+    },
+    "quality": {
+      "title": "Quality",
+      "hint": "Which dukans serve well, which need a call, and who cancels too often.",
+      "tabs": {
+        "dukans": "Dukans",
+        "customers": "Customers who cancel",
+        "rules": "Limits"
+      },
+      "kept": "Carried out",
+      "inTime": "In time",
+      "answer": "Answer",
+      "stars": "Stars",
+      "score": "Score",
+      "band": "Standing",
+      "all": "All",
+      "bands": {
+        "good": "Good",
+        "watch": "Needs attention",
+        "poor": "Poor",
+        "few": "Too few orders"
+      },
+      "sorts": {
+        "worst": "Weakest first",
+        "best": "Best first",
+        "orders": "Most orders first"
+      },
+      "minutes": "{value, number} min",
+      "points": "{count, plural, one {# point} other {# points}}",
+      "lost": "{count, plural, =0 {# lost by dukans} one {# lost by a dukan} other {# lost by dukans}}",
+      "usual": "Usually {value, number} minutes",
+      "missed": "{count, number} not answered",
+      "rejected": "{count, number} refused",
+      "dropped": "{count, number} cancelled by the dukan",
+      "closings": "Closed by itself {count, plural, one {# time} other {# times}}",
+      "short": "{kept} carried out · {time} in time",
+      "weak": {
+        "kept": "Loses orders",
+        "time": "Brings orders late",
+        "stars": "Few stars from customers",
+        "answer": "Answers late"
+      },
+      "empty": "No orders in these days",
+      "emptyHint": "Pick a longer time above.",
+      "emptyBand": "No dukan here",
+      "panel": "Quality of service",
+      "panelHint": "The last 30 days",
+      "noOrders": "No customer orders in the last 30 days.",
+      "allDukans": "All dukans",
+      "before": "{score, number} in the month before",
+      "send": "Send this to the dukan",
+      "message": "{name}: your TezDukan service score is {score, number} out of 100 for the last 30 days.",
+      "messageGood": "Very good. Keep it up!",
+      "how": {
+        "title": "How the score is made",
+        "hint": "Out of 100. What a customer or our team cancelled never counts against the dukan.",
+        "kept": "Orders carried out",
+        "keptHint": "Not refused, not left without an answer",
+        "time": "At the door in time",
+        "timeHint": "Within {door, number} minutes",
+        "stars": "Stars from customers",
+        "starsHint": "Five stars bring all the points",
+        "answer": "Quick answer",
+        "answerHint": "Within {answer, number} minutes",
+        "bands": "From {good, number} a dukan is good, below {poor, number} it is poor. A score needs {least, number} finished orders. You can change this under Limits."
+      },
+      "risk": {
+        "views": {
+          "often": "Cancel often",
+          "own": "With their own rule"
+        },
+        "hints": {
+          "often": "The last 90 days. An order that was already on its way and nobody took counts twice.",
+          "own": "Customers with limits of their own, or without any because you trust them."
+        },
+        "empty": {
+          "often": "Nobody cancels often",
+          "own": "Everyone has the same limits"
+        },
+        "emptyHints": {
+          "often": "Customers show here after two cancelled orders in 90 days.",
+          "own": "Open a customer to give them a limit of their own."
+        },
+        "cancelled": "Cancelled",
+        "notTaken": "Not taken",
+        "worth": "Worth",
+        "short": "{all, plural, one {# order} other {# orders}} · {cancelled, number} cancelled · {taken, number} not taken",
+        "upTo": "Up to {amount}",
+        "atOnce": "{count, number} at once",
+        "limit": "Set a limit"
+      },
+      "rules": {
+        "limits": "For every customer",
+        "limitsHint": "Cash on delivery means a joke order costs the dukan. These limits stop most of them.",
+        "limitsNote": "The customer reads the limit in the cart. One person can have a limit of their own, or none: open them under Customers.",
+        "gift": "Sorry coupons",
+        "giftHint": "The most one person on the team may give a customer after a bad order.",
+        "score": "Scores of dukans",
+        "scoreHint": "Where good starts and poor ends."
+      }
     }
   },
   "map": {

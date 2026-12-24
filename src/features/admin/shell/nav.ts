@@ -16,6 +16,7 @@ export type AdminPageId =
   | "distributors"
   | "users"
   | "orders"
+  | "quality"
   | "delivery"
   | "catalog"
   | "promotions"
@@ -68,6 +69,12 @@ export const adminNav: readonly AdminNavItem[] = [
   { id: "distributors", href: "/admin/distributors", group: "people", desks: staff },
   { id: "users", href: "/admin/users", group: "people", desks: staff },
   { id: "orders", href: "/admin/orders", group: "work", desks: staff, badge: "orders" },
+  {
+    id: "quality",
+    href: "/admin/quality",
+    group: "work",
+    desks: ["people", "orders", "support", "crm"],
+  },
   { id: "delivery", href: "/admin/delivery", group: "work", desks: ["delivery"] },
   { id: "catalog", href: "/admin/catalog", group: "work", desks: ["catalog"] },
   { id: "support", href: "/admin/support", group: "work", desks: ["support"], badge: "support" },

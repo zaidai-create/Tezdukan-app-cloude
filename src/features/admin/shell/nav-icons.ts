@@ -1,5 +1,6 @@
 import {
   Activity,
+  Award,
   BadgeCheck,
   Boxes,
   ChartNoAxesCombined,
@@ -32,6 +33,7 @@ export const adminIcons: Record<AdminPageId, LucideIcon> = {
   distributors: Warehouse,
   users: UsersRound,
   orders: ShoppingBag,
+  quality: Award,
   delivery: MapPinned,
   catalog: Boxes,
   support: LifeBuoy,

@@ -82,6 +82,11 @@ All notable changes, newest first. Dates are Asia/Karachi.
   at half the time, tells the team when an order is late, cancels an order nobody answered (the
   customer is told), and closes a dukan that misses several in a row. The last two are off until
   you set them.
+- Quality: every dukan gets a score out of 100 from its own orders (carried out, at the door in
+  time, stars, quick answer). The weakest come first with the reason, and a ready WhatsApp message
+  tells the dukan. The team decides where good begins, and whether dukandars see their own score on
+  their Hisab page. A second tab lists customers who cancel often or did not take their order, with
+  order limits for one person or for everyone. Both lists download as Excel files.
 
 ### The app now obeys the control panel (2026-12-24)
 

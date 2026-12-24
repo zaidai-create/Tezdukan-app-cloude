@@ -4,7 +4,15 @@ import type { FieldSpec, Option } from "../core/fields";
 type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
 
 /** The groups that say how the team works (table team_settings), for the pages that hold them. */
-export const teamGroups = ["speed", "rush", "customers", "limits", "rules", "riders"] as const;
+export const teamGroups = [
+  "speed",
+  "rush",
+  "customers",
+  "limits",
+  "quality",
+  "rules",
+  "riders",
+] as const;
 export type TeamGroup = (typeof teamGroups)[number];
 
 /** Their boxes, in words. Limits match private.team_setting_spec(). */
@@ -96,6 +104,12 @@ export function teamSpecs(t: T, { areas = [] }: { areas?: Option[] } = {}) {
       rupees("limits", "first_order_paisa", open as Partial<FieldSpec>),
       rupees("limits", "order_paisa", open as Partial<FieldSpec>),
       rupees("limits", "gift_paisa"),
+    ],
+    quality: [
+      number("quality", "good_score", undefined, 2, 100),
+      number("quality", "poor_score", undefined, 1, 99),
+      number("quality", "least_orders", orders, 1, 100),
+      sw("quality", "show_dukan"),
     ],
     rules: [
       sw("rules", "welcome_on"),

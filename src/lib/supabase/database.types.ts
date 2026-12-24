@@ -9962,6 +9962,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_risky: {
+        Args: { p_limit?: number; p_offset?: number; p_view?: string };
+        Returns: Json;
+      };
       admin_save: { Args: { p_entity: string; p_id: string; p_patch: Json }; Returns: Json };
       admin_save_setting: { Args: { p_key: string; p_patch: Json }; Returns: Json };
       admin_schedule: {
@@ -9969,6 +9973,8 @@ export type Database = {
         Returns: Json;
       };
       admin_schedule_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_scorecard: { Args: { p_shop_id: string }; Returns: Json };
+      admin_scorecards: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
       admin_set_block: {
         Args: { p_blocked: boolean; p_reason?: string; p_user_id: string };
         Returns: Json;
@@ -10349,6 +10355,7 @@ export type Database = {
         }[];
       };
       my_saved_products: { Args: { p_lat?: number; p_lng?: number }; Returns: Json };
+      my_shop_score: { Args: { p_shop_id: string }; Returns: Json };
       nearby_dukans: { Args: { p_lat?: number; p_limit?: number; p_lng?: number }; Returns: Json };
       next_counter: { Args: { p_scope: string }; Returns: number };
       open_conversation: {

@@ -2228,6 +2228,37 @@
         "payout": "TezDukan ne ada kiya",
         "adjustment": "Durusti"
       }
+    },
+    "score": {
+      "title": "Aap ki service",
+      "hint": "Pichle 30 din se: aap gahakon ko kaisi service dete hain.",
+      "fewHint": "{count, plural, one {# mukammal order} other {# mukammal orders}} ke baad nazar ayega.",
+      "outOf": "100 mein se {score, number}",
+      "percent": "{value, number}%",
+      "bands": {
+        "good": "Bohat achi",
+        "watch": "Behtar ho sakti hai",
+        "poor": "Mehnat chahiye",
+        "few": "Abhi order kam hain"
+      },
+      "parts": {
+        "kept": "Poore kiye gaye order",
+        "time": "Waqt par darwaze par",
+        "stars": "Gahakon ke stars",
+        "answer": "Jaldi jawab"
+      },
+      "kept": "{all, number} mein se {done, number} order",
+      "time": "Aam taur par {minutes, number} minute, had {limit, number} hai",
+      "answer": "Aam taur par {minutes, number} minute, had {limit, number} hai",
+      "stars": "{count, plural, one {# review} other {# reviews}}",
+      "noStars": "Abhi koi review nahi",
+      "nothing": "Abhi naapne ko kuch nahi",
+      "tips": {
+        "kept": "Zyada order qubool karein. Masroof ya band hon to online dukan kuch der ke liye band kar dein.",
+        "time": "Order jaldi rawana karein, aur pohanchte hi delivered kar dein.",
+        "stars": "Pack karne se pehle tareekh aur wazan dekhein, aur koi cheez khatam ho to phone karein.",
+        "answer": "Naye order ka jawab jaldi dein: notification aur awaz on rakhein."
+      }
     }
   },
   "onlineDukan": {
@@ -2880,6 +2911,12 @@
           "reach_m": "Rider dukan se zyada se zyada itni door",
           "pay_paisa": "Fi delivery rider ki kamai",
           "cash_limit_paisa": "Rider ke paas zyada se zyada cash"
+        },
+        "quality": {
+          "good_score": "Achi kahan se",
+          "poor_score": "Kamzor is se neeche",
+          "least_orders": "Number ke liye kam az kam order",
+          "show_dukan": "Dukan apne number khud dekhe"
         }
       },
       "hints": {
@@ -2937,6 +2974,19 @@
           "tell_team": "Orders desk par sab ko message",
           "cancel_minutes": "Khali chhorein to sirf koi shakhs cancel kar sakta hai",
           "pause_after": "Lagatar itne order chhootein to dukan app mein band, jab tak malik khud na khole"
+        },
+        "quality": {
+          "good_score": "100 mein se",
+          "poor_score": "100 mein se. Dono ke beech dukan par tawajjo chahiye",
+          "least_orders": "Is se kam par dukan ko abhi nahi parkha jata",
+          "show_dukan": "Dukandar ko yeh apne Hisab ke safhe par milega, behtar hone ke ek mashware ke sath"
+        },
+        "limits": {
+          "open_orders": "Gahak pehle ek poora kare phir agla. Khali ka matlab koi had nahi",
+          "cancelled_orders": "Apne itne cancel karne ke baad kuch arsa naya order nahi",
+          "first_order_paisa": "Jab tak ek baar kuch pohanch na jaye",
+          "order_paisa": "Sab ke liye, har waqt",
+          "gift_paisa": "Growth desk is se zyada de sakta hai"
         }
       },
       "options": {
@@ -3131,7 +3181,8 @@
         "team": "Team",
         "activity": "Sargarmi",
         "crm": "CRM",
-        "live": "Live"
+        "live": "Live",
+        "quality": "Quality"
       },
       "hints": {
         "overview": "Sales, orders aur kya intezar mein hai",
@@ -3153,7 +3204,8 @@
         "team": "Kaun yeh panel chala sakta hai",
         "activity": "Kis ne kya badla, wapas karne ke saath",
         "crm": "Nayi dukanein, raabte aur gahakon ke groups",
-        "live": "Raste mein har order, minute minute ke hisab se"
+        "live": "Raste mein har order, minute minute ke hisab se",
+        "quality": "Har dukan kitni achi service deti hai"
       }
     },
     "jumps": {
@@ -3252,6 +3304,14 @@
       "liveMap": {
         "label": "Orders ka naqsha",
         "words": "live map where track naqsha kahan"
+      },
+      "scores": {
+        "label": "Dukanon ke number",
+        "words": "quality rating score good bad weak meyar acha kharab"
+      },
+      "orderLimits": {
+        "label": "Gahakon ke order ki had",
+        "words": "limit fraud fake joke cancel block had jaali"
       }
     },
     "noDesk": {
@@ -3923,7 +3983,9 @@
         "best": "Sab se zyada bikne wali products",
         "days": "Ek ek din",
         "leads": "Leads",
-        "group": "Gahakon ka group"
+        "group": "Gahakon ka group",
+        "scores": "Dukanon ke number",
+        "risky": "Order cancel karne wale gahak"
       },
       "role": {
         "owner": "Panel ka malik",
@@ -4466,7 +4528,22 @@
         "group": "Group",
         "firstOrder": "Pehla order",
         "favourite": "Pasandida dukan",
-        "alerts": "Phone alerts"
+        "alerts": "Phone alerts",
+        "score": "Number (100 mein se)",
+        "standing": "Haalat",
+        "refused": "Inkaar",
+        "missed": "Jawab nahi diya",
+        "dropped": "Dukan ne cancel kiye",
+        "keptShare": "Poore kiye (%)",
+        "timeShare": "Waqt par pohanche (%)",
+        "answerMinutes": "Aam jawab (minute)",
+        "doorMinutes": "Darwaze tak aam waqt (minute)",
+        "stars": "Stars",
+        "closings": "Khud band hui",
+        "changedMind": "Gahak ne cancel kiye",
+        "notTaken": "Kisi ne nahi liya",
+        "worth": "Maliyat (Rs)",
+        "limits": "Order ki had"
       }
     },
     "money": {
@@ -5289,6 +5366,106 @@
       "more": "Order {number} ke liye aur",
       "chatDukan": "Dukan ko WhatsApp",
       "openDukan": "Dukan ka safha kholein"
+    },
+    "quality": {
+      "title": "Quality",
+      "hint": "Kaun si dukanein achi service deti hain, kise phone karna chahiye, aur kaun bohat order cancel karta hai.",
+      "tabs": {
+        "dukans": "Dukanein",
+        "customers": "Cancel karne wale gahak",
+        "rules": "Limits"
+      },
+      "kept": "Poore kiye",
+      "inTime": "Waqt par",
+      "answer": "Jawab",
+      "stars": "Stars",
+      "score": "Number",
+      "band": "Haalat",
+      "all": "Sab",
+      "bands": {
+        "good": "Achi",
+        "watch": "Tawajjo chahiye",
+        "poor": "Kamzor",
+        "few": "Order kam hain"
+      },
+      "sorts": {
+        "worst": "Kamzor pehle",
+        "best": "Behtareen pehle",
+        "orders": "Zyada order pehle"
+      },
+      "minutes": "{value, number} min",
+      "points": "{count, plural, one {# point} other {# points}}",
+      "lost": "{count, plural, one {# dukan ki wajah se gaya} other {# dukanon ki wajah se gaye}}",
+      "usual": "Aam taur par {value, number} minute",
+      "missed": "{count, number} ka jawab nahi",
+      "rejected": "{count, number} se inkaar",
+      "dropped": "{count, number} dukan ne cancel kiye",
+      "closings": "{count, plural, one {# baar} other {# baar}} khud band hui",
+      "short": "{kept} poore · {time} waqt par",
+      "weak": {
+        "kept": "Order chhoot jate hain",
+        "time": "Order der se pohanchte hain",
+        "stars": "Gahak kam stars dete hain",
+        "answer": "Jawab der se deti hai"
+      },
+      "empty": "In dinon mein koi order nahi",
+      "emptyHint": "Upar se zyada din chunein.",
+      "emptyBand": "Yahan koi dukan nahi",
+      "panel": "Service ka meyar",
+      "panelHint": "Pichle 30 din",
+      "noOrders": "Pichle 30 din mein gahakon ka koi order nahi.",
+      "allDukans": "Sab dukanein",
+      "before": "Is se pehle mahine {score, number}",
+      "send": "Yeh dukan ko bhejein",
+      "message": "{name}: pichle 30 din ke liye TezDukan par aap ki service ke number 100 mein se {score, number} hain.",
+      "messageGood": "Bohat khoob. Isi tarah jari rakhein!",
+      "how": {
+        "title": "Number kaise bante hain",
+        "hint": "100 mein se. Jo gahak ya hamari team ne cancel kiya woh dukan ke khilaf nahi gina jata.",
+        "kept": "Poore kiye gaye order",
+        "keptHint": "Na inkaar, na baghair jawab chhore",
+        "time": "Waqt par darwaze par",
+        "timeHint": "{door, number} minute ke andar",
+        "stars": "Gahakon ke stars",
+        "starsHint": "Paanch stars par poore points",
+        "answer": "Jaldi jawab",
+        "answerHint": "{answer, number} minute ke andar",
+        "bands": "{good, number} se dukan achi hai, {poor, number} se neeche kamzor. Number ke liye {least, number} mukammal order chahiye. Yeh Limits wale hisse mein badal sakte hain."
+      },
+      "risk": {
+        "views": {
+          "often": "Aksar cancel",
+          "own": "Apni alag had wale"
+        },
+        "hints": {
+          "often": "Pichle 90 din. Jo order raste mein tha aur kisi ne nahi liya woh do baar gina jata hai.",
+          "own": "Woh gahak jin ki apni had hai, ya jin par bharosa hai aur koi had nahi."
+        },
+        "empty": {
+          "often": "Koi aksar cancel nahi karta",
+          "own": "Sab ki ek hi had hai"
+        },
+        "emptyHints": {
+          "often": "90 din mein do cancel order ke baad gahak yahan aata hai.",
+          "own": "Kisi gahak ko khol kar us ki apni had rakhein."
+        },
+        "cancelled": "Cancel",
+        "notTaken": "Nahi liya",
+        "worth": "Maliyat",
+        "short": "{all, plural, one {# order} other {# orders}} · {cancelled, number} cancel · {taken, number} nahi liye",
+        "upTo": "{amount} tak",
+        "atOnce": "Ek waqt mein {count, number}",
+        "limit": "Had rakhein"
+      },
+      "rules": {
+        "limits": "Har gahak ke liye",
+        "limitsHint": "Cash on delivery mein mazaaq ka order dukan ko nuqsan deta hai. Yeh limits zyada tar ko rok deti hain.",
+        "limitsNote": "Gahak ko had cart mein likhi milti hai. Kisi ek ki alag had ho sakti hai, ya bilkul nahi: use Customers mein kholein.",
+        "gift": "Maazrat ke coupon",
+        "giftHint": "Kharab order ke baad team ka ek fard gahak ko zyada se zyada kitna de sakta hai.",
+        "score": "Dukanon ke number",
+        "scoreHint": "Achi kahan se shuru aur kamzor kahan khatam."
+      }
     }
   },
   "map": {

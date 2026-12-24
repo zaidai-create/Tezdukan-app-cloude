@@ -15,6 +15,7 @@ import { customerGroups, groupSorts, leadStages } from "../crm/schemas";
 import { getOrders, orderKinds, orderViews } from "../orders/data";
 import { getOrgs, orgViews } from "../orgs/data";
 import { getPeople, peopleViews } from "../people/data";
+import { getRisky, getScorecards, riskViews } from "../quality/data";
 import { getReport, reportLists } from "../reports/data";
 import { getShops, shopSorts, shopViews } from "../shops/data";
 import { everyPage } from "./pages";
@@ -410,6 +411,85 @@ async function group({ t, params }: Asked): Promise<Sheet> {
   };
 }
 
+/** How well each dukan served in the chosen days, as on the quality page. */
+async function scores({ t, params, today }: Asked): Promise<Sheet> {
+  const period = periodOf(params, today);
+  const { rows } = await getScorecards({ ...period, area: idOf(params.area) });
+  const share = (value: number | null) => (value === null ? null : Math.round(value * 100));
+  return {
+    about: `${period.from}-to-${period.to}`,
+    heads: heading(t, [
+      "name",
+      "area",
+      "phone",
+      "score",
+      "standing",
+      "orders",
+      "delivered",
+      "refused",
+      "missed",
+      "dropped",
+      "keptShare",
+      "timeShare",
+      "answerMinutes",
+      "doorMinutes",
+      "stars",
+      "closings",
+    ]),
+    ...whole(rows, (row) => [
+      row.name,
+      row.area,
+      phone(row.phone),
+      row.score,
+      t(`quality.bands.${row.band}`),
+      row.orders,
+      row.delivered,
+      row.rejected,
+      row.missed,
+      row.dropped,
+      share(row.kept_share),
+      share(row.time_share),
+      row.answer_minutes,
+      row.door_minutes,
+      row.rating,
+      row.closings,
+    ]),
+  };
+}
+
+/** Customers who cancel often, or those with limits of their own. */
+async function risky({ t, params }: Asked): Promise<Sheet> {
+  const view = oneOf(riskViews, params.view);
+  const { rows, total } = await everyPage((page, size) => getRisky(view, page, size));
+  return {
+    heads: heading(t, [
+      "name",
+      "phone",
+      "orders",
+      "delivered",
+      "changedMind",
+      "notTaken",
+      "worth",
+      "lastOrder",
+      "limits",
+      "blocked",
+    ]),
+    total,
+    rows: rows.map((row) => [
+      row.name,
+      phone(row.phone),
+      row.orders,
+      row.delivered,
+      row.cancelled,
+      row.not_taken,
+      rupees(row.lost_paisa),
+      day(row.last_at),
+      t(`options.limits.${row.limits}`),
+      yes(t, row.blocked),
+    ]),
+  };
+}
+
 async function report(what: string, { t, locale, params, today }: Asked): Promise<Sheet> {
   const period = periodOf(params, today);
   const answer = await getReport({ ...period, area: idOf(params.area) });
@@ -485,6 +565,8 @@ const lists: Record<string, (asked: Asked) => Promise<Sheet | null>> = {
   dues,
   leads,
   group,
+  scores,
+  risky,
 };
 
 /** The rows of one list with the filters of its page, or null when there is no such list. */

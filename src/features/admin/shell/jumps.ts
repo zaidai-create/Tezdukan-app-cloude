@@ -30,7 +30,9 @@ export type JumpId =
   | "customerGroups"
   | "crmResults"
   | "orderTimes"
-  | "liveMap";
+  | "liveMap"
+  | "scores"
+  | "orderLimits";
 
 export const adminJumps: readonly AdminJump[] = [
   { id: "ordering", href: "/admin/control#ordering", desk: "control" },
@@ -57,4 +59,6 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "crmResults", href: "/admin/crm?tab=results", desk: "crm" },
   { id: "orderTimes", href: "/admin/live?tab=rules", desk: "orders" },
   { id: "liveMap", href: "/admin/live?tab=map", desk: "orders" },
+  { id: "scores", href: "/admin/quality", desk: "orders" },
+  { id: "orderLimits", href: "/admin/quality?tab=rules#limits", desk: "orders" },
 ];

@@ -35,6 +35,7 @@ import { AboutPanel } from "../crm/about-panel";
 import { termsOf } from "../delivery/fees";
 import { MoneyTab } from "../money/tab";
 import { OrdersTab } from "../orders/tab";
+import { ScorePanel } from "../quality/score-panel";
 import { ActionButton } from "../ui/action-button";
 import { Ago } from "../ui/ago";
 import { Columns } from "../ui/charts";
@@ -285,6 +286,7 @@ async function Overview({
               money
             />
           </Panel>
+          <ScorePanel t={t} access={access} shop={shop} />
           <OnlineDukan t={t} shop={shop} mayEdit={mayEdit} />
           <Terms t={t} shop={shop} mayEdit={mayEdit} />
           <Look t={t} shop={shop} mayEdit={mayEdit} />
