@@ -91,7 +91,7 @@ def read_document(db: Database, settings: Settings, reader: Reader, document: An
             better = None
         if better and _worth(better) > _worth(bill):
             bill, used = better, "cloud"
-    raw = {"read": parse.summary(bill)}
+    raw = {"read": parse.summary(bill), "turns": [x.turn for x in sheets]}
     with db.tx() as tx:
         common = {"reader": used, "text": text[:100_000], "raw": raw, "pages": len(sheets), "read_at": dt.datetime.now(dt.UTC), "error": None}
         if not bill.looks_like_a_bill and not _says_bill(text, d["caption"]):
@@ -130,7 +130,7 @@ def _enter(tx: Tx, d: Row, bill: parse.Bill) -> Row:
         unclear += not catalogue.settle(x, product, pack)
         lines.append({
             "raw_text": x.raw, "description": x.description, "product_id": product, "product_from": how if product else None, "product_score": score, "cartons": x.cartons, "pack_size": x.pack,
-            "loose_pieces": x.loose, "rate_paisa": x.rate_paisa, "rate_per": x.rate_per if x.rate_per in ("piece", "carton") else "piece", "discount_paisa": x.discount_paisa, "amount_paisa": x.amount_paisa, "confidence": round(x.confidence, 3),
+            "loose_pieces": x.loose, "rate_paisa": x.rate_paisa, "rate_per": x.rate_per if x.rate_per in ("piece", "carton") else "piece", "discount_paisa": x.discount_paisa, "amount_paisa": x.amount_paisa, "confidence": round(x.confidence, 3), "spot": x.spot,
         })
     checks = _checks(bill, lines, supplier, unclear)
     twin = _twin(tx, supplier, bill, d)

@@ -17,7 +17,7 @@ from wi.demo.recorder import Channel, Film, Recorder
 from wi.vision.dahua import Dahua, place_in, playback_url
 from wi.vision.discover import scan
 from wi.vision.health import HealthCheck
-from wi.vision.stream import Live, Ring, pictures, size_of
+from wi.vision.stream import Live, Ring, make_room, pictures, size_of
 
 
 @pytest.fixture(scope="module")
@@ -128,7 +128,10 @@ def test_the_ring_gives_clips_and_sharp_pictures_for_a_moment(nvr, tmp_path):
             film_time = (at - nvr.started) % 12
             assert abs(square(picture) - film_time) < 0.7, (square(picture), film_time)
         assert ring.clip(now - 9000, now - 8990, tmp_path / "none.mp4") is False
-        assert ring.clean(hours=0) >= 1
+        assert make_room([ring], 1e12) == 0
+        assert make_room([ring], 0) >= 1, "the oldest files make room"
+        ring.clean(0)
+        assert not ring.files(start, end)
     finally:
         ring.stop()
 

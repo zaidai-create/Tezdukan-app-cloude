@@ -13,6 +13,7 @@ from .detector import Detection, Detector
 from .embed import PERSON_CROP, SIZE, Embedder
 from .geometry import Floor, foot, square_crop
 from .motion import MotionGate
+from .now import Person, Scene
 from .tracker import Track, Tracker
 from .zones import View
 
@@ -99,6 +100,7 @@ class Watcher:
         self.people = 0
         self.last_person_at = float("-inf")
         self.last_at = float("-inf")
+        self.scene = Scene(0.0)
         self._present: dict[str | None, Presence] = {}
         self._counts: dict[str | None, list[int]] = {}
 
@@ -107,6 +109,7 @@ class Watcher:
         moving = self.motion(picture, at)
         if not moving and not self.tracker.tracks:
             self.people = 0
+            self.scene = Scene(at, [], self.scene.cartons)  # goods stay where they are
             return list(self._gone(at))
         found = self.models.detector(picture, 0.25)
         people = [d for d in found if d.kind == "person"]
@@ -115,6 +118,7 @@ class Watcher:
         steady = [t for t in seen if t.hits >= self.tracker.min_hits]
         self._look(picture, steady, cartons, at)
         h, w = picture.shape[:2]
+        self.scene = self._scene(steady, cartons, at, w, h)
         out: list[Sight | Presence] = []
         for track in ended:
             out += [self._sight(c, w, h) for c in self.carries.finished(track)]
@@ -134,6 +138,14 @@ class Watcher:
         out += self._present.values()
         self._present = {}
         return out
+
+    def _scene(self, tracks: list[Track], cartons: list[tuple[float, ...]], at: float, w: int, h: int) -> Scene:
+        people = []
+        for t in tracks:
+            box = tuple(float(v) / k for v, k in zip(t.box, (w, h, w, h), strict=True))
+            feet = foot(box)
+            people.append(Person(t.id, box, self.carries.likely(t.id), self.camera.view.zone_at(feet), self.camera.floor.at(feet) if self.camera.floor else None))  # type: ignore[arg-type]
+        return Scene(at, people, [(c[0], c[1] / w, c[2] / h, c[3] / w, c[4] / h) for c in cartons if c[0] >= 0.4])
 
     def _look(self, picture: np.ndarray, tracks: Iterable[Track], cartons: list[tuple[float, ...]], at: float) -> None:
         r = self.rules

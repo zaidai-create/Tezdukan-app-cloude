@@ -19,6 +19,7 @@ from wi.core.wording import (
     CASES,
     CHOICES,
     EVENTS,
+    FIELDS,
     LEARNING,
     NOTICES,
     OUTCOMES,
@@ -29,7 +30,7 @@ from wi.core.wording import (
 )
 
 HOME = Path(wi.__file__).parent
-TABLES = {"events": EVENTS, "outcomes": OUTCOMES, "questions": QUESTIONS, "words": WORDS, "bills": BILL_REASONS, "learning": LEARNING, "report": REPORT, "notices": NOTICES, "whatsapp": WHATSAPP, "assistant": SAY, "examples": EXAMPLES,
+TABLES = {"events": EVENTS, "fields": FIELDS, "outcomes": OUTCOMES, "questions": QUESTIONS, "words": WORDS, "bills": BILL_REASONS, "learning": LEARNING, "report": REPORT, "notices": NOTICES, "whatsapp": WHATSAPP, "assistant": SAY, "examples": EXAMPLES,
           "case titles": {k: v[0] for k, v in CASES.items()}, "case texts": {k: v[1] for k, v in CASES.items()}}
 ACCUSING = re.compile(r"(?i)\b(theft|thie(f|ves)|steal\w*|stole\w*|rob(bed|bery)?|fraud\w*|cheat\w*|suspect\w*|suspici\w*|guilt\w*|accus\w*|crim\w*|culprit|dishonest\w*|chor\w*|mashkook|mujrim)\b|چور|چوری|مشکوک|مجرم|ملزم|فراڈ|دھوک|بے ایمان|الزام")
 

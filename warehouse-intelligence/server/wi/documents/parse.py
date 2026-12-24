@@ -36,6 +36,7 @@ class Line:
     amount_paisa: int | None = None
     adds_up: bool | None = None  # None: nothing to check with
     confidence: float = 0.0
+    spot: dict[str, Any] | None = None  # where on the paper: {"page": 0, "at": [four corners]}
 
     @property
     def pieces(self) -> int | None:
@@ -626,13 +627,22 @@ def _understand(raws: Sequence[_Raw], hint: str | None) -> list[Line]:
     return lines
 
 
+def _spot(words: Sequence[Word]) -> dict[str, Any] | None:
+    """The corners of a row on the paper, also when the photo leans."""
+    have = [w for w in words if len(w.spot) == 8]
+    if not have:
+        return None
+    a, b = have[0].spot, have[-1].spot
+    return {"page": have[0].page, "at": [*a[:2], *b[2:6], *a[6:]]}
+
+
 def _paisa(value: float | None) -> int | None:
     return None if value is None else round(value * 100)
 
 
 def _line(r: _Raw, basis: str, plus: str) -> Line:
     pack = r.pack or pack_in_name(r.name)
-    out = Line(raw=r.row.text, description=r.name, pack=pack)
+    out = Line(raw=r.row.text, description=r.name, pack=pack, spot=_spot(r.row.words))
     counted = r.cartons or (r.qty if r.qty and r.qty[2] == "carton" else None)
     if counted:
         out.cartons = counted[0]
@@ -797,4 +807,4 @@ def _sums(bill: Bill, rows: Sequence[Row]) -> None:
 def summary(bill: Bill) -> dict[str, Any]:
     """For the record: what was read, before anyone touched it."""
     return {"supplier": bill.supplier, "phones": bill.phones, "number": bill.number, "date": bill.date and bill.date.isoformat(), "total_paisa": bill.total_paisa, "adds_up": bill.adds_up,
-            "clarity": round(bill.clarity, 3), "lines": [{k: v for k, v in vars(x).items() if v is not None} for x in bill.lines]}
+            "clarity": round(bill.clarity, 3), "lines": [{k: v for k, v in vars(x).items() if v is not None and k != "spot"} for x in bill.lines]}

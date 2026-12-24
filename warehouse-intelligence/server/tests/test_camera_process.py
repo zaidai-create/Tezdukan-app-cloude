@@ -4,6 +4,7 @@ the result is known exactly."""
 
 from __future__ import annotations
 
+import json
 import subprocess
 import time
 
@@ -18,6 +19,7 @@ from wi.vision import service
 from wi.vision.carry import WIDTH, Head
 from wi.vision.detector import Detection
 from wi.vision.embed import PERSON, WHOLE
+from wi.vision.now import unpack, want
 from wi.vision.stream import size_of
 from wi.vision.watch import Models
 
@@ -134,6 +136,19 @@ def running(world, tmp_path, monkeypatch):
 def test_from_video_to_a_movement_with_its_proof(running):
     world, _, _, camera, carton, s = running
     db = world.app
+
+    def carried_live():
+        """Somebody who watches the camera sees the box and "carrying" while it happens."""
+        want(s.quick("live"), str(camera["id"]))
+        file, plan = s.data / "live" / f"{camera['id']}.now", s.data / "live" / "floor.json"
+        if not file.exists() or not plan.exists():
+            return None
+        view, _ = unpack(file.read_bytes())
+        there = json.loads(plan.read_text())["places"]
+        return [p for p in view["people"] if (p["carry"] or 0) > 0.5] and view["cartons"] and [p for p in there if p["carry"]]
+
+    [there] = wait_for(carried_live, 40)
+    assert there["people"] == 1 and there["zone"] in {world.zones["gate"], world.zones["rack b"]}
     movement = wait_for(lambda: db.one("select * from wi.movement where exists (select 1 from wi.job where kind = 'match_movement')"), 60)
     assert movement, "no movement was reported"
     assert movement["direction"] == "in", "the person walked through the door line"
@@ -168,13 +183,17 @@ def test_from_video_to_a_movement_with_its_proof(running):
     assert (here["people"], here["person_id"]) == (1, None), "somebody was there; no name is guessed"
     assert db.value("select wi.event_chain_broken_at()") is None
 
+    # What the owner's screen shows: the small picture with its boxes, and nobody on the plan any more.
+    view, jpeg = unpack((s.data / "live" / f"{camera['id']}.now").read_bytes())
+    assert view["size"] == [704, 396] and cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR).shape == (396, 704, 3)
+    assert json.loads((s.data / "live" / "floor.json").read_text()).keys() == {"at", "people", "places"}
+
     # Nothing moves now: the camera counts what it sees, and a person asks for an older moment.
     assert wait_for(lambda: db.one("select * from wi.visible_count"), 30)
     assert db.one("select * from wi.frame")["width"] == W
     asked = db.insert("evidence", {"kind": "clip", "camera_id": camera["id"], "from_at": movement["started_at"], "to_at": movement["ended_at"]})
     ready = wait_for(lambda: db.one("select * from wi.evidence where id = %s and state <> 'wanted'", (asked["id"],)), 20)
     assert (ready["state"], ready["source"]) == ("ready", "live")
-
 
 
 def test_a_camera_that_goes_off_and_comes_back(running):

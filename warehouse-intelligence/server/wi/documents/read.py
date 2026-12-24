@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 
 LONGEST = 2400  # pixels; more only costs time
+TURNS = {cv2.ROTATE_90_CLOCKWISE: 90, cv2.ROTATE_180: 180, cv2.ROTATE_90_COUNTERCLOCKWISE: 270}
 MAX_PAGES = 6
 
 
@@ -26,6 +27,9 @@ class Word:
     y1: float
     score: float = 1.0
     line: int = 0  # words found together, before any table is known
+    # Where it stands on the page as it is shown to people: four corners, 0..1, clockwise from the top left.
+    spot: tuple[float, ...] = ()
+    page: int = 0
 
     @property
     def y(self) -> float:
@@ -42,6 +46,7 @@ class Sheet:
     width: float
     height: float
     reader: str  # text | ocr
+    turn: int = 0  # degrees clockwise to turn the photo until the text is upright
 
     @property
     def text(self) -> str:
@@ -71,9 +76,10 @@ class Reader:
         self._lock = threading.Lock()
 
     def read(self, data: bytes, mime: str) -> list[Sheet]:
-        if mime == "application/pdf" or data[:5] == b"%PDF-":
-            return self._pdf(data)
-        return [self.picture(open_picture(data))]
+        sheets = self._pdf(data) if mime == "application/pdf" or data[:5] == b"%PDF-" else [self.picture(open_picture(data))]
+        for n, sheet in enumerate(sheets):
+            sheet.words = [replace(w, page=n) for w in sheet.words]
+        return sheets
 
     def _pdf(self, data: bytes) -> list[Sheet]:
         import pypdfium2
@@ -108,13 +114,14 @@ class Reader:
             turns = (cv2.ROTATE_180,)
         else:
             turns = ()
+        degrees = 0
         if turns:
-            tries = [(*self._run(turned), turned) for turned in (cv2.rotate(image, t) for t in turns)]
+            tries = [(*self._run(turned), turned, TURNS[t]) for t in turns for turned in (cv2.rotate(image, t),)]
             if len(turns) == 1:
-                tries.append((words, slopes, image))
-            words, slopes, image = max(tries, key=lambda t: _sure(t[0]) * sum(len(w.text) for w in t[0]))
+                tries.append((words, slopes, image, 0))
+            words, slopes, image, degrees = max(tries, key=lambda t: _sure(t[0]) * sum(len(w.text) for w in t[0]))
         h, w = image.shape[:2]
-        return Sheet(straighten(words, slopes), w, h, "ocr")
+        return Sheet(straighten(words, slopes), w, h, "ocr", degrees)
 
     def _run(self, image: np.ndarray) -> tuple[list[Word], list[tuple[float, float, float, float]]]:
         with self._lock:
@@ -139,7 +146,8 @@ class Reader:
                 c = np.asarray(corners, float)
                 x0, x1, y = c[:, 0].min(), c[:, 0].max(), c[:, 1].mean()
                 if str(piece).strip():
-                    words.append(Word(str(piece).strip(), float(x0), float(y - tall / 2), float(x1), float(y + tall / 2), float(sure), i))
+                    spot = tuple(round(float(v), 4) for v in (c / (image.shape[1], image.shape[0])).ravel())
+                    words.append(Word(str(piece).strip(), float(x0), float(y - tall / 2), float(x1), float(y + tall / 2), float(sure), i, spot))
         return words, slopes
 
 
@@ -197,7 +205,8 @@ def _text_layer(page: Any) -> Sheet:
         def push() -> None:
             nonlocal text, box
             if text and box:
-                words.append(Word(text, box[0], height - box[3], box[2], height - box[1], 1.0, line))
+                x0, x1, y0, y1 = box[0] / width, box[2] / width, 1 - box[3] / height, 1 - box[1] / height
+                words.append(Word(text, box[0], height - box[3], box[2], height - box[1], 1.0, line, tuple(round(v, 4) for v in (x0, y0, x1, y0, x1, y1, x0, y1))))
             text, box = "", None
 
         for i in range(min(n, 20_000)):
@@ -220,15 +229,26 @@ def _text_layer(page: Any) -> Sheet:
         tp.close()
 
 
-def preview(data: bytes, mime: str) -> np.ndarray:
-    """First page as a picture, for the screen."""
+def preview(data: bytes, mime: str, page: int = 0, turn: int = 0, widest: int = 1800) -> np.ndarray:
+    """One page as an upright picture, for the screen."""
     if mime == "application/pdf" or data[:5] == b"%PDF-":
         import pypdfium2
 
         try:
             pdf = pypdfium2.PdfDocument(data)
-            page = pdf[0]
-            return cv2.cvtColor(np.array(page.render(scale=min(150 / 72, 1800 / max(page.get_size()))).to_pil().convert("RGB")), cv2.COLOR_RGB2BGR)
-        except (pypdfium2.PdfiumError, IndexError) as e:
+        except pypdfium2.PdfiumError as e:
             raise NotReadable("This PDF cannot be opened. It may be damaged or have a password.") from e
-    return open_picture(data)
+        try:
+            if not 0 <= page < len(pdf):
+                raise NotReadable("This page does not exist.")
+            sheet = pdf[page]
+            image = cv2.cvtColor(np.array(sheet.render(scale=widest / max(sheet.get_size())).to_pil().convert("RGB")), cv2.COLOR_RGB2BGR)
+        finally:
+            pdf.close()
+    else:
+        image = open_picture(data)
+        k = widest / max(image.shape[:2])
+        if k < 1:
+            image = cv2.resize(image, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    way = next((t for t, degrees in TURNS.items() if degrees == turn), None)
+    return image if way is None else cv2.rotate(image, way)

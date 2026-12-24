@@ -14,7 +14,7 @@ from wi.core.tell import cases
 from wi.demo import bills
 from wi.documents import intake, products
 from wi.documents.parse import dates, numbers, pack_in_name, pack_size, parse, phones, quantity
-from wi.documents.read import NotReadable, Reader
+from wi.documents.read import NotReadable, Reader, preview
 
 
 @pytest.fixture(scope="session")
@@ -51,6 +51,29 @@ def test_a_photo_lying_on_its_side(reader):
     bill = bills.make(4, "a")
     picture = cv2.rotate(cv2.imdecode(np.frombuffer(bills.photo(bill, 1, 0.3), np.uint8), 1), cv2.ROTATE_90_CLOCKWISE)
     right(bill, parse(reader.read(cv2.imencode(".jpg", picture)[1].tobytes(), "image/jpeg")))
+
+
+def test_every_line_knows_its_place_on_the_paper(reader):
+    """The screen marks the line on the picture while the owner checks it, also on a leaning photo that lies on its side."""
+    bill = bills.make(4, "a")
+    pdf = bills.pdf(bill)
+    for i, x in enumerate(parse(reader.read(pdf, "application/pdf")).lines):
+        printed = 1 - (842 - 60 - 48 - 42 - 18 * (i + 1) + 3) / 842  # see demo/bills.py
+        assert x.spot["page"] == 0 and abs(sum(x.spot["at"][1::2]) / 4 - printed) < 0.006
+
+    photo = cv2.rotate(cv2.imdecode(np.frombuffer(bills.photo(bill, 1, 0.6), np.uint8), 1), cv2.ROTATE_90_CLOCKWISE)
+    data = cv2.imencode(".jpg", photo)[1].tobytes()
+    [sheet] = reader.read(data, "image/jpeg")
+    assert sheet.turn == 270
+    upright = preview(data, "image/jpeg", 0, sheet.turn, widest=2400)
+    h, w = upright.shape[:2]
+    lines = parse([sheet]).lines
+    for want, x in ((bill.lines[0], lines[0]), (bill.lines[-1], lines[-1])):
+        corners = np.float32(x.spot["at"]).reshape(4, 2) * [w, h]
+        turn = cv2.getPerspectiveTransform(np.float32(corners), np.float32([[20, 20], [1220, 20], [1220, 60], [20, 60]]))
+        strip = reader.picture(cv2.warpPerspective(upright, turn, (1240, 80), borderValue=(255, 255, 255)))
+        assert want.name.split()[0].lower() in strip.text.lower(), (want, strip.text)
+        assert f"{want.amount:.0f}"[:3] in strip.text.replace(",", ""), (want, strip.text)
 
 
 def test_numbers_as_printed():

@@ -61,7 +61,8 @@ grant execute on function wi.me(text), wi.require(text, text), wi.sign_in(uuid, 
   wi.bulk_open(text, uuid, int, int), wi.carton_take(text, text, int, uuid, text), wi.stock_opening(text, uuid, int, int, int),
   wi.stock_damage(text, uuid, int, text, text, int), wi.stock_return(text, text, uuid, int, text, int, text, uuid),
   wi.count_enter(text, uuid, int), wi.count_decide(text, uuid, boolean, text), wi.stock_reverse(text, bigint, text),
-  wi.invoice_confirm(text, uuid), wi.invoice_cancel(text, uuid, text),
+  wi.invoice_confirm(text, uuid), wi.invoice_cancel(text, uuid, text), wi.invoice_by_hand(text, uuid, uuid),
+  wi.change_note(text, text, text, text, uuid, jsonb, jsonb),
   wi.payment_record(text, uuid, bigint, uuid, date, text, text), wi.payment_undo(text, uuid),
   wi.case_close(text, uuid, text, text),
   wi.receiving_open(text, uuid, uuid, text, text), wi.receiving_count(text, uuid, uuid, int, int, int, int), wi.receiving_label(text, uuid, text, uuid, int, uuid),
@@ -76,7 +77,7 @@ grant execute on function wi.me(text), wi.require(text, text), wi.sign_in(uuid, 
 -- Both: ask for work or a count, note a machine event, open or settle a case because facts changed.
 grant execute on function wi.job_add(text, jsonb, text, timestamptz), wi.count_ask(uuid, wi.account, uuid, int, text),
   wi.event_from_machine(wi.actor_kind, text, text, uuid, jsonb, jsonb) to wi_app, wi_worker;
-grant execute on function wi.case_open(text, text, uuid, jsonb, double precision, jsonb), wi.case_settled(text, text, uuid, text), wi.case_refresh(uuid, text), wi.carton_seen(uuid, uuid, uuid, timestamptz) to wi_worker;
+grant execute on function wi.case_open(text, text, uuid, jsonb, double precision, jsonb), wi.case_settled(text, text, uuid, text), wi.case_refresh(uuid, text), wi.carton_seen(uuid, uuid, uuid, timestamptz), wi.request_tidy() to wi_worker;
 -- Only the web server passes on a person's WhatsApp answer, after checking Meta's signature. The
 -- camera and learning processes cannot answer their own questions.
 grant execute on function wi.question_answer_by_phone(text, uuid, wi.answer) to wi_app;

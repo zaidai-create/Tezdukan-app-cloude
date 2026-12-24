@@ -266,6 +266,7 @@ class Worker:
         self.db.run("delete from wi.job where state = 'done' and finished_at < now() - interval '7 days' or state = 'failed' and finished_at < now() - interval '60 days'")
         self.db.run("delete from wi.shadow_score where movement_id in (select id from wi.movement where started_at < now() - interval '120 days')")
         self.db.run("delete from wi.visible_count where at < now() - interval '400 days'")
+        self.db.call("request_tidy")
 
     def _disk(self, now: dt.datetime, site: Row) -> Any:
         free = shutil.disk_usage(self.s.data).free / 1e9

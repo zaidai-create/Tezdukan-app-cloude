@@ -16,6 +16,7 @@ URDU: dict[str, str] = {
     "This case was not found.": "یہ معاملہ نہیں ملا۔",
     "This count was not found.": "یہ گنتی نہیں ملی۔",
     "This delivery was not found.": "یہ ڈیلیوری نہیں ملی۔",
+    "This document was not found.": "یہ کاغذ نہیں ملا۔",
     "This dispatch was not found.": "یہ ڈسپیچ نہیں ملا۔",
     "This invoice was not found.": "یہ بل نہیں ملا۔",
     "This model was not found.": "یہ ماڈل نہیں ملا۔",

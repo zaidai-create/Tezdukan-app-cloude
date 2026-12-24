@@ -29,7 +29,8 @@ from .evidence import BADGE, CARTON, PAD_S, Label, Recorder, clip, jpeg, look_cl
 from .fuse import Fuser, Happening
 from .geometry import Floor
 from .health import Health, HealthCheck, small
-from .stream import Live, Ring, size_of
+from .now import Plan, Scene, pack, places, wanted, write
+from .stream import Live, Ring, make_room, size_of
 from .tags import TagReader
 from .watch import Camera, Models, Presence, Sight, Watcher
 from .zones import View
@@ -61,7 +62,7 @@ class Running:
 
     def __init__(self, camera: Camera, row: dict[str, Any], s: Settings, models: Callable[[], Models]):
         self.camera, self.row, self.s, self.models = camera, row, s, models
-        self.ring = Ring(s.folder("ring") / camera.id, camera.main_url, s) if s.ring_hours > 0 else None
+        self.ring = Ring(s.quick("ring") / camera.id, camera.main_url, s) if s.ring_minutes > 0 else None
         self.recorder = Recorder(camera.main_url, s) if camera.main_url.startswith("rtsp") else None
         self.live: Live | None = None
         self.watcher: Watcher | None = None
@@ -69,6 +70,8 @@ class Running:
         self.main_size: tuple[int, int] | None = None
         self.busy = threading.Lock()
         self.latest: np.ndarray | None = None
+        self.now: tuple[Scene, np.ndarray] | None = None  # the last picture together with what was found in it
+        self.shown = self.shown_at = 0.0
         self.looked: deque[float] = deque(maxlen=60)
         self.last_step = 0.0
         self.last_scan = time.time()
@@ -144,6 +147,8 @@ class Vision:
         self.stopping = threading.Event()
         self.site: dict[str, Any] = {}
         self.sure: dict[str, float | None] = {"yes": None, "no": None}
+        self.plan = Plan()
+        self._plan_at, self._plan_text = 0.0, ""
         self.quiet_s = 15.0  # standing goods are counted when nobody has been in view for this long
         self._writer = threading.Lock()
 
@@ -156,7 +161,7 @@ class Vision:
         threading.Thread(target=self._keep(self._prove), daemon=True, name="evidence").start()
         for name, seconds, work in (
             ("collect", 1.0, self.collect), ("health", 5.0, self.look_after), ("reload", 10.0, self.reload),
-            ("live", 2.0, self.publish), ("clean", 300.0, self.clean), ("clock", 3600.0, self.check_clocks),
+            ("live", 0.2, self.publish), ("rings", 10.0, self.clean_rings), ("clean", 300.0, self.clean), ("clock", 3600.0, self.check_clocks),
         ):
             threading.Thread(target=self._every(seconds, work), daemon=True, name=name).start()
         for row in self.db.all(
@@ -232,6 +237,7 @@ class Vision:
                 before = len(run.watcher.tracker.tracks)
                 for thing in run.watcher.step(picture, at):
                     self.seen.put(thing)
+                run.now = run.watcher.scene, picture
                 if before:
                     run.looked.append(at)
                 return True
@@ -512,24 +518,40 @@ class Vision:
                     self.db.run("update wi.camera_health set clock_off_s = %s where camera_id = %s", (run.recorder.clock_error(), key))
 
     def publish(self) -> None:
-        """The newest small picture of every camera, for the owner's screen."""
-        folder = self.s.folder("live")
+        """For the owner's screen: pictures with their boxes, and who stands where on the floor plan. A
+        camera somebody is looking at gets every picture, the others one every two seconds."""
+        folder, now = self.s.quick("live"), time.time()
         for key, run in list(self.running.items()):
-            if run.latest is not None and run.live and time.time() - run.live.last_at < 6:
-                part = folder / f"{key}.part"
-                part.write_bytes(cv2.imencode(".jpg", run.latest, [cv2.IMWRITE_JPEG_QUALITY, 72])[1].tobytes())
-                part.replace(folder / f"{key}.jpg")
+            if run.now is None or run.now[0].at <= run.shown or (now - run.shown_at < 2.0 and not wanted(folder, key)):
+                continue
+            scene, picture = run.now
+            run.shown, run.shown_at = scene.at, now
+            write(folder / f"{key}.now", pack({**scene.view(), "size": [picture.shape[1], picture.shape[0]]}, cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, 74])[1].tobytes()))
+        if now - self._plan_at < 0.35:
+            return
+        scenes = {key: run.now[0] for key, run in list(self.running.items()) if run.now}
+        dots = self.plan.update(scenes, now)
+        view = {"people": [{"id": d.id, "x": round(d.x, 2), "y": round(d.y, 2), "carry": (d.carry or 0) >= 0.5, "zone": d.zone} for d in dots], "places": places(scenes, now)}
+        text = json.dumps(view)
+        if text != self._plan_text or now - self._plan_at > 5:
+            write(folder / "floor.json", json.dumps({"at": round(now, 2), **view}).encode())
+            self._plan_at, self._plan_text = now, text
+
+    def clean_rings(self) -> None:
+        rings = [r.ring for r in list(self.running.values()) if r.ring]
+        for ring in rings:
+            ring.clean(self.s.ring_minutes * 60)
+        make_room(rings, self.s.ring_room())
+        for folder in self.s.quick("ring").iterdir():
+            if folder.name not in self.running:  # this camera was removed or switched off
+                shutil.rmtree(folder, ignore_errors=True)
 
     def clean(self) -> None:
         free = shutil.disk_usage(self.s.data)
-        tight = free.free < max(4e9, 0.05 * free.total)
-        for run in self.running.values():
-            if run.ring:
-                run.ring.clean(self.s.ring_hours / (3 if tight else 1))
         for row in self.db.all("select id, path from wi.evidence where state = 'ready' and not keep and created_at < now() - make_interval(days => %s) limit 2000", (self.s.clip_days,)):
             (self.s.data / row["path"]).unlink(missing_ok=True)
             self.db.run("update wi.evidence set state = 'expired', path = null where id = %s", (row["id"],))
-        if tight:
+        if free.free < max(4e9, 0.05 * free.total):
             log.warning("the disk is almost full: %.1f GB left", free.free / 1e9)
 
 

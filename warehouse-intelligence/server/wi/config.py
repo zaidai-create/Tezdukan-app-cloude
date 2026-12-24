@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -30,7 +31,12 @@ class Settings(BaseSettings):
     nvr_user: str = ""
     nvr_password: SecretStr = SecretStr("")
     nvr_http_port: int = 80
-    ring_hours: float = 3.0  # full-quality video kept here for cutting clips; the NVR keeps the long recording
+    # Full-quality video of the last minutes, for cutting clips at once. It belongs in memory: seven cameras
+    # write about 300 GB a day, which would wear out a small SSD within a year. The recorder keeps the long
+    # recording. Without a recorder, leave `memory` empty and set as many minutes as the disk can take.
+    memory: Path | None = None  # a folder in memory; the installer sets /dev/shm/warehouse-intelligence
+    ring_minutes: float = 10.0
+    ring_share: float = 0.2  # at most this part of the memory (or of the disk)
     clip_days: int = 120  # clips and pictures nobody marked "keep"
     ffmpeg: str = "ffmpeg"
     hwaccel: str = ""  # "vaapi" or "qsv" lets an Intel graphics unit decode the video
@@ -69,6 +75,17 @@ class Settings(BaseSettings):
         path = self.data / name
         path.mkdir(parents=True, exist_ok=True)
         return path
+
+    def quick(self, name: str) -> Path:
+        """A folder for what changes every second and need not survive a restart."""
+        path = (self.memory or self.data) / name
+        path.mkdir(parents=True, exist_ok=True, mode=0o700)
+        return path
+
+    def ring_room(self) -> float:
+        """Bytes the short recordings of all cameras may take together."""
+        whole = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") if self.memory else shutil.disk_usage(self.data).total
+        return self.ring_share * whole
 
     def with_login(self, url: str) -> str:
         """Adds the recorder's user and password to an address from the database."""

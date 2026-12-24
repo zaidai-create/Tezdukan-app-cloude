@@ -133,6 +133,10 @@ class CarryFinder:
         p = self._people.get(track_id)
         return bool(p and p.smooth and p.smooth[-1] >= self.rules.high)
 
+    def likely(self, track_id: int) -> float | None:
+        p = self._people.get(track_id)
+        return p.smooth[-1] if p and p.smooth else None
+
     def since(self) -> float | None:
         """When the oldest carry that is still going on began."""
         starts = [p.looks[0].at for p in self._people.values() if p.smooth and p.smooth[-1] >= self.rules.low and max(p.smooth) >= self.rules.high]

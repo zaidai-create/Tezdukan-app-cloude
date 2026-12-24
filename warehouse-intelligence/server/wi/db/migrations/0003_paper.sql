@@ -80,6 +80,7 @@ create table wi.invoice_line (
   discount_paisa  bigint not null default 0,
   amount_paisa    bigint,
   confidence      real,
+  spot            jsonb,  -- where it stands on the paper: {"page":0,"at":[four corners, 0..1]}
   pieces          int generated always as (coalesce(cartons, 0) * coalesce(pack_size, 0) + loose_pieces) stored,
   unique (invoice_id, pos)
 );

@@ -39,6 +39,8 @@ EVENTS: dict[str, tuple[str, str]] = {
     "count_rejected": ("{who} did not accept the count of {product}", "{who} نے {product} کی گنتی منظور نہیں کی"),
     "stock_undone": ("{who} undid a stock entry: {reason}", "{who} نے اسٹاک کا ایک اندراج واپس لیا: {reason}"),
     "invoice_received": ("Bill {invoice} arrived", "بل {invoice} آیا"),
+    "invoice_typed": ("{who} started to enter a bill by hand", "{who} نے ایک بل ہاتھ سے درج کرنا شروع کیا"),
+    "document_added": ("{who} added a paper to read", "{who} نے پڑھنے کے لیے ایک کاغذ شامل کیا"),
     "invoice_read": ("Bill {invoice} was read: {total}", "بل {invoice} پڑھا گیا: {total}"),
     "document_failed": ("A document could not be read", "ایک کاغذ پڑھا نہیں جا سکا"),
     "invoice_confirmed": ("{who} confirmed bill {invoice}: {total}", "{who} نے بل {invoice} کی تصدیق کی: {total}"),
@@ -64,6 +66,9 @@ EVENTS: dict[str, tuple[str, str]] = {
     "dispatch_closed": ("{who} closed dispatch {code}. The goods left stock", "{who} نے ڈسپیچ {code} بند کیا۔ مال اسٹاک سے نکل گیا"),
     "dispatch_cancelled": ("{who} cancelled dispatch {code}", "{who} نے ڈسپیچ {code} منسوخ کیا"),
     "owner_asked": ("{who} asked the owner about dispatch {code}", "{who} نے ڈسپیچ {code} کے بارے میں مالک سے پوچھا"),
+    "thing_added": ("{who} added {what} “{name}”", "{who} نے {what} “{name}” شامل کیا"),
+    "thing_changed": ("{who} changed {what} “{name}”: {changes}", "{who} نے {what} “{name}” میں تبدیلی کی: {changes}"),
+    "settings_changed": ("{who} changed the settings: {changes}", "{who} نے ترتیبات بدلیں: {changes}"),
     "movement_seen": ("{camera} saw a carton being carried: {way}", "{camera} نے کارٹن لے جاتے دیکھا: {way}"),
     "movement_answered": ("{who} answered “{answer}” for a movement", "{who} نے ایک حرکت پر “{answer}” کہا"),
     "movement_explained": ("{who} explained a movement", "{who} نے ایک حرکت کی وضاحت کی"),
@@ -200,6 +205,19 @@ WORDS: dict[str, tuple[str, str]] = {
     "carry": ("carrying", "اٹھا کر لے جانا"), "detector": ("cartons", "کارٹن"), "product_model": ("products", "پراڈکٹ"),
     "owner": ("Owner", "مالک"), "supervisor": ("Supervisor", "سپروائزر"), "worker": ("Worker", "ورکر"), "viewer": ("Viewer", "ناظر"),
     "just_now": ("now", "ابھی"),
+    "product": ("the product", "پراڈکٹ"), "supplier": ("the supplier", "سپلائر"), "customer": ("the customer", "گاہک"), "zone": ("the place", "جگہ"), "camera": ("the camera", "کیمرہ"),
+    "on": ("on", "آن"), "off": ("off", "آف"), "nothing": ("nothing", "خالی"), "new_shape": ("drawn anew", "نئے سرے سے کھینچا"),
+}
+
+# What was changed in a product, place, camera or setting.
+FIELDS: dict[str, tuple[str, str]] = {
+    "name": ("name", "نام"), "brand": ("brand", "برانڈ"), "category": ("group", "قسم"), "pieces_per_carton": ("pieces in a carton", "کارٹن میں پیس"), "label_cartons": ("label every carton", "ہر کارٹن پر لیبل"),
+    "low_stock_pieces": ("tell me below", "کم ہونے کی حد"), "sale_price_paisa": ("selling price", "قیمت فروخت"), "home_zone_id": ("usual place", "عام جگہ"), "active": ("in use", "استعمال میں"),
+    "phone": ("phone", "فون"), "tax_no": ("tax number", "ٹیکس نمبر"), "address": ("address", "پتہ"), "kind": ("kind", "نوعیت"), "floor": ("shape on the plan", "نقشے پر شکل"), "place_tag": ("sign number", "نشان نمبر"),
+    "main_url": ("address of the full picture", "بڑی تصویر کا پتہ"), "sub_url": ("address of the small picture", "چھوٹی تصویر کا پتہ"), "is_gate": ("watches the gate", "گیٹ دیکھتا ہے"), "enabled": ("watching", "نگرانی"),
+    "gate_line": ("line at the door", "دروازے کی لکیر"), "floor_points": ("tie to the floor plan", "نقشے سے جوڑ"), "read_tags": ("reads labels on the shelf", "شیلف کے لیبل پڑھتا ہے"), "zones": ("places in the picture", "تصویر میں جگہیں"), "view": ("the view was set again", "منظر دوبارہ مقرر"),
+    "timezone": ("time zone", "ٹائم زون"), "language": ("language", "زبان"), "work_start": ("opens at", "کھلنے کا وقت"), "work_end": ("closes at", "بند ہونے کا وقت"), "work_days": ("working days", "کام کے دن"), "settings": ("options", "اختیارات"),
+    "questions_per_day": ("questions a day", "روزانہ سوال"), "learning": ("learning", "سیکھنا"), "summary": ("daily summary", "روزانہ خلاصہ"), "whatsapp_pictures": ("pictures by WhatsApp", "واٹس ایپ پر تصویریں"), "recorder": ("recorder", "ریکارڈر"),
 }
 
 # Why a bill needs a person. Codes come from wi.documents.parse.
@@ -335,4 +353,4 @@ def span_text(first: dt.datetime | str, last: dt.datetime | str, zone: str) -> s
     return f"{a} – {b.split(', ')[1]}" if a[:10] == b[:10] else f"{a} – {b}"
 
 
-__all__ = ["BILL_REASONS", "CASES", "CHOICES", "EVENTS", "LEARNING", "NOTICES", "OUTCOMES", "QUESTIONS", "REPORT", "WHATSAPP", "WORDS", "cartons", "clock_text", "fill", "isolated", "people", "pieces", "rupees", "span_text", "word"]
+__all__ = ["BILL_REASONS", "CASES", "CHOICES", "EVENTS", "FIELDS", "LEARNING", "NOTICES", "OUTCOMES", "QUESTIONS", "REPORT", "WHATSAPP", "WORDS", "cartons", "clock_text", "fill", "isolated", "people", "pieces", "rupees", "span_text", "word"]

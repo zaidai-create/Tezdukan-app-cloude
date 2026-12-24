@@ -171,3 +171,39 @@ begin
   perform _event('invoice_cancelled', v_person, 'invoice', i.id, jsonb_build_object('reason', p_reason, 'number', i.number));
   return i;
 end $$;
+
+-- A bill that never was a file, or that no reader could make sense of: a person types it in.
+create function wi.invoice_by_hand(p_token text, p_document uuid default null, p_supplier uuid default null) returns wi.invoice
+language plpgsql security definer set search_path = wi, pg_temp as $$
+declare v_person uuid := require(p_token, 'invoice.check'); i invoice; d document;
+begin
+  if p_document is not null then
+    select * into d from document where id = p_document for update;
+    if d.id is null then perform fail('WI003', 'This document was not found.'); end if;
+    select * into i from invoice where document_id = d.id;
+    if i.id is not null then return i; end if;
+    update document set state = 'read', error = null, read_at = coalesce(read_at, now()) where id = d.id;
+  end if;
+  insert into invoice (document_id, supplier_id, created_by) values (p_document, coalesce(p_supplier, d.supplier_id), v_person) returning * into i;
+  perform _event('invoice_typed', v_person, 'invoice', i.id, '{}', jsonb_strip_nulls(jsonb_build_object('document', p_document, 'supplier', i.supplier_id)));
+  perform case_open('invoice_check', 'invoice', i.id, jsonb_build_object('number', i.code, 'reasons', '[{"code":"no_lines"}]'::jsonb), 1.5,
+    jsonb_strip_nulls(jsonb_build_object('document', p_document, 'supplier', i.supplier_id)));
+  return i;
+end $$;
+
+-- The web server writes the catalogue, cameras and settings itself, so it must also say who changed
+-- what. It can do that only with the person's own token and only for these kinds of change: never for
+-- anything that moves stock.
+create function wi.change_note(p_token text, p_action text, p_kind text, p_subject_type text, p_subject_id uuid, p_data jsonb default '{}', p_links jsonb default '{}') returns bigint
+language plpgsql security definer set search_path = wi, pg_temp as $$
+declare v_person uuid := require(p_token, p_action);
+begin
+  if p_kind not in ('thing_added', 'thing_changed', 'settings_changed', 'document_added') then perform fail('WI002', 'You are not allowed to do this.'); end if;
+  return _event(p_kind, v_person, p_subject_type, p_subject_id, p_data, p_links);
+end $$;
+
+-- Answers kept for phones that repeat a request are needed only for a while.
+create function wi.request_tidy() returns bigint
+language sql security definer set search_path = wi, pg_temp as $$
+  with gone as (delete from request where created_at < now() - interval '7 days' returning 1) select count(*) from gone;
+$$;

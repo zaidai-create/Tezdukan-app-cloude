@@ -95,8 +95,8 @@ class Live(threading.Thread):
 
 
 class Ring:
-    """The last few hours of one camera in full quality, in ten-second files. Copied, not re-encoded,
-    so it costs almost no computing power."""
+    """The last minutes of one camera in full quality, in ten-second files. Copied, not re-encoded, so
+    it costs almost no computing power."""
 
     def __init__(self, folder: Path, url: str, s: Settings):
         self.folder, self.url, self.s = folder, url, s
@@ -147,8 +147,8 @@ class Ring:
             exact.append((before, path, info.st_mtime))
         return [(t, p) for t, p, done in exact if t < end and done > start]
 
-    def clean(self, hours: float) -> int:
-        limit, count = time.time() - hours * 3600, 0
+    def clean(self, keep_s: float) -> int:
+        limit, count = time.time() - keep_s, 0
         for path in self.folder.glob("*.ts"):
             t = _time_of(path)
             if t is None or t < limit:
@@ -173,6 +173,18 @@ class Ring:
 
     def _joined(self, start: float, end: float) -> _List:
         return _List(self.files(start, end), start)
+
+
+def make_room(rings: Sequence[Ring], room: float) -> int:
+    """All rings together stay below `room` bytes: the oldest files go first."""
+    files = sorted((t, p.stat().st_size, p) for r in rings for p in r.folder.glob("*.ts") if (t := _time_of(p)) is not None and p.exists())
+    over, count = sum(size for _, size, _ in files) - room, 0
+    for _, size, path in files:
+        if over <= 0:
+            break
+        path.unlink(missing_ok=True)
+        over, count = over - size, count + 1
+    return count
 
 
 class _List:
