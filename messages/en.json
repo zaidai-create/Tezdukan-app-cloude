@@ -33,7 +33,8 @@
     "loading": "Loading",
     "signOut": "Sign out",
     "menu": "Menu",
-    "settings": "Settings"
+    "settings": "Settings",
+    "clear": "Clear"
   },
   "nav": {
     "primary": "Main navigation",
@@ -2280,7 +2281,11 @@
       "cnicShort": "CNIC",
       "documents": "Registration documents",
       "documentsFailed": "Couldn't load the documents.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "pages": "Pages",
+      "range": "{from} to {to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
     },
     "actions": {
       "approve": "Approve",
@@ -2307,7 +2312,11 @@
     },
     "overview": {
       "title": "Overview",
-      "subtitle": "Everything happening on TezDukan"
+      "subtitle": "How TezDukan is doing right now",
+      "live": "Live",
+      "hello": "Welcome, {name}",
+      "friend": "friend",
+      "deskHint": "Your work on TezDukan is here."
     },
     "ranges": {
       "label": "Period",
@@ -2324,32 +2333,43 @@
       "gmv": "Sales (all orders)",
       "customerOrders": "Customer orders",
       "b2bOrders": "Dukan orders",
-      "newUsers": "New users"
+      "newUsers": "New users",
+      "sales": "Sales",
+      "orders": "Orders",
+      "ordersSplit": "{customer, number} from customers, {stock, number} from dukans",
+      "dukans": "Dukans online",
+      "dukansOf": "of {total, number}, with {orgs, number} distributors",
+      "newPeople": "New people",
+      "peopleTotal": "{total, number} in all"
     },
     "attention": {
-      "title": "Needs attention",
-      "allClear": "All clear. Nothing is waiting.",
-      "approvals": "Dukans and distributors waiting for approval",
-      "stuckCustomer": "Customer orders not accepted for 20 minutes",
-      "stuckB2b": "Dukan orders not confirmed for 2 hours",
-      "support": "Support chats waiting for a reply",
-      "deletions": "Account deletion requests"
+      "title": "Waiting for you",
+      "allClear": "All clear. Nobody is waiting.",
+      "approvals": "New dukans and distributors to approve",
+      "stuckCustomer": "Customer orders nobody accepted in 20 minutes",
+      "stuckB2b": "Stock orders not confirmed in 2 hours",
+      "support": "Support chats without a reply",
+      "deletions": "People who asked to delete their account"
     },
     "chart": {
       "title": "Sales, last 14 days",
       "customer": "Customer orders",
-      "b2b": "Dukan orders",
+      "b2b": "Stock orders",
       "day": "Day"
     },
     "feed": {
       "title": "Newest orders",
       "all": "All orders",
-      "empty": "No orders yet."
+      "empty": "No orders yet.",
+      "emptyHint": "New orders show here by themselves."
     },
     "top": {
       "title": "Top dukans",
-      "empty": "No delivered orders in this period.",
-      "orders": "{count, plural, one {# order} other {# orders}}"
+      "empty": "Nothing delivered in this time yet.",
+      "orders": "{count, plural, one {# order} other {# orders}}",
+      "today": "Delivered today",
+      "week": "Delivered in 7 days",
+      "month": "Delivered in 30 days"
     },
     "totals": {
       "title": "On TezDukan",
@@ -2420,7 +2440,160 @@
       "distributors": "Distributors",
       "users": "Users",
       "support": "Support chats",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "unsaved": "{count, plural, one {# change is not live yet} other {# changes are not live yet}}",
+      "discard": "Discard",
+      "goLive": "Save and go live",
+      "riskTitle": "Check once before it goes live",
+      "riskBody": "This touches everyone who uses TezDukan. You can undo it afterwards.",
+      "riskConfirm": "Yes, go live",
+      "risks": {
+        "customerOrders": "No customer can place an order at any dukan.",
+        "stockOrders": "No dukan can order stock from a distributor.",
+        "maintenance": "Everyone except your team is shut out of the app.",
+        "minVersion": "Phones with an older app must update before they can go on.",
+        "platformFees": "Dukans can no longer set their own delivery fee.",
+        "fee": "The delivery fee goes from {from} to {to}."
+      },
+      "tongues": {
+        "en": "English",
+        "ur": "اردو",
+        "rl": "Roman Urdu"
+      },
+      "missingTongues": "A language left empty shows the words you wrote in another one.",
+      "preview": "See it on a phone",
+      "previewLanguage": "Language in the preview",
+      "previewLabel": "How a customer's phone will look",
+      "previewSearch": "Search",
+      "previewHint": "This is how it will look once you save.",
+      "updated": "Changed {when}",
+      "readOnly": "Your desk can look at this, not change it.",
+      "fields": {
+        "ordering": {
+          "customer_orders": "Customers can order",
+          "stock_orders": "Dukans can order stock",
+          "opens_at": "Orders open at",
+          "closes_at": "Orders close at",
+          "message_en": "Message while orders are closed",
+          "message_ur": "Message while orders are closed",
+          "message_rl": "Message while orders are closed"
+        },
+        "maintenance": {
+          "on": "Close the app for a while",
+          "back_at": "Back around",
+          "message_en": "Message while the app is closed",
+          "message_ur": "Message while the app is closed",
+          "message_rl": "Message while the app is closed"
+        },
+        "delivery": {
+          "decided_by": "Who sets the delivery fee",
+          "fee_paisa": "Delivery fee",
+          "free_above_paisa": "Free delivery above",
+          "min_order_paisa": "Smallest order",
+          "eta_minutes": "Delivery time"
+        },
+        "announcement": {
+          "on": "Show an announcement",
+          "tone": "Look",
+          "text_en": "Announcement",
+          "text_ur": "Announcement",
+          "text_rl": "Announcement",
+          "audiences": "Who sees it",
+          "link": "A tap opens",
+          "starts_at": "Starts",
+          "ends_at": "Ends"
+        },
+        "support": {
+          "whatsapp": "WhatsApp number",
+          "phone": "Phone number",
+          "email": "Email",
+          "hours": "When you answer"
+        },
+        "android": {
+          "latest_code": "Newest version number",
+          "latest_name": "Newest version name",
+          "download_url": "Where the app is",
+          "min_code": "Oldest version allowed"
+        },
+        "features": {
+          "google_sign_in": "Google sign-in",
+          "assistant": "Tez, the assistant",
+          "launch_ad": "Opening film",
+          "new_dukans": "New dukans can join",
+          "new_distributors": "New distributors can join"
+        },
+        "home": {
+          "sections": "Home screen"
+        },
+        "money": {
+          "commission_bps": "Commission"
+        },
+        "flags": {
+          "auto_approve_registrations": "Approve new dukans at once",
+          "sindhi_ui": "Sindhi language"
+        }
+      },
+      "hints": {
+        "ordering": {
+          "customer_orders": "Every open dukan takes orders.",
+          "customer_orders_off": "Nobody can place an order. They see your message.",
+          "stock_orders": "Distributors receive orders from dukans.",
+          "stock_orders_off": "No dukan can order from a distributor.",
+          "hours": "Leave both empty to take orders day and night."
+        },
+        "maintenance": {
+          "on": "Only your team can use it. Everyone else sees your message.",
+          "back_at": "People see this time. Empty shows no time."
+        },
+        "announcement": {
+          "on": "A bar at the top of the app.",
+          "starts_at": "Empty starts at once.",
+          "ends_at": "Empty stays until you turn it off."
+        },
+        "support": {
+          "whatsapp": "The green WhatsApp button opens this number.",
+          "builtIn": "Now: {value}",
+          "hours": "Like \"9 am to 9 pm, every day\"."
+        },
+        "android": {
+          "latest_code": "Empty uses the one that came with this website: {code}.",
+          "latest_name": "Empty uses {name}.",
+          "download_url": "Empty uses {url}.",
+          "min_code": "Older ones must update first. Empty lets all of them in."
+        },
+        "features": {
+          "google_sign_in": "The \"Continue with Google\" button on the login page.",
+          "assistant": "The green button people talk to.",
+          "launch_ad": "Shown once when the app opens.",
+          "new_dukans": "Off: the sign-up form is closed.",
+          "new_distributors": "Off: the sign-up form is closed."
+        },
+        "flags": {
+          "auto_approve_registrations": "They go live without your check.",
+          "sindhi_ui": "Shows Sindhi in the language list."
+        },
+        "delivery": {
+          "free_above_paisa": "0 means delivery is never free."
+        }
+      },
+      "options": {
+        "tone": {
+          "info": "News",
+          "offer": "Offer",
+          "warning": "Warning"
+        },
+        "audiences": {
+          "customer": "Customers",
+          "dukandar": "Dukandars",
+          "distributor": "Distributors",
+          "website": "Website"
+        },
+        "decided_by": {
+          "dukan": "Each dukan",
+          "platform": "TezDukan"
+        }
+      },
+      "tongue": "Language of these words"
     },
     "flags": {
       "auto_approve_registrations": {
@@ -2523,6 +2696,545 @@
         "reason_required": "Something is missing.",
         "generic": "Couldn't send. Please try again."
       }
+    },
+    "shell": {
+      "title": "Control panel",
+      "search": "Search any dukan, person, order or setting",
+      "searchShort": "Search",
+      "askTez": "Ask Tez",
+      "found": "Found",
+      "kinds": {
+        "shop": "Dukan",
+        "org": "Distributor",
+        "person": "Person",
+        "customer_order": "Customer order",
+        "order": "Stock order",
+        "product": "Product",
+        "brand": "Brand",
+        "area": "Area"
+      }
+    },
+    "nav": {
+      "label": "Control panel",
+      "waiting": "waiting",
+      "groups": {
+        "home": "Home",
+        "people": "People",
+        "work": "Daily work",
+        "growth": "Growth",
+        "control": "Control"
+      },
+      "items": {
+        "overview": "Overview",
+        "approvals": "Approvals",
+        "shops": "Dukans",
+        "distributors": "Distributors",
+        "users": "Customers",
+        "orders": "Orders",
+        "delivery": "Delivery and fees",
+        "catalog": "Catalog",
+        "support": "Support",
+        "promotions": "Promotions",
+        "broadcast": "Notifications",
+        "reviews": "Reviews",
+        "control": "App control",
+        "content": "Pages and words",
+        "money": "Money",
+        "reports": "Reports",
+        "team": "Team",
+        "activity": "Activity"
+      },
+      "hints": {
+        "overview": "Sales, orders and what is waiting",
+        "approvals": "Say yes or no to new dukans",
+        "shops": "Every dukan and its settings",
+        "distributors": "Every distributor and its products",
+        "users": "Every person with an account",
+        "orders": "Follow, move or cancel an order",
+        "delivery": "Fees, free delivery and areas",
+        "catalog": "Products, brands and categories",
+        "support": "Answer people who need help",
+        "promotions": "Banners, coupons and deals",
+        "broadcast": "Send a message to phones",
+        "reviews": "What people say about dukans",
+        "control": "Switches, home screen and announcement",
+        "content": "Legal pages and every word in the app",
+        "money": "Commission and what each dukan owes",
+        "reports": "Sales by dukan, area and product",
+        "team": "Who may use this panel",
+        "activity": "Who changed what, with Undo"
+      }
+    },
+    "jumps": {
+      "ordering": {
+        "label": "Orders on or off",
+        "words": "pause stop start band chalu order kholein karein rok"
+      },
+      "hours": {
+        "label": "Order hours",
+        "words": "time open close cut-off waqt raat auqaat"
+      },
+      "maintenance": {
+        "label": "Maintenance mode",
+        "words": "close app band update"
+      },
+      "announcement": {
+        "label": "Announcement bar",
+        "words": "message notice elaan ailan paigham patti"
+      },
+      "homeSections": {
+        "label": "Home screen order",
+        "words": "sections banners categories hide show tarteeb"
+      },
+      "features": {
+        "label": "App switches",
+        "words": "google sign assistant ad registration"
+      },
+      "supportContact": {
+        "label": "Support number and WhatsApp",
+        "words": "contact phone email rabta helpline"
+      },
+      "androidVersion": {
+        "label": "Android app version",
+        "words": "apk update download release"
+      },
+      "deliveryFee": {
+        "label": "Delivery fee and minimum",
+        "words": "charges free above eta minutes order"
+      },
+      "areas": {
+        "label": "Areas",
+        "words": "zones city karachi pause ilaqe"
+      },
+      "commission": {
+        "label": "Commission rate",
+        "words": "percent money earning kamai"
+      },
+      "coupons": {
+        "label": "Coupons",
+        "words": "code discount offer riayat"
+      },
+      "banners": {
+        "label": "Home banners",
+        "words": "photo offer poster slider"
+      },
+      "words": {
+        "label": "Words in the app",
+        "words": "text translation urdu change label alfaz tarjuma"
+      },
+      "legalPages": {
+        "label": "Terms, privacy and refunds",
+        "words": "legal policy page terms refund qanoon"
+      },
+      "planned": {
+        "label": "Planned changes",
+        "words": "schedule later time tay shuda tabdeeliyan baad mein"
+      },
+      "health": {
+        "label": "System health",
+        "words": "status jobs integrations keys working haalat chal raha"
+      }
+    },
+    "noDesk": {
+      "title": "This page is not on your desk",
+      "body": "Ask an owner to add it for you in Team.",
+      "back": "Back to Overview"
+    },
+    "saved": {
+      "done": "Saved. It is live now.",
+      "added": "Added",
+      "undo": "Undo",
+      "undone": "Put back as it was",
+      "planned": "Saved for later. See it in Activity.",
+      "live": "{count, plural, one {# change is live now.} other {# changes are live now.}}"
+    },
+    "errors": {
+      "generic": "That did not work. Try again.",
+      "not_allowed": "Your desk may not do this. Ask an owner.",
+      "invalid": "Check the boxes and try again.",
+      "already_exists": "One with this name, code or barcode exists already.",
+      "not_found": "It is not there any more. Refresh the page.",
+      "reason_required": "Write a short reason.",
+      "person_not_found": "No account has this number.",
+      "person_blocked": "This person is blocked. Unblock them first.",
+      "not_yourself": "You cannot change your own role.",
+      "on_the_team": "This person is on the team. Take them off the team first.",
+      "cannot_undo": "This cannot be undone.",
+      "already_undone": "This was undone already.",
+      "already_decided": "Someone decided this already.",
+      "too_old": "This card is too old. Ask again.",
+      "nothing_to_change": "It is like that already.",
+      "invalid_transition": "The order cannot move to that step.",
+      "invalid_status": "That status is not possible now.",
+      "open_orders": "Finish the open orders first.",
+      "owns_dukan": "This person owns a dukan or a company. Close it first.",
+      "rate_limited": "Too many at once. Wait a little."
+    },
+    "reason": {
+      "label": "Why?",
+      "placeholder": "One line is enough",
+      "hint": "They will see this reason."
+    },
+    "later": {
+      "button": "Later",
+      "title": "When should it happen?",
+      "hint": "It changes by itself at this time. You can cancel it in Activity.",
+      "hour": "In 1 hour",
+      "midnight": "Tonight at 12",
+      "save": "Save for this time"
+    },
+    "form": {
+      "save": "Save",
+      "add": "Add",
+      "rs": "Rs",
+      "find": "Type to find",
+      "noMatch": "Nothing matches",
+      "choose": "Choose",
+      "chosen": "{count, plural, one {# chosen} other {# chosen}}",
+      "remove": "Remove",
+      "photoAdd": "Add photo",
+      "photoChange": "Change photo",
+      "photoRemove": "Remove",
+      "photoFailed": "The photo did not upload. Try again.",
+      "problems": {
+        "required": "This is needed",
+        "number": "Write a number",
+        "low": "{min} or more",
+        "high": "{max} or less",
+        "phone": "Write a full mobile number",
+        "code": "Letters and numbers only, 3 to 20",
+        "long": "Too long: {max} letters at most",
+        "refused": "This value is not possible. Check it.",
+        "link": "Start with https:// or /",
+        "spot": "Write it like 25.3960, 68.3578"
+      },
+      "otherLink": "Another address",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "spotPlaceholder": "25.3960, 68.3578 or a Google Maps link",
+      "spotPut": "Put it on the map",
+      "spotMove": "Move the pin",
+      "spotSlide": "Slide the map until the pin is on the place"
+    },
+    "now": {
+      "title": "The app right now",
+      "hint": "A switch works the moment you move it",
+      "customerOrders": "Customers can order",
+      "stockOrders": "Dukans can order stock",
+      "open": "On",
+      "paused": "Paused for everyone",
+      "allDay": "On, day and night",
+      "hours": "On from {from} to {to}",
+      "maintenance": "Maintenance mode",
+      "maintenanceOn": "On: only the team can use the app",
+      "maintenanceOff": "Off",
+      "announcement": "Announcement",
+      "announcementOff": "Nothing is showing",
+      "delivery": "Delivery",
+      "deliveryTerms": "{fee}, free above {free}",
+      "deliveryFee": "{fee} on every order",
+      "change": "Change"
+    },
+    "fields": {
+      "name": "Name",
+      "name_ur": "Name in Urdu",
+      "manufacturer": "Company",
+      "logo_path": "Logo",
+      "is_active": "On",
+      "sort_order": "Place in the list",
+      "parent_id": "Inside",
+      "image_path": "Photo",
+      "tint": "Background colour",
+      "brand_id": "Brand",
+      "category_id": "Category",
+      "barcode": "Barcode",
+      "sku": "Code (SKU)",
+      "pack_size_label": "Pack size",
+      "net_quantity": "Weight or quantity",
+      "net_unit": "Unit",
+      "units_per_carton": "Pieces in a carton",
+      "mrp_paisa": "Printed price (MRP)",
+      "description": "About it",
+      "master_product_id": "Product",
+      "alias": "Other name",
+      "language": "Language",
+      "kind": "Type",
+      "center_lat": "Centre (latitude)",
+      "center_lng": "Centre (longitude)",
+      "radius_m": "Radius",
+      "delivery_fee_paisa": "Delivery fee",
+      "free_delivery_above_paisa": "Free delivery above",
+      "min_order_paisa": "Smallest order",
+      "eta_minutes": "Delivery time",
+      "delivery_paused": "Delivery paused",
+      "pause_reason": "Reason people see",
+      "title": "Title",
+      "title_ur": "Title in Urdu",
+      "subtitle": "Line under the title",
+      "link": "Opens",
+      "placement": "Where it shows",
+      "area_ids": "Areas",
+      "segments": "Groups",
+      "starts_at": "Starts",
+      "ends_at": "Ends",
+      "code": "Code",
+      "percent": "Percent off",
+      "amount_paisa": "Rupees off",
+      "max_discount_paisa": "Discount at most",
+      "total_limit": "Uses in all",
+      "per_person_limit": "Uses per person",
+      "first_order_only": "First order only",
+      "shop_ids": "Dukans",
+      "paid_by": "Who pays for it",
+      "is_listed": "Shown in the cart",
+      "is_published": "Shown to people",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "address_line": "Address",
+      "area_id": "Area",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "tier": "Level",
+      "photo_path": "Dukan photo",
+      "cover_path": "Cover photo",
+      "ntn": "NTN",
+      "strn": "STRN",
+      "is_live": "Takes online orders",
+      "tagline": "Short line",
+      "about": "About",
+      "announcement": "Announcement",
+      "theme": "Colour",
+      "delivery_radius_m": "Delivers within",
+      "serves_all_city": "Delivers in the whole city",
+      "pickup_enabled": "Pickup from the dukan",
+      "accept_orders_when_closed": "Orders while closed",
+      "timings": "Opening hours",
+      "commission_bps": "Commission",
+      "is_featured": "Featured",
+      "note": "Note for the team",
+      "selling_price_paisa": "Selling price",
+      "is_visible_online": "Shown online",
+      "legal_name": "Registered name",
+      "served_area_ids": "Areas served",
+      "trade_price_paisa": "Trade price",
+      "full_name": "Full name",
+      "locale": "Language",
+      "slug": "Page",
+      "body_md": "Text",
+      "status": "Status",
+      "reason": "Reason",
+      "blocked": "Blocked",
+      "role": "Role",
+      "desks": "Desks",
+      "value": "Words",
+      "enabled": "On",
+      "audience": "Goes to",
+      "body": "Message"
+    },
+    "places": {
+      "none": "Nothing",
+      "home": "Home",
+      "categories": "All categories",
+      "shops": "Dukans nearby",
+      "orders": "My orders",
+      "cart": "Cart",
+      "support": "Help chat",
+      "registerDukan": "Open a dukan"
+    },
+    "control": {
+      "title": "App control",
+      "hint": "Everything here changes the app and the website for everyone.",
+      "jump": "Go to",
+      "ordering": {
+        "title": "Orders",
+        "hint": "Open and close ordering, and set the hours."
+      },
+      "maintenance": {
+        "title": "Maintenance",
+        "hint": "For repairs. The app shows a \"back soon\" screen.",
+        "more": "Time and message"
+      },
+      "announcement": {
+        "title": "Announcement",
+        "hint": "One line everyone sees at the top."
+      },
+      "home": {
+        "title": "Home screen",
+        "hint": "What customers see, from top to bottom."
+      },
+      "features": {
+        "title": "App switches",
+        "hint": "Turn whole parts of the app on or off."
+      },
+      "support": {
+        "title": "Help and contact",
+        "hint": "How people reach you, everywhere in the app."
+      },
+      "android": {
+        "title": "Android app",
+        "hint": "Tells phones when there is a newer app.",
+        "now": "{name} is the newest. All older apps still work.",
+        "nowMin": "{name} is the newest. Apps before number {min} must update."
+      },
+      "sections": {
+        "banners": "Banners",
+        "categories": "Categories",
+        "spotlights": "Big category cards",
+        "moment": "For this time of day",
+        "buy_again": "Buy again",
+        "deals": "Deals",
+        "aisles": "Shelves of products",
+        "brands": "Brands",
+        "dukans": "Dukans nearby",
+        "more_aisles": "More shelves",
+        "grow": "Open your own dukan"
+      }
+    },
+    "units": {
+      "minutes": "minutes",
+      "km": "km"
+    },
+    "describe": {
+      "empty": "empty",
+      "on": "On",
+      "off": "Off",
+      "none": "none",
+      "changed": "changed",
+      "percent": "{value, number}%",
+      "minutes": "{value, number} minutes",
+      "km": "{value, number} km",
+      "count": "{count, plural, one {# chosen} other {# chosen}}",
+      "more": "{count, plural, one {# more} other {# more}}"
+    },
+    "planned": {
+      "title": "Planned changes",
+      "cancel": "Cancel",
+      "cancelled": "It will not happen now."
+    },
+    "log": {
+      "about": "{what}: {name}",
+      "setting": "{what}: settings changed",
+      "settings": {
+        "delivery": "Delivery",
+        "money": "Commission"
+      },
+      "actions": {
+        "flag_saved": "App switch changed",
+        "brand_added": "Brand added",
+        "brand_saved": "Brand changed",
+        "category_added": "Category added",
+        "category_saved": "Category changed",
+        "product_added": "Product added",
+        "product_saved": "Product changed",
+        "alias_added": "Other name added",
+        "alias_saved": "Other name changed",
+        "area_added": "Area added",
+        "area_saved": "Area changed",
+        "banner_added": "Banner added",
+        "banner_saved": "Banner changed",
+        "coupon_added": "Coupon added",
+        "coupon_saved": "Coupon changed",
+        "scheme_saved": "Scheme changed",
+        "review_saved": "Review changed",
+        "shop_saved": "Dukan changed",
+        "storefront_saved": "Online dukan changed",
+        "terms_saved": "Dukan terms changed",
+        "terms_added": "Dukan terms set",
+        "shop_product_saved": "Dukan product changed",
+        "org_saved": "Distributor changed",
+        "org_product_saved": "Distributor product changed",
+        "person_saved": "Person changed",
+        "page_added": "Page added",
+        "page_saved": "Page changed",
+        "text_saved": "Words changed",
+        "team_saved": "Team changed",
+        "person_blocked": "Account blocked",
+        "person_unblocked": "Account unblocked",
+        "order_moved": "Order moved",
+        "shop_approved": "Dukan approved",
+        "shop_rejected": "Dukan rejected",
+        "shop_suspended": "Dukan paused",
+        "shop_reactivated": "Dukan started again",
+        "shop_reinstated": "Dukan started again",
+        "shop_delivery_area": "Dukan delivery area changed",
+        "organization_approved": "Distributor approved",
+        "organization_rejected": "Distributor rejected",
+        "organization_suspended": "Distributor paused",
+        "organization_reactivated": "Distributor started again",
+        "organization_reinstated": "Distributor started again",
+        "broadcast_sent": "Notification sent",
+        "broadcast_saved": "Notification",
+        "setting_saved": "Settings changed",
+        "entity_saved": "Change",
+        "dues_recorded": "Payment written down",
+        "dues_voided": "Payment taken out",
+        "deletion_in_review": "Deletion request opened",
+        "deletion_completed": "Account deleted",
+        "deletion_rejected": "Deletion request refused",
+        "product_aliases_delete": "Other name removed"
+      },
+      "recent": "Recent changes",
+      "recentHint": "One tap takes a change back.",
+      "byTez": "by Tez",
+      "bySchedule": "planned earlier",
+      "wasUndo": "taken back",
+      "undone": "Taken back",
+      "system": "TezDukan"
+    },
+    "deliveryPage": {
+      "title": "Delivery and fees",
+      "hint": "What a customer pays for delivery, how soon it arrives, and where you deliver.",
+      "defaults": "For everyone",
+      "defaultsHint": "Used wherever an area or a dukan has nothing of its own.",
+      "whoDecides": "Who sets the delivery fee?",
+      "dukan": {
+        "title": "Each dukan",
+        "hint": "Every dukandar sets the fee, the smallest order and the time for their own dukan."
+      },
+      "platform": {
+        "title": "TezDukan",
+        "hint": "One set of fees for every dukan. Dukandars see them but cannot change them."
+      },
+      "example": {
+        "pays": "An order of {bill}: delivery {fee}, so the customer pays {total}.",
+        "free": "free",
+        "freeAbove": "From {amount} delivery is free.",
+        "neverFree": "Delivery is never free.",
+        "rest": "Orders start at {min} and should arrive in {minutes} minutes."
+      }
+    },
+    "areas": {
+      "title": "Cities and areas",
+      "hint": "Grey numbers come from the city or from \"For everyone\". Dark ones are set for that area.",
+      "hintDukan": "Each dukan sets its own fee now, so these fees wait until you choose TezDukan above. The switches work at once.",
+      "add": "Add an area",
+      "edit": "Edit {name}",
+      "name": "Area",
+      "dukans": "Dukans",
+      "freeAbove": "Free above",
+      "freeFrom": "free above {amount}",
+      "eta": "Time",
+      "open": "Open",
+      "openLabel": "Delivery in {name}",
+      "never": "never",
+      "paused": "Delivery is off here",
+      "pausedWhy": "Delivery is off here: {reason}",
+      "hidden": "Not shown to people",
+      "empty": "No areas yet",
+      "emptyHint": "Add your first city, then the areas inside it.",
+      "termsTitle": "Delivery here",
+      "termsHint": "An empty box uses the city's number (shown in grey).",
+      "termsHintCity": "An empty box uses the number from \"For everyone\".",
+      "placeTitle": "The place",
+      "city": "City",
+      "isCity": "None, this is a new city",
+      "centre": "Middle of the area",
+      "active": "Shown to people",
+      "activeHint": "Off: it leaves the area list and the map.",
+      "pauseHint": "Shown while delivery is off here.",
+      "cityHint": "{count, plural, one {# dukan in this city} other {# dukans in this city}}",
+      "zoneHint": "{city} · {count, plural, one {# dukan} other {# dukans}}"
     }
   },
   "map": {

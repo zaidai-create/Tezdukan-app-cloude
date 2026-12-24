@@ -1145,7 +1145,9 @@ begin
   perform private.require_desk('people');
   return (
     select coalesce(jsonb_agg(jsonb_build_object(
-             'id', r.id, 'user_id', r.user_id, 'phone', coalesce(p.phone, r.phone), 'full_name', coalesce(nullif(p.full_name, ''), r.full_name),
+             'id', r.id, 'user_id', r.user_id,
+             'phone', case when r.status <> 'completed' then coalesce(p.phone, r.phone) end,
+             'full_name', case when r.status <> 'completed' then coalesce(nullif(p.full_name, ''), r.full_name) end,
              'reason', r.reason, 'status', r.status, 'created_at', r.created_at, 'handled_at', r.handled_at,
              'handled_by', private.actor_name(r.handled_by), 'notes', r.resolution_notes,
              -- What has to be settled before the account can go.
@@ -1159,8 +1161,70 @@ begin
 end;
 $$;
 
--- `completed` only records it: the account itself is removed by the app's server with the auth
--- admin API, after this check has passed.
+-- Until now an account could not really be removed: its rows have to let go of it (created_by
+-- becomes empty), but the append-only log refused that and every other table quietly put it back.
+create or replace function private.person_exists(p_id uuid)
+returns boolean
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.profiles p where p.id = p_id)
+$$;
+revoke all on function private.person_exists(uuid) from public;
+grant execute on function private.person_exists(uuid) to anon, authenticated, service_role;
+
+create or replace function private.set_row_metadata()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if auth.uid() is not null then
+      new.created_by := auth.uid();
+      new.created_at := now();
+      new.updated_at := now();
+    end if;
+  else
+    new.created_at := old.created_at;
+    -- Nobody rewrites who made a row. Only a closed account lets go of it.
+    if new.created_by is distinct from old.created_by
+      and not (new.created_by is null and not private.person_exists(old.created_by)) then
+      new.created_by := old.created_by;
+    end if;
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function private.prevent_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  -- A closed account: the line stays, without pointing at someone who is gone.
+  if old.created_by is not null and new.created_by is null
+    and to_jsonb(new) - 'created_by' = to_jsonb(old) - 'created_by'
+    and not private.person_exists(old.created_by) then
+    return new;
+  end if;
+  -- Their own name leaves the log just before that (admin_decide_deletion sets this).
+  if tg_table_name = 'audit_logs' then
+    if old.entity_id::text = nullif(current_setting('tezdukan.forget_person', true), '') then
+      return new;
+    end if;
+  end if;
+  raise exception 'append_only' using errcode = '55000', detail = format('%s rows cannot be changed.', tg_table_name);
+end;
+$$;
+
+-- `completed` takes the name off everything that has to stay (orders are kept for the books, as
+-- the data deletion page promises). The account itself is then removed by the app's server with
+-- the auth admin API; until that has happened the request still points at the person.
 create or replace function public.admin_decide_deletion(p_id uuid, p_status text, p_notes text default null)
 returns jsonb
 language plpgsql
@@ -1200,13 +1264,33 @@ begin
       raise exception 'owns_dukan' using errcode = '55000';
     end if;
   end if;
+  if p_status = 'completed' then
+    update public.customer_orders
+       set customer_name = null, customer_phone = null, delivery_address = null, notes = null
+     where customer_id = v_row.user_id;
+    update public.message_outbox
+       set to_phone = null, body = null, payload = '{}'::jsonb
+     where to_user_id = v_row.user_id or to_phone = (select p.phone from public.profiles p where p.id = v_row.user_id);
+    perform set_config('tezdukan.forget_person', v_row.user_id::text, true);
+    update public.audit_logs
+       set before = null, after = null, metadata = metadata - 'name' - 'undo'
+     where entity_id = v_row.user_id;
+    perform set_config('tezdukan.forget_person', '', true);
+  end if;
   update public.data_deletion_requests
-     set status = p_status::public.deletion_request_status, handled_by = auth.uid(), handled_at = now(), resolution_notes = v_notes
+     set status = p_status::public.deletion_request_status, handled_by = auth.uid(), handled_at = now(), resolution_notes = v_notes,
+         -- The row has to point at a person or a number; once the person is gone this one says "nobody".
+         full_name = case when p_status = 'completed' then null else full_name end,
+         reason = case when p_status = 'completed' then null else reason end,
+         phone = case when p_status = 'completed' then '+920000000000' else phone end
    where id = p_id;
   perform private.audit(
     'deletion.' || p_status, 'person', v_row.user_id, null, null,
     jsonb_build_object('status', v_row.status), jsonb_strip_nulls(jsonb_build_object('status', p_status, 'notes', v_notes)),
-    jsonb_build_object('desk', 'people', 'name', coalesce(nullif(v_row.full_name, ''), v_row.phone::text))
+    jsonb_strip_nulls(jsonb_build_object(
+      'desk', 'people',
+      'name', case when p_status <> 'completed' then coalesce(nullif(v_row.full_name, ''), v_row.phone::text) end
+    ))
   );
   return jsonb_build_object('id', p_id, 'user_id', v_row.user_id, 'status', p_status);
 end;

@@ -1,7 +1,7 @@
 -- What the control panel reads: who may look, and whether the lists and counts tell the truth.
 begin;
 \ir helpers/setup.psql
-select plan(55);
+select plan(63);
 
 select tests.make_admin('boss');
 select tests.create_user('owner', '+923110000001', 'Aslam Kiryana');
@@ -115,6 +115,16 @@ select is(public.nearby_dukans(25.39, 68.36) -> 0 ->> 'id', tests.id('kiryana'):
 select tests.clear_authentication();
 insert into public.data_deletion_requests (user_id, phone, full_name, status) values
   (tests.id('leaver'), '+923110000003', 'Chand Bibi', 'requested') returning tests.remember('leaving', id);
+-- Things with this person's name on them that must outlive the account.
+select tests.authenticate_as('boss');
+select public.admin_save('person', tests.id('leaver'), '{"full_name": "Chand Bibi Khan"}');
+select tests.clear_authentication();
+insert into public.audit_logs (action, entity_type, entity_id, actor_id, created_by)
+values ('test.line', 'thing', gen_random_uuid(), tests.id('leaver'), tests.id('leaver'));
+insert into public.customer_orders (order_number, shop_id, shop_name, customer_id, customer_name, customer_phone, delivery_address,
+                                    status, items_count, subtotal_paisa, total_paisa, created_by)
+values ('TEST-LEAVER', tests.id('kiryana'), 'Test', tests.id('leaver'), 'Chand Bibi', '+923110000003', '{"line1": "Street 1"}',
+        'delivered', 1, 5000, 5000, tests.id('leaver'));
 insert into public.data_deletion_requests (user_id, phone, status) values
   (tests.id('shopper'), '+923110000002', 'requested') returning tests.remember('leaving_busy', id);
 select tests.authenticate_as('boss');
@@ -125,6 +135,33 @@ select is(public.admin_decide_deletion(tests.id('leaving'), 'completed') ->> 'us
 select throws_ok($$ select public.admin_decide_deletion(tests.id('leaving'), 'rejected', 'changed my mind') $$, '55000', 'already_decided', 'once');
 select tests.authenticate_as('clerk');
 select throws_ok($$ select public.admin_decide_deletion(tests.id('leaving_busy'), 'in_review') $$, '42501', 'not_allowed', 'and only by the people desk');
+
+select tests.clear_authentication();
+select is(
+  (select jsonb_build_array(customer_name, customer_phone, delivery_address, total_paisa) from public.customer_orders where order_number = 'TEST-LEAVER'),
+  '[null, null, null, 5000]'::jsonb, 'the order stays for the books, without the name'
+);
+select ok(
+  not exists (select 1 from public.audit_logs l where l::text like '%Chand Bibi%'),
+  'and the name has left the log'
+);
+select lives_ok(format('delete from auth.users where id = %L', tests.id('leaver')), 'the account can really be deleted');
+select is(
+  (select jsonb_agg(created_by) from public.audit_logs where action = 'test.line'), '[null]'::jsonb,
+  'its own lines stay in the log and point at nobody'
+);
+select is(
+  (select jsonb_build_array(customer_id, created_by) from public.customer_orders where order_number = 'TEST-LEAVER'),
+  '[null, null]'::jsonb, 'nothing is left pointing at someone who is gone'
+);
+select is(
+  (select jsonb_build_array(user_id, full_name, status) from public.data_deletion_requests where id = tests.id('leaving')),
+  '[null, null, "completed"]'::jsonb, 'the request says it was done, and for nobody in particular'
+);
+select throws_ok($$ update public.audit_logs set created_by = null where action = 'setting.saved' or action like '%.saved' $$, '55000', 'append_only', 'the log still cannot be rewritten');
+insert into public.brands (name, slug, created_by) values ('Kept Brand', 'kept-brand', tests.id('boss'));
+update public.brands set created_by = null where slug = 'kept-brand';
+select is((select created_by from public.brands where slug = 'kept-brand'), tests.id('boss'), 'nor can who made a row');
 
 select * from finish();
 rollback;

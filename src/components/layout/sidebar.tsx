@@ -3,44 +3,13 @@
 import { cn } from "cn";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Suspense, useSyncExternalStore } from "react";
+import { Suspense } from "react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isActive, type NavGroup } from "./nav-config";
 import { navIcons } from "./nav-icons";
-
-const STORAGE_KEY = "td_sidebar_collapsed";
-const listeners = new Set<() => void>();
-
-function readCollapsed(): boolean {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === "1";
-  } catch {
-    return false; // Storage unavailable (private mode): start expanded.
-  }
-}
-
-function writeCollapsed(value: boolean) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, value ? "1" : "0");
-  } catch {
-    // The preference just won't persist.
-  }
-  for (const listener of listeners) listener();
-}
-
-function useCollapsed() {
-  const collapsed = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    readCollapsed,
-    () => false,
-  );
-  return { collapsed, toggle: () => writeCollapsed(!collapsed) };
-}
+import { useCollapsed } from "./use-collapsed";
 
 type SidebarNavProps = {
   groups: NavGroup[];

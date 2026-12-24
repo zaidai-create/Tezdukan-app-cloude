@@ -1,0 +1,88 @@
+import type { Desk } from "../desks";
+
+/**
+ * The control panel's menu: what is there, in which group, and which desks may open it. Each
+ * group has one colour, so a person finds "Orders" by its place and colour before reading.
+ */
+export const navGroupIds = ["home", "people", "work", "growth", "control"] as const;
+export type AdminNavGroup = (typeof navGroupIds)[number];
+
+export type AdminPageId =
+  | "overview"
+  | "approvals"
+  | "shops"
+  | "distributors"
+  | "users"
+  | "orders"
+  | "delivery"
+  | "catalog"
+  | "promotions"
+  | "broadcast"
+  | "reviews"
+  | "control"
+  | "content"
+  | "support"
+  | "money"
+  | "reports"
+  | "team"
+  | "activity";
+
+export type AdminBadge = "approvals" | "orders" | "support";
+
+export type AdminNavItem = {
+  id: AdminPageId;
+  href: string;
+  group: AdminNavGroup;
+  /** Any one of these is enough; none means everybody on the team. */
+  desks: readonly Desk[];
+  badge?: AdminBadge;
+};
+
+const staff = ["people", "orders", "support", "money"] as const;
+
+export const adminNav: readonly AdminNavItem[] = [
+  { id: "overview", href: "/admin", group: "home", desks: [] },
+  {
+    id: "approvals",
+    href: "/admin/approvals",
+    group: "people",
+    desks: ["people"],
+    badge: "approvals",
+  },
+  { id: "shops", href: "/admin/shops", group: "people", desks: staff },
+  { id: "distributors", href: "/admin/distributors", group: "people", desks: staff },
+  { id: "users", href: "/admin/users", group: "people", desks: staff },
+  { id: "orders", href: "/admin/orders", group: "work", desks: staff, badge: "orders" },
+  { id: "delivery", href: "/admin/delivery", group: "work", desks: ["delivery"] },
+  { id: "catalog", href: "/admin/catalog", group: "work", desks: ["catalog"] },
+  { id: "support", href: "/admin/support", group: "work", desks: ["support"], badge: "support" },
+  { id: "promotions", href: "/admin/promotions", group: "growth", desks: ["growth"] },
+  { id: "broadcast", href: "/admin/broadcast", group: "growth", desks: ["growth"] },
+  {
+    id: "reviews",
+    href: "/admin/reviews",
+    group: "growth",
+    desks: ["growth", "support", "people"],
+  },
+  { id: "control", href: "/admin/control", group: "control", desks: ["control"] },
+  { id: "content", href: "/admin/content", group: "control", desks: ["control"] },
+  { id: "money", href: "/admin/money", group: "control", desks: ["money"] },
+  { id: "reports", href: "/admin/reports", group: "control", desks: ["money", "growth", "people"] },
+  { id: "team", href: "/admin/team", group: "control", desks: ["team"] },
+  { id: "activity", href: "/admin/activity", group: "control", desks: [] },
+];
+
+/** One colour per group, from the app's own aisle colours. */
+export const groupColour: Record<AdminNavGroup, string> = {
+  home: "bg-aisle-green",
+  people: "bg-aisle-ocean",
+  work: "bg-aisle-amber",
+  growth: "bg-aisle-plum",
+  control: "bg-aisle-teal",
+};
+
+export const mayOpen = (item: Pick<AdminNavItem, "desks">, desks: readonly string[]): boolean =>
+  item.desks.length === 0 || item.desks.some((desk) => desks.includes(desk));
+
+export const isOpen = (pathname: string, href: string): boolean =>
+  href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);

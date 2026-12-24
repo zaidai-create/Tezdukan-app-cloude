@@ -21,11 +21,14 @@ function CommandDialog({
   description,
   children,
   className,
+  command,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title: string;
   description: string;
   className?: string;
+  /** Settings of the list itself, e.g. who filters it and which row is picked. */
+  command?: React.ComponentProps<typeof CommandPrimitive>;
 }) {
   return (
     <Dialog {...props}>
@@ -36,7 +39,7 @@ function CommandDialog({
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{description}</DialogDescription>
         {/* cmdk's input, list and items read the store this root provides. */}
-        <Command>{children}</Command>
+        <Command {...command}>{children}</Command>
       </DialogContent>
     </Dialog>
   );

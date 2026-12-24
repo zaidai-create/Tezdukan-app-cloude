@@ -53,6 +53,7 @@ as $$
 declare
   v_meta jsonb := coalesce(p_metadata, '{}'::jsonb)
     || coalesce(nullif(current_setting('tezdukan.audit_meta', true), '')::jsonb, '{}'::jsonb);
+  v_id uuid;
 begin
   if not v_meta ? 'desk' and private.audit_desk(p_action) is not null then
     v_meta := v_meta || jsonb_build_object('desk', private.audit_desk(p_action));
@@ -61,7 +62,12 @@ begin
     v_meta := v_meta || jsonb_build_object('undo', 'status');
   end if;
   insert into public.audit_logs (actor_id, action, entity_type, entity_id, org_id, shop_id, before, after, metadata)
-  values (auth.uid(), p_action, p_entity_type, p_entity_id, p_org_id, p_shop_id, p_before, p_after, v_meta);
+  values (auth.uid(), p_action, p_entity_type, p_entity_id, p_org_id, p_shop_id, p_before, p_after, v_meta)
+  returning id into v_id;
+  -- admin_change() hands this to the panel, for the Undo beside "Saved".
+  if v_meta ? 'undo' then
+    perform set_config('tezdukan.last_undo', v_id::text, true);
+  end if;
 end;
 $$;
 
@@ -1029,6 +1035,26 @@ begin
 end;
 $$;
 
+-- The panel's own door to all of them: does the change now and says which line of the log undoes it.
+create or replace function public.admin_change(p_kind text, p_target jsonb, p_patch jsonb)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_out jsonb;
+begin
+  perform private.require_user();
+  perform set_config('tezdukan.last_undo', '', true);
+  v_out := private.run_change(p_kind, coalesce(p_target, '{}'::jsonb), coalesce(p_patch, '{}'::jsonb));
+  return jsonb_build_object(
+    'result', v_out, 'undo', private.try_uuid(nullif(current_setting('tezdukan.last_undo', true), ''))
+  );
+end;
+$$;
+
 -- Runs a change, notes what it would record, and takes everything back. This is how the
 -- schedule refuses a bad change early and how the assistant shows before and after.
 create or replace function private.rehearse(p_kind text, p_target jsonb, p_patch jsonb)
@@ -1496,7 +1522,7 @@ declare
   v_fn text;
 begin
   foreach v_fn in array array[
-    'public.admin_save_setting(text, jsonb)', 'public.admin_settings()',
+    'public.admin_change(text, jsonb, jsonb)', 'public.admin_save_setting(text, jsonb)', 'public.admin_settings()',
     'public.admin_save(text, uuid, jsonb)', 'public.admin_set_block(uuid, boolean, text)',
     'public.admin_set_text(public.app_locale, text, text)', 'public.admin_team()',
     'public.admin_set_team(text, text, text[])', 'public.admin_move_order(text, uuid, text, text)',

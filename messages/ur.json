@@ -33,7 +33,8 @@
     "loading": "لوڈ ہو رہا ہے",
     "signOut": "سائن آؤٹ",
     "menu": "مینو",
-    "settings": "سیٹنگز"
+    "settings": "سیٹنگز",
+    "clear": "صاف کریں"
   },
   "nav": {
     "primary": "مین مینو",
@@ -2280,7 +2281,11 @@
       "cnicShort": "CNIC",
       "documents": "رجسٹریشن کے کاغذات",
       "documentsFailed": "کاغذات نہیں کھل سکے۔",
-      "retry": "دوبارہ کوشش کریں"
+      "retry": "دوبارہ کوشش کریں",
+      "pages": "صفحات",
+      "range": "{total} میں سے {from} تا {to}",
+      "previous": "پچھلا",
+      "next": "اگلا"
     },
     "actions": {
       "approve": "منظور کریں",
@@ -2307,7 +2312,11 @@
     },
     "overview": {
       "title": "جائزہ",
-      "subtitle": "تیز دکان پر جو کچھ ہو رہا ہے"
+      "subtitle": "تیز دکان ابھی کیسی چل رہی ہے",
+      "live": "لائیو",
+      "hello": "خوش آمدید، {name}",
+      "friend": "دوست",
+      "deskHint": "تیز دکان پر آپ کا کام یہاں ہے۔"
     },
     "ranges": {
       "label": "مدت",
@@ -2324,32 +2333,43 @@
       "gmv": "سیل (تمام آرڈرز)",
       "customerOrders": "گاہکوں کے آرڈرز",
       "b2bOrders": "دکانوں کے آرڈرز",
-      "newUsers": "نئے صارفین"
+      "newUsers": "نئے صارفین",
+      "sales": "سیل",
+      "orders": "آرڈرز",
+      "ordersSplit": "{customer, number} گاہکوں کے، {stock, number} دکانوں کے",
+      "dukans": "آن لائن دکانیں",
+      "dukansOf": "کل {total, number}، اور {orgs, number} ڈسٹری بیوٹرز",
+      "newPeople": "نئے لوگ",
+      "peopleTotal": "کل {total, number}"
     },
     "attention": {
-      "title": "توجہ طلب",
-      "allClear": "سب ٹھیک ہے۔ کچھ انتظار میں نہیں۔",
-      "approvals": "منظوری کی منتظر دکانیں اور ڈسٹری بیوٹرز",
-      "stuckCustomer": "20 منٹ سے قبول نہ ہونے والے گاہکوں کے آرڈرز",
-      "stuckB2b": "2 گھنٹے سے کنفرم نہ ہونے والے دکانوں کے آرڈرز",
-      "support": "جواب کی منتظر سپورٹ چیٹس",
-      "deletions": "اکاؤنٹ ڈیلیٹ کرنے کی درخواستیں"
+      "title": "آپ کا انتظار",
+      "allClear": "سب ٹھیک۔ کوئی انتظار میں نہیں۔",
+      "approvals": "نئی دکانوں اور ڈسٹری بیوٹرز کی منظوری",
+      "stuckCustomer": "گاہکوں کے آرڈر جو 20 منٹ میں قبول نہیں ہوئے",
+      "stuckB2b": "اسٹاک آرڈر جو 2 گھنٹے میں کنفرم نہیں ہوئے",
+      "support": "سپورٹ چیٹس جن کا جواب نہیں دیا گیا",
+      "deletions": "اکاؤنٹ ختم کرنے کی درخواستیں"
     },
     "chart": {
       "title": "سیل، پچھلے 14 دن",
-      "customer": "گاہکوں کے آرڈرز",
-      "b2b": "دکانوں کے آرڈرز",
+      "customer": "گاہکوں کے آرڈر",
+      "b2b": "اسٹاک آرڈر",
       "day": "دن"
     },
     "feed": {
       "title": "تازہ ترین آرڈرز",
       "all": "تمام آرڈرز",
-      "empty": "ابھی کوئی آرڈر نہیں۔"
+      "empty": "ابھی کوئی آرڈر نہیں۔",
+      "emptyHint": "نئے آرڈر یہاں خود آ جاتے ہیں۔"
     },
     "top": {
       "title": "بہترین دکانیں",
-      "empty": "اس مدت میں کوئی آرڈر ڈیلیور نہیں ہوا۔",
-      "orders": "{count, plural, one {# آرڈر} other {# آرڈرز}}"
+      "empty": "اس وقت میں ابھی کچھ نہیں پہنچا۔",
+      "orders": "{count, plural, one {# آرڈر} other {# آرڈرز}}",
+      "today": "آج پہنچائے گئے",
+      "week": "7 دن میں پہنچائے گئے",
+      "month": "30 دن میں پہنچائے گئے"
     },
     "totals": {
       "title": "تیز دکان پر",
@@ -2420,7 +2440,160 @@
       "distributors": "ڈسٹری بیوٹرز",
       "users": "صارفین",
       "support": "سپورٹ چیٹس",
-      "audit": "تبدیلیوں کا ریکارڈ"
+      "audit": "تبدیلیوں کا ریکارڈ",
+      "unsaved": "{count, plural, one {# تبدیلی ابھی لاگو نہیں} other {# تبدیلیاں ابھی لاگو نہیں}}",
+      "discard": "چھوڑ دیں",
+      "goLive": "محفوظ کر کے لاگو کریں",
+      "riskTitle": "لاگو کرنے سے پہلے ایک بار دیکھ لیں",
+      "riskBody": "اس کا اثر تیز دکان کے ہر صارف پر ہو گا۔ بعد میں واپس بھی کر سکتے ہیں۔",
+      "riskConfirm": "جی، لاگو کریں",
+      "risks": {
+        "customerOrders": "کوئی گاہک کسی دکان پر آرڈر نہیں دے سکے گا۔",
+        "stockOrders": "کوئی دکان ڈسٹری بیوٹر سے مال نہیں منگوا سکے گی۔",
+        "maintenance": "آپ کی ٹیم کے سوا سب کے لیے ایپ بند ہو جائے گی۔",
+        "minVersion": "پرانی ایپ والے فون پہلے اپڈیٹ کریں گے، پھر چلے گی۔",
+        "platformFees": "دکانیں اپنی ڈیلیوری فیس خود نہیں رکھ سکیں گی۔",
+        "fee": "ڈیلیوری فیس {from} سے {to} ہو جائے گی۔"
+      },
+      "tongues": {
+        "en": "English",
+        "ur": "اردو",
+        "rl": "Roman Urdu"
+      },
+      "missingTongues": "جو زبان خالی ہے اس میں دوسری زبان کے الفاظ دکھیں گے۔",
+      "preview": "فون پر دیکھیں",
+      "previewLanguage": "پری ویو کی زبان",
+      "previewLabel": "گاہک کا فون ایسا دکھے گا",
+      "previewSearch": "تلاش",
+      "previewHint": "محفوظ کرنے کے بعد ایسا دکھے گا۔",
+      "updated": "{when} بدلا گیا",
+      "readOnly": "آپ کا شعبہ اسے دیکھ سکتا ہے، بدل نہیں سکتا۔",
+      "fields": {
+        "ordering": {
+          "customer_orders": "گاہک آرڈر کر سکتے ہیں",
+          "stock_orders": "دکانیں اسٹاک منگوا سکتی ہیں",
+          "opens_at": "آرڈر کھلنے کا وقت",
+          "closes_at": "آرڈر بند ہونے کا وقت",
+          "message_en": "آرڈر بند ہوں تو پیغام",
+          "message_ur": "آرڈر بند ہوں تو پیغام",
+          "message_rl": "آرڈر بند ہوں تو پیغام"
+        },
+        "maintenance": {
+          "on": "ایپ تھوڑی دیر کے لیے بند کریں",
+          "back_at": "کب تک واپس",
+          "message_en": "ایپ بند ہو تو پیغام",
+          "message_ur": "ایپ بند ہو تو پیغام",
+          "message_rl": "ایپ بند ہو تو پیغام"
+        },
+        "delivery": {
+          "decided_by": "ڈیلیوری فیس کون طے کرے",
+          "fee_paisa": "ڈیلیوری فیس",
+          "free_above_paisa": "اس سے اوپر مفت",
+          "min_order_paisa": "کم از کم آرڈر",
+          "eta_minutes": "ڈیلیوری کا وقت"
+        },
+        "announcement": {
+          "on": "اعلان دکھائیں",
+          "tone": "انداز",
+          "text_en": "اعلان",
+          "text_ur": "اعلان",
+          "text_rl": "اعلان",
+          "audiences": "کون دیکھے گا",
+          "link": "دبانے پر کھلے",
+          "starts_at": "شروع",
+          "ends_at": "ختم"
+        },
+        "support": {
+          "whatsapp": "واٹس ایپ نمبر",
+          "phone": "فون نمبر",
+          "email": "ای میل",
+          "hours": "جواب دینے کا وقت"
+        },
+        "android": {
+          "latest_code": "نئے ورژن کا نمبر",
+          "latest_name": "نئے ورژن کا نام",
+          "download_url": "ایپ کہاں ہے",
+          "min_code": "سب سے پرانا ورژن جو چلے"
+        },
+        "features": {
+          "google_sign_in": "گوگل سے سائن اِن",
+          "assistant": "تیز، اسسٹنٹ",
+          "launch_ad": "کھلتے وقت کی فلم",
+          "new_dukans": "نئی دکانیں جڑ سکتی ہیں",
+          "new_distributors": "نئے ڈسٹری بیوٹر جڑ سکتے ہیں"
+        },
+        "home": {
+          "sections": "ہوم اسکرین"
+        },
+        "money": {
+          "commission_bps": "کمیشن"
+        },
+        "flags": {
+          "auto_approve_registrations": "نئی دکانیں فوراً منظور",
+          "sindhi_ui": "سندھی زبان"
+        }
+      },
+      "hints": {
+        "ordering": {
+          "customer_orders": "ہر کھلی دکان آرڈر لیتی ہے۔",
+          "customer_orders_off": "کوئی آرڈر نہیں دے سکتا۔ آپ کا پیغام دکھے گا۔",
+          "stock_orders": "ڈسٹری بیوٹرز کو دکانوں کے آرڈر آتے ہیں۔",
+          "stock_orders_off": "کوئی دکان ڈسٹری بیوٹر سے آرڈر نہیں کر سکتی۔",
+          "hours": "دن رات آرڈر لینے ہوں تو دونوں خالی چھوڑ دیں۔"
+        },
+        "maintenance": {
+          "on": "صرف آپ کی ٹیم چلا سکے گی۔ باقی سب کو پیغام دکھے گا۔",
+          "back_at": "لوگ یہ وقت دیکھیں گے۔ خالی ہو تو کوئی وقت نہیں۔"
+        },
+        "announcement": {
+          "on": "ایپ کے اوپر ایک پٹی۔",
+          "starts_at": "خالی ہو تو فوراً شروع۔",
+          "ends_at": "خالی ہو تو بند کرنے تک رہے گا۔"
+        },
+        "support": {
+          "whatsapp": "واٹس ایپ کا سبز بٹن یہی نمبر کھولے گا۔",
+          "builtIn": "ابھی: {value}",
+          "hours": "جیسے \"صبح 9 سے رات 9، روزانہ\"۔"
+        },
+        "android": {
+          "latest_code": "خالی ہو تو ویب سائٹ والا: {code}۔",
+          "latest_name": "خالی ہو تو {name}۔",
+          "download_url": "خالی ہو تو {url}۔",
+          "min_code": "اس سے پرانی پہلے اپڈیٹ ہوں گی۔ خالی ہو تو سب چلیں گی۔"
+        },
+        "features": {
+          "google_sign_in": "لاگ اِن صفحے پر \"Continue with Google\" کا بٹن۔",
+          "assistant": "وہ سبز بٹن جس سے لوگ بات کرتے ہیں۔",
+          "launch_ad": "ایپ کھلنے پر ایک بار دکھتی ہے۔",
+          "new_dukans": "بند ہو تو رجسٹریشن فارم بند۔",
+          "new_distributors": "بند ہو تو رجسٹریشن فارم بند۔"
+        },
+        "flags": {
+          "auto_approve_registrations": "آپ کے دیکھے بغیر چالو ہو جاتی ہیں۔",
+          "sindhi_ui": "زبانوں کی فہرست میں سندھی دکھاتا ہے۔"
+        },
+        "delivery": {
+          "free_above_paisa": "0 کا مطلب ڈیلیوری کبھی مفت نہیں۔"
+        }
+      },
+      "options": {
+        "tone": {
+          "info": "خبر",
+          "offer": "آفر",
+          "warning": "خبردار"
+        },
+        "audiences": {
+          "customer": "گاہک",
+          "dukandar": "دکاندار",
+          "distributor": "ڈسٹری بیوٹر",
+          "website": "ویب سائٹ"
+        },
+        "decided_by": {
+          "dukan": "ہر دکان خود",
+          "platform": "تیز دکان"
+        }
+      },
+      "tongue": "ان الفاظ کی زبان"
     },
     "flags": {
       "auto_approve_registrations": {
@@ -2523,6 +2696,545 @@
         "reason_required": "کچھ رہ گیا ہے۔",
         "generic": "نہیں بھیج سکے۔ دوبارہ کوشش کریں۔"
       }
+    },
+    "shell": {
+      "title": "کنٹرول پینل",
+      "search": "کوئی بھی دکان، شخص، آرڈر یا سیٹنگ تلاش کریں",
+      "searchShort": "تلاش",
+      "askTez": "تیز سے پوچھیں",
+      "found": "مل گئے",
+      "kinds": {
+        "shop": "دکان",
+        "org": "ڈسٹری بیوٹر",
+        "person": "شخص",
+        "customer_order": "گاہک کا آرڈر",
+        "order": "اسٹاک آرڈر",
+        "product": "پروڈکٹ",
+        "brand": "برانڈ",
+        "area": "علاقہ"
+      }
+    },
+    "nav": {
+      "label": "کنٹرول پینل",
+      "waiting": "منتظر",
+      "groups": {
+        "home": "ہوم",
+        "people": "لوگ",
+        "work": "روزانہ کا کام",
+        "growth": "بڑھوتری",
+        "control": "کنٹرول"
+      },
+      "items": {
+        "overview": "خلاصہ",
+        "approvals": "منظوری",
+        "shops": "دکانیں",
+        "distributors": "ڈسٹری بیوٹرز",
+        "users": "گاہک",
+        "orders": "آرڈرز",
+        "delivery": "ڈیلیوری اور فیس",
+        "catalog": "کیٹلاگ",
+        "support": "مدد",
+        "promotions": "پروموشنز",
+        "broadcast": "نوٹیفکیشنز",
+        "reviews": "رائے",
+        "control": "ایپ کنٹرول",
+        "content": "صفحات اور الفاظ",
+        "money": "حساب",
+        "reports": "رپورٹس",
+        "team": "ٹیم",
+        "activity": "سرگرمی"
+      },
+      "hints": {
+        "overview": "سیل، آرڈرز اور انتظار میں کیا ہے",
+        "approvals": "نئی دکانوں کو ہاں یا ناں",
+        "shops": "ہر دکان اور اس کی سیٹنگز",
+        "distributors": "ہر ڈسٹری بیوٹر اور اس کی پروڈکٹس",
+        "users": "ہر اکاؤنٹ والا شخص",
+        "orders": "آرڈر دیکھیں، آگے بڑھائیں یا منسوخ کریں",
+        "delivery": "فیس، مفت ڈیلیوری اور علاقے",
+        "catalog": "پروڈکٹس، برانڈز اور کیٹیگریز",
+        "support": "مدد مانگنے والوں کو جواب",
+        "promotions": "بینرز، کوپن اور ڈیلز",
+        "broadcast": "فون پر پیغام بھیجیں",
+        "reviews": "لوگ دکانوں کے بارے میں کیا کہتے ہیں",
+        "control": "سوئچ، ہوم اسکرین اور اعلان",
+        "content": "قانونی صفحات اور ایپ کا ہر لفظ",
+        "money": "کمیشن اور ہر دکان کا حساب",
+        "reports": "دکان، علاقے اور پروڈکٹ کے حساب سے سیل",
+        "team": "کون یہ پینل چلا سکتا ہے",
+        "activity": "کس نے کیا بدلا، واپس کرنے کے ساتھ"
+      }
+    },
+    "jumps": {
+      "ordering": {
+        "label": "آرڈر کھولیں یا بند کریں",
+        "words": "pause stop band chalu orders on off start order kholein karein rok"
+      },
+      "hours": {
+        "label": "آرڈر کے اوقات",
+        "words": "waqt time order hours open close cut-off raat auqaat"
+      },
+      "maintenance": {
+        "label": "مینٹیننس موڈ",
+        "words": "band app maintenance mode close update"
+      },
+      "announcement": {
+        "label": "اعلان کی پٹی",
+        "words": "elaan paigham announcement bar message notice ailan patti"
+      },
+      "homeSections": {
+        "label": "ہوم اسکرین کی ترتیب",
+        "words": "sections tarteeb home screen order banners categories hide show"
+      },
+      "features": {
+        "label": "ایپ کے سوئچ",
+        "words": "google assistant app switches sign ad registration"
+      },
+      "supportContact": {
+        "label": "سپورٹ نمبر اور واٹس ایپ",
+        "words": "rabta phone support number whatsapp contact email helpline"
+      },
+      "androidVersion": {
+        "label": "اینڈرائیڈ ایپ کا ورژن",
+        "words": "apk update android app version download release"
+      },
+      "deliveryFee": {
+        "label": "ڈیلیوری فیس اور کم از کم آرڈر",
+        "words": "charges free delivery fee minimum above eta minutes order"
+      },
+      "areas": {
+        "label": "علاقے",
+        "words": "zones city areas karachi pause ilaqe"
+      },
+      "commission": {
+        "label": "کمیشن کی شرح",
+        "words": "percent commission rate money earning kamai"
+      },
+      "coupons": {
+        "label": "کوپن",
+        "words": "code discount coupons offer riayat"
+      },
+      "banners": {
+        "label": "ہوم بینرز",
+        "words": "photo offer home banners poster slider"
+      },
+      "words": {
+        "label": "ایپ کے الفاظ",
+        "words": "translation words app text urdu change label alfaz tarjuma"
+      },
+      "legalPages": {
+        "label": "شرائط، پرائیویسی اور واپسی",
+        "words": "policy terms privacy refunds legal page refund qanoon"
+      },
+      "planned": {
+        "label": "طے شدہ تبدیلیاں",
+        "words": "schedule planned changes later time tay shuda tabdeeliyan baad mein"
+      },
+      "health": {
+        "label": "سسٹم کی حالت",
+        "words": "status system health jobs integrations keys working haalat chal raha"
+      }
+    },
+    "noDesk": {
+      "title": "یہ صفحہ آپ کی ڈیسک پر نہیں",
+      "body": "مالک سے کہیں کہ ٹیم میں آپ کے لیے شامل کرے۔",
+      "back": "خلاصے پر واپس"
+    },
+    "saved": {
+      "done": "محفوظ ہو گیا۔ اب لائیو ہے۔",
+      "added": "شامل ہو گیا",
+      "undo": "واپس کریں",
+      "undone": "پہلے جیسا کر دیا",
+      "planned": "بعد کے لیے محفوظ۔ سرگرمی میں دیکھیں۔",
+      "live": "{count, plural, one {# تبدیلی ابھی لاگو ہے۔} other {# تبدیلیاں ابھی لاگو ہیں۔}}"
+    },
+    "errors": {
+      "generic": "یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+      "not_allowed": "آپ کی ڈیسک یہ نہیں کر سکتی۔ مالک سے کہیں۔",
+      "invalid": "خانے دیکھیں اور دوبارہ کوشش کریں۔",
+      "already_exists": "اس نام، کوڈ یا بارکوڈ والا پہلے سے موجود ہے۔",
+      "not_found": "یہ اب موجود نہیں۔ صفحہ ریفریش کریں۔",
+      "reason_required": "مختصر وجہ لکھیں۔",
+      "person_not_found": "اس نمبر کا کوئی اکاؤنٹ نہیں۔",
+      "person_blocked": "یہ شخص بلاک ہے۔ پہلے ان بلاک کریں۔",
+      "not_yourself": "آپ اپنا رول نہیں بدل سکتے۔",
+      "on_the_team": "یہ شخص ٹیم میں ہے۔ پہلے ٹیم سے نکالیں۔",
+      "cannot_undo": "یہ واپس نہیں ہو سکتا۔",
+      "already_undone": "یہ پہلے ہی واپس ہو چکا ہے۔",
+      "already_decided": "اس پر پہلے ہی فیصلہ ہو چکا ہے۔",
+      "too_old": "یہ کارڈ پرانا ہو گیا۔ دوبارہ پوچھیں۔",
+      "nothing_to_change": "یہ پہلے سے ایسا ہی ہے۔",
+      "invalid_transition": "آرڈر اس مرحلے پر نہیں جا سکتا۔",
+      "invalid_status": "یہ حالت ابھی ممکن نہیں۔",
+      "open_orders": "پہلے کھلے آرڈر مکمل کریں۔",
+      "owns_dukan": "یہ شخص دکان یا کمپنی کا مالک ہے۔ پہلے اسے بند کریں۔",
+      "rate_limited": "ایک ساتھ بہت زیادہ۔ تھوڑا انتظار کریں۔"
+    },
+    "reason": {
+      "label": "کیوں؟",
+      "placeholder": "ایک لائن کافی ہے",
+      "hint": "وہ یہ وجہ دیکھیں گے۔"
+    },
+    "later": {
+      "button": "بعد میں",
+      "title": "یہ کب ہو؟",
+      "hint": "اس وقت خود بدل جائے گا۔ سرگرمی میں منسوخ کر سکتے ہیں۔",
+      "hour": "ایک گھنٹے میں",
+      "midnight": "آج رات 12 بجے",
+      "save": "اس وقت کے لیے محفوظ کریں"
+    },
+    "form": {
+      "save": "محفوظ کریں",
+      "add": "شامل کریں",
+      "rs": "Rs",
+      "find": "لکھ کر تلاش کریں",
+      "noMatch": "کچھ نہیں ملا",
+      "choose": "منتخب کریں",
+      "chosen": "{count, plural, one {# منتخب} other {# منتخب}}",
+      "remove": "ہٹائیں",
+      "photoAdd": "تصویر لگائیں",
+      "photoChange": "تصویر بدلیں",
+      "photoRemove": "ہٹائیں",
+      "photoFailed": "تصویر اپ لوڈ نہیں ہوئی۔ دوبارہ کوشش کریں۔",
+      "problems": {
+        "required": "یہ ضروری ہے",
+        "number": "نمبر لکھیں",
+        "low": "{min} یا زیادہ",
+        "high": "{max} یا کم",
+        "phone": "پورا موبائل نمبر لکھیں",
+        "code": "صرف حروف اور نمبر، 3 سے 20",
+        "long": "بہت لمبا: زیادہ سے زیادہ {max} حروف",
+        "refused": "یہ قیمت ممکن نہیں۔ دیکھ لیں۔",
+        "link": "https:// یا / سے شروع کریں",
+        "spot": "ایسے لکھیں: 25.3960, 68.3578"
+      },
+      "otherLink": "کوئی اور پتہ",
+      "moveUp": "{name} اوپر کریں",
+      "moveDown": "{name} نیچے کریں",
+      "spotPlaceholder": "25.3960, 68.3578 یا گوگل میپس کا لنک",
+      "spotPut": "نقشے پر لگائیں",
+      "spotMove": "پن ہلائیں",
+      "spotSlide": "نقشہ سرکائیں، پن جگہ پر لے آئیں"
+    },
+    "now": {
+      "title": "ایپ اس وقت",
+      "hint": "سوئچ ہلاتے ہی لاگو ہو جاتا ہے",
+      "customerOrders": "گاہک آرڈر کر سکتے ہیں",
+      "stockOrders": "دکانیں اسٹاک منگوا سکتی ہیں",
+      "open": "چالو",
+      "paused": "سب کے لیے بند",
+      "allDay": "چالو، دن رات",
+      "hours": "{from} سے {to} تک چالو",
+      "maintenance": "مینٹیننس موڈ",
+      "maintenanceOn": "چالو: صرف ٹیم ایپ استعمال کر سکتی ہے",
+      "maintenanceOff": "بند",
+      "announcement": "اعلان",
+      "announcementOff": "کچھ نہیں دکھ رہا",
+      "delivery": "ڈیلیوری",
+      "deliveryTerms": "{fee}، {free} سے اوپر مفت",
+      "deliveryFee": "ہر آرڈر پر {fee}",
+      "change": "بدلیں"
+    },
+    "fields": {
+      "name": "نام",
+      "name_ur": "اردو میں نام",
+      "manufacturer": "کمپنی",
+      "logo_path": "لوگو",
+      "is_active": "چالو",
+      "sort_order": "فہرست میں جگہ",
+      "parent_id": "اس کے اندر",
+      "image_path": "تصویر",
+      "tint": "پس منظر کا رنگ",
+      "brand_id": "برانڈ",
+      "category_id": "کیٹیگری",
+      "barcode": "بارکوڈ",
+      "sku": "کوڈ (SKU)",
+      "pack_size_label": "پیک سائز",
+      "net_quantity": "وزن یا مقدار",
+      "net_unit": "اکائی",
+      "units_per_carton": "کارٹن میں تعداد",
+      "mrp_paisa": "چھپی قیمت (MRP)",
+      "description": "تفصیل",
+      "master_product_id": "پروڈکٹ",
+      "alias": "دوسرا نام",
+      "language": "زبان",
+      "kind": "قسم",
+      "center_lat": "مرکز (عرض بلد)",
+      "center_lng": "مرکز (طول بلد)",
+      "radius_m": "دائرہ",
+      "delivery_fee_paisa": "ڈیلیوری فیس",
+      "free_delivery_above_paisa": "اس سے اوپر مفت ڈیلیوری",
+      "min_order_paisa": "کم از کم آرڈر",
+      "eta_minutes": "ڈیلیوری کا وقت",
+      "delivery_paused": "ڈیلیوری بند",
+      "pause_reason": "وجہ جو لوگ دیکھیں گے",
+      "title": "عنوان",
+      "title_ur": "اردو میں عنوان",
+      "subtitle": "عنوان کے نیچے کی سطر",
+      "link": "کھلے گا",
+      "placement": "کہاں دکھے گا",
+      "area_ids": "علاقے",
+      "segments": "گروپ",
+      "starts_at": "شروع",
+      "ends_at": "ختم",
+      "code": "کوڈ",
+      "percent": "فیصد رعایت",
+      "amount_paisa": "روپے کی رعایت",
+      "max_discount_paisa": "زیادہ سے زیادہ رعایت",
+      "total_limit": "کل استعمال",
+      "per_person_limit": "فی شخص استعمال",
+      "first_order_only": "صرف پہلا آرڈر",
+      "shop_ids": "دکانیں",
+      "paid_by": "خرچ کون اٹھائے گا",
+      "is_listed": "کارٹ میں دکھے",
+      "is_published": "لوگوں کو دکھے",
+      "phone": "فون",
+      "whatsapp": "واٹس ایپ",
+      "email": "ای میل",
+      "address_line": "پتہ",
+      "area_id": "علاقہ",
+      "lat": "عرض بلد",
+      "lng": "طول بلد",
+      "tier": "درجہ",
+      "photo_path": "دکان کی تصویر",
+      "cover_path": "کور تصویر",
+      "ntn": "NTN",
+      "strn": "STRN",
+      "is_live": "آن لائن آرڈر لیتی ہے",
+      "tagline": "مختصر سطر",
+      "about": "تعارف",
+      "announcement": "اعلان",
+      "theme": "رنگ",
+      "delivery_radius_m": "ڈیلیوری کا فاصلہ",
+      "serves_all_city": "پورے شہر میں ڈیلیوری",
+      "pickup_enabled": "دکان سے خود لینا",
+      "accept_orders_when_closed": "بند وقت میں آرڈر",
+      "timings": "کھلنے کے اوقات",
+      "commission_bps": "کمیشن",
+      "is_featured": "نمایاں",
+      "note": "ٹیم کے لیے نوٹ",
+      "selling_price_paisa": "فروخت کی قیمت",
+      "is_visible_online": "آن لائن دکھے",
+      "legal_name": "رجسٹرڈ نام",
+      "served_area_ids": "علاقے جہاں مال جاتا ہے",
+      "trade_price_paisa": "ٹریڈ قیمت",
+      "full_name": "پورا نام",
+      "locale": "زبان",
+      "slug": "صفحہ",
+      "body_md": "متن",
+      "status": "حالت",
+      "reason": "وجہ",
+      "blocked": "بلاک",
+      "role": "کردار",
+      "desks": "شعبے",
+      "value": "الفاظ",
+      "enabled": "چالو",
+      "audience": "کس کو",
+      "body": "پیغام"
+    },
+    "places": {
+      "none": "کچھ نہیں",
+      "home": "ہوم",
+      "categories": "تمام کیٹیگریز",
+      "shops": "قریبی دکانیں",
+      "orders": "میرے آرڈر",
+      "cart": "کارٹ",
+      "support": "مدد کی چیٹ",
+      "registerDukan": "دکان کھولیں"
+    },
+    "control": {
+      "title": "ایپ کنٹرول",
+      "hint": "یہاں کی ہر چیز سب کے لیے ایپ اور ویب سائٹ بدلتی ہے۔",
+      "jump": "یہاں جائیں",
+      "ordering": {
+        "title": "آرڈرز",
+        "hint": "آرڈر کھولیں، بند کریں اور اوقات رکھیں۔"
+      },
+      "maintenance": {
+        "title": "مینٹیننس",
+        "hint": "مرمت کے لیے۔ ایپ \"جلد واپس\" کی اسکرین دکھاتی ہے۔",
+        "more": "وقت اور پیغام"
+      },
+      "announcement": {
+        "title": "اعلان",
+        "hint": "ایک سطر جو سب کو اوپر دکھتی ہے۔"
+      },
+      "home": {
+        "title": "ہوم اسکرین",
+        "hint": "گاہک اوپر سے نیچے تک کیا دیکھتے ہیں۔"
+      },
+      "features": {
+        "title": "ایپ کے سوئچ",
+        "hint": "ایپ کے پورے حصے کھولیں یا بند کریں۔"
+      },
+      "support": {
+        "title": "مدد اور رابطہ",
+        "hint": "لوگ ایپ میں ہر جگہ آپ تک کیسے پہنچیں۔"
+      },
+      "android": {
+        "title": "اینڈرائیڈ ایپ",
+        "hint": "فون کو بتاتا ہے کہ نئی ایپ آ گئی ہے۔",
+        "now": "{name} سب سے نئی ہے۔ پرانی سب ایپس بھی چلتی ہیں۔",
+        "nowMin": "{name} سب سے نئی ہے۔ نمبر {min} سے پرانی ایپس اپڈیٹ ہوں گی۔"
+      },
+      "sections": {
+        "banners": "بینرز",
+        "categories": "کیٹیگریز",
+        "spotlights": "بڑے کیٹیگری کارڈ",
+        "moment": "دن کے اس وقت کے لیے",
+        "buy_again": "دوبارہ خریدیں",
+        "deals": "ڈیلز",
+        "aisles": "پروڈکٹس کی قطاریں",
+        "brands": "برانڈز",
+        "dukans": "قریبی دکانیں",
+        "more_aisles": "مزید قطاریں",
+        "grow": "اپنی دکان کھولیں"
+      }
+    },
+    "units": {
+      "minutes": "منٹ",
+      "km": "کلومیٹر"
+    },
+    "describe": {
+      "empty": "خالی",
+      "on": "چالو",
+      "off": "بند",
+      "none": "کوئی نہیں",
+      "changed": "بدلا",
+      "percent": "{value, number}%",
+      "minutes": "{value, number} منٹ",
+      "km": "{value, number} کلومیٹر",
+      "count": "{count, plural, one {# چنا} other {# چنے}}",
+      "more": "{count, plural, one {# اور} other {# اور}}"
+    },
+    "planned": {
+      "title": "طے شدہ تبدیلیاں",
+      "cancel": "منسوخ",
+      "cancelled": "اب یہ نہیں ہو گا۔"
+    },
+    "log": {
+      "about": "{what}: {name}",
+      "setting": "{what}: سیٹنگ بدلی",
+      "settings": {
+        "delivery": "ڈیلیوری",
+        "money": "کمیشن"
+      },
+      "actions": {
+        "flag_saved": "ایپ کا سوئچ بدلا",
+        "brand_added": "برانڈ شامل",
+        "brand_saved": "برانڈ بدلا",
+        "category_added": "کیٹیگری شامل",
+        "category_saved": "کیٹیگری بدلی",
+        "product_added": "پروڈکٹ شامل",
+        "product_saved": "پروڈکٹ بدلی",
+        "alias_added": "دوسرا نام شامل",
+        "alias_saved": "دوسرا نام بدلا",
+        "area_added": "علاقہ شامل",
+        "area_saved": "علاقہ بدلا",
+        "banner_added": "بینر شامل",
+        "banner_saved": "بینر بدلا",
+        "coupon_added": "کوپن شامل",
+        "coupon_saved": "کوپن بدلا",
+        "scheme_saved": "اسکیم بدلی",
+        "review_saved": "رائے بدلی",
+        "shop_saved": "دکان بدلی",
+        "storefront_saved": "آن لائن دکان بدلی",
+        "terms_saved": "دکان کی شرائط بدلیں",
+        "terms_added": "دکان کی شرائط رکھیں",
+        "shop_product_saved": "دکان کی پروڈکٹ بدلی",
+        "org_saved": "ڈسٹری بیوٹر بدلا",
+        "org_product_saved": "ڈسٹری بیوٹر کی پروڈکٹ بدلی",
+        "person_saved": "شخص کی معلومات بدلیں",
+        "page_added": "صفحہ شامل",
+        "page_saved": "صفحہ بدلا",
+        "text_saved": "الفاظ بدلے",
+        "team_saved": "ٹیم بدلی",
+        "person_blocked": "اکاؤنٹ بلاک",
+        "person_unblocked": "اکاؤنٹ کھولا",
+        "order_moved": "آرڈر آگے بڑھا",
+        "shop_approved": "دکان منظور",
+        "shop_rejected": "دکان نامنظور",
+        "shop_suspended": "دکان روکی گئی",
+        "shop_reactivated": "دکان دوبارہ چالو",
+        "shop_reinstated": "دکان دوبارہ چالو",
+        "shop_delivery_area": "دکان کا ڈیلیوری علاقہ بدلا",
+        "organization_approved": "ڈسٹری بیوٹر منظور",
+        "organization_rejected": "ڈسٹری بیوٹر نامنظور",
+        "organization_suspended": "ڈسٹری بیوٹر روکا گیا",
+        "organization_reactivated": "ڈسٹری بیوٹر دوبارہ چالو",
+        "organization_reinstated": "ڈسٹری بیوٹر دوبارہ چالو",
+        "broadcast_sent": "نوٹیفکیشن بھیجا",
+        "broadcast_saved": "نوٹیفکیشن",
+        "setting_saved": "سیٹنگ بدلی",
+        "entity_saved": "تبدیلی",
+        "dues_recorded": "ادائیگی لکھی",
+        "dues_voided": "ادائیگی ہٹائی",
+        "deletion_in_review": "اکاؤنٹ ختم کرنے کی درخواست دیکھی",
+        "deletion_completed": "اکاؤنٹ ختم",
+        "deletion_rejected": "اکاؤنٹ ختم کرنے کی درخواست نامنظور",
+        "product_aliases_delete": "دوسرا نام ہٹایا"
+      },
+      "recent": "حالیہ تبدیلیاں",
+      "recentHint": "ایک بٹن سے تبدیلی واپس۔",
+      "byTez": "تیز نے کیا",
+      "bySchedule": "پہلے سے طے تھا",
+      "wasUndo": "واپس کیا",
+      "undone": "واپس ہو گیا",
+      "system": "تیز دکان"
+    },
+    "deliveryPage": {
+      "title": "ڈیلیوری اور فیس",
+      "hint": "گاہک ڈیلیوری کا کتنا دیتا ہے، کتنی دیر میں پہنچتا ہے، اور آپ کہاں پہنچاتے ہیں۔",
+      "defaults": "سب کے لیے",
+      "defaultsHint": "جہاں علاقے یا دکان کی اپنی فیس نہ ہو وہاں یہی چلے گی۔",
+      "whoDecides": "ڈیلیوری فیس کون رکھے؟",
+      "dukan": {
+        "title": "ہر دکان خود",
+        "hint": "ہر دکاندار اپنی دکان کی فیس، کم از کم آرڈر اور وقت خود رکھتا ہے۔"
+      },
+      "platform": {
+        "title": "تیز دکان",
+        "hint": "ہر دکان کے لیے ایک ہی فیس۔ دکاندار دیکھ سکتا ہے، بدل نہیں سکتا۔"
+      },
+      "example": {
+        "pays": "{bill} کا آرڈر: ڈیلیوری {fee}، گاہک کل {total} دے گا۔",
+        "free": "مفت",
+        "freeAbove": "{amount} سے اوپر ڈیلیوری مفت۔",
+        "neverFree": "ڈیلیوری کبھی مفت نہیں۔",
+        "rest": "آرڈر {min} سے شروع، {minutes} منٹ میں پہنچے گا۔"
+      }
+    },
+    "areas": {
+      "title": "شہر اور علاقے",
+      "hint": "ہلکے نمبر شہر یا \"سب کے لیے\" سے آتے ہیں، گہرے اسی علاقے کے ہیں۔",
+      "hintDukan": "ابھی ہر دکان اپنی فیس رکھتی ہے، اس لیے یہ فیسیں تب چلیں گی جب اوپر تیز دکان چنیں گے۔ سوئچ فوراً کام کرتے ہیں۔",
+      "add": "علاقہ شامل کریں",
+      "edit": "{name} بدلیں",
+      "name": "علاقہ",
+      "dukans": "دکانیں",
+      "freeAbove": "اس سے اوپر مفت",
+      "freeFrom": "{amount} سے اوپر مفت",
+      "eta": "وقت",
+      "open": "کھلا",
+      "openLabel": "{name} میں ڈیلیوری",
+      "never": "کبھی نہیں",
+      "paused": "یہاں ڈیلیوری بند ہے",
+      "pausedWhy": "یہاں ڈیلیوری بند ہے: {reason}",
+      "hidden": "لوگوں کو نہیں دکھتا",
+      "empty": "ابھی کوئی علاقہ نہیں",
+      "emptyHint": "پہلا شہر شامل کریں، پھر اس کے علاقے۔",
+      "termsTitle": "یہاں کی ڈیلیوری",
+      "termsHint": "خالی خانہ شہر والا نمبر لیتا ہے (ہلکا لکھا ہوا)۔",
+      "termsHintCity": "خالی خانہ \"سب کے لیے\" والا نمبر لیتا ہے۔",
+      "placeTitle": "جگہ",
+      "city": "شہر",
+      "isCity": "کوئی نہیں، یہ نیا شہر ہے",
+      "centre": "علاقے کا مرکز",
+      "active": "لوگوں کو دکھے",
+      "activeHint": "بند ہو تو فہرست اور نقشے سے ہٹ جاتا ہے۔",
+      "pauseHint": "یہاں ڈیلیوری بند ہو تب دکھتا ہے۔",
+      "cityHint": "اس شہر میں {count, plural, one {# دکان} other {# دکانیں}}",
+      "zoneHint": "{city} · {count, plural, one {# دکان} other {# دکانیں}}"
     }
   },
   "map": {

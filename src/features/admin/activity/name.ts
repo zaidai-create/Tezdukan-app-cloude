@@ -1,0 +1,29 @@
+import type { getTranslations } from "next-intl/server";
+
+type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
+
+export type Named = {
+  action: string;
+  entity?: string | null;
+  name?: string | null;
+  key?: string | null;
+  shop?: string | null;
+  org?: string | null;
+};
+
+/** "Dukan paused: Madina Mart", "Announcement changed": what a line of the log is about. */
+export function titleOf(t: T, entry: Named): string {
+  const about = entry.name ?? entry.shop ?? entry.org ?? null;
+  if (entry.action === "setting.saved" && entry.key) {
+    const path = `control.${entry.key}.title` as "control.ordering.title";
+    const what = t.has(path)
+      ? t(path)
+      : t.has(`log.settings.${entry.key}` as "log.settings.delivery")
+        ? t(`log.settings.${entry.key}` as "log.settings.delivery")
+        : entry.key;
+    return t("log.setting", { what });
+  }
+  const path = `log.actions.${entry.action.replaceAll(".", "_")}` as "log.actions.shop_approved";
+  const what = t.has(path) ? t(path) : entry.action.replaceAll(/[._]/g, " ");
+  return about ? t("log.about", { what, name: about }) : what;
+}

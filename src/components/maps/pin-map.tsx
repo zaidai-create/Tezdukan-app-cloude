@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { cn } from "cn";
-import type { Map as LeafletMap } from "leaflet";
+import type { Circle, Map as LeafletMap } from "leaflet";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
@@ -14,7 +14,7 @@ export type PinMapHandle = {
    * Centres the map (and so the pin) on a point, zooming in to street level if needed.
    * False when the map has not loaded yet, so the caller can carry on without it.
    */
-  moveTo: (point: MapPoint) => boolean;
+  moveTo: (point: MapPoint, closest?: number) => boolean;
 };
 
 const STREET_ZOOM = 17;
@@ -35,6 +35,7 @@ export function PinMap({
   initialZoom = STREET_ZOOM,
   onSettle,
   onMoveStart,
+  radiusM = null,
   label,
   className,
   children,
@@ -45,6 +46,8 @@ export function PinMap({
   /** Where the pin is once the map stops moving. */
   onSettle: (point: MapPoint) => void;
   onMoveStart?: () => void;
+  /** Draws how far around the pin something reaches, in metres. */
+  radiusM?: number | null;
   /** What the map is for, read to screen-reader users. */
   label: string;
   className?: string;
@@ -54,6 +57,7 @@ export function PinMap({
   const t = useTranslations("map");
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
+  const circle = useRef<Circle | null>(null);
   const [ready, setReady] = useState(false);
   const [moving, setMoving] = useState(false);
   // The map is created once; later renders must not rebuild it, so these live in refs.
@@ -94,6 +98,10 @@ export function PinMap({
         setMoving(true);
         handlers.current.onMoveStart?.();
       });
+      created.on("move", () => {
+        const centre = created?.getCenter();
+        if (centre) circle.current?.setLatLng(centre);
+      });
       created.on("moveend", () => {
         setMoving(false);
         const centre = created?.getCenter();
@@ -110,17 +118,45 @@ export function PinMap({
       observer?.disconnect();
       created?.remove();
       map.current = null;
+      circle.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    let stale = false;
+    void import("leaflet").then((leaflet) => {
+      const current = map.current;
+      if (stale || !current) return;
+      if (!radiusM || radiusM <= 0) {
+        circle.current?.remove();
+        circle.current = null;
+      } else if (circle.current) {
+        circle.current.setRadius(radiusM);
+      } else {
+        circle.current = leaflet
+          .circle(current.getCenter(), {
+            radius: radiusM,
+            weight: 2,
+            interactive: false,
+            className: "fill-primary stroke-primary",
+          })
+          .addTo(current);
+      }
+    });
+    return () => {
+      stale = true;
+    };
+  }, [ready, radiusM]);
 
   useImperativeHandle(
     ref,
     () => ({
-      moveTo: (point) => {
+      moveTo: (point, closest = STREET_ZOOM) => {
         const current = map.current;
         if (!current) return false;
         const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        current.setView([point.lat, point.lng], Math.max(current.getZoom(), STREET_ZOOM), {
+        current.setView([point.lat, point.lng], Math.max(current.getZoom(), closest), {
           animate: !calm,
         });
         return true;

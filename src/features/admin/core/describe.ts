@@ -1,0 +1,134 @@
+import "server-only";
+import { getLocale, getTranslations } from "next-intl/server";
+import { z } from "zod";
+import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatRs } from "@/lib/money";
+import { formatPkMobile } from "@/lib/phone";
+
+/** What a change does, as the database rehearsed it (private.rehearse). */
+export const previewSchema = z.object({
+  action: z.string(),
+  entity: z.string().nullable(),
+  entity_id: z.string().nullable(),
+  name: z.string().nullable(),
+  key: z.string().nullable(),
+  before: z.record(z.string(), z.unknown()).nullable(),
+  after: z.record(z.string(), z.unknown()).nullable(),
+  shop: z.string().nullable(),
+  org: z.string().nullable(),
+});
+export type Preview = z.infer<typeof previewSchema>;
+
+/** One line of a change: the field in words, what it was, what it is now. */
+export type ChangeLine = { field: string; label: string; before: string | null; after: string };
+
+export type Logged = {
+  action: string;
+  key?: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+};
+
+const hidden = new Set(["id", "created_at", "updated_at", "created_by", "slug", "search_text"]);
+
+/**
+ * Turns the columns and values in the log into words a shopkeeper would use. One place, so the
+ * activity log, planned changes and the assistant's cards all speak the same way.
+ */
+export async function getDescriber() {
+  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
+
+  const label = (field: string, setting?: string | null): string => {
+    const own = `settings.fields.${setting}.${field}`;
+    if (setting && t.has(own as "settings.fields.ordering.opens_at")) {
+      return t(own as "settings.fields.ordering.opens_at");
+    }
+    const shared = `fields.${field}` as "fields.name";
+    return t.has(shared) ? t(shared) : field.replaceAll("_", " ");
+  };
+
+  const value = (field: string, raw: unknown): string => {
+    if (raw === null || raw === undefined || raw === "") return t("describe.empty");
+    if (typeof raw === "boolean") return raw ? t("describe.on") : t("describe.off");
+    if (typeof raw === "number") {
+      if (field.endsWith("_paisa")) return formatRs(raw);
+      if (field.endsWith("_bps")) return t("describe.percent", { value: raw / 100 });
+      if (field === "percent") return t("describe.percent", { value: raw });
+      if (field === "eta_minutes") return t("describe.minutes", { value: raw });
+      if (field === "radius_m" || field === "delivery_radius_m") {
+        return t("describe.km", { value: raw / 1000 });
+      }
+      return formatNumber(raw);
+    }
+    if (Array.isArray(raw)) {
+      if (field === "sections") return sections(raw);
+      if (raw.length === 0) return t("describe.none");
+      const words = raw.filter((item): item is string => typeof item === "string");
+      const ids = words.some((word) => /^[0-9a-f]{8}-/.test(word));
+      return ids || words.length !== raw.length
+        ? t("describe.count", { count: raw.length })
+        : words.map((word) => option(field, word)).join(", ");
+    }
+    if (typeof raw === "object") return t("describe.changed");
+    const text = String(raw);
+    if (/_at$/.test(field) && !Number.isNaN(Date.parse(text))) {
+      return field === "opens_at" || field === "closes_at" ? text : formatDateTime(text);
+    }
+    if (field === "phone" || field === "whatsapp") return formatPkMobile(text);
+    if (/(_path|_id)$/.test(field)) return t("describe.changed");
+    return option(field, text);
+  };
+
+  /** Known words (approved, offer, platform…) in the reader's language. */
+  const option = (field: string, word: string): string => {
+    for (const path of [
+      `settings.options.${field}.${word}`,
+      `options.${field}.${word}`,
+      `desks.${word}`,
+    ]) {
+      if (/^[\w-]+(\.[\w-]+)*$/.test(path) && t.has(path as "settings.options.tone.info")) {
+        return t(path as "settings.options.tone.info");
+      }
+    }
+    return word;
+  };
+
+  const sections = (raw: unknown[]): string =>
+    raw
+      .filter(
+        (part): part is { id: string; on: boolean } =>
+          typeof part === "object" && part !== null && "id" in part && "on" in part,
+      )
+      .filter((part) => part.on)
+      .map((part) => {
+        const path = `control.sections.${part.id}` as "control.sections.banners";
+        return t.has(path) ? t(path) : part.id;
+      })
+      .join(", ");
+
+  const lines = ({ key, before, after }: Logged): ChangeLine[] =>
+    Object.entries(after ?? before ?? {})
+      .filter(([field]) => !hidden.has(field))
+      .map(([field, now]) => ({
+        field,
+        label: field === "enabled" && key ? label(key, "flags") : label(field, key),
+        before: before && field in before ? value(field, before[field]) : null,
+        after: after ? value(field, now) : t("describe.empty"),
+      }));
+
+  /** "Delivery fee: Rs 50 → Rs 60", for one line of text. */
+  const sentence = (change: Logged, most = 3): string => {
+    const all = lines(change);
+    const shown = all
+      .slice(0, most)
+      .map((line) =>
+        line.before === null || line.before === line.after
+          ? `${line.label}: ${line.after}`
+          : `${line.label}: ${line.before} → ${line.after}`,
+      );
+    if (all.length > most) shown.push(t("describe.more", { count: all.length - most }));
+    return shown.join(" · ");
+  };
+
+  return { t, locale, label, value, lines, sentence };
+}

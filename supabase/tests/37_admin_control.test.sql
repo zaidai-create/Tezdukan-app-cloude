@@ -2,7 +2,7 @@
 -- how it is undone, scheduled, or proposed by the assistant.
 begin;
 \ir helpers/setup.psql
-select plan(84);
+select plan(87);
 
 select tests.make_admin('boss');
 select tests.create_user('owner');
@@ -28,8 +28,8 @@ update public.platform_settings set value = '{}'::jsonb;
 create function tests.log_id(p_action text, p_entity uuid default null) returns uuid language sql security definer as $$
   select l.id from public.audit_logs l
    where l.action = p_action and l.metadata ? 'desk' and (p_entity is null or l.entity_id = p_entity)
-     and not l.metadata ? 'undo_of'
-   order by l.ctid desc limit 1
+     and not l.metadata ? 'undo_of' and l.created_at = now()
+   order by l.cmin::text::bigint desc limit 1
 $$;
 create function tests.log(p_action text, p_entity uuid default null) returns public.audit_logs language sql security definer as $$
   select l from public.audit_logs l where l.id = tests.log_id(p_action, p_entity)
@@ -168,6 +168,17 @@ insert into public.order_status_history (order_id, org_id, shop_id, to_status) v
 select tests.authenticate_as('runner');
 select is(public.admin_move_order('b2b', tests.id('b2b'), 'confirmed') ->> 'status', 'confirmed', 'stock orders move too');
 select is(public.admin_move_order('b2b', tests.id('b2b'), 'cancelled', 'Out of stock') ->> 'status', 'cancelled', 'and can be cancelled');
+
+-- The panel's own door -------------------------------------------------------------------------------------------
+select tests.clear_authentication();
+create temporary table made (answer jsonb) on commit drop;
+grant all on made to public;
+select tests.authenticate_as('boss');
+insert into made select public.admin_change('entity', jsonb_build_object('entity', 'shop', 'id', tests.id('kiryana')), '{"tier": "gold"}');
+select is((select public.admin_undo((answer ->> 'undo')::uuid) ->> 'undone' from made), 'true', 'a change made in the panel says how to undo it');
+select is((public.admin_change('entity', jsonb_build_object('entity', 'shop', 'id', tests.id('kiryana')), '{"name": "Kiryana One"}') ->> 'undo'), null, 'nothing changed: nothing to undo');
+select tests.authenticate_as('shopper');
+select throws_ok($$ select public.admin_change('setting', '{"key": "ordering"}', '{"customer_orders": false}') $$, '42501', 'not_allowed', 'and the door is for the team');
 
 -- Later --------------------------------------------------------------------------------------------------------
 select tests.authenticate_as('boss');

@@ -4,6 +4,23 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### A new control panel for the TezDukan team (2026-12-24)
+
+- A new look, on glass: a grouped sidebar and a top bar that float over the page, light and dark,
+  in English, Urdu and Roman Urdu, on a phone and on a computer. Ctrl+K finds any dukan, person,
+  order, product, area or single setting.
+- Overview: sales, orders, dukans online and new people with their trend, the newest orders as they
+  come in, what is waiting for you, and the main switches of the app.
+- App control: open and close ordering and set its hours, maintenance, the announcement bar, the
+  order of the shopping home, app switches, support contacts and the Android version. A phone beside
+  the page shows the result before anyone else sees it.
+- Delivery and fees: one set of fees for everyone or each dukan its own, different fees per area, a
+  map to place an area, and a switch to pause delivery anywhere.
+- Every change can wait for a time you pick, asks once more when it would stop people from ordering,
+  and can be undone.
+- Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the
+  activity log too, as the data deletion page promises.
+
 ### The app now obeys the control panel (2026-12-24)
 
 - Whatever the team saves in the control panel shows in every open app within a few seconds: orders

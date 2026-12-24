@@ -1,0 +1,72 @@
+import { getTranslations } from "next-intl/server";
+import { type ReactNode, Suspense } from "react";
+import { ShellExtras } from "@/components/layout/shell-extras";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { OfflineBanner } from "@/components/states/offline-banner";
+import { NotificationsLive } from "@/features/notifications/components/notifications-live";
+import { scopeOf } from "@/features/notifications/schemas";
+import { getAdminAccess } from "../access";
+import { getAdminBadges } from "./data";
+import { AdminLive } from "./admin-live";
+import { AdminSidebar, AdminSidebarSkeleton } from "./admin-menu";
+import { AdminTopBar, AdminTopBarSkeleton } from "./admin-top-bar";
+import { adminNav, mayOpen } from "./nav";
+
+/**
+ * The control panel's own shell: glass over "awning light", a floating sidebar and top bar, and
+ * only the pages this person's desks allow. `data-admin` turns the shared parts to glass too.
+ */
+export async function AdminShell({ children }: { children: ReactNode }) {
+  const t = await getTranslations("common");
+  return (
+    <div data-app-shell data-admin className="relative isolate flex min-h-dvh text-ink">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-action px-4 py-3 text-on-action focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+      >
+        {t("skipToContent")}
+      </a>
+      <div aria-hidden className="awning-light" />
+      <Suspense fallback={<AdminSidebarSkeleton />}>
+        <SidebarSlot />
+      </Suspense>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <OfflineBanner />
+        <Suspense fallback={<AdminTopBarSkeleton />}>
+          <TopBarSlot />
+        </Suspense>
+        <main id="main" className="flex-1 pb-16">
+          {children}
+        </main>
+      </div>
+      <Suspense fallback={null}>
+        <ShellExtras role="admin" fabClassName="hidden" />
+      </Suspense>
+      <InstallPrompt />
+    </div>
+  );
+}
+
+async function SidebarSlot() {
+  const [{ desks }, badges] = await Promise.all([getAdminAccess("/admin"), getAdminBadges()]);
+  return <AdminSidebar items={adminNav.filter((item) => mayOpen(item, desks))} badges={badges} />;
+}
+
+async function TopBarSlot() {
+  const [{ session, desks }, badges] = await Promise.all([
+    getAdminAccess("/admin"),
+    getAdminBadges(),
+  ]);
+  return (
+    <>
+      <AdminTopBar
+        session={session}
+        items={adminNav.filter((item) => mayOpen(item, desks))}
+        badges={badges}
+        desks={desks}
+      />
+      <NotificationsLive scope={scopeOf(session)} />
+      <AdminLive />
+    </>
+  );
+}
