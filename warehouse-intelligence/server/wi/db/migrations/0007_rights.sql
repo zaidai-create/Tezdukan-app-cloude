@@ -12,6 +12,7 @@ revoke select on wi.person, wi.session, wi.login_attempt from wi_app, wi_worker;
 grant select (id, name, role, phone, language, badge_tag, active, created_at) on wi.person to wi_app, wi_worker;
 grant select (id, person_id, device, created_at, last_seen_at, expires_at, revoked_at) on wi.session to wi_app;
 revoke select on wi.push_subscription from wi_app;
+grant select (endpoint, person_id, created_at, failed_at) on wi.push_subscription to wi_app;
 grant select on wi.push_subscription to wi_worker;
 
 -- The web server writes catalogue data and settings directly after checking the person's right.
@@ -25,11 +26,11 @@ revoke insert on wi.site from wi_app;
 -- Cameras, documents, learning and messages.
 grant insert, update on wi.document, wi.invoice, wi.camera_health, wi.camera_gap, wi.evidence, wi.movement, wi.movement_view, wi.tag_sighting, wi.presence,
   wi.frame, wi.question, wi.model, wi.dataset, wi.shadow_score, wi.job, wi.notification, wi.wa_message, wi.product_photo to wi_worker;
-grant insert, update, delete on wi.invoice_line, wi.evidence_link, wi.visible_count, wi.gate_check to wi_worker;
+grant insert, update, delete on wi.invoice_line, wi.evidence_link, wi.visible_count, wi.gate_check, wi.bookmark to wi_worker;
 grant insert on wi.dataset_item, wi.model_decision to wi_worker;
 grant insert on wi.cloud_use to wi_app, wi_worker;
 grant update (failed_at) on wi.push_subscription to wi_worker;
-grant delete on wi.job, wi.push_subscription to wi_worker;
+grant delete on wi.job, wi.push_subscription, wi.shadow_score to wi_worker;
 -- A machine may ask a question or withdraw it. It may not answer one.
 revoke insert, update on wi.question from wi_worker;
 grant insert (id, kind, subject_id, data, reason, priority, model_id, model_score, expires_at) on wi.question to wi_worker;

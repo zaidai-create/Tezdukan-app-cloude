@@ -218,6 +218,73 @@ BILL_REASONS: dict[str, tuple[str, str]] = {
     "all_good": ("everything adds up", "سب حساب ٹھیک ہے"),
 }
 
+# What the learning did and why, for the owner. Codes come from wi.learning. {task} is the thing learned.
+LEARNING: dict[str, tuple[str, str]] = {
+    "waiting_for_answers": ("Collecting answers: {new} new ones so far, {needed} are needed for the next lesson.", "جواب جمع ہو رہے ہیں: ابھی {new} نئے ہیں، اگلے سبق کے لیے {needed} چاہییں۔"),
+    "one_sided": ("There are {yes} “yes” and {no} “no” answers. It needs at least 8 of each to learn the difference.", "{yes} “ہاں” اور {no} “نہیں” جواب ہیں۔ فرق سیکھنے کے لیے دونوں کے کم از کم 8 چاہییں۔"),
+    "no_training_packages": ("The training program is not installed on this computer, so carton recognition stays as it is.", "اس کمپیوٹر پر ٹریننگ پروگرام موجود نہیں، اس لیے کارٹن کی پہچان ویسی ہی رہے گی۔"),
+    "too_few": ("A new version was made, but there were too few answers to test it. The present one stays.", "نیا ورژن بنا، مگر جانچنے کے لیے جواب کم تھے۔ موجودہ ورژن ہی رہے گا۔"),
+    "not_better": ("A new version was tested on answers it had never seen. It was not better, so the present one stays.", "نئے ورژن کو ان جوابوں پر جانچا گیا جو اس نے نہیں دیکھے تھے۔ وہ بہتر نہیں تھا، اس لیے موجودہ ورژن رہے گا۔"),
+    "too_small": ("A new version was only a little better. That is not worth a change.", "نیا ورژن بہت تھوڑا بہتر تھا۔ اس کے لیے تبدیلی ضروری نہیں۔"),
+    "maybe_luck": ("A new version looked better, but it could have been luck. The present one stays until there is proof.", "نیا ورژن بہتر لگا، مگر یہ اتفاق ہو سکتا ہے۔ ثبوت تک موجودہ ورژن رہے گا۔"),
+    "worse_camera": ("A new version was better overall but clearly worse on one camera, so it was not used.", "نیا ورژن مجموعی طور پر بہتر تھا مگر ایک کیمرے پر کمزور، اس لیے استعمال نہیں ہوا۔"),
+    "forgets": ("A new version had forgotten things it knew before, so it was not used.", "نیا ورژن پہلے کی سیکھی باتیں بھول گیا تھا، اس لیے استعمال نہیں ہوا۔"),
+    "better": ("A new version passed the test.", "نیا ورژن امتحان میں پاس ہو گیا۔"),
+    "confirmed": ("The new version also did well in daily work and is now in use.", "نیا ورژن روز کے کام میں بھی ٹھیک رہا اور اب استعمال میں ہے۔"),
+    "worse_in_practice": ("The new version did worse in daily work and was put aside.", "نیا ورژن روز کے کام میں کمزور رہا اور الگ کر دیا گیا۔"),
+    "earlier_better": ("The version used before would have done better lately, so it is back in use.", "پہلے والا ورژن حال ہی میں بہتر رہتا، اس لیے وہ واپس لگا دیا گیا۔"),
+    "may_decide_more": ("Your answers prove that it is right often enough to decide more cases alone.", "آپ کے جوابوں سے ثابت ہے کہ یہ زیادہ معاملات خود درست طے کر سکتا ہے۔"),
+    "must_ask_more": ("Lately it was wrong too often, so it asks more questions again.", "حال ہی میں غلطیاں زیادہ ہوئیں، اس لیے یہ پھر زیادہ سوال پوچھے گا۔"),
+    "by_owner": ("A person went back to an earlier version.", "کسی نے پہلے والا ورژن واپس لگایا۔"),
+}
+
+# Lines of the daily report and short facts in answers.
+REPORT: dict[str, tuple[str, str]] = {
+    "day_title": ("{site}, {day}", "{site}، {day}"),
+    "in_line": ("Came in: {cartons} in {n} deliveries", "آیا: {n} ڈیلیوریوں میں {cartons}"),
+    "in_none": ("No delivery was recorded", "کوئی ڈیلیوری درج نہیں ہوئی"),
+    "out_line": ("Went out: {cartons} in {n} dispatches", "گیا: {n} ڈسپیچ میں {cartons}"),
+    "out_none": ("No dispatch was recorded", "کوئی ڈسپیچ درج نہیں ہوا"),
+    "seen_line": ("Seen by the cameras at the gate: {in} in, {out} out", "گیٹ پر کیمروں نے دیکھا: {in} اندر، {out} باہر"),
+    "unsure_line": ("{n} gate movements are still waiting for an answer", "گیٹ کی {n} حرکتیں ابھی جواب کی منتظر ہیں"),
+    "blind_line": ("The gate was not watched for {n} minutes", "{n} منٹ گیٹ پر نظر نہیں تھی"),
+    "cases_line": ("To check: {n}", "دیکھنے کے لیے: {n}"),
+    "cases_none": ("Nothing needs to be checked", "دیکھنے کے لیے کچھ نہیں"),
+    "questions_line": ("Questions waiting: {n}", "سوال باقی ہیں: {n}"),
+    "opened_line": ("Opened: {cartons}. Taken out: {pieces}", "کھولے گئے: {cartons}۔ نکالے گئے: {pieces}"),
+    "stock_line": ("In stock: {pieces}, worth {value}", "اسٹاک میں: {pieces}، مالیت {value}"),
+    "stock_line_plain": ("In stock: {pieces}", "اسٹاک میں: {pieces}"),
+    "bills_line": ("Bills received: {n}, {total}", "بل آئے: {n}، {total}"),
+    "seal_line": ("Record seal {seal}", "ریکارڈ مہر {seal}"),
+}
+
+# Short notices on the phone. {case} is the title of a case.
+NOTICES: dict[str, tuple[str, str]] = {
+    "approve_dispatch": ("Dispatch {code} is waiting for your approval", "ڈسپیچ {code} آپ کی منظوری کا منتظر ہے"),
+    "owner_asked": ("{who} asks about dispatch {code}", "{who} ڈسپیچ {code} کے بارے میں پوچھ رہا ہے"),
+    "verify_delivery": ("Delivery {code} is counted. Please approve it", "ڈیلیوری {code} گن لی گئی۔ منظوری دیں"),
+    "questions": ("{n} short questions are waiting", "{n} چھوٹے سوال باقی ہیں"),
+    "counts": ("Please count {n} things today", "آج {n} چیزیں گن لیں"),
+    "summary": ("The day in short", "دن کا خلاصہ"),
+    "low_stock": ("{n} products are running low", "{n} پراڈکٹ کم ہو رہے ہیں"),
+    "disk": ("Only {n} GB are free on the warehouse computer. The video there will become shorter", "گودام کے کمپیوٹر پر صرف {n} GB جگہ باقی ہے۔ وہاں کی ویڈیو کم وقت کی رہ جائے گی"),
+    "test": ("Notices work on this phone", "اس فون پر اطلاع آ رہی ہے"),
+}
+
+# Messages on WhatsApp.
+WHATSAPP: dict[str, tuple[str, str]] = {
+    "is_movement": ("Is somebody really carrying goods here?", "کیا یہاں واقعی کوئی مال لے جا رہا ہے؟"),
+    "waiting": ("{n} more waiting", "{n} اور باقی"),
+    "saved": ("Saved: {answer}", "محفوظ: {answer}"),
+    "problem": ("This question was already answered or is no longer needed.", "اس سوال کا جواب آ چکا ہے یا اب ضرورت نہیں۔"),
+    "no_more": ("No more questions for now. Thank you!", "فی الحال کوئی اور سوال نہیں۔ شکریہ!"),
+    "only_text": ("Please write your question, or send a bill as a picture or PDF.", "اپنا سوال لکھیں، یا بل کی تصویر یا PDF بھیجیں۔"),
+    "wrong_file": ("I can only read pictures (JPG, PNG) and PDF files up to 25 MB.", "میں صرف تصویر (JPG، PNG) اور 25 MB تک کی PDF پڑھ سکتا ہوں۔"),
+    "known_file": ("This file is already here: bill {code}", "یہ فائل پہلے سے موجود ہے: بل {code}"),
+    "not_a_bill": ("I kept the file, but it does not look like a bill.", "فائل محفوظ ہے، مگر یہ بل نہیں لگتا۔"),
+    "unreadable": ("I could not read this file. A straight, bright photo works best.", "یہ فائل پڑھی نہیں جا سکی۔ سیدھی اور روشن تصویر بہتر رہے گی۔"),
+}
+
 
 class _Gaps(dict[str, Any]):
     def __missing__(self, key: str) -> str:
@@ -239,11 +306,11 @@ def word(key: str, lang: str, **values: Any) -> str:
 
 
 def cartons(n: int | None, lang: str) -> str:
-    return f"{n} کارٹن" if lang == "ur" else f"{n} carton" if n == 1 else f"{n} cartons"
+    return f"{n or 0:,} کارٹن" if lang == "ur" else f"{n} carton" if n == 1 else f"{n or 0:,} cartons"
 
 
 def pieces(n: int | None, lang: str) -> str:
-    return f"{n} پیس" if lang == "ur" else f"{n} piece" if n == 1 else f"{n} pieces"
+    return f"{n or 0:,} پیس" if lang == "ur" else f"{n} piece" if n == 1 else f"{n or 0:,} pieces"
 
 
 def people(n: int, lang: str) -> str:
@@ -268,4 +335,4 @@ def span_text(first: dt.datetime | str, last: dt.datetime | str, zone: str) -> s
     return f"{a} – {b.split(', ')[1]}" if a[:10] == b[:10] else f"{a} – {b}"
 
 
-__all__ = ["BILL_REASONS", "CASES", "CHOICES", "EVENTS", "OUTCOMES", "QUESTIONS", "WORDS", "cartons", "clock_text", "fill", "isolated", "people", "pieces", "rupees", "span_text", "word"]
+__all__ = ["BILL_REASONS", "CASES", "CHOICES", "EVENTS", "LEARNING", "NOTICES", "OUTCOMES", "QUESTIONS", "REPORT", "WHATSAPP", "WORDS", "cartons", "clock_text", "fill", "isolated", "people", "pieces", "rupees", "span_text", "word"]

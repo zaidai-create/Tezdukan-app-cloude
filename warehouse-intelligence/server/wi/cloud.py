@@ -1,8 +1,9 @@
 """Optional help from a cloud model (Claude, by Anthropic). Off until the owner enters a key.
 
-It reads bills the reader on this box cannot handle, such as handwriting or Urdu, and answers free
-questions from the records. Only the page or the rows needed for one question are sent. A monthly
-limit keeps the cost known. What comes back is checked by the same arithmetic as everything else."""
+It does two things only. It reads bills the reader on this box cannot handle, such as handwriting or
+Urdu; what comes back is checked by the same arithmetic as everything else. And when the assistant
+does not understand a sentence, it says which of the assistant's own questions was meant; it gets the
+sentence, no records, and writes no part of the answer. A monthly limit keeps the cost known."""
 
 from __future__ import annotations
 
@@ -52,6 +53,21 @@ class CloudBill(BaseModel):
     other_charges: float
     total: float | None = Field(description="Total of this bill, without older balances")
 
+
+class CloudQuestion(BaseModel):
+    question: str = Field(description="One of the listed names, or 'unknown' when none fits")
+    names: str | None = Field(description="Names of products, suppliers, customers, people or places, or a code, exactly as written in the sentence")
+    time: str | None = Field(description="The words about the time, in English, for example 'yesterday 3 pm' or 'last 7 days'")
+
+
+MEANT = {
+    "stock_of": "how much of one product there is", "stock": "all stock", "low_stock": "what has to be ordered", "place_of": "where a product is kept", "place": "what is in one place", "carton": "one carton by its code",
+    "arrived": "goods that came in", "sent": "goods that left, sales", "delivery": "one delivery by its code", "dispatch": "one dispatch by its code", "bill_differences": "bills that do not match the received goods", "bills": "list of supplier bills",
+    "bill": "one bill by its number", "unverified": "movements without a matching record", "cases": "things that need the owner's attention", "questions": "questions waiting for a yes or no", "supplier": "account of one supplier", "suppliers": "what is owed to suppliers",
+    "money": "value of the stock, purchases, payments", "price": "purchase price of a product", "people": "what employees did, attendance", "presence": "whether anybody was there, for example at night", "cameras": "state of the cameras",
+    "happened": "what happened in a time, summary of a day", "evidence": "video or pictures of something", "opened": "cartons that were opened, pieces taken out", "counts": "what has to be counted", "learning": "how the system learns, how often it is right",
+    "help": "what can be asked", "thanks": "thanks or small talk",
+}
 
 READ = """This is a bill from a supplier to a wholesale warehouse in Pakistan. It may be printed or handwritten, in English, Urdu or Roman Urdu.
 
@@ -104,6 +120,30 @@ class Cloud:
         usable = answer.stop_reason == "end_turn" and answer.parsed_output is not None
         self.note("bill", answer, usable)
         return from_cloud(answer.parsed_output) if usable else None
+
+    def choose_question(self, sentence: str, known: tuple[str, ...]) -> tuple[str, str | None, str | None] | None:
+        """Which of the assistant's own questions is meant: (question, names, time)."""
+        if not self.on or self.left() <= 0:
+            return None
+        import anthropic
+        from pydantic import ValidationError
+
+        listed = "\n".join(f"{k}: {MEANT[k]}" for k in known if k in MEANT)
+        try:
+            answer = self.client.beta.messages.parse(
+                model=self.model, max_tokens=4000, betas=[FALLBACK], fallbacks="default", output_config={"effort": "low"}, output_format=CloudQuestion,
+                system=f"The owner of a warehouse in Pakistan writes to the warehouse program in English, Urdu or Roman Urdu. Say which question of this list is meant. Do not answer it.\n\n{listed}",
+                messages=[{"role": "user", "content": sentence}])
+        except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
+            log.warning("The cloud model is not available: %s", e)
+            return None
+        except (ValidationError, ValueError):
+            self.note("question", None, ok=False)
+            return None
+        got = answer.parsed_output if answer.stop_reason == "end_turn" else None
+        usable = got is not None and got.question in known
+        self.note("question", answer, usable)
+        return (got.question, got.names, got.time) if got and usable else None
 
 
 def _page(data: bytes, mime: str) -> dict[str, Any]:

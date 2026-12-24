@@ -21,6 +21,13 @@ create table wi.wa_message (
 create index wa_message_phone on wi.wa_message (phone, at desc);
 create index wa_message_month on wi.wa_message (at) where outgoing;
 
+-- How far each background task has come, so nothing is told twice and nothing is skipped after a restart.
+create table wi.bookmark (
+  name  text primary key,
+  at    bigint not null default 0,
+  day   date
+);
+
 -- Every call to the optional cloud model, so the monthly limit holds and the owner sees the use.
 create table wi.cloud_use (
   id             bigint generated always as identity primary key,

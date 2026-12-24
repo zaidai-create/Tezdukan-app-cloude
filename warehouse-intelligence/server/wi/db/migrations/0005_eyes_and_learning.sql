@@ -527,7 +527,8 @@ begin
   if m.status not in ('retired', 'shadow') then perform fail('WI004', 'Only an earlier model can be brought back.'); end if;
   update model set status = 'retired', retired_at = now() where task = m.task and status = 'active' returning id into v_now;
   update model set status = 'active', activated_at = now(), retired_at = null where id = m.id returning * into m;
-  insert into model_decision (task, decision, model_id, against_id, reason, person_id) values (m.task, 'rolled_back', m.id, v_now, coalesce(p_reason, 'chosen by a person'), v_person);
+  insert into model_decision (task, decision, model_id, against_id, reason, numbers, person_id)
+  values (m.task, 'rolled_back', m.id, v_now, 'by_owner', jsonb_strip_nulls(jsonb_build_object('note', nullif(trim(p_reason), ''))), v_person);
   perform _event('model_changed', v_person, 'model', m.id, jsonb_build_object('task', m.task, 'version', m.version, 'reason', p_reason));
   return m;
 end $$;

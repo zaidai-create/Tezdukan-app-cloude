@@ -1,0 +1,64 @@
+# Everyday names of goods: English, Roman Urdu, Urdu. One thing per line. Lets "chai" find "Tapal Tea".
+# A name on a supplier's bill that was confirmed once is remembered too, so this list only has to know the common ones.
+tea, chai, chaye, chaey, چائے, چاے, پتی, patti
+soap, sabun, saban, sabon, صابن
+shampoo, shampu, شیمپو
+oil, tel, تیل, cooking oil
+ghee, ghi, گھی
+rice, chawal, chaawal, چاول
+sugar, cheeni, chini, چینی
+flour, atta, aata, آٹا, maida, میدہ
+salt, namak, نمک
+milk, doodh, dudh, دودھ
+biscuit, biscuits, biskut, biskit, بسکٹ
+water, pani, paani, پانی
+juice, joos, جوس
+drink, drinks, bottle, bottles, botal, botlen, بوتل, بوتلیں, sharbat, شربت
+spice, spices, masala, masalay, masale, مصالحہ, مصالحے
+lentils, pulses, daal, dal, دال, دالیں
+detergent, surf, washing powder, سرف
+bleach, bleech, بلیچ
+toothpaste, manjan, ٹوتھ پیسٹ, منجن
+toothbrush, brush, برش
+cream, kareem, کریم
+powder, پاؤڈر, پاوڈر
+tissue, tissues, tishu, ٹشو
+diapers, diaper, pampers, pamper, پیمپر, پیمپرز
+matches, matchbox, machis, maachis, ماچس
+candle, candles, mombatti, mom batti, موم بتی
+battery, batteries, cell, سیل, بیٹری
+bulb, bulbs, balb, بلب
+broom, jharoo, jharu, جھاڑو
+candy, candies, toffee, toffees, tafi, ٹافی, ٹافیاں
+chocolate, chocolates, choclate, چاکلیٹ
+chips, crisps, چپس
+noodles, noodle, نوڈلز
+macaroni, pasta, میکرونی
+egg, eggs, anday, ande, anda, انڈے, انڈا
+bread, double roti, ڈبل روٹی
+rusk, papay, papey, پاپے
+jam, جیم
+ketchup, sauce, کیچپ, ساس
+pickle, achar, achaar, اچار
+honey, shehad, shahad, شہد
+coffee, kaafi, کافی
+perfume, itar, attar, عطر, پرفیوم
+lotion, لوشن
+razor, blade, blades, بلیڈ, ریزر
+pen, pens, qalam, قلم, پین
+pencil, pencils, پنسل
+notebook, notebooks, copy, copies, کاپی, کاپیاں
+glue, gond, گوند
+rope, rassi, رسی
+bucket, balti, بالٹی
+cup, cups, کپ, pyali, پیالی
+glass, glasses, gilas, گلاس
+plate, plates, پلیٹ
+bag, bags, thaila, thailay, shopper, تھیلا, شاپر
+shoes, shoe, chappal, joota, jootay, جوتے, چپل
+cloth, fabric, kapra, kapray, کپڑا, کپڑے
+towel, towels, tolia, تولیہ
+toy, toys, khilona, khilonay, کھلونا, کھلونے
+medicine, medicines, dawai, dawa, دوائی, دوا
+cigarette, cigarettes, cigrate, سگریٹ
+dates, khajoor, کھجور

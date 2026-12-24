@@ -123,3 +123,29 @@ def test_trouble_in_the_cloud_changes_nothing(cloud, reply):
 def test_without_a_key_nothing_is_sent(cloud):
     assert Cloud(cloud.worker, Settings()).read_bill(handwritten(), "image/jpeg") is None
     assert cloud.server.asked == []
+
+
+# --- the question somebody meant ------------------------------------------------------------------
+
+
+def test_only_the_sentence_leaves_the_box(cloud):
+    cloud.server.replies.append(json.dumps({"question": "arrived", "names": "Karachi Traders", "time": "yesterday"}))
+    got = cloud.cloud.choose_question("Karachi walon ka saman kal utra tha kya", ("arrived", "sent", "stock"))
+    assert got == ("arrived", "Karachi Traders", "yesterday")
+    [asked] = cloud.server.asked
+    assert asked["messages"] == [{"role": "user", "content": "Karachi walon ka saman kal utra tha kya"}]
+    everything = json.dumps(asked)
+    assert "arrived:" in everything and "money:" not in everything, "only the questions this person may ask"
+    assert "Bismillah" not in everything and "Hand" not in everything
+    assert cloud.app.value("select purpose from wi.cloud_use") == "question"
+
+
+@pytest.mark.parametrize("reply", ['{"question": "delete_everything", "names": null, "time": null}', '{"question": "unknown", "names": null, "time": null}', '{"question": "arr', (500, {"type": "error", "error": {"type": "api_error", "message": "no"}})])
+def test_an_answer_outside_the_list_is_no_answer(cloud, reply):
+    cloud.server.replies += [reply] * 3  # the official client tries again by itself after a server error
+    assert cloud.cloud.choose_question("kuch bhi", ("arrived", "sent")) is None
+
+
+def test_the_question_uses_the_same_monthly_limit(cloud):
+    cloud.server.replies += [json.dumps({"question": "sent", "names": None, "time": None})] * 3
+    assert [cloud.cloud.choose_question("x", ("sent",)) is not None for _ in range(3)] == [True, True, False]

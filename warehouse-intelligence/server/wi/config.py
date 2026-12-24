@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     wa_verify_token: SecretStr = SecretStr("")
     wa_monthly_free: int = 1000
     wa_api: str = "https://graph.facebook.com/v25.0"
+    # Optional: an approved message template with one text field. Only with it (and at Meta's price) can alerts
+    # and the daily summary reach somebody who has not written for 24 hours. Without it they wait.
+    wa_template: str = ""
+    wa_template_language: str = "en"
 
     # Optional cloud reader for bills the local reader cannot handle, and free-form questions.
     anthropic_api_key: SecretStr = SecretStr("")

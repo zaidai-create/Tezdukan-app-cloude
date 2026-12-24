@@ -10,13 +10,26 @@ from pathlib import Path
 import pytest
 
 import wi
+from wi.assistant.say import EXAMPLES, SAY
 from wi.core import wording
 from wi.core.money import rupees, to_paisa
 from wi.core.tell import cases, events
-from wi.core.wording import BILL_REASONS, CASES, CHOICES, EVENTS, OUTCOMES, QUESTIONS, WORDS
+from wi.core.wording import (
+    BILL_REASONS,
+    CASES,
+    CHOICES,
+    EVENTS,
+    LEARNING,
+    NOTICES,
+    OUTCOMES,
+    QUESTIONS,
+    REPORT,
+    WHATSAPP,
+    WORDS,
+)
 
 HOME = Path(wi.__file__).parent
-TABLES = {"events": EVENTS, "outcomes": OUTCOMES, "questions": QUESTIONS, "words": WORDS, "bills": BILL_REASONS,
+TABLES = {"events": EVENTS, "outcomes": OUTCOMES, "questions": QUESTIONS, "words": WORDS, "bills": BILL_REASONS, "learning": LEARNING, "report": REPORT, "notices": NOTICES, "whatsapp": WHATSAPP, "assistant": SAY, "examples": EXAMPLES,
           "case titles": {k: v[0] for k, v in CASES.items()}, "case texts": {k: v[1] for k, v in CASES.items()}}
 ACCUSING = re.compile(r"(?i)\b(theft|thie(f|ves)|steal\w*|stole\w*|rob(bed|bery)?|fraud\w*|cheat\w*|suspect\w*|suspici\w*|guilt\w*|accus\w*|crim\w*|culprit|dishonest\w*|chor\w*|mashkook|mujrim)\b|چور|چوری|مشکوک|مجرم|ملزم|فراڈ|دھوک|بے ایمان|الزام")
 
@@ -29,7 +42,7 @@ def fields(text: str) -> set[str]:
 def test_both_languages_say_the_same_things(table):
     for key, (en, ur) in TABLES[table].items():
         assert fields(en) == fields(ur), key
-        assert re.search(r"[\u0600-\u06FF]", ur) or key == "in_place", f"{key} is not in Urdu"
+        assert re.search(r"[\u0600-\u06FF]", ur) or key in ("in_place", "product_line", "price_line", "presence_line", "place_line", "count_line", "bill_item"), f"{key} is not in Urdu"
         assert not re.search(r"[\u0600-\u06FF]", en), key
 
 
@@ -57,6 +70,15 @@ def test_every_kind_of_event_has_a_sentence():
         kinds |= {a, b}
     assert len(kinds) > 40
     assert kinds <= EVENTS.keys(), kinds - EVENTS.keys()
+
+
+def test_every_decision_of_the_learning_has_a_reason_in_words():
+    python = "".join(p.read_text() for p in (HOME / "learning").glob("*.py"))
+    said = set(re.findall(r'(?:Verdict\((?:True|False), |note_once_a_day\("not_yet", |decide\(tx, "\w+", |, |else |return \w+, )"([a-z_]+)"(?=,? (?:if|else|numbers)|, \{|, verdict|, numbers|, more)', python))
+    codes = {"waiting_for_answers", "one_sided", "no_training_packages", "too_few", "not_better", "too_small", "maybe_luck", "worse_camera", "better", "forgets",
+             "worse_in_practice", "confirmed", "earlier_better", "may_decide_more", "must_ask_more"}
+    assert codes <= LEARNING.keys() and codes <= said, codes - said
+    assert all(f'"{code}"' in python for code in LEARNING.keys() - {"by_owner"})
 
 
 def test_every_kind_of_case_can_be_told_and_closed():
