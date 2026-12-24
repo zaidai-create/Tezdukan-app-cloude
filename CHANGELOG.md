@@ -4,6 +4,11 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Warehouse Intelligence, a separate product, starts in its own folder (2026-12-24)
+
+- `warehouse-intelligence/` holds a new product for warehouses with cameras. It shares no code or
+  data with TezDukan. TezDukan's types, lint, formatting, styles, deploys and code graph skip it.
+
 ### Design your store, the Shopify way (2026-11-29)
 
 - Dukandars get "Design my store" (My store > Design my store): pick a theme colour, write an

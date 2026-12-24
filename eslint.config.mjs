@@ -113,6 +113,8 @@ const eslintConfig = defineConfig([
     rules: { "react/jsx-no-literals": "off" },
   },
   globalIgnores([
+    // A separate product with its own tools and checks (see warehouse-intelligence/CLAUDE.md).
+    "warehouse-intelligence/**",
     // Claude Code agent worktrees are separate checkouts with their own build output.
     ".claude/**",
     ".next/**",

@@ -5,6 +5,9 @@
 Read `PLAN.md` for architecture, routes and the data model; `DECISIONS.md` for why things are
 the way they are. This file is the short list of rules to follow on every change.
 
+`warehouse-intelligence/` is a separate product with its own tools, tests and rules
+(`warehouse-intelligence/CLAUDE.md`). TezDukan's build, lint, types and code graph skip it.
+
 ## Commands
 
 | Task | Command |

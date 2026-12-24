@@ -11,3 +11,5 @@ docs/design/
 android/app/src/main/res/
 e2e/__screenshots__/
 .claude/
+# A separate product; it is not part of the TezDukan code graph.
+warehouse-intelligence/

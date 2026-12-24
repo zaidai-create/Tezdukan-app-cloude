@@ -15,3 +15,6 @@ messages/*.d.json.ts
 android/.gradle
 android/build
 android/app/build
+
+# A separate product with its own tools and checks
+warehouse-intelligence
