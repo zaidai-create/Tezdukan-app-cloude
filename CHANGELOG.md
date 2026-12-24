@@ -96,6 +96,10 @@ All notable changes, newest first. Dates are Asia/Karachi.
   languages, for customers, dukandars and distributors. Tez answers from the same words.
 - My work: an employee's home shows their own chats, calls and numbers. The figures of the business
   are for the owner.
+- Automatic: work that runs by itself, each with a switch and its numbers. A coupon for someone new,
+  for someone who stopped ordering, and after every few orders; a call for the team when a dukan gets
+  no orders or a customer gives few stars; a reminder for a dukan that owes commission. Under each
+  stands what it did in 30 days: how many it reached, orders, sales and what it cost.
 - The control panel is in English for everybody; the app itself keeps all its languages.
 - A lock on the control panel: the password first, then a 4-digit PIN. It locks after 15 minutes
   without use, asks for the password again every 12 hours, and stops after five wrong tries. Files,

@@ -134,6 +134,9 @@ export function teamSpecs(t: T, { areas = [] }: { areas?: Option[] } = {}) {
       number("rules", "dukan_quiet_days", days, 2, 90),
       sw("rules", "review_on"),
       number("rules", "review_stars", t("units.stars"), 1, 3),
+      sw("rules", "dues_on"),
+      rupees("rules", "dues_over_paisa"),
+      number("rules", "dues_every_days", days, 1, 90),
     ],
     riders: [
       sw("riders", "on"),

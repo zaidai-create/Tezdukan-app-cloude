@@ -825,7 +825,12 @@
       "panelWaiting": "{name} wants to open the control panel on a new device",
       "panelApproved": "Your new device may open the control panel now",
       "pinCleared": "Choose a new PIN for the control panel",
-      "pinClearedBody": "An owner cleared the old one. Enter your password and the panel asks for a new PIN."
+      "pinClearedBody": "An owner cleared the old one. Enter your password and the panel asks for a new PIN.",
+      "couponWelcomeBody": "Welcome to TezDukan. Type {code} in the cart on your first order, until {date}.",
+      "couponBackBody": "We miss you. Type {code} in the cart, until {date}.",
+      "couponThanksBody": "Thank you for ordering again and again. Type {code} in the cart, until {date}.",
+      "duesReminder": "{amount} to pay to TezDukan",
+      "duesReminderBody": "You see what it is for under Hisab. Already paid? Then tell us in the chat."
     },
     "push": {
       "title": "Phone notifications",
@@ -2950,7 +2955,10 @@
           "dukan_quiet_on": "Dukan gone quiet",
           "dukan_quiet_days": "Dukan gone quiet: after",
           "review_on": "Unhappy customer",
-          "review_stars": "Unhappy customer: this many stars or fewer"
+          "review_stars": "Unhappy customer: this many stars or fewer",
+          "dues_on": "Unpaid commission",
+          "dues_over_paisa": "Unpaid commission: from this much",
+          "dues_every_days": "Unpaid commission: at most once in"
         },
         "riders": {
           "on": "TezDukan riders",
@@ -3271,7 +3279,8 @@
         "live": "Live",
         "quality": "Quality",
         "mywork": "My work",
-        "security": "Security"
+        "security": "Security",
+        "automatic": "Automatic"
       },
       "hints": {
         "overview": "Sales, orders and what is waiting",
@@ -3295,7 +3304,8 @@
         "crm": "New dukans, follow-ups and customer groups",
         "live": "Every order on its way, minute by minute",
         "quality": "How well each dukan serves",
-        "security": "Your PIN, devices and the lock"
+        "security": "Your PIN, devices and the lock",
+        "automatic": "Coupons, calls and reminders that run by themselves"
       }
     },
     "jumps": {
@@ -3434,6 +3444,18 @@
       "teamPins": {
         "label": "PINs and devices of the team",
         "words": "pin forgot reset clear team device approve security"
+      },
+      "autoCoupons": {
+        "label": "Automatic coupons",
+        "words": "automatic welcome come back thank you loyalty rule auto"
+      },
+      "autoCalls": {
+        "label": "Calls for silent dukans",
+        "words": "automatic follow-up quiet new dukan bad review"
+      },
+      "autoDues": {
+        "label": "Remind dukans to pay",
+        "words": "automatic unpaid commission dues reminder"
       }
     },
     "noDesk": {
@@ -3694,7 +3716,8 @@
       "priority": "Priority",
       "topic_id": "Topic",
       "body_ur": "Message in Urdu",
-      "body_roman": "Message in Roman Urdu"
+      "body_roman": "Message in Roman Urdu",
+      "made_for": "Why"
     },
     "places": {
       "none": "Nothing",
@@ -3799,7 +3822,8 @@
         "delivery": "Delivery",
         "money": "Commission",
         "care": "Customer care rules",
-        "security": "Panel lock rules"
+        "security": "Panel lock rules",
+        "rules": "Automatic work"
       },
       "actions": {
         "flag_saved": "App switch changed",
@@ -3899,7 +3923,8 @@
         "security_device_waiting": "New device waits for an owner",
         "security_device_approved": "Device let in",
         "security_device_ended": "Device signed out",
-        "security_device_refused": "Device shut out"
+        "security_device_refused": "Device shut out",
+        "coupon_by_rule": "Coupon made by itself"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -4204,6 +4229,13 @@
         "join": "Joining",
         "phone": "Phone",
         "offer": "Offer"
+      },
+      "made_for": {
+        "group": "Sent to a group",
+        "sorry": "To say sorry",
+        "welcome": "Welcome",
+        "back": "Come back",
+        "thanks": "Thank you"
       }
     },
     "shops": {
@@ -5444,7 +5476,8 @@
         "forgotten": "The account was deleted",
         "other": "Changed by the panel",
         "drop": "Take this note off",
-        "dropped": "Note taken off"
+        "dropped": "Note taken off",
+        "dues": "Reminded of {amount} to pay"
       },
       "finished": {
         "call": "Called",
@@ -5925,6 +5958,44 @@
         "filesHint": "Whole lists of people, orders and money leave the panel only as files.",
         "note": "Before a file, money, a password, the team or these rules, the panel always asks for the PIN once more. This cannot be switched off."
       }
+    },
+    "automatic": {
+      "title": "Automatic",
+      "hint": "Work the app does by itself, every day. Switch on what you want.",
+      "forCustomers": "Coupons for customers",
+      "forTeam": "Calls for your team",
+      "forDukans": "Reminders for dukans",
+      "what": {
+        "welcome_on": "Someone who just joined and has not ordered yet gets a coupon for a first order.",
+        "back_on": "A customer who stopped ordering gets a coupon to come back.",
+        "thanks_on": "After every few orders a customer gets a thank-you coupon.",
+        "dukan_new_on": "A dukan was approved but got no order. Your team gets a call to make.",
+        "dukan_quiet_on": "A dukan used to get orders and now gets none. Your team gets a call to make.",
+        "review_on": "A customer gave few stars. Your team gets a call to make the same day.",
+        "dues_on": "A dukan that owes TezDukan money gets a friendly reminder in the app."
+      },
+      "off": "Money off",
+      "smallest": "Smallest bill",
+      "worksFor": "Works for",
+      "after": "After",
+      "every": "Every",
+      "starsOrFewer": "This many stars or fewer",
+      "owesMore": "Owes this much or more",
+      "atMostEvery": "At most once in",
+      "now": "Waiting now",
+      "sent": "Sent in 30 days",
+      "used": "Used",
+      "sales": "Sales with it",
+      "cost": "Cost you",
+      "made": "Asked for in 30 days",
+      "done": "Done",
+      "better": "Orders came back",
+      "dukans": "Dukans",
+      "paidAfter": "Paid after it",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "orders": "{count, plural, one {# order} other {# orders}}",
+      "calls": "{count, plural, one {# call} other {# calls}}",
+      "reminders": "{count, plural, one {# reminder} other {# reminders}}"
     }
   },
   "map": {

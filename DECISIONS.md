@@ -508,6 +508,11 @@ section. Format: **decision** — reason (date).
   this site, its database and the map. Going to the lock screen is a real page load, which empties
   the tab's memory. (2026-12-24)
 
+- **Automatic rules look back a short while and never twice** — switched on for the first time, a
+  rule must not write to everybody who ever left. Each looks at the last days only and remembers in
+  the coupons, follow-ups and notes it made; there is no separate list of runs. One code a day per
+  rule. They run every 15 minutes and only in daytime. (2026-12-24)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on

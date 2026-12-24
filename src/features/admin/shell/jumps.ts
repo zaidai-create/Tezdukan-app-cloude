@@ -41,7 +41,10 @@ export type JumpId =
   | "pin"
   | "devices"
   | "teamPins"
-  | "lockRules";
+  | "lockRules"
+  | "autoCoupons"
+  | "autoCalls"
+  | "autoDues";
 
 export const adminJumps: readonly AdminJump[] = [
   { id: "ordering", href: "/admin/control#ordering", desk: "control" },
@@ -78,4 +81,7 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "devices", href: "/admin/security#devices", desk: null },
   { id: "teamPins", href: "/admin/security?tab=team", desk: "team" },
   { id: "lockRules", href: "/admin/security?tab=rules", desk: "team" },
+  { id: "autoCoupons", href: "/admin/automatic", desk: "growth" },
+  { id: "autoCalls", href: "/admin/automatic#dukan_new", desk: "growth" },
+  { id: "autoDues", href: "/admin/automatic#dues", desk: "growth" },
 ];

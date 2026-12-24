@@ -825,7 +825,12 @@
       "panelWaiting": "{name} naye phone ya computer par control panel kholna chahte hain",
       "panelApproved": "Ab aap ka naya phone ya computer control panel khol sakta hai",
       "pinCleared": "Control panel ke liye naya PIN rakhein",
-      "pinClearedBody": "Malik ne purana PIN hata diya hai. Apna password likhein, phir panel naya PIN poochega."
+      "pinClearedBody": "Malik ne purana PIN hata diya hai. Apna password likhein, phir panel naya PIN poochega.",
+      "couponWelcomeBody": "TezDukan mein khush amdeed. Pehle order par cart mein {code} likhein, {date} tak.",
+      "couponBackBody": "Aap yaad aate hain. Cart mein {code} likhein, {date} tak.",
+      "couponThanksBody": "Baar baar order karne ka shukriya. Cart mein {code} likhein, {date} tak.",
+      "duesReminder": "TezDukan ko {amount} ada karne hain",
+      "duesReminderBody": "Tafseel Hisab mein hai. Ada kar chuke hain? To chat mein bata dein."
     },
     "push": {
       "title": "Phone par notifications",

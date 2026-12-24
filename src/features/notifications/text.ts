@@ -23,6 +23,14 @@ const stepKeys = {
   road: { title: "remindRoad", body: "remindRoadBody", late: "orderLateRoad" },
 } as const;
 
+/** Coupons the panel sends by itself, and the sentence each comes with. */
+const couponWords = {
+  "coupon.welcome": "events.couponWelcomeBody",
+  "coupon.back": "events.couponBackBody",
+  "coupon.thanks": "events.couponThanksBody",
+} as const;
+type RuleCoupon = keyof typeof couponWords;
+
 const taskRules = ["dukan_new", "dukan_quiet", "dukan_missed", "review_bad"] as const;
 
 /** What a follow-up asks for: a person's own words, or those of the rule that made it. */
@@ -196,6 +204,11 @@ export function notificationText(
       };
     case "dues.adjustment":
       return { title: t("events.duesAdjusted"), body: duesBalance(t, num(d.balance_paisa)) };
+    case "dues.reminder":
+      return {
+        title: t("events.duesReminder", { amount: formatRs(num(d.balance_paisa)) }),
+        body: t("events.duesReminderBody"),
+      };
     case "dues.voided":
       return {
         title: t("events.duesVoided", { amount: formatRs(num(d.amount_paisa)) }),
@@ -260,16 +273,21 @@ export function notificationText(
       };
     case "support.finished":
       return { title: t("events.supportFinished"), body: t("events.supportFinishedBody") };
-    case "coupon.sorry": {
+    case "coupon.sorry":
+    case "coupon.welcome":
+    case "coupon.back":
+    case "coupon.thanks": {
       const end = Date.parse(str(d.ends_at));
       if (Number.isNaN(end)) return { title: n.title, body: n.body };
       return {
         title: t("events.couponSorry", { amount: formatRs(num(d.amount_paisa)) }),
         // The end is the first moment it no longer works.
-        body: t("events.couponSorryBody", {
-          code: str(d.code),
-          date: formatDate(new Date(end - 1)),
-        }),
+        body: t(
+          d.event === "coupon.sorry"
+            ? "events.couponSorryBody"
+            : couponWords[d.event as RuleCoupon],
+          { code: str(d.code), date: formatDate(new Date(end - 1)) },
+        ),
       };
     }
     case "schedule.failed":

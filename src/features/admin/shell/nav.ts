@@ -21,6 +21,7 @@ export type AdminPageId =
   | "catalog"
   | "promotions"
   | "broadcast"
+  | "automatic"
   | "reviews"
   | "control"
   | "content"
@@ -88,6 +89,7 @@ export const adminNav: readonly AdminNavItem[] = [
   },
   { id: "promotions", href: "/admin/promotions", group: "growth", desks: ["growth"] },
   { id: "broadcast", href: "/admin/broadcast", group: "growth", desks: ["growth"] },
+  { id: "automatic", href: "/admin/automatic", group: "growth", desks: ["growth"] },
   {
     id: "reviews",
     href: "/admin/reviews",

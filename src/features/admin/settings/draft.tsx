@@ -246,10 +246,13 @@ function focusOn(group: string, field: string) {
 export function DraftField({
   group,
   field,
+  label,
   className,
 }: {
   group: string;
   field: string;
+  /** Shorter than the setting's own name, where the place already says what it belongs to. */
+  label?: string;
   className?: string;
 }) {
   const draft = useDraft();
@@ -261,7 +264,7 @@ export function DraftField({
       className={cn("min-w-0", !spec.half && "sm:col-span-2", className)}
     >
       <Field
-        spec={spec}
+        spec={label ? { ...spec, label } : spec}
         value={draft.read(group, field)}
         problem={draft.problem(group, field)}
         disabled={!draft.groups[group]?.canEdit || draft.pending}

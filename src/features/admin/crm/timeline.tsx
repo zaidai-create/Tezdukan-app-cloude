@@ -51,6 +51,10 @@ function systemWords(t: T, { event, data }: NoteLine): { title: string; more: st
       more: typeof data?.why === "string" ? own(data.why) : null,
     };
   }
+  if (event === "dues_reminder") {
+    const paisa = typeof data?.balance_paisa === "number" ? data.balance_paisa : 0;
+    return { title: t("crm.story.dues", { amount: own(formatRs(paisa)) }), more: null };
+  }
   return {
     title: t(event === "forgotten" ? "crm.story.forgotten" : "crm.story.other"),
     more: null,

@@ -22,6 +22,7 @@ import {
   TicketPercent,
   UsersRound,
   Warehouse,
+  Workflow,
 } from "lucide-react";
 import type { AdminPageId } from "./nav";
 
@@ -40,6 +41,7 @@ export const adminIcons: Record<AdminPageId, LucideIcon> = {
   support: LifeBuoy,
   promotions: TicketPercent,
   broadcast: Megaphone,
+  automatic: Workflow,
   reviews: Star,
   control: SlidersHorizontal,
   content: PenLine,

@@ -10419,6 +10419,7 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_view?: string };
         Returns: Json;
       };
+      admin_rules: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_save: { Args: { p_entity: string; p_id: string; p_patch: Json }; Returns: Json };
       admin_save_setting: { Args: { p_key: string; p_patch: Json }; Returns: Json };
       admin_schedule: {
