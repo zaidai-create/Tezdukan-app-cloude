@@ -1,4 +1,4 @@
-import { CloudRain, Truck } from "lucide-react";
+import { Truck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getAdminAccess, hasDesk } from "../access";
@@ -42,7 +42,6 @@ async function Delivery({ searchParams }: { searchParams: SearchParams }) {
     ...settingSpecs(t, { support: nothing, android: { code: 0, name: "", url: "" } }),
     ...teamSpecs(t, { areas: zones }),
   };
-  const rushOn = rows.rush?.value.on === true;
   const now = rows.delivery?.value ?? {};
   const paisa = (key: string) => (typeof now[key] === "number" ? now[key] : null);
   const defaults: Terms = {
@@ -66,14 +65,7 @@ async function Delivery({ searchParams }: { searchParams: SearchParams }) {
         >
           <DeliveryDefaults />
         </Panel>
-        <Panel
-          id="rush"
-          icon={CloudRain}
-          colour={rushOn ? "amber" : "ocean"}
-          title={t("deliveryPage.rush.title")}
-          hint={t("deliveryPage.rush.hint")}
-          flush
-        >
+        <Panel id="rush" flush>
           <RushHour defaults={defaults} />
         </Panel>
         <AreasPanel

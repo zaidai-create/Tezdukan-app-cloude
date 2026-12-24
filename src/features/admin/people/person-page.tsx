@@ -23,15 +23,18 @@ import { Link } from "@/i18n/navigation";
 import { mapsHref } from "@/lib/contact";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { RecentChanges } from "../activity/list";
 import { idOf } from "../core/params";
+import { AboutPanel, LimitsPanel } from "../crm/about-panel";
+import { GiftButton } from "../crm/gift-sheet";
+import { mayGive } from "../crm/may-give";
 import { getOrders } from "../orders/data";
 import { OrderRows } from "../orders/rows";
 import type { T } from "../shops/fields";
 import { ActionButton } from "../ui/action-button";
 import { Ago } from "../ui/ago";
-import { ContactLinks } from "../ui/contact";
+import { ContactLinks, contactPill } from "../ui/contact";
 import { EditSheet } from "../ui/edit-sheet";
 import { NothingHere } from "../ui/list";
 import { Note } from "../ui/note";
@@ -59,7 +62,7 @@ export function PersonPage({ params }: { params: PageParams }) {
 async function Person({ params }: { params: PageParams }) {
   const { id } = await params;
   const access = await getAdminAccess(`/admin/users/${id}`);
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   if (!idOf(id)) notFound();
   const [t, person, orders] = await Promise.all([
     getTranslations("admin"),
@@ -237,7 +240,15 @@ async function Person({ params }: { params: PageParams }) {
         <div className="flex min-w-0 flex-col gap-5">
           <Panel icon={UserRound} colour="ocean" title={t("users.about")}>
             <div className="flex flex-col gap-4">
-              <ContactLinks phone={person.phone} notify={hasDesk(access, "growth")} />
+              <ContactLinks phone={person.phone} notify={hasDesk(access, "growth")}>
+                {person.team || !mayGive(access) ? null : (
+                  <GiftButton
+                    person={{ id: person.id, name }}
+                    variant="ghost"
+                    className={contactPill}
+                  />
+                )}
+              </ContactLinks>
               <Facts
                 empty={t("describe.empty")}
                 items={[
@@ -265,6 +276,10 @@ async function Person({ params }: { params: PageParams }) {
               />
             </div>
           </Panel>
+          <AboutPanel t={t} access={access} subject={{ kind: "person", id: person.id, name }} />
+          {person.team ? null : (
+            <LimitsPanel t={t} access={access} person={{ id: person.id, name }} />
+          )}
           <Places t={t} person={person} />
           <Addresses t={t} person={person} />
         </div>
@@ -337,7 +352,7 @@ async function Places({ t, person }: { t: T; person: AdminPerson }) {
               <span className="min-w-0">
                 <span
                   dir="auto"
-                  className="block truncate text-match text-base font-semibold text-ink"
+                  className="block truncate match-parent text-base font-semibold text-ink"
                 >
                   {place.name}
                 </span>

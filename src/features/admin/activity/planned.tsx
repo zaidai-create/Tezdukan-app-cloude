@@ -7,13 +7,15 @@ import { plannedTitle } from "./name";
 import { getPlanned } from "./schedule";
 
 /**
- * Waiting changes, shown where they were planned. Nothing at all when there are none. `kind`
- * keeps it to one sort of change (messages, on the page that sends them).
+ * Waiting changes, shown where they were planned. Nothing at all when there are none. Messages
+ * have a page of their own, so they are shown only where `kind` asks for them.
  */
 export async function PlannedStrip({ kind }: { kind?: string } = {}) {
   const [planned, describe] = await Promise.all([getPlanned(), getDescriber()]);
   const waiting = planned.filter(
-    (item) => item.status === "waiting" && (kind === undefined || item.kind === kind),
+    (item) =>
+      item.status === "waiting" &&
+      (kind === undefined ? item.kind !== "broadcast" : item.kind === kind),
   );
   if (waiting.length === 0) return null;
   const { t, sentence } = describe;

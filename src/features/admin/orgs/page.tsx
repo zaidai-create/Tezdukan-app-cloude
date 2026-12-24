@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { areaOptions } from "../core/areas";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
@@ -32,7 +32,7 @@ export function OrgsPage({ searchParams }: { searchParams: SearchParams }) {
 
 async function Orgs({ searchParams }: { searchParams: SearchParams }) {
   const access = await getAdminAccess(path);
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   const mayEdit = hasDesk(access, "people");
   const [t, params, zones] = await Promise.all([
     getTranslations("admin"),
@@ -126,14 +126,14 @@ async function Orgs({ searchParams }: { searchParams: SearchParams }) {
               <RowLink href={`${path}/${row.id}`}>
                 <span
                   dir="auto"
-                  className="block truncate text-match text-base font-semibold text-ink"
+                  className="block truncate match-parent text-base font-semibold text-ink"
                 >
                   {row.name}
                 </span>
                 {row.area ? (
                   <span
                     dir="auto"
-                    className="block truncate text-match text-sm text-muted lg:hidden"
+                    className="block truncate match-parent text-sm text-muted lg:hidden"
                   >
                     {row.area}
                   </span>
@@ -142,7 +142,7 @@ async function Orgs({ searchParams }: { searchParams: SearchParams }) {
                   {t("list.orders", { count: row.orders_30d })} · {formatRs(row.sales_30d)}
                 </span>
               </RowLink>
-              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+              <span dir="auto" className="hidden truncate match-parent text-base text-ink lg:block">
                 {row.area ?? "–"}
               </span>
               <span className="num hidden text-end text-base text-ink lg:block">

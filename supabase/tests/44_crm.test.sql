@@ -2,7 +2,7 @@
 -- people, reminders and results.
 begin;
 \ir helpers/setup.psql
-select plan(115);
+select plan(125);
 
 select tests.make_admin('boss');
 select tests.create_user('seller', '+923110002233', 'Seller Sahib');
@@ -62,6 +62,8 @@ select lives_ok(
 select is((tests.lead('Bismillah General')).phone::text, '+923110003311', 'the number is stored in one shape');
 select is((tests.lead('Bismillah General')).tags, array['big shop', 'Main Road'], 'tags are tidied and have no doubles');
 select is((tests.lead('Bismillah General')).stage, 'new', 'it starts as new');
+select ok(public.admin_crm_tags('lead') @> '["big shop", "Main Road"]', 'its tags are offered to whoever types the next one');
+select throws_ok($$ select public.admin_crm_tags('order') $$, '22023', 'invalid_input', 'only for what can have tags');
 select throws_ok($$ select public.admin_save('lead', null, '{"name": "X"}') $$, '22023', 'invalid_input', 'a name of one letter is refused');
 select throws_ok($$ select public.admin_save('lead', null, '{"name": "Wrong", "phone": "12345"}') $$, '22023', 'invalid_input', 'and a number that is none');
 select throws_ok(
@@ -102,6 +104,7 @@ select is(tests.told('helper', 'crm.assigned'), 1, 'who is told');
 
 -- Who sees them -----------------------------------------------------------------------------------
 select is(tests.row_count('select 1 from public.crm_leads where is_active'), 1, 'the crm desk reads leads');
+select isnt(public.admin_areas(), null, 'and the areas they can be in');
 select throws_ok($$ update public.crm_leads set stage = 'agreed' $$, '42501', null, 'but nobody writes them past the check and the log');
 select tests.authenticate_as('helper');
 select is(tests.row_count('select 1 from public.crm_leads'), 0, 'the support desk does not');
@@ -239,9 +242,13 @@ select is(private.crm_remind(), 0, 'once');
 select tests.authenticate_as('helper');
 select lives_ok($$ select public.admin_save('person_card', tests.id('shopper'), '{"tags": ["VIP", "vip ", "Kohsar"]}') $$, 'the support desk tags a customer');
 select is(public.admin_about('person', tests.id('shopper')) -> 'tags', '["VIP", "Kohsar"]'::jsonb, 'the tags are there');
+select is(public.admin_crm_tags('person'), '["Kohsar", "VIP"]'::jsonb, 'and offered for the next customer');
+select is(public.admin_crm_tags('shop'), '[]'::jsonb, 'not for a dukan, which has words of its own');
+select throws_ok($$ select public.admin_crm_tags('lead') $$, '42501', 'not_allowed', 'the tags of leads stay with the crm desk');
 select lives_ok($$ select public.admin_crm_log('person', tests.id('shopper'), 'note', null, 'Prefers calls after 6') $$, 'and writes a note');
 select tests.authenticate_as('clerk');
 select throws_ok($$ select public.admin_about('person', tests.id('shopper')) $$, '42501', 'not_allowed', 'the promotions desk does not read notes about people');
+select throws_ok($$ select public.admin_crm_tags('person') $$, '42501', 'not_allowed', 'nor the words the team keeps about them');
 select tests.authenticate_as('seller');
 select throws_ok(
   $$ select public.admin_crm_drop_note((public.admin_about('person', tests.id('shopper')) -> 'notes' -> 0 ->> 'id')::uuid) $$, '42501', 'not_allowed',
@@ -374,6 +381,14 @@ select throws_ok(
 select is(
   (select r ->> 'status' from jsonb_array_elements(public.admin_find('Madina Kir')) r where r ->> 'kind' = 'lead'), 'visited',
   'the search box finds leads'
+);
+select is(
+  (select r ->> 'title' from jsonb_array_elements(public.admin_find('Quiet Thr')) r where r ->> 'kind' = 'person'), 'Quiet Three',
+  'and customers, whom the crm desk may look up before a call'
+);
+select is(public.admin_shop(tests.id('kiryana')) ->> 'id', tests.id('kiryana')::text, 'like the page of a dukan');
+select is(
+  (select count(*)::integer from public.profiles p where p.id = tests.id('quiet')), 0, 'while the tables themselves stay closed to it'
 );
 select lives_ok($$ select public.admin_file_taken('leads', 4) $$, 'taking the list as a file is noted');
 select is(

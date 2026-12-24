@@ -77,6 +77,9 @@ export const dukanOptions = ({ dukans }: Promotions): Option[] =>
     ...(dukan.area ? { hint: dukan.area } : null),
   }));
 
+/** Why the panel made a coupon by itself or for a person. */
+const madeFor = ["group", "sorry", "welcome", "back", "thanks"] as const;
+
 const couponSchema = z.object({
   id: z.string(),
   code: z.string(),
@@ -101,6 +104,11 @@ const couponSchema = z.object({
   uses: z.number(),
   given_paisa: z.number(),
   shops: z.array(z.object({ id: z.string(), name: z.string() })),
+  made_for: z.enum(madeFor).nullable(),
+  /** Works only for some people: how many, and who if it is one person. */
+  only_chosen: z.boolean(),
+  people: z.number().nullable(),
+  person: z.object({ id: z.string(), name: z.string() }).nullable(),
 });
 export type AdminCoupon = z.infer<typeof couponSchema>;
 

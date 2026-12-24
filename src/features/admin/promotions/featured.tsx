@@ -50,12 +50,12 @@ export function FeaturedTab({ t, promotions }: { t: T; promotions: Promotions })
             <span className="min-w-0 flex-1">
               <span
                 dir="auto"
-                className="block truncate text-match text-base font-semibold text-ink"
+                className="block truncate match-parent text-base font-semibold text-ink"
               >
                 {dukan.name}
               </span>
               {dukan.area ? (
-                <span dir="auto" className="block truncate text-match text-sm text-muted">
+                <span dir="auto" className="block truncate match-parent text-sm text-muted">
                   {dukan.area}
                 </span>
               ) : null}

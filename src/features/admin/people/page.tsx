@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { storageUrl } from "@/features/ordering/images";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
@@ -34,7 +34,7 @@ export function PeoplePage({ searchParams }: { searchParams: SearchParams }) {
 
 async function People({ searchParams }: { searchParams: SearchParams }) {
   const access = await getAdminAccess(path);
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   const [t, params] = await Promise.all([getTranslations("admin"), searchParams]);
   const view = oneOf(peopleViews, params.view);
   const page = pageOf(params.page);
@@ -115,7 +115,7 @@ function Person({ t, row }: { t: T; row: PersonRow }) {
         <AvatarFallback name={name} />
       </Avatar>
       <span className="min-w-0">
-        <span dir="auto" className="block truncate text-match text-base font-semibold text-ink">
+        <span dir="auto" className="block truncate match-parent text-base font-semibold text-ink">
           {name}
         </span>
         <span className="block truncate text-sm text-muted">

@@ -13,9 +13,8 @@ import {
   Warehouse,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,7 +30,9 @@ import type { AdminErrorKey } from "../core/types";
 import { Field } from "../ui/fields";
 import { LaterButton } from "../ui/later-button";
 import { Panel } from "../ui/panel";
+import { showProblem } from "../ui/show-problem";
 import { getReach, planMessage, sendMessage } from "./actions";
+import { PhoneAlert } from "./phone-alert";
 import { type Audience, audiences, BODY_MAX, type Message, TITLE_MAX } from "./schemas";
 
 export type Draft = {
@@ -67,6 +68,7 @@ export function Composer({
   const t = useTranslations("admin");
   const [draft, setDraft] = useState(start);
   const [problems, setProblems] = useState<Partial<Record<keyof Draft, FieldProblem>>>({});
+  const root = useRef<HTMLDivElement>(null);
   const [asking, setAsking] = useState<Message | null>(null);
   const [busy, startSending] = useTransition();
   const { audience } = draft;
@@ -132,7 +134,9 @@ export function Composer({
       link: value("link"),
     };
     setProblems(wrong);
-    return Object.keys(wrong).length === 0 ? message : null;
+    if (Object.keys(wrong).length === 0) return message;
+    showProblem(root.current);
+    return null;
   };
 
   const refused = (error: AdminErrorKey) => {
@@ -185,7 +189,10 @@ export function Composer({
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div
+      ref={root}
+      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]"
+    >
       <Panel icon={BellRing} colour="green" title={t("broadcast.write")}>
         <div className="flex flex-col gap-5">
           <fieldset className="flex min-w-0 flex-col gap-2" disabled={busy}>
@@ -314,19 +321,7 @@ function PhonePreview({ title, body }: { title: string; body: string }) {
         >
           {t("clock")}
         </p>
-        <div className="rounded-xl bg-surface/95 p-3.5 text-ink shadow-raised">
-          <p className="flex items-center gap-2 text-sm text-muted">
-            <LogoMark className="size-5" />
-            <span className="font-semibold text-ink">{t("sender")}</span>
-            <span>· {t("now")}</span>
-          </p>
-          <p dir="auto" className="mt-1.5 truncate text-base font-semibold">
-            {title}
-          </p>
-          <p dir="auto" className="line-clamp-4 text-sm text-pretty text-ink/80">
-            {body}
-          </p>
-        </div>
+        <PhoneAlert title={title} body={body} className="bg-surface/95" />
       </div>
     </figure>
   );

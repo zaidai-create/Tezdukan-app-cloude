@@ -2,7 +2,7 @@
 
 import type { VariantProps } from "class-variance-authority";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -22,6 +22,7 @@ import type { PatchValue } from "../core/types";
 import { Field } from "./fields";
 import { FormPreview, type Preview } from "./form-preview";
 import { LaterButton } from "./later-button";
+import { showProblem } from "./show-problem";
 import { useChanges } from "./use-changes";
 
 type Look = VariantProps<typeof buttonVariants>;
@@ -65,14 +66,16 @@ export function EntityForm({
   );
   const [now, setNow] = useState(start);
   const [problems, setProblems] = useState<Record<string, FieldProblem | "refused">>({});
+  const form = useRef<HTMLFormElement>(null);
   const isNew = id === null;
   const dirty = changedFields(specs, start, now).length > 0;
 
   const check = () => {
     const built = buildPatch(specs, start, now, isNew);
     setProblems(built.problems);
-    const bad = Object.keys(built.problems).length > 0;
-    return bad ? null : { ...fixed, ...built.patch };
+    if (Object.keys(built.problems).length === 0) return { ...fixed, ...built.patch };
+    showProblem(form.current);
+    return null;
   };
 
   const change = (patch: Record<string, PatchValue>) => ({
@@ -90,6 +93,7 @@ export function EntityForm({
       if (isNew && goTo && answer.id) router.push(goTo.replace(":id", answer.id));
     } else if (answer.field && specs.some((spec) => spec.name === answer.field)) {
       setProblems({ [answer.field]: "refused" });
+      showProblem(form.current);
     }
   };
 
@@ -101,6 +105,7 @@ export function EntityForm({
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {

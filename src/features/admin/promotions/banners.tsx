@@ -167,7 +167,7 @@ function BannerReach({ t, banner, areas }: { t: T; banner: AdminBanner; areas: O
     <span className="flex min-w-0 flex-col gap-0.5 text-sm text-muted">
       <span className="flex min-w-0 items-center gap-1.5">
         <MapPin aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
-        <span dir="auto" className="truncate text-match">
+        <span dir="auto" className="truncate match-parent">
           {where.join(" · ")}
         </span>
       </span>

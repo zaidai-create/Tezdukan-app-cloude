@@ -101,7 +101,7 @@ export async function ProductList({
               <RowLink href={`${path}/${row.id}`}>
                 <span
                   dir="auto"
-                  className="block truncate text-match text-base font-semibold text-ink"
+                  className="block truncate match-parent text-base font-semibold text-ink"
                 >
                   {row.name}
                 </span>
@@ -117,7 +117,7 @@ export async function ProductList({
                   ) : null}
                 </span>
               </RowLink>
-              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+              <span dir="auto" className="hidden truncate match-parent text-base text-ink lg:block">
                 {row.category ?? "–"}
               </span>
               <span className="num hidden text-end text-base font-semibold text-ink lg:block">

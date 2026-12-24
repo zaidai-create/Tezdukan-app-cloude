@@ -45,6 +45,63 @@ describe("notificationText", () => {
   });
 });
 
+describe("notificationText for the team and for a coupon given to someone", () => {
+  it("says a follow-up of a rule in the reader's language, from the rule and its numbers", () => {
+    const n = {
+      title: "No order yet after 3 days",
+      body: "Hassan Kiryana",
+      data: {
+        event: "crm.due",
+        title: "No order yet after 3 days",
+        rule: "dukan_new",
+        facts: { days: 3 },
+        name: "Hassan Kiryana",
+      },
+    };
+    expect(notificationText(tEn, n)).toEqual({
+      title: tEn("events.crmDue", {
+        title: tEn("events.taskRules.dukan_new", { days: 3 }),
+      }),
+      body: "Hassan Kiryana",
+    });
+    expect(notificationText(tUr, n).title).toContain("3");
+    expect(notificationText(tUr, n).title).not.toContain("No order");
+  });
+
+  it("keeps the words a colleague typed for a follow-up of their own", () => {
+    const n = {
+      title: "Call Haji Aslam",
+      body: "Bismillah General Store",
+      data: { event: "crm.due", title: "Call Haji Aslam", rule: null, name: "" },
+    };
+    expect(notificationText(tUr, n).title).toContain("Call Haji Aslam");
+    expect(notificationText(tUr, n).body).toBeNull();
+  });
+
+  it("tells the last day a coupon works, not the moment it stops", () => {
+    const n = {
+      title: "Rs 100 off your next order",
+      body: "Use SORRY7KM2 by 31/12/2026.",
+      data: {
+        event: "coupon.sorry",
+        code: "SORRY7KM2",
+        amount_paisa: 10_000,
+        // Midnight in Karachi.
+        ends_at: "2026-12-31T19:00:00Z",
+      },
+    };
+    const said = notificationText(tEn, n);
+    expect(said.title).toContain("Rs 100");
+    expect(said.body).toContain("SORRY7KM2");
+    expect(said.body).toContain("31/12/2026");
+  });
+
+  it("falls back to the stored words when the facts of a coupon are missing", () => {
+    const n = { title: "Rs 100 off", body: "Use SORRY7KM2.", data: { event: "coupon.sorry" } };
+    expect(notificationText(tEn, n)).toEqual({ title: "Rs 100 off", body: "Use SORRY7KM2." });
+  });
+});
+
 describe("inScope", () => {
   const dukan: NotificationScope = { userId: "u", role: "dukandar", contextId: "shop-1" };
   const distributor: NotificationScope = { userId: "u", role: "distributor", contextId: "org-1" };

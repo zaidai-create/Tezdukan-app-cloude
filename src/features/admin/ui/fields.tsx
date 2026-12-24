@@ -28,6 +28,7 @@ import { OptionList } from "./option-list";
 import { SectionsBox } from "./sections-box";
 import { SpotBox } from "./spot-box";
 import { SegmentChoice } from "./segments";
+import { TagsBox } from "./tags-box";
 
 const NONE = "__none";
 
@@ -75,6 +76,7 @@ export function Field({
   if (spec.kind === "switch") {
     return (
       <div
+        data-problem={problem ? "" : undefined}
         className={cn(
           "flex items-center justify-between gap-4 py-1",
           !spec.half && "sm:col-span-2",
@@ -99,6 +101,7 @@ export function Field({
 
   return (
     <div
+      data-problem={problem ? "" : undefined}
       className={cn(
         "grid min-w-0 grid-cols-1 content-start gap-1.5",
         !spec.half && "sm:col-span-2",
@@ -237,6 +240,8 @@ function Box({ spec, ...props }: FieldProps) {
       );
     case "chips":
       return <ChipsBox {...props} spec={spec} />;
+    case "tags":
+      return <TagsBox {...props} spec={spec} />;
     case "link":
       return <LinkBox {...props} spec={spec} />;
     case "sections":

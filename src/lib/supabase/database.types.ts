@@ -9694,6 +9694,7 @@ export type Database = {
         Returns: Json;
       };
       admin_crm_results: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_crm_tags: { Args: { p_subject: string }; Returns: Json };
       admin_decide_deletion: {
         Args: { p_id: string; p_notes?: string; p_status: string };
         Returns: Json;

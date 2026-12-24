@@ -22,6 +22,7 @@ import {
 import { FIRST_DAY } from "../core/period";
 import { Field } from "../ui/fields";
 import { useChanges } from "../ui/use-changes";
+import { showProblem } from "../ui/show-problem";
 import { crossOutEntry, writeEntry } from "./actions";
 import { balanceTone } from "./balance";
 import { effectOf, type Entry, type EntryKind, entryKinds, payMethods } from "./schemas";
@@ -66,7 +67,7 @@ export function EntrySheet({
         >
           <SheetHeader>
             <SheetTitle>{t("entry.title")}</SheetTitle>
-            <p dir="auto" className="truncate text-match text-sm text-muted">
+            <p dir="auto" className="truncate match-parent text-sm text-muted">
               {shop.name}
             </p>
           </SheetHeader>
@@ -228,6 +229,7 @@ function EntryForm({
       onSubmit={(event) => {
         event.preventDefault();
         void save();
+        showProblem(event.currentTarget);
       }}
     >
       <SheetBody className="flex flex-col gap-6">

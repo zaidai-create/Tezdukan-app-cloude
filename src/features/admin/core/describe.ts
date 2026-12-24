@@ -166,13 +166,18 @@ export async function getDescriber() {
   const sentence = (change: Logged, most = 3): string => {
     if (change.action.startsWith("dues.")) return dues(change);
     const all = lines(change);
-    const shown = all
-      .slice(0, most)
-      .map((line) =>
-        line.before === null || line.before === line.after
-          ? `${line.label}: ${own(line.after)}`
-          : `${line.label}: ${own(line.before)} ${arrow} ${own(line.after)}`,
-      );
+    const shown = all.slice(0, most).map((line) => {
+      if (line.field === "is_active") {
+        // These have no switch: they are taken off the board, or put back on it.
+        if (/^(lead|task)\./.test(change.action)) {
+          return change.after?.is_active === true ? t("crm.broughtBack") : t("crm.removed");
+        }
+        if (line.before !== null) return `${own(line.before)} ${arrow} ${own(line.after)}`;
+      }
+      return line.before === null || line.before === line.after
+        ? `${line.label}: ${own(line.after)}`
+        : `${line.label}: ${own(line.before)} ${arrow} ${own(line.after)}`;
+    });
     if (all.length > most) shown.push(t("describe.more", { count: all.length - most }));
     return shown.join(" · ");
   };

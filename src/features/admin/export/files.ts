@@ -9,6 +9,9 @@ import { type Cell, rupees } from "../core/csv";
 import { first, idOf, oneOf, type Params } from "../core/params";
 import { periodOf } from "../core/period";
 import { getBookSince, getMoney } from "../money/data";
+import { getGroupPeople, getLeads } from "../crm/data";
+import { leadFilterOf } from "../crm/filter";
+import { customerGroups, groupSorts, leadStages } from "../crm/schemas";
 import { getOrders, orderKinds, orderViews } from "../orders/data";
 import { getOrgs, orgViews } from "../orgs/data";
 import { getPeople, peopleViews } from "../people/data";
@@ -316,6 +319,97 @@ async function dues({ t, params, today }: Asked): Promise<Sheet | null> {
   };
 }
 
+async function leads({ t, params }: Asked): Promise<Sheet> {
+  const filter = leadFilterOf(params);
+  const stage = leadStages.find((item) => item === first(params.stage));
+  const { rows, total } = await everyPage((page, size) =>
+    getLeads(filter, stage ?? "all", page, size),
+  );
+  return {
+    about: stage,
+    heads: heading(t, [
+      "name",
+      "kind",
+      "stage",
+      "contact",
+      "phone",
+      "whatsapp",
+      "area",
+      "address",
+      "source",
+      "expected",
+      "assigned",
+      "tags",
+      "nextStep",
+      "nextOn",
+      "lostWhy",
+      "added",
+    ]),
+    total,
+    rows: rows.map((row) => [
+      row.name,
+      t(`options.kind.${row.kind}`),
+      t(`options.stage.${row.stage}`),
+      row.contact_name,
+      phone(row.phone),
+      phone(row.whatsapp),
+      row.area,
+      row.address,
+      t(`options.source.${row.source}`),
+      row.expected_monthly_paisa === null ? null : rupees(row.expected_monthly_paisa),
+      row.assigned?.name ?? null,
+      row.tags.join(", "),
+      row.next?.title ?? null,
+      day(row.next?.due_at ?? null),
+      row.lost_reason === null ? null : t(`options.lost_reason.${row.lost_reason}`),
+      day(row.created_at),
+    ]),
+  };
+}
+
+/** One group of customers, or everyone with a tag. */
+async function group({ t, params }: Asked): Promise<Sheet> {
+  const tag = first(params.tag)?.slice(0, 24) || undefined;
+  const chosen = tag ? null : oneOf(customerGroups, params.group);
+  const filter = {
+    group: chosen,
+    tag,
+    query: searched(params),
+    sort: oneOf(groupSorts, params.sort),
+  };
+  const { rows, total } = await everyPage((page, size) => getGroupPeople(filter, page, size));
+  return {
+    about: chosen ?? undefined,
+    heads: heading(t, [
+      "name",
+      "phone",
+      "group",
+      "orders",
+      "spent",
+      "firstOrder",
+      "lastOrder",
+      "favourite",
+      "tags",
+      "joined",
+      "alerts",
+    ]),
+    total,
+    rows: rows.map((row) => [
+      row.name,
+      phone(row.phone),
+      t(`crm.groups.names.${row.group}`),
+      row.orders,
+      rupees(row.spent_paisa),
+      day(row.first_at),
+      day(row.last_at),
+      row.shop?.name ?? null,
+      row.tags.join(", "),
+      day(row.joined_at),
+      yes(t, row.with_push),
+    ]),
+  };
+}
+
 async function report(what: string, { t, locale, params, today }: Asked): Promise<Sheet> {
   const period = periodOf(params, today);
   const answer = await getReport({ ...period, area: idOf(params.area) });
@@ -389,6 +483,8 @@ const lists: Record<string, (asked: Asked) => Promise<Sheet | null>> = {
   products,
   money,
   dues,
+  leads,
+  group,
 };
 
 /** The rows of one list with the filters of its page, or null when there is no such list. */

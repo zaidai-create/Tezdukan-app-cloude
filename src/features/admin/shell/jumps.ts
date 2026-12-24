@@ -16,6 +16,7 @@ export type JumpId =
   | "androidVersion"
   | "features"
   | "deliveryFee"
+  | "rushHour"
   | "areas"
   | "commission"
   | "coupons"
@@ -23,7 +24,11 @@ export type JumpId =
   | "words"
   | "legalPages"
   | "planned"
-  | "health";
+  | "health"
+  | "newLeads"
+  | "followups"
+  | "customerGroups"
+  | "crmResults";
 
 export const adminJumps: readonly AdminJump[] = [
   { id: "ordering", href: "/admin/control#ordering", desk: "control" },
@@ -36,6 +41,7 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "androidVersion", href: "/admin/control#android", desk: "control" },
   { id: "deliveryFee", href: "/admin/delivery#defaults", desk: "delivery" },
   { id: "areas", href: "/admin/delivery#areas", desk: "delivery" },
+  { id: "rushHour", href: "/admin/delivery#rush", desk: "delivery" },
   { id: "commission", href: "/admin/money#rate", desk: "money" },
   { id: "coupons", href: "/admin/promotions?tab=coupons", desk: "growth" },
   { id: "banners", href: "/admin/promotions", desk: "growth" },
@@ -43,4 +49,8 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "legalPages", href: "/admin/content", desk: "control" },
   { id: "planned", href: "/admin/activity?tab=schedule", desk: "control" },
   { id: "health", href: "/admin/activity?tab=system", desk: "control" },
+  { id: "newLeads", href: "/admin/crm", desk: "crm" },
+  { id: "followups", href: "/admin/crm?tab=followups", desk: "crm" },
+  { id: "customerGroups", href: "/admin/crm?tab=customers", desk: "crm" },
+  { id: "crmResults", href: "/admin/crm?tab=results", desk: "crm" },
 ];

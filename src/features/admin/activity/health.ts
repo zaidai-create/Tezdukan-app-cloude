@@ -9,8 +9,14 @@ import { sttProvider } from "@/lib/integrations/stt";
 import { hasAdminClient } from "@/lib/supabase/admin";
 import { read } from "../core/rpc";
 
-/** The database's own small jobs, by the names pg_cron knows them. */
-export const jobNames = ["tezdukan-schedule", "tezdukan-push-flush"] as const;
+/** The database's own small jobs, by the names pg_cron knows them, and how often each runs. */
+const everyMinutes = {
+  "tezdukan-schedule": 1,
+  "tezdukan-push-flush": 1,
+  "tezdukan-followups": 5,
+} as const;
+export type JobName = keyof typeof everyMinutes;
+export const jobNames = Object.keys(everyMinutes) as JobName[];
 
 const healthSchema = z.object({
   database_time: z.string(),
@@ -23,8 +29,8 @@ const healthSchema = z.object({
   schedule_failed: z.number(),
 });
 
-/** Both jobs run every minute: silence for longer than this means they stopped. */
-const LATE_MS = 5 * 60_000;
+/** This many turns without a sound means a job has stopped. */
+const LATE_TURNS = 4;
 
 export async function getHealth() {
   const started = performance.now();
@@ -39,7 +45,7 @@ export async function getHealth() {
       const job = health.jobs.find((item) => item.name === name);
       const last = job?.last_at ?? null;
       const state =
-        last === null || now - Date.parse(last) > LATE_MS
+        last === null || now - Date.parse(last) > LATE_TURNS * everyMinutes[name] * 60_000
           ? ("stopped" as const)
           : job?.ok === false
             ? ("failed" as const)

@@ -1,4 +1,4 @@
-import { History, Repeat2 } from "lucide-react";
+import { History, Repeat2, UsersRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
@@ -94,6 +94,11 @@ async function BroadcastDesk({ searchParams }: { searchParams: SearchParams }) {
 }
 
 function SentRow({ t, item }: { t: T; item: Broadcast }) {
+  const group = item.grp
+    ? { name: t(`crm.groups.names.${item.grp}`), query: `group=${item.grp}` }
+    : item.tag
+      ? { name: item.tag, query: new URLSearchParams({ tag: item.tag }).toString() }
+      : null;
   const again = new URLSearchParams({
     to: item.audience === "one" ? "customers" : item.audience,
     title: item.title,
@@ -106,14 +111,14 @@ function SentRow({ t, item }: { t: T; item: Broadcast }) {
         <p className="text-base font-semibold text-ink">
           <bdi>{item.title}</bdi>
         </p>
-        <p dir="auto" className="line-clamp-2 text-match text-base text-pretty text-ink/80">
+        <p dir="auto" className="line-clamp-2 match-parent text-base text-pretty text-ink/80">
           {item.body}
         </p>
         <p className="mt-1 text-sm text-pretty text-muted">
           <bdi>
             {item.audience === "one"
               ? (item.to_name ?? t("broadcast.audience.one"))
-              : t(`broadcast.audience.${item.audience}`)}
+              : (group?.name ?? t(`broadcast.audience.${item.audience}`))}
           </bdi>
           {" · "}
           <span className="num">
@@ -122,6 +127,12 @@ function SentRow({ t, item }: { t: T; item: Broadcast }) {
               push: item.push_count,
               opened: item.opened,
             })}
+            {item.code ? (
+              <>
+                {" · "}
+                {t("broadcast.couponOrders", { count: item.coupon_orders })}
+              </>
+            ) : null}
           </span>
           {" · "}
           <Ago value={item.created_at} />
@@ -134,10 +145,17 @@ function SentRow({ t, item }: { t: T; item: Broadcast }) {
         </p>
       </div>
       <Button asChild variant="ghost" size="icon">
-        <Link href={`${path}?${again}`}>
-          <Repeat2 aria-hidden strokeWidth={1.75} />
-          <span className="sr-only">{t("broadcast.again", { title: item.title })}</span>
-        </Link>
+        {group ? (
+          <Link href={`/admin/crm?tab=customers&${group.query}`}>
+            <UsersRound aria-hidden strokeWidth={1.75} />
+            <span className="sr-only">{t("broadcast.openGroup", { name: group.name })}</span>
+          </Link>
+        ) : (
+          <Link href={`${path}?${again}`}>
+            <Repeat2 aria-hidden strokeWidth={1.75} />
+            <span className="sr-only">{t("broadcast.again", { title: item.title })}</span>
+          </Link>
+        )}
       </Button>
     </li>
   );

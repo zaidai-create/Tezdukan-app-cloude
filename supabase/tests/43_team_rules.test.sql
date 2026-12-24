@@ -52,7 +52,10 @@ select is(
 select is(public.my_access() -> 'desks' ? 'crm', true, 'an owner has it too');
 select tests.authenticate_as('seller');
 select is(public.my_access() -> 'desks', '["crm"]'::jsonb, 'they have that desk and no other');
-select throws_ok($$ select public.admin_people() $$, '42501', 'not_allowed', 'so the list of customers stays closed to them');
+select throws_ok(
+  $$ select public.admin_set_block(tests.id('shopper'), true, 'Joke orders') $$, '42501', 'not_allowed',
+  'so they may look a customer up, but not block one'
+);
 select tests.clear_authentication();
 select throws_ok(
   $$ update public.user_roles set desks = array['kitchen'] where user_id = tests.id('seller') $$,

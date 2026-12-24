@@ -1,7 +1,7 @@
 import { ShoppingBag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { first, hrefWith, oneOf, pageOf, type SearchParams } from "../core/params";
 import { DownloadButton } from "../ui/file-buttons";
 import { NothingHere, Pager } from "../ui/list";
@@ -24,7 +24,7 @@ export function OrdersPage({ searchParams }: { searchParams: SearchParams }) {
 
 async function Orders({ searchParams }: { searchParams: SearchParams }) {
   const access = await getAdminAccess(path);
-  if (!hasDesk(access, "orders", "people", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   const [t, params] = await Promise.all([getTranslations("admin"), searchParams]);
   const kind = oneOf(orderKinds, params.kind);
   const view = oneOf(orderViews, params.view);

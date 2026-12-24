@@ -974,6 +974,34 @@ begin
 end;
 $$;
 
+-- Tags in use, the most used first: to choose from, so one thing is not spelled in three ways.
+create or replace function public.admin_crm_tags(p_subject text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_crm(p_subject);
+  return (
+    select coalesce(jsonb_agg(x.tag order by x.uses desc, x.tag), '[]'::jsonb)
+      from (
+        select min(g) as tag, count(*) as uses
+          from (
+            select l.tags from public.crm_leads l where p_subject = 'lead' and l.is_active
+            union all
+            select c.tags from public.crm_cards c
+             where case p_subject when 'person' then c.person_id when 'shop' then c.shop_id when 'org' then c.org_id end is not null
+          ) s, unnest(s.tags) g
+         group by lower(g)
+         order by 2 desc, 1
+         limit 40
+      ) x
+  );
+end;
+$$;
+
 -- `now` (late and today), `coming` or `done` (the last 30 days).
 create or replace function public.admin_followups(
   p_view text default 'now',
@@ -1089,7 +1117,15 @@ begin
              ''people'', case when c.only_chosen then (select count(*)::integer from public.coupon_people cp where cp.coupon_id = c.id) end,
              ''person'', case when c.only_chosen then (
                select private.person_ref(min(cp.user_id::text)::uuid) from public.coupon_people cp
-                where cp.coupon_id = c.id having count(*) = 1) end,')
+                where cp.coupon_id = c.id having count(*) = 1) end,'),
+      -- Those for chosen people pile up: the newest 200 are enough to look at.
+      ('public.admin_coupons()'::regprocedure,
+       'where cu.coupon_id = c.id and o.status not in (''cancelled'', ''rejected'')
+      ) u',
+       'where cu.coupon_id = c.id and o.status not in (''cancelled'', ''rejected'')
+      ) u
+     where not c.only_chosen
+        or c.id in (select g.id from public.coupons g where g.only_chosen order by g.created_at desc limit 200)')
     ) as e (fn, old, new)
   loop
     v_def := pg_get_functiondef(v_edit.fn);
@@ -1623,6 +1659,10 @@ begin
         where t.done_at is null and t.is_active and t.due_at < private.day_start(private.pkt_today() + 1)
           and (t.assigned_to is null or t.assigned_to = auth.uid())) else 0 end,
     ''customers'', case when private.has_desk(''people'') then'),
+      -- A lead stands in an area, and the board can be read for one of them.
+      ('public.admin_areas()'::regprocedure,
+       'private.require_desk(''delivery'', ''people'',',
+       'private.require_desk(''delivery'', ''crm'', ''people'','),
       ('public.admin_find(text, integer)'::regprocedure,
        '(select ''org'', g.id, g.name,',
        '(select ''lead'', l.id, l.name, concat_ws('' · '', a.name, l.phone::text), l.stage
@@ -1640,6 +1680,45 @@ begin
     end if;
     execute replace(v_def, v_edit.old, v_edit.new);
   end loop;
+end;
+$$;
+
+-- Before a call one looks the dukan, the person or their last order up. The crm desk may do that in
+-- the panel like the other desks. It does not count as platform staff: those may also read tables
+-- the panel never shows (till bills, stock books, private documents).
+create or replace function private.may_look_up()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.is_platform_staff() or private.has_desk('crm')
+$$;
+
+create or replace function private.require_staff()
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_user();
+  if not private.may_look_up() then
+    raise exception 'not_allowed' using errcode = '42501';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  v_def text := pg_get_functiondef('public.admin_find(text, integer)'::regprocedure);
+begin
+  if position('private.is_platform_staff()' in v_def) = 0 then
+    raise exception 'Expected text not found in admin_find';
+  end if;
+  execute replace(v_def, 'private.is_platform_staff()', 'private.may_look_up()');
 end;
 $$;
 
@@ -1697,7 +1776,7 @@ begin
     'public.admin_crm_log(text, uuid, text, text, text, uuid[], jsonb, text, text)', 'public.admin_crm_drop_note(uuid, boolean)',
     'public.admin_crm_join(uuid, uuid, uuid)',
     'public.admin_leads(text, text, uuid, text, uuid, boolean, text, text, integer, integer)', 'public.admin_lead(uuid)',
-    'public.admin_about(text, uuid)', 'public.admin_colleagues()', 'public.admin_followups(text, boolean, integer, integer)',
+    'public.admin_about(text, uuid)', 'public.admin_crm_tags(text)', 'public.admin_colleagues()', 'public.admin_followups(text, boolean, integer, integer)',
     'public.admin_give_coupon(uuid, bigint, integer, text, uuid)', 'public.admin_groups()',
     'public.admin_group_people(text, text, text, text, integer, integer)',
     'public.admin_message_group(text, text, text, text, text, jsonb)', 'public.admin_crm_results(date, date)'
@@ -1712,7 +1791,7 @@ begin
     'private.crm_entity(text)', 'private.admin_entity(text)', 'private.person_ref(uuid)', 'private.task_json(public.crm_tasks)',
     'private.lead_json(public.crm_leads)',
     'private.make_gift(uuid[], text, text, text, text, bigint, bigint, integer, text, uuid)', 'private.customer_facts()',
-    'private.group_people(text, text)', 'private.crm_remind()'
+    'private.group_people(text, text)', 'private.crm_remind()', 'private.may_look_up()'
   ] loop
     execute format('revoke all on function %s from public, anon, authenticated', v_fn);
   end loop;

@@ -17,6 +17,7 @@ import { AskDialog } from "../ui/ask-dialog";
 import { Field } from "../ui/fields";
 import { SegmentChoice } from "../ui/segments";
 import { useChanges } from "../ui/use-changes";
+import { showProblem } from "../ui/show-problem";
 import { setSeat } from "./actions";
 import type { Seat } from "./schemas";
 
@@ -62,7 +63,7 @@ export function SeatSheet({
           <SheetHeader>
             <SheetTitle>{member ? t("editTitle") : t("addTitle")}</SheetTitle>
             {member ? (
-              <p dir="auto" className="truncate text-match text-sm text-muted">
+              <p dir="auto" className="truncate match-parent text-sm text-muted">
                 {member.name}
               </p>
             ) : null}
@@ -146,6 +147,7 @@ function SeatForm({ member, onDone }: { member?: SeatMember; onDone: () => void 
       onSubmit={(event) => {
         event.preventDefault();
         save();
+        showProblem(event.currentTarget);
       }}
     >
       <SheetBody className="flex flex-col gap-6">
@@ -202,7 +204,7 @@ function SeatForm({ member, onDone }: { member?: SeatMember; onDone: () => void 
               ))}
             </div>
             {problems.desks ? (
-              <p id={`${id}-desks`} className="text-sm text-danger-ink">
+              <p id={`${id}-desks`} data-problem="" className="text-sm text-danger-ink">
                 {t("team.pickOne")}
               </p>
             ) : null}

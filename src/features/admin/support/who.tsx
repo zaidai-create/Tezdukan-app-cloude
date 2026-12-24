@@ -6,13 +6,16 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
+import type { AdminAccess } from "../access";
+import { AboutPanel } from "../crm/about-panel";
+import { GiftButton } from "../crm/gift-sheet";
 import { getOrders, type OrderRow } from "../orders/data";
 import { getOrg } from "../orgs/data";
 import { getPerson } from "../people/data";
 import { getShop } from "../shops/data";
 import type { T } from "../shops/fields";
 import { Ago } from "../ui/ago";
-import { ContactLinks } from "../ui/contact";
+import { ContactLinks, contactPill } from "../ui/contact";
 import { Facts, Panel, type TileColour } from "../ui/panel";
 import { ApprovalTag, OrderTag } from "../ui/tags";
 import type { getChatOwner } from "./data";
@@ -21,7 +24,7 @@ type Owner = NonNullable<Awaited<ReturnType<typeof getChatOwner>>>;
 const LAST = 5;
 
 /** Who the chat is with, and their last orders: what an answer usually needs. */
-export async function Who({ owner }: { owner: Owner }) {
+export async function Who({ owner, access }: { owner: Owner; access: AdminAccess }) {
   const t = await getTranslations("admin");
   if (owner.shop_id) {
     const [shop, orders] = await Promise.all([
@@ -60,6 +63,11 @@ export async function Who({ owner }: { owner: Owner }) {
             },
           ]}
         />
+        <AboutPanel
+          t={t}
+          access={access}
+          subject={{ kind: "shop", id: shop.id, name: shop.name }}
+        />
         <LastOrders t={t} rows={orders.rows} />
       </>
     );
@@ -90,6 +98,7 @@ export async function Who({ owner }: { owner: Owner }) {
             },
           ]}
         />
+        <AboutPanel t={t} access={access} subject={{ kind: "org", id: org.id, name: org.name }} />
         <LastOrders t={t} rows={orders.rows} />
       </>
     );
@@ -100,6 +109,7 @@ export async function Who({ owner }: { owner: Owner }) {
     getOrders({ person: owner.user_id }, 1, LAST),
   ]);
   if (!person) return null;
+  const name = person.full_name || t("users.noName");
   return (
     <>
       <About
@@ -107,10 +117,20 @@ export async function Who({ owner }: { owner: Owner }) {
         icon={UserRound}
         colour="ocean"
         kind="person"
-        name={person.full_name || t("users.noName")}
+        name={name}
         href={`/admin/users/${person.id}`}
         tags={person.block ? <StatusBadge tone="danger">{t("fields.blocked")}</StatusBadge> : null}
-        contact={<ContactLinks phone={person.phone} />}
+        contact={
+          <ContactLinks phone={person.phone}>
+            {person.team ? null : (
+              <GiftButton
+                person={{ id: person.id, name }}
+                variant="ghost"
+                className={contactPill}
+              />
+            )}
+          </ContactLinks>
+        }
         facts={[
           { label: t("users.joinedTitle"), value: formatDate(person.created_at) },
           {
@@ -121,6 +141,7 @@ export async function Who({ owner }: { owner: Owner }) {
           { label: t("users.spent"), value: formatRs(person.stats.spent_paisa) },
         ]}
       />
+      <AboutPanel t={t} access={access} subject={{ kind: "person", id: person.id, name }} />
       <LastOrders t={t} rows={orders.rows} />
     </>
   );
@@ -184,7 +205,10 @@ function LastOrders({ t, rows }: { t: T; rows: OrderRow[] }) {
                 className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 outline-none hover:bg-glass-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:px-5"
               >
                 <span className="min-w-0">
-                  <span dir="auto" className="num block truncate text-match font-semibold text-ink">
+                  <span
+                    dir="auto"
+                    className="num block truncate match-parent font-semibold text-ink"
+                  >
                     {order.number}
                   </span>
                   <span className="num block text-sm text-muted">

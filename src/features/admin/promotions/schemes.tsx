@@ -40,7 +40,7 @@ export function SchemesTab({ t, schemes }: { t: T; schemes: AdminScheme[] }) {
         {schemes.map((scheme) => (
           <PlainRow key={scheme.id} columns={columns}>
             <div className="min-w-0">
-              <p dir="auto" className="truncate text-match text-base font-semibold text-ink">
+              <p dir="auto" className="truncate match-parent text-base font-semibold text-ink">
                 {scheme.name}
               </p>
               {scheme.description ? (
@@ -52,7 +52,7 @@ export function SchemesTab({ t, schemes }: { t: T; schemes: AdminScheme[] }) {
                 <bdi>{scheme.org}</bdi> · {t(`options.kind.${scheme.kind as "bundle"}`)}
               </p>
             </div>
-            <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+            <span dir="auto" className="hidden truncate match-parent text-base text-ink lg:block">
               {scheme.org}
             </span>
             <span className="hidden text-base text-ink lg:block">

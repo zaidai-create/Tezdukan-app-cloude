@@ -63,7 +63,10 @@ export function Ranking({
       >
         {ranks.map((rank, index) => {
           const name = (
-            <span dir="auto" className="block truncate text-match text-base font-semibold text-ink">
+            <span
+              dir="auto"
+              className="block truncate match-parent text-base font-semibold text-ink"
+            >
               {rank.name}
             </span>
           );

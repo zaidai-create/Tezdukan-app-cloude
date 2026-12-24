@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Boxes,
+  Handshake,
   type LucideIcon,
   MapPin,
   Moon,
@@ -47,6 +48,7 @@ const foundIcon: Record<FoundItem["kind"], LucideIcon> = {
   product: Boxes,
   brand: Tag,
   area: MapPin,
+  lead: Handshake,
 };
 
 const foundHref: Record<FoundItem["kind"], (item: FoundItem) => string> = {
@@ -58,6 +60,7 @@ const foundHref: Record<FoundItem["kind"], (item: FoundItem) => string> = {
   product: (item) => `/admin/catalog/${item.id}`,
   brand: (item) => `/admin/catalog?tab=brands&q=${encodeURIComponent(item.title)}`,
   area: (item) => `/admin/delivery?area=${item.id}`,
+  lead: (item) => `/admin/crm/${item.id}`,
 };
 
 const foundValue = (item: FoundItem) => `found-${item.kind}-${item.id}`;
@@ -145,13 +148,13 @@ function AdminPalette({
                 >
                   <Icon aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span dir="auto" className="block truncate text-match">
+                    <span dir="auto" className="block truncate match-parent">
                       {item.title}
                     </span>
                     {item.subtitle ? (
                       <span
                         dir="auto"
-                        className="num block truncate text-match text-xs font-normal text-muted"
+                        className="num block truncate match-parent text-xs font-normal text-muted"
                       >
                         {item.subtitle}
                       </span>

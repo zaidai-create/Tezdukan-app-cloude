@@ -216,7 +216,7 @@ function Dukan({ t, dukan, today }: { t: T; dukan: DukanMoney; today: string }) 
   return (
     <PlainRow columns={columns}>
       <RowLink href={`/admin/shops/${dukan.id}?tab=money`}>
-        <span dir="auto" className="block truncate text-match text-base font-semibold text-ink">
+        <span dir="auto" className="block truncate match-parent text-base font-semibold text-ink">
           {dukan.name}
         </span>
         <span className="num block truncate text-sm text-muted">

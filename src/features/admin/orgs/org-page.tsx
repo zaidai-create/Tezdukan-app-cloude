@@ -18,13 +18,14 @@ import { Suspense } from "react";
 import { themeClass } from "@/features/store-design/schemas";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { type AdminAccess, getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { RecentChanges } from "../activity/list";
 import { DocumentsOnDemand } from "../approvals/documents";
 import { areaOptions } from "../core/areas";
 import { dayColumns } from "../core/days";
 import type { Option } from "../core/fields";
 import { idOf, oneOf, type SearchParams } from "../core/params";
+import { AboutPanel } from "../crm/about-panel";
 import { OrdersTab } from "../orders/tab";
 import type { T } from "../shops/fields";
 import { Columns } from "../ui/charts";
@@ -65,7 +66,7 @@ export function OrgPage({
 async function Org({ params, searchParams }: { params: PageParams; searchParams: SearchParams }) {
   const { id } = await params;
   const access = await getAdminAccess(`/admin/distributors/${id}`);
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   if (!idOf(id)) notFound();
   const [t, org, zones, query] = await Promise.all([
     getTranslations("admin"),
@@ -139,7 +140,7 @@ async function Org({ params, searchParams }: { params: PageParams; searchParams:
       ) : tab === "orders" ? (
         <OrdersTab t={t} of={{ org: org.id }} params={query} path={path} />
       ) : (
-        <Overview t={t} org={org} zones={zones} mayEdit={mayEdit} />
+        <Overview t={t} access={access} org={org} zones={zones} mayEdit={mayEdit} />
       )}
     </AdminPage>
   );
@@ -147,11 +148,13 @@ async function Org({ params, searchParams }: { params: PageParams; searchParams:
 
 async function Overview({
   t,
+  access,
   org,
   zones,
   mayEdit,
 }: {
   t: T;
+  access: AdminAccess;
   org: AdminOrg;
   zones: Option[];
   mayEdit: boolean;
@@ -340,6 +343,7 @@ async function Overview({
             </div>
             <MemberList members={org.members} empty={t("orgs.noMembers")} />
           </Panel>
+          <AboutPanel t={t} access={access} subject={{ kind: "org", id: org.id, name: org.name }} />
           <Panel icon={Warehouse} colour="teal" title={t("shops.details")}>
             <Facts
               empty={t("describe.empty")}

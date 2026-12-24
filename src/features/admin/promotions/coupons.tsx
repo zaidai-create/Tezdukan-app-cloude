@@ -145,7 +145,7 @@ export function CouponsTab({
               >
                 {coupon.code}
               </span>
-              <p dir="auto" className="truncate text-match text-sm text-muted">
+              <p dir="auto" className="truncate match-parent text-sm text-muted">
                 {coupon.title}
               </p>
             </div>

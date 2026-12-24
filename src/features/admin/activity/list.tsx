@@ -1,6 +1,7 @@
 import {
   Banknote,
   Boxes,
+  Handshake,
   Headset,
   History,
   type LucideIcon,
@@ -29,6 +30,7 @@ const looks: Record<string, { icon: LucideIcon; colour: TileColour }> = {
   delivery: { icon: Truck, colour: "amber" },
   catalog: { icon: Boxes, colour: "teal" },
   growth: { icon: Megaphone, colour: "plum" },
+  crm: { icon: Handshake, colour: "amber" },
   control: { icon: SlidersHorizontal, colour: "ocean" },
   support: { icon: Headset, colour: "teal" },
   money: { icon: Banknote, colour: "green" },

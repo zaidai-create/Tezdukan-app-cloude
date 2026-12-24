@@ -5,7 +5,7 @@ import { hourLabel, peakIndex } from "@/features/shop-report/figures";
 import { Link } from "@/i18n/navigation";
 import { businessDay, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { areaOptions } from "../core/areas";
 import { deltaOf } from "../core/change-text";
 import { stretchColumns } from "../core/days";
@@ -57,7 +57,7 @@ async function Reports({ searchParams }: { searchParams: SearchParams }) {
 
   const list = oneOf(reportLists, params.list);
   const { heads, ranks, numbered } = rankingOf(t, locale, report, list, {
-    shops: hasDesk(access, "people", "orders", "support", "money"),
+    shops: mayLookUp(access),
     catalog: hasDesk(access, "catalog"),
   });
   const all = first(params.all) === "1";

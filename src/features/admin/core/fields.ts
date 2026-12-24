@@ -63,6 +63,8 @@ export type FieldSpec = Common &
     | { kind: "time" }
     /** A few choices, any number of them. An empty list is kept as an empty list. */
     | { kind: "chips"; options: Option[] }
+    /** Words of the team's own ("near the masjid", "big order"); `known` are used already. */
+    | { kind: "tags"; known: string[] }
     /** Where a tap goes: one of the known places, or an address typed in (`inApp`: only ours). */
     | { kind: "link"; places: Option[]; none: string; inApp?: boolean }
     /** Parts of a screen: their order, and which are shown. Held as "id" or "-id" (hidden). */
@@ -104,6 +106,7 @@ export function toInput(spec: FieldSpec, value: unknown): FieldInput {
       return value === true;
     case "many":
     case "chips":
+    case "tags":
       return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
     case "sections":
       return Array.isArray(value)
@@ -192,7 +195,7 @@ export function toValue(
     if (spec.required && list.length === 0) return { ok: false, problem: "required" };
     return { ok: true, value: list.length > 0 ? list : null };
   }
-  if (spec.kind === "chips") {
+  if (spec.kind === "chips" || spec.kind === "tags") {
     const list = Array.isArray(input) ? input : [];
     if (spec.required && list.length === 0) return { ok: false, problem: "required" };
     return { ok: true, value: list };

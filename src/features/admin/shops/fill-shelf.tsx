@@ -229,13 +229,13 @@ export function FillShelf({
                         <span className="min-w-0 flex-1">
                           <span
                             dir="auto"
-                            className="block truncate text-match text-base font-semibold text-ink"
+                            className="block truncate match-parent text-base font-semibold text-ink"
                           >
                             {row.name}
                           </span>
                           <span
                             dir="auto"
-                            className="num block truncate text-match text-sm text-muted"
+                            className="num block truncate match-parent text-sm text-muted"
                           >
                             {[row.brand, row.pack_size_label, row.category]
                               .filter(Boolean)

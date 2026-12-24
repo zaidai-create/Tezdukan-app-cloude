@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { areaOptions } from "../core/areas";
 import { first, hrefWith, idOf, oneOf, pageOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
@@ -34,7 +34,7 @@ export function ShopsPage({ searchParams }: { searchParams: SearchParams }) {
 
 async function Shops({ searchParams }: { searchParams: SearchParams }) {
   const access = await getAdminAccess(path);
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   const mayEdit = hasDesk(access, "people");
   const [t, params, zones, places] = await Promise.all([
     getTranslations("admin"),
@@ -141,7 +141,10 @@ async function Shops({ searchParams }: { searchParams: SearchParams }) {
               />
               <RowLink href={`${path}/${row.id}`}>
                 <span className="flex items-center gap-1.5">
-                  <span dir="auto" className="truncate text-match text-base font-semibold text-ink">
+                  <span
+                    dir="auto"
+                    className="truncate match-parent text-base font-semibold text-ink"
+                  >
                     {row.name}
                   </span>
                   {row.is_featured ? (
@@ -169,7 +172,7 @@ async function Shops({ searchParams }: { searchParams: SearchParams }) {
                   {t("list.orders", { count: row.orders_30d })} · {formatRs(row.sales_30d)}
                 </span>
               </RowLink>
-              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+              <span dir="auto" className="hidden truncate match-parent text-base text-ink lg:block">
                 {row.area ?? "–"}
               </span>
               <span className="num hidden text-end text-base text-ink lg:block">

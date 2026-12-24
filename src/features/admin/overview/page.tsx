@@ -16,7 +16,7 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { type AdminAccess, getAdminAccess, hasDesk } from "../access";
+import { type AdminAccess, getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { deltaOf } from "../core/change-text";
 import { dayColumns } from "../core/days";
 import { oneOf, type SearchParams } from "../core/params";
@@ -50,7 +50,7 @@ export function OverviewPage({ searchParams }: { searchParams: SearchParams }) {
 
 async function Overview({ searchParams }: { searchParams: SearchParams }) {
   const access = await getAdminAccess("/admin");
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <DeskHome access={access} />;
+  if (!mayLookUp(access)) return <DeskHome access={access} />;
 
   const params = await searchParams;
   const range: OverviewRange = oneOf(overviewRanges, params.range);
@@ -184,7 +184,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
                     <span className="min-w-0 flex-1">
                       <span
                         dir="auto"
-                        className="block truncate text-match text-base font-semibold text-ink"
+                        className="block truncate match-parent text-base font-semibold text-ink"
                       >
                         {order.seller}
                       </span>

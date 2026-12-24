@@ -4,6 +4,7 @@ import {
   ChartNoAxesCombined,
   Gauge,
   HandCoins,
+  Handshake,
   History,
   LifeBuoy,
   type LucideIcon,
@@ -24,6 +25,7 @@ import type { AdminPageId } from "./nav";
 export const adminIcons: Record<AdminPageId, LucideIcon> = {
   overview: Gauge,
   approvals: BadgeCheck,
+  crm: Handshake,
   shops: Store,
   distributors: Warehouse,
   users: UsersRound,

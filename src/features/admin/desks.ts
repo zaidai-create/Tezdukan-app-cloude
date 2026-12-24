@@ -16,6 +16,9 @@ export const desks = [
 export type AssignableDesk = (typeof desks)[number];
 export type Desk = AssignableDesk | "team";
 
+/** Look dukans, companies, people and orders up (private.may_look_up). */
+export const lookUpDesks = ["people", "orders", "support", "money", "crm"] as const;
+
 /** Ready-made roles from the owner's design; any mix of desks also works. */
 export const deskPresets = {
   operations: ["people", "orders", "delivery", "catalog"],

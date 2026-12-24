@@ -76,7 +76,7 @@ function Member({ t, member }: { t: T; member: TeamMember }) {
       </Avatar>
       <div className="min-w-0">
         <RowLink href={`/admin/users/${member.id}`}>
-          <span dir="auto" className="block truncate text-match text-base font-semibold text-ink">
+          <span dir="auto" className="block truncate match-parent text-base font-semibold text-ink">
             {name}
           </span>
         </RowLink>

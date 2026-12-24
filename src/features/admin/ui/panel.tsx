@@ -68,7 +68,12 @@ export function Panel({
       className={cn("glass-panel flex min-w-0 scroll-mt-24 flex-col rounded-xl", className)}
     >
       {title ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 pb-3 lg:px-5">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 lg:px-5",
+            children ? "pb-3" : "pb-4",
+          )}
+        >
           <div className="flex min-w-0 items-center gap-3">
             {icon ? <IconTile icon={icon} colour={colour} /> : null}
             <div className="min-w-0">
@@ -79,9 +84,11 @@ export function Panel({
           {action}
         </div>
       ) : null}
-      <div className={cn("flex min-w-0 flex-1 flex-col", !flush && "p-4 pt-0 lg:px-5 lg:pb-5")}>
-        {children}
-      </div>
+      {children ? (
+        <div className={cn("flex min-w-0 flex-1 flex-col", !flush && "p-4 pt-0 lg:px-5 lg:pb-5")}>
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }

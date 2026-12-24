@@ -37,7 +37,7 @@ async function SupportChat({ params }: { params: PageParams }) {
   const [detail, messages] = await Promise.all([getConversation(id, "staff"), getMessages()]);
   const who = (
     <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}>
-      <Who owner={owner} />
+      <Who owner={owner} access={access} />
     </Suspense>
   );
   return (

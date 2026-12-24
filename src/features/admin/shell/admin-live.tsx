@@ -5,7 +5,14 @@ import { useRouter } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /** Tables whose changes should show on an open dashboard without anybody pressing reload. */
-const tables = ["customer_orders", "orders", "conversations", "platform_settings"] as const;
+const tables = [
+  "customer_orders",
+  "orders",
+  "conversations",
+  "platform_settings",
+  "crm_leads",
+  "crm_tasks",
+] as const;
 
 /**
  * Keeps the panel live: a new order or message anywhere reads the open page again. Bursts are

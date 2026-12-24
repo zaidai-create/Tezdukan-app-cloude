@@ -42,13 +42,13 @@ export function OptionList({
               onSelect={() => onChoose(option.value)}
             >
               <span className="min-w-0 flex-1">
-                <span dir="auto" className="block truncate text-match">
+                <span dir="auto" className="block truncate match-parent">
                   {option.label}
                 </span>
                 {option.hint ? (
                   <span
                     dir="auto"
-                    className="block truncate text-match text-xs font-normal text-muted"
+                    className="block truncate match-parent text-xs font-normal text-muted"
                   >
                     {option.hint}
                   </span>

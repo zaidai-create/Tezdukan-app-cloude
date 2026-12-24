@@ -24,12 +24,12 @@ export function RushHour({ defaults }: { defaults: Terms }) {
   const [fee, minutes] = [number("extra_fee_paisa"), number("extra_minutes")];
 
   return (
-    <div className="border-t border-glass-line">
+    <>
       <DraftSwitch
         group="rush"
         field="on"
         hintOn={t("on")}
-        hintOff={t("off")}
+        hintOff={t("hint")}
         tile={<IconTile icon={CloudRain} colour={on ? "amber" : "ocean"} />}
       />
       {on ? (
@@ -52,6 +52,6 @@ export function RushHour({ defaults }: { defaults: Terms }) {
           ) : null}
         </>
       ) : null}
-    </div>
+    </>
   );
 }

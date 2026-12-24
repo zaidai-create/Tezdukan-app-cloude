@@ -21,9 +21,11 @@ import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { getAdminAccess, hasDesk } from "../access";
+import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { RecentChanges } from "../activity/list";
 import { idOf } from "../core/params";
+import { GiftButton } from "../crm/gift-sheet";
+import { mayGive } from "../crm/may-give";
 import type { T } from "../shops/fields";
 import { ActionButton } from "../ui/action-button";
 import { Ago } from "../ui/ago";
@@ -50,7 +52,7 @@ export function OrderPage({ params }: { params: PageParams }) {
 async function Order({ params }: { params: PageParams }) {
   const { kind, id } = await params;
   const access = await getAdminAccess(`/admin/orders/${kind}/${id}`);
-  if (!hasDesk(access, "orders", "people", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   if (!idOf(id) || (kind !== "customer" && kind !== "b2b")) notFound();
   const [t, order] = await Promise.all([getTranslations("admin"), getOrder(kind, id)]);
   if (!order) notFound();
@@ -167,6 +169,13 @@ async function Order({ params }: { params: PageParams }) {
                 cancelled: order.buyer.cancelled,
               })}
             </p>
+            {kind === "customer" && order.buyer.id && mayGive(access) ? (
+              <GiftButton
+                person={{ id: order.buyer.id, name: order.buyer.name || t("users.noName") }}
+                order={{ id: order.id, number: order.number }}
+                className="mt-3"
+              />
+            ) : null}
           </Side>
           <Address t={t} order={order} />
           <Side

@@ -25,12 +25,13 @@ import { themeClass } from "@/features/store-design/schemas";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
-import { type AdminAccess, getAdminAccess, hasDesk } from "../access";
+import { type AdminAccess, getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { RecentChanges } from "../activity/list";
 import { DocumentsOnDemand } from "../approvals/documents";
 import { areaOptions } from "../core/areas";
 import { dayColumns } from "../core/days";
 import { idOf, oneOf, type SearchParams } from "../core/params";
+import { AboutPanel } from "../crm/about-panel";
 import { termsOf } from "../delivery/fees";
 import { MoneyTab } from "../money/tab";
 import { OrdersTab } from "../orders/tab";
@@ -77,7 +78,7 @@ export function ShopPage({
 async function Shop({ params, searchParams }: { params: PageParams; searchParams: SearchParams }) {
   const { id } = await params;
   const access = await getAdminAccess(`/admin/shops/${id}`);
-  if (!hasDesk(access, "people", "orders", "support", "money")) return <NotYourDesk />;
+  if (!mayLookUp(access)) return <NotYourDesk />;
   if (!idOf(id)) notFound();
   const [t, shop, zones, query] = await Promise.all([
     getTranslations("admin"),
@@ -290,6 +291,11 @@ async function Overview({
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Who t={t} shop={shop} />
+          <AboutPanel
+            t={t}
+            access={access}
+            subject={{ kind: "shop", id: shop.id, name: shop.name }}
+          />
           <Panel icon={Store} colour="teal" title={t("shops.details")}>
             <Facts
               empty={t("describe.empty")}

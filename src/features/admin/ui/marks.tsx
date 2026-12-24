@@ -45,7 +45,7 @@ export function BarList({
             <span className="flex items-baseline justify-between gap-3">
               <span
                 dir="auto"
-                className="min-w-0 truncate text-match text-base font-semibold text-ink"
+                className="min-w-0 truncate match-parent text-base font-semibold text-ink"
               >
                 {item.name}
               </span>

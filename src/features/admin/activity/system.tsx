@@ -1,4 +1,5 @@
 import {
+  BellRing,
   Bot,
   CalendarClock,
   Database,
@@ -20,15 +21,17 @@ import { getAndroidRelease } from "@/lib/platform/contact";
 import { Ago } from "../ui/ago";
 import { Note } from "../ui/note";
 import { Panel, Row, Rows, type TileColour } from "../ui/panel";
-import { getHealth, getServices, type jobNames, type Service } from "./health";
+import { getHealth, getServices, type JobName, type Service } from "./health";
 
-const jobIcons: Record<(typeof jobNames)[number], LucideIcon> = {
+const jobIcons: Record<JobName, LucideIcon> = {
   "tezdukan-schedule": CalendarClock,
   "tezdukan-push-flush": Send,
+  "tezdukan-followups": BellRing,
 };
 const jobKeys = {
   "tezdukan-schedule": "planned",
   "tezdukan-push-flush": "messages",
+  "tezdukan-followups": "followups",
 } as const;
 const looks: Record<Service["id"], { icon: LucideIcon; colour: TileColour }> = {
   sms: { icon: MessageSquareText, colour: "green" },

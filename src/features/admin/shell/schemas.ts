@@ -5,6 +5,8 @@ export const badgesSchema = z.object({
   orders: z.number().int(),
   support: z.number().int(),
   customers: z.number().int(),
+  /** Follow-ups of this person that are due. */
+  crm: z.number().int(),
 });
 export type Badges = z.infer<typeof badgesSchema>;
 
@@ -17,6 +19,7 @@ export const foundKinds = [
   "product",
   "brand",
   "area",
+  "lead",
 ] as const;
 
 export const foundSchema = z.array(

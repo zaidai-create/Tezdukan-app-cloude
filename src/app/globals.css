@@ -6,7 +6,7 @@
 
 /* A name that reads left to right on a page that reads right to left: with dir="auto" it is cut
  * at its end, and this keeps it on the side of the page where the rest of the text begins. */
-@utility text-match {
+@utility match-parent {
   text-align: -webkit-match-parent;
   text-align: match-parent;
 }

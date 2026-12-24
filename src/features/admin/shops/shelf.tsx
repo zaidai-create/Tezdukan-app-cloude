@@ -102,7 +102,7 @@ export async function ShelfTab({
               <span className="min-w-0">
                 <span
                   dir="auto"
-                  className="block truncate text-match text-base font-semibold text-ink"
+                  className="block truncate match-parent text-base font-semibold text-ink"
                 >
                   {row.name}
                 </span>
@@ -118,7 +118,7 @@ export async function ShelfTab({
                   )}
                 </span>
               </span>
-              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+              <span dir="auto" className="hidden truncate match-parent text-base text-ink lg:block">
                 {row.category ?? "–"}
               </span>
               {/* On a phone the two boxes and the pencil share a line under the name. */}

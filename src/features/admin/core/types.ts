@@ -48,6 +48,8 @@ export const adminErrors = [
   "no_server_key",
   "account_left",
   "rate_limited",
+  "over_your_limit",
+  "nobody_there",
 ] as const;
 export type AdminErrorKey = (typeof adminErrors)[number];
 

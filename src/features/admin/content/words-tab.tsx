@@ -81,14 +81,14 @@ export async function WordsTab({ t, params, own }: { t: T; params: Params; own: 
                   <p
                     dir="auto"
                     lang="en"
-                    className="line-clamp-2 text-match text-base font-semibold text-ink"
+                    className="line-clamp-2 match-parent text-base font-semibold text-ink"
                   >
                     {word.texts.en.reads}
                   </p>
                   <p
                     dir="auto"
                     lang="ur"
-                    className="line-clamp-1 text-match text-sm text-muted lg:hidden"
+                    className="line-clamp-1 match-parent text-sm text-muted lg:hidden"
                   >
                     {word.texts.ur.reads}
                   </p>
@@ -98,12 +98,12 @@ export async function WordsTab({ t, params, own }: { t: T; params: Params; own: 
                   </p>
                 </div>
                 <div className="hidden min-w-0 lg:block">
-                  <p dir="auto" lang="ur" className="line-clamp-2 text-match text-base text-ink">
+                  <p dir="auto" lang="ur" className="line-clamp-2 match-parent text-base text-ink">
                     {word.texts.ur.reads}
                   </p>
                 </div>
                 <div className="hidden min-w-0 lg:block">
-                  <p dir="auto" className="line-clamp-2 text-match text-base text-ink">
+                  <p dir="auto" className="line-clamp-2 match-parent text-base text-ink">
                     {word.texts["ur-Latn"].reads}
                   </p>
                 </div>

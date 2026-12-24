@@ -1,4 +1,4 @@
-import type { Desk } from "../desks";
+import { type Desk, lookUpDesks as staff } from "../desks";
 
 /**
  * The control panel's menu: what is there, in which group, and which desks may open it. Each
@@ -10,6 +10,7 @@ export type AdminNavGroup = (typeof navGroupIds)[number];
 export type AdminPageId =
   | "overview"
   | "approvals"
+  | "crm"
   | "shops"
   | "distributors"
   | "users"
@@ -27,7 +28,7 @@ export type AdminPageId =
   | "team"
   | "activity";
 
-export type AdminBadge = "approvals" | "orders" | "support";
+export type AdminBadge = "approvals" | "orders" | "support" | "crm";
 
 export type AdminNavItem = {
   id: AdminPageId;
@@ -38,8 +39,6 @@ export type AdminNavItem = {
   badge?: AdminBadge;
 };
 
-const staff = ["people", "orders", "support", "money"] as const;
-
 export const adminNav: readonly AdminNavItem[] = [
   { id: "overview", href: "/admin", group: "home", desks: [] },
   {
@@ -48,6 +47,14 @@ export const adminNav: readonly AdminNavItem[] = [
     group: "people",
     desks: ["people"],
     badge: "approvals",
+  },
+  {
+    id: "crm",
+    href: "/admin/crm",
+    group: "people",
+    // Each desk finds its own tabs there (crm/page.tsx).
+    desks: ["crm", "people", "growth", "orders", "support"],
+    badge: "crm",
   },
   { id: "shops", href: "/admin/shops", group: "people", desks: staff },
   { id: "distributors", href: "/admin/distributors", group: "people", desks: staff },

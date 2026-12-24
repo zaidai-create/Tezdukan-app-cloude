@@ -110,7 +110,7 @@ async function Chat({ t, chat }: { t: T; chat: ChatRow }) {
         <span
           dir="auto"
           className={cn(
-            "block truncate text-match text-base text-ink",
+            "block truncate match-parent text-base text-ink",
             chat.unread > 0 ? "font-bold" : "font-semibold",
           )}
         >
@@ -122,7 +122,7 @@ async function Chat({ t, chat }: { t: T; chat: ChatRow }) {
         <span
           dir="auto"
           className={cn(
-            "line-clamp-2 min-w-0 flex-1 text-match text-base lg:line-clamp-1",
+            "line-clamp-2 min-w-0 flex-1 match-parent text-base lg:line-clamp-1",
             chat.unread > 0 ? "text-ink" : "text-muted",
           )}
         >

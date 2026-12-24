@@ -1,4 +1,5 @@
 import type { useTranslations } from "next-intl";
+import { formatDate } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import type { AppNotification } from "./schemas";
 
@@ -12,6 +13,20 @@ function duesBalance(t: NotificationsT, balance: number): string {
   const amount = formatRs(Math.abs(balance));
   if (balance > 0) return t("events.duesYouOwe", { amount });
   return balance < 0 ? t("events.duesWeOwe", { amount }) : t("events.duesClear");
+}
+
+const taskRules = ["dukan_new", "dukan_quiet", "dukan_missed", "review_bad"] as const;
+
+/** What a follow-up asks for: a person's own words, or those of the rule that made it. */
+function taskWords(t: NotificationsT, d: AppNotification["data"]): string {
+  const rule = taskRules.find((item) => item === d.rule);
+  if (!rule) return str(d.title);
+  const facts = (d.facts ?? {}) as Record<string, unknown>;
+  return t(`events.taskRules.${rule}`, {
+    days: num(facts.days),
+    orders: num(facts.orders),
+    stars: num(facts.stars),
+  });
 }
 
 /**
@@ -142,6 +157,25 @@ export function notificationText(
       return { title: t("events.passwordGiven"), body: t("events.passwordGivenBody") };
     case "team.added":
       return { title: t("events.teamAdded"), body: t("events.teamAddedBody") };
+    case "crm.assigned":
+      return {
+        title: t("events.crmAssigned", { name: str(d.name) }),
+        body: t("events.crmAssignedBody"),
+      };
+    case "crm.due":
+      return { title: t("events.crmDue", { title: taskWords(t, d) }), body: str(d.name) || null };
+    case "coupon.sorry": {
+      const end = Date.parse(str(d.ends_at));
+      if (Number.isNaN(end)) return { title: n.title, body: n.body };
+      return {
+        title: t("events.couponSorry", { amount: formatRs(num(d.amount_paisa)) }),
+        // The end is the first moment it no longer works.
+        body: t("events.couponSorryBody", {
+          code: str(d.code),
+          date: formatDate(new Date(end - 1)),
+        }),
+      };
+    }
     case "schedule.failed":
       return { title: t("events.scheduleFailed"), body: n.body };
     default:

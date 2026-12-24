@@ -100,7 +100,7 @@ export async function OrgShelfTab({
               <span className="min-w-0">
                 <span
                   dir="auto"
-                  className="block truncate text-match text-base font-semibold text-ink"
+                  className="block truncate match-parent text-base font-semibold text-ink"
                 >
                   {row.name}
                 </span>
@@ -109,11 +109,11 @@ export async function OrgShelfTab({
                     <bdi lang="ur">{row.name_ur}</bdi>
                   </span>
                 ) : null}
-                <span dir="auto" className="num block truncate text-match text-sm text-muted">
+                <span dir="auto" className="num block truncate match-parent text-sm text-muted">
                   {row.pack_size_label ?? row.category}
                 </span>
               </span>
-              <span dir="auto" className="hidden truncate text-match text-base text-ink lg:block">
+              <span dir="auto" className="hidden truncate match-parent text-base text-ink lg:block">
                 {row.category ?? "–"}
               </span>
               {/* On a phone the two prices and the pencil share a line under the name. */}

@@ -95,7 +95,7 @@ export function CategoryList({
                       strokeWidth={1.75}
                     />
                   ) : null}
-                  <span dir="auto" className="min-w-0 truncate text-match">
+                  <span dir="auto" className="min-w-0 truncate match-parent">
                     {category.name}
                   </span>
                 </span>

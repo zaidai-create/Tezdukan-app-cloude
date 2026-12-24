@@ -28,6 +28,18 @@ All notable changes, newest first. Dates are Asia/Karachi.
   the map, opening hours, fees or a deal of its own, words and colour, photos, prices and stock. The
   team can add a dukan itself, fill its shelf from the master list, show it first, pause it with a
   reason and start it again.
+- CRM: every dukan and distributor on its way to TezDukan, from the first call to the first order.
+  A board to drag cards on, a list, what was said and what comes next. When they sign up with the
+  same number the card moves on by itself, and one that says no is asked why, so the results page can
+  show where most of them are lost.
+- Follow-ups with a day, a person and a reminder on the phone. "What happened?" writes a call or a
+  visit down, moves the card and sets the next step in one go. The same team notes stand on every
+  customer, dukan, distributor and support chat.
+- Customer groups that fill themselves (best customers, regulars, new, gone quiet, never ordered)
+  and tags of your own. One message goes to a whole group, with a coupon only they can use.
+- A coupon to say sorry, from an order, a customer or a chat, up to an amount you set for the team.
+- Limits on orders: the biggest order, the biggest first one, how many may be on the way at once and
+  how many cancelled ones are too many; for everyone, for one customer, or none for one you trust.
 - Distributors, the same way: their fees, the areas they serve, their products and prices.
 - Approvals: each new dukan or distributor with its papers beside it, and a yes or no in one tap. A
   dukan that was rejected can be approved later.
