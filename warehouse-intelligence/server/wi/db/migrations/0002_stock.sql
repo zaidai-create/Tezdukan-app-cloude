@@ -36,7 +36,8 @@ create table wi.zone (
   kind        wi.zone_kind not null default 'storage',
   -- Shape on the floor plan, points in metres: [[x,y],…]
   floor       jsonb,
-  place_tag   int unique check (place_tag between 0 and 586),
+  -- Badges and place signs share one tag family: 0 to 199 are people, 200 to 586 are places.
+  place_tag   int unique check (place_tag between 200 and 586),
   active      boolean not null default true,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()

@@ -1,0 +1,217 @@
+"""The whole camera process against a pretend recorder: from RTSP video to a movement in the database
+with its pictures, clip, carton label and badge. A simple colour finder stands in for the model, so
+the result is known exactly."""
+
+from __future__ import annotations
+
+import subprocess
+import time
+
+import cv2
+import numpy as np
+import pytest
+
+from wi.config import Settings
+from wi.core.labels import BADGE, CARTON, tag_picture
+from wi.demo.recorder import Channel, Film, Recorder
+from wi.vision import service
+from wi.vision.carry import WIDTH, Head
+from wi.vision.detector import Detection
+from wi.vision.embed import PERSON, WHOLE
+from wi.vision.stream import size_of
+from wi.vision.watch import Models
+
+W, H, FPS, SECONDS = 1280, 720, 15, 16
+PERSON_COLOUR, CARTON_COLOUR = (200, 40, 200), (40, 160, 220)
+
+
+def film(folder, tag: int, badge: int) -> dict[str, Film]:
+    """Somebody walks in, takes a labelled carton at 3.5 s, puts it down at 10 s and leaves at 13 s."""
+    rng = np.random.default_rng(3)
+    floor = np.full((H, W, 3), 95, np.uint8)
+    for _ in range(80):
+        x, y = rng.integers(0, W - 90), rng.integers(0, H - 60)
+        cv2.rectangle(floor, (int(x), int(y)), (int(x + rng.integers(20, 90)), int(y + rng.integers(15, 60))), [int(v) for v in rng.integers(60, 130, 3)], -1)
+    label = cv2.cvtColor(tag_picture(CARTON, tag, 90), cv2.COLOR_GRAY2BGR)
+    name = cv2.cvtColor(tag_picture(BADGE, badge, 60), cv2.COLOR_GRAY2BGR)
+    # A real camera is never perfectly still: four noisy versions of the empty room take turns.
+    rooms = [np.clip(floor.astype(np.int16) + rng.integers(-3, 4, (H, W, 1)), 0, 255).astype(np.uint8) for _ in range(4)]
+    out = folder / "main.mp4"
+    encoder = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-g", "30", "-bf", "0",
+                                "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20", str(out)], stdin=subprocess.PIPE)
+    for i in range(FPS * SECONDS):
+        t = i / FPS
+        picture = rooms[i % 4].copy()
+        x = int(40 + 78 * t)
+        if t < 13:
+            picture[300:640, x : x + 130] = PERSON_COLOUR
+            h, w = name.shape[:2]
+            picture[320 : 320 + h, x + 35 : x + 35 + w] = name
+            if 3.5 <= t < 10:
+                picture[430:560, x + 60 : x + 210] = CARTON_COLOUR
+                h, w = label.shape[:2]
+                picture[445 : 445 + h, x + 80 : x + 80 + w] = label
+        encoder.stdin.write(picture.tobytes())
+    encoder.stdin.close()
+    assert encoder.wait() == 0
+    sub = folder / "sub.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-vf", "scale=704:576", "-c:v", "libx264", "-g", "30", "-bf", "0", "-pix_fmt", "yuv420p", "-preset", "veryfast", sub], check=True)
+    return {"main": Film.load([out]), "sub": Film.load([sub])}
+
+
+class Colours:
+    def __call__(self, picture, threshold):
+        found = []
+        for kind, colour in (("person", PERSON_COLOUR), ("carton", CARTON_COLOUR)):
+            mask = (np.abs(picture.astype(np.int16) - colour).max(2) < 45).astype(np.uint8)
+            if mask.sum() > 0.002 * mask.size:
+                ys, xs = np.nonzero(cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)))
+                if len(xs):
+                    found.append(Detection(kind, 0.9, (float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max()))))
+        return found
+
+    in_tiles = lambda self, picture: self(picture, 0.4)  # noqa: E731
+
+
+class Blank:
+    def person(self, crops):
+        return np.zeros((len(crops), PERSON), np.float32)
+
+    def __call__(self, crops):
+        return np.ones((len(crops), WHOLE), np.float32)
+
+
+class OneModel:
+    """Stands in for the model shelf."""
+
+    def __init__(self, db, s):
+        self.db, self.sure = db, {"yes": None, "no": None}
+
+    def load(self, streams=1):
+        weights = np.zeros(WIDTH, np.float32)
+        weights[PERSON] = 8.0
+        return Models(Colours(), Blank(), Head(np.zeros(WIDTH, "f4"), np.ones(WIDTH, "f4"), weights, -3.0))
+
+    def refresh(self, models):
+        return False
+
+
+def wait_for(question, seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if answer := question():
+            return answer
+        time.sleep(0.3)
+    return None
+
+
+@pytest.fixture
+def running(world, tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "Shelf", OneModel)
+    [code] = world.labels(1)
+    carton = world.app.call("carton_label", world.owner, code, world.products["soap"], 48, world.zones["rack a"]) if world.app.call("stock_opening", world.owner, world.products["soap"], 48, 3, 0) else None
+    world.app.call("person_save", world.owner, world.people["hand"], "Hand", "worker", None, "en", 17, True, None)
+    films = film(tmp_path, carton["tag"], 17)
+    nvr = Recorder([Channel("Door", films["main"], films["sub"])]).start()
+    nvr.started = time.time() + 2
+    base = f"rtsp://127.0.0.1:{nvr.rtsp_port}/cam/realmonitor?channel=1&subtype="
+    camera = world.app.insert("camera", {"name": "Door", "channel": 1, "main_url": base + "0", "sub_url": base + "1", "is_gate": True, "read_tags": True,
+                                         "gate_line": {"a": [0.45, 0.2], "b": [0.45, 1.0], "inside": [0.9, 0.8]}})
+    for zone, x0, x1 in (("gate", 0.0, 0.45), ("rack b", 0.45, 1.0)):
+        world.app.insert("camera_zone", {"camera_id": camera["id"], "zone_id": world.zones[zone], "shape": [[x0, 0], [x1, 0], [x1, 1], [x0, 1]]}, "camera_id")
+    s = Settings(data=tmp_path / "data", nvr_user="viewer", nvr_password="view-only-1", nvr_http_port=nvr.http_port, detectors=2, scan_minutes=0.01, _env_file=None)
+    vision = service.Vision(world.worker, s)
+    vision.fuser.rules.wait_s = 3
+    vision.start()
+    [run] = vision.running.values()
+    assert wait_for(lambda: run.watcher, 15), "the camera did not start"
+    run.watcher.rules.away_s = vision.quiet_s = 1.5
+    yield world, vision, nvr, camera, carton, s
+    vision.stop()
+    nvr.stop()
+
+
+def test_from_video_to_a_movement_with_its_proof(running):
+    world, _, _, camera, carton, s = running
+    db = world.app
+    movement = wait_for(lambda: db.one("select * from wi.movement where exists (select 1 from wi.job where kind = 'match_movement')"), 60)
+    assert movement, "no movement was reported"
+    assert movement["direction"] == "in", "the person walked through the door line"
+    assert str(movement["from_zone_id"]) == world.zones["gate"]
+    assert str(movement["to_zone_id"]) == world.zones["rack b"]
+    assert 5 < (movement["ended_at"] - movement["started_at"]).total_seconds() < 8
+    assert movement["verdict"] == "pending", "without proven thresholds nothing is decided alone"
+    assert movement["carton_id"] == carton["id"], "the label on the carried carton was read"
+    assert str(movement["person_id"]) == world.people["hand"], "from the badge"
+    assert movement["person_from"] == "badge"
+
+    view = db.one("select * from wi.movement_view")
+    assert len(view["features"]) == WIDTH * 2
+    assert 0 <= min(q[1] for q in view["track"]) <= max(q[3] for q in view["track"]) <= 1
+    proof = {r["kind"]: r for r in db.all("select * from wi.evidence where id in (%s, %s, %s)", (view["snapshot_id"], view["strip_id"], view["clip_id"]))}
+    assert {p["state"] for p in proof.values()} == {"ready"}
+    picture = cv2.imread(str(s.data / proof["snapshot"]["path"]))
+    assert picture.shape == (H, W, 3)
+    kinds = {d.kind for d in Colours()(picture, 0.3)}
+    assert kinds == {"person", "carton"}, "the picture shows the carry itself"
+    strip = cv2.imread(str(s.data / proof["filmstrip"]["path"]))
+    assert strip.shape == (400, 5 * 300 + 4 * 6, 3)
+    for i in range(5):
+        assert Colours()(strip[:, i * 306 : i * 306 + 300], 0.3), f"part {i} of the strip shows nobody"
+    width, height, _ = size_of(str(s.data / proof["clip"]["path"]), s)
+    assert (width, height) == (1280, 720)
+
+    seen = db.one("select * from wi.carton where id = %s", (carton["id"],))
+    assert str(seen["seen_zone_id"]) in {world.zones["gate"], world.zones["rack b"]}
+    assert str(seen["zone_id"]) == world.zones["rack a"], "what a person recorded stays as it is"
+    here = wait_for(lambda: db.one("select * from wi.presence"), 15)
+    assert (here["people"], here["person_id"]) == (1, None), "somebody was there; no name is guessed"
+    assert db.value("select wi.event_chain_broken_at()") is None
+
+    # Nothing moves now: the camera counts what it sees, and a person asks for an older moment.
+    assert wait_for(lambda: db.one("select * from wi.visible_count"), 30)
+    assert db.one("select * from wi.frame")["width"] == W
+    asked = db.insert("evidence", {"kind": "clip", "camera_id": camera["id"], "from_at": movement["started_at"], "to_at": movement["ended_at"]})
+    ready = wait_for(lambda: db.one("select * from wi.evidence where id = %s and state <> 'wanted'", (asked["id"],)), 20)
+    assert (ready["state"], ready["source"]) == ("ready", "live")
+
+
+
+def test_a_camera_that_goes_off_and_comes_back(running):
+    world, _, nvr, _, _, _ = running
+    db = world.app
+    assert wait_for(lambda: db.one("select 1 from wi.camera_health where status = 'ok' and fps > 3"), 20)
+    nvr.channels[0].online = False
+    assert wait_for(lambda: db.one("select 1 from wi.camera_health where status = 'offline'"), 25)
+    assert db.one("select * from wi.camera_gap where to_at is null")["status"] == "offline"
+    assert db.one("select 1 from wi.event where kind = 'camera_stopped'")
+    nvr.channels[0].online = True
+    assert wait_for(lambda: db.one("select 1 from wi.camera_health where status = 'ok'"), 40)
+    assert db.value("select count(*) from wi.camera_gap where to_at is null") == 0
+    assert db.one("select 1 from wi.event where kind = 'camera_back'")
+
+
+def test_old_moments_come_from_the_recorder(world, tmp_path):
+    """The short ring no longer has it, the NVR does. Its clock is wrong and in another time zone."""
+    from wi.vision.evidence import Recorder as Long
+
+    films = film(tmp_path, 5, 1)
+    nvr = Recorder([Channel("Door", films["main"], films["sub"])], clock_offset_s=5 * 3600 + 75).start()
+    nvr.started = time.time() - 600 * SECONDS
+    try:
+        s = Settings(data=tmp_path / "data", nvr_user="viewer", nvr_password="view-only-1", nvr_http_port=nvr.http_port, _env_file=None)
+        long = Long(f"rtsp://127.0.0.1:{nvr.rtsp_port}/cam/realmonitor?channel=1&subtype=0", s)
+        assert long.clock_error() == pytest.approx(75, abs=2)
+        at = nvr.started + 100 * SECONDS
+        for works in (True, False):
+            nvr.loadfile_works = works
+            out = tmp_path / f"{works}.mp4"
+            assert long.clip(at + 8, at + 11, out)
+            video = cv2.VideoCapture(str(out))
+            video.set(cv2.CAP_PROP_POS_MSEC, 1500)
+            ok, picture = video.read()
+            assert ok
+            [box] = [d.box for d in Colours()(picture, 0.3) if d.kind == "person"]
+            assert box[0] == pytest.approx(40 + 78 * 9.5, abs=160), "the asked moment, give or take two seconds"
+    finally:
+        nvr.stop()

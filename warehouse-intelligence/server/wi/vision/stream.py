@@ -113,7 +113,7 @@ class Ring:
         wait = 1.0
         while not self._stop.is_set():
             began = time.time()
-            command = [self.s.ffmpeg, "-nostdin", "-v", "error", *_input(self.url, self.s), "-map", "0:v:0", "-c", "copy", "-f", "segment", "-segment_time", str(SEGMENT_S), "-segment_format", "mpegts", "-reset_timestamps", "1", "-strftime", "1", str(self.folder / f"{NAME}.ts")]
+            command = [self.s.ffmpeg, "-nostdin", "-v", "error", *_input(self.url, self.s), "-map", "0:v:0", "-c", "copy", "-f", "segment", "-segment_time", str(SEGMENT_S), "-segment_format", "mpegts", "-segment_format_options", "flush_packets=1", "-reset_timestamps", "1", "-strftime", "1", str(self.folder / f"{NAME}.ts")]
             self._process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env={**os.environ, "TZ": "UTC"})
             _, error = self._process.communicate()
             if self._stop.is_set():
@@ -129,10 +129,23 @@ class Ring:
             self._process.terminate()
 
     def files(self, start: float, end: float) -> list[tuple[float, Path]]:
-        """The files that hold this time span, oldest first."""
-        every = sorted((t, p) for p in self.folder.glob("*.ts") if (t := _time_of(p)) is not None and t < end)
-        kept = [(t, p) for i, (t, p) in enumerate(every) if (every[i + 1][0] if i + 1 < len(every) else t + 3 * SEGMENT_S) > start]
-        return [(t, p) for t, p in kept if t + 3 * SEGMENT_S > start]
+        """The files that hold this time span with the moment each one begins, oldest first."""
+        every = sorted((t, p) for p in self.folder.glob("*.ts") if (t := _time_of(p)) is not None and start - 60 < t < end + 2)
+        exact: list[tuple[float, Path, float]] = []
+        for named, path in every:
+            try:
+                info = path.stat()
+            except FileNotFoundError:
+                continue
+            if not info.st_size:
+                continue
+            # A name holds whole seconds only. The moment the file before it was finished is exact. The
+            # first file after a start has none before it: count back from its newest picture.
+            before = exact[-1][2] if exact else -1.0
+            if abs(before - named - 0.5) >= 1.5:
+                before = info.st_mtime - (_length(path, self.s) or info.st_mtime - named - 0.5)
+            exact.append((before, path, info.st_mtime))
+        return [(t, p) for t, p, done in exact if t < end and done > start]
 
     def clean(self, hours: float) -> int:
         limit, count = time.time() - hours * 3600, 0
@@ -150,15 +163,13 @@ class Ring:
                 return False
             return encode(self.s, ["-f", "concat", "-safe", "0", "-i", names], offset, end - start, to, width)
 
-    def stills(self, start: float, end: float, fps: float, width: int, height: int) -> list[tuple[float, np.ndarray]]:
-        """Full-quality pictures from the ring: for reading labels and for sharp evidence pictures."""
+    def stills(self, start: float, end: float, fps: float, width: int, height: int) -> Iterator[tuple[float, np.ndarray]]:
+        """Full-quality pictures from the ring: for reading labels and for sharp evidence pictures.
+        One at a time, because a few seconds of 4-megapixel video would fill the memory."""
         with self._joined(start, end) as (names, offset):
             if not names:
-                return []
-            command = [self.s.ffmpeg, "-nostdin", "-v", "error", "-f", "concat", "-safe", "0", "-i", names, "-ss", f"{offset:.3f}", "-t", f"{end - start:.3f}", "-an", "-vf", f"fps={fps},scale={width}:{height}:flags=area", "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1"]
-            data = subprocess.run(command, capture_output=True, check=False, timeout=60).stdout
-        size = width * height * 3
-        return [(start + i / fps, np.frombuffer(data, np.uint8, size, i * size).reshape(height, width, 3)) for i in range(len(data) // size)]
+                return
+            yield from decoded(self.s, ["-f", "concat", "-safe", "0", "-i", names], offset, end - start, start, fps, width, height)
 
     def _joined(self, start: float, end: float) -> _List:
         return _List(self.files(start, end), start)
@@ -183,6 +194,21 @@ class _List:
             Path(self._file.name).unlink(missing_ok=True)
 
 
+def decoded(s: Settings, source: list[str], offset: float, length: float, start: float, fps: float, width: int, height: int) -> Iterator[tuple[float, np.ndarray]]:
+    command = [s.ffmpeg, "-nostdin", "-v", "error", *source, "-ss", f"{offset:.3f}", "-t", f"{length:.3f}", "-an", "-vf", f"fps={fps},scale={width}:{height}:flags=area", "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1"]
+    size = width * height * 3
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=size)
+    assert process.stdout
+    try:
+        n = 0
+        while len(data := process.stdout.read(size)) == size:
+            yield start + n / fps, np.frombuffer(data, np.uint8).reshape(height, width, 3)
+            n += 1
+    finally:
+        process.kill()
+        process.wait()
+
+
 def encode(s: Settings, source: list[str], offset: float, length: float, to: Path, width: int) -> bool:
     part = to.with_suffix(".part.mp4")
     command = [s.ffmpeg, "-nostdin", "-v", "error", "-y", *source, "-ss", f"{offset:.3f}", "-t", f"{length:.3f}", "-an", "-vf", f"scale='min({width},iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(part)]
@@ -195,6 +221,19 @@ def encode(s: Settings, source: list[str], offset: float, length: float, to: Pat
     return True
 
 
+def _length(path: Path, s: Settings) -> float | None:
+    """Seconds between the first and the newest picture of a file that may still be growing."""
+    command = [_probe(s), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]
+    try:
+        return float(subprocess.run(command, capture_output=True, timeout=10, check=False).stdout)
+    except (subprocess.TimeoutExpired, ValueError):
+        return None
+
+
+def _probe(s: Settings) -> str:
+    return str(Path(s.ffmpeg).with_name("ffprobe")) if "/" in s.ffmpeg else "ffprobe"
+
+
 def _time_of(path: Path) -> float | None:
     if not re.fullmatch(r"\d{8}T\d{6}", path.stem):
         return None
@@ -203,8 +242,7 @@ def _time_of(path: Path) -> float | None:
 
 def size_of(url: str, s: Settings) -> tuple[int, int, float] | None:
     """Width, height and pictures per second of a stream, or None when it cannot be opened."""
-    probe = str(Path(s.ffmpeg).with_name("ffprobe")) if "/" in s.ffmpeg else "ffprobe"
-    command = [probe, "-v", "error", *_input(url, s)[:-2], "-select_streams", "v:0", "-show_entries", "stream=width,height,avg_frame_rate", "-of", "csv=p=0", s.with_login(url)]
+    command = [_probe(s), "-v", "error", *_input(url, s)[:-2], "-select_streams", "v:0", "-show_entries", "stream=width,height,avg_frame_rate", "-of", "csv=p=0", s.with_login(url)]
     try:
         out = subprocess.run(command, capture_output=True, timeout=20, check=False).stdout.decode().strip().split(",")
         n, _, d = out[2].partition("/")

@@ -26,6 +26,8 @@ create table wi.camera (
   -- Line across the doorway in the picture: {"a":[u,v],"b":[u,v],"inside":[u,v]}
   gate_line     jsonb,
   read_tags     boolean not null default false,
+  -- When a person last said "this is the right view". A camera that turned since then is reported.
+  view_set_at   timestamptz not null default now(),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
@@ -45,10 +47,11 @@ create table wi.camera_health (
   status         wi.camera_status not null default 'offline',
   since          timestamptz not null default now(),
   checked_at     timestamptz not null default now(),
-  fps            real,
+  fps            real,           -- pictures that arrive per second
+  looked_fps     real,           -- pictures this computer managed to look at per second while something moved
   sharpness      real,
   brightness     real,
-  shift_px       real,
+  shift          real,           -- how far the view has turned, as a share of the picture width
   clock_off_s    real,
   detail         text
 );

@@ -58,7 +58,7 @@ create table wi.person (
   language    text not null default 'en',
   pin_hash    text,
   -- A printed badge the person agrees to wear. Used instead of face recognition.
-  badge_tag   int unique check (badge_tag between 0 and 586),
+  badge_tag   int unique check (badge_tag between 0 and 199),
   active      boolean not null default true,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),

@@ -277,6 +277,7 @@ class _Talk:
             key = max([k for k in film.keys if k <= at], default=film.keys[-1])
             source = (film.pictures[i % len(film.pictures)] for i in iter(iter(range(key, 1 << 60)).__next__, None))
             pace = film.fps * self.r.speed
+            began -= (at - key) / pace  # what lies between the key picture and now is sent at once
         try:
             for picture in source:
                 if not self.alive or not channel.online:

@@ -29,12 +29,12 @@ class Detector:
     Beside `model.onnx` lies `model.json`: {"size": 384, "classes": {"person": 0, "carton": 1}}.
     """
 
-    def __init__(self, folder: str | Path, threads: int = 2, backend: str | None = None, device: str = "CPU"):
+    def __init__(self, folder: str | Path, threads: int = 2, backend: str | None = None, device: str = "CPU", streams: int = 1):
         folder = Path(folder)
         self.about = json.loads((folder / "model.json").read_text())
         self.size: int = self.about["size"]
         self.classes: dict[str, int] = self.about["classes"]
-        self.engine = Engine(folder / "model.onnx", (1, 3, self.size, self.size), threads, backend, device)
+        self.engine = Engine(folder / "model.onnx", (1, 3, self.size, self.size), threads, backend, device, streams)
         self._logits = next(n for n in self.engine.outputs if "logit" in n or n == "labels")
         self._boxes = next(n for n in self.engine.outputs if "box" in n or n == "dets")
 

@@ -12,11 +12,12 @@ from pathlib import Path
 
 import numpy as np
 
+from .embed import PERSON
 from .geometry import covered
 from .tracker import Track
 
 EXTRA = 5  # numbers added to the picture description: what the carton detector saw near the person
-WIDTH = 768 + EXTRA
+WIDTH = PERSON + EXTRA
 
 
 def near_cartons(person: Sequence[float], cartons: Sequence[Sequence[float]]) -> np.ndarray:
@@ -99,6 +100,8 @@ class CarryRules:
     shortest_s: float = 0.8
     bridge_s: float = 1.6  # a gap this short (person behind a rack) does not end a carry
     least_travel: float = 0.6  # in body heights; standing with a carton in hand is not a movement
+    settle_s: float = 4.0  # not carrying for this long: the carry before it is over
+    longest_s: float = 90.0  # report a very long carry in parts instead of waiting for its end
 
 
 @dataclass
@@ -128,6 +131,30 @@ class CarryFinder:
     def carrying(self, track_id: int) -> bool:
         p = self._people.get(track_id)
         return bool(p and p.smooth and p.smooth[-1] >= self.rules.high)
+
+    def since(self) -> float | None:
+        """When the oldest carry that is still going on began."""
+        starts = [p.looks[0].at for p in self._people.values() if p.smooth and p.smooth[-1] >= self.rules.low and max(p.smooth) >= self.rules.high]
+        return min(starts, default=None)
+
+    def last_look(self, track_id: int) -> float:
+        p = self._people.get(track_id)
+        return p.looks[-1].at if p and p.looks else float("-inf")
+
+    def settled(self, track: Track, at: float) -> list[Carry]:
+        """Somebody may stay in view for an hour. Hands out carries that are over, without waiting for
+        the person to leave, and forgets what is no longer needed."""
+        p, r = self._people.get(track.id), self.rules
+        if not p or len(p.looks) < 2:
+            return []
+        span = p.looks[-1].at - p.looks[0].at
+        quiet = span > r.settle_s and all(v < r.low for v, k in zip(p.smooth, p.looks, strict=True) if at - k.at <= r.settle_s)
+        if not quiet and span < r.longest_s:
+            return []
+        done = self.cut(track, p.looks, p.smooth) if max(p.smooth) >= r.high else []
+        p.looks, p.smooth = p.looks[-1:], p.smooth[-1:]
+        track.path = [q for q in track.path if q[0] >= p.looks[0].at]
+        return done
 
     def finished(self, track: Track) -> list[Carry]:
         """The person's track ended: which carries were in it?"""
@@ -159,7 +186,9 @@ class CarryFinder:
                 on = False
         found = []
         for a, b in spans:
-            start, end = looks[a].at, looks[b].at
+            # The change happened somewhere between two looks: take the middle.
+            start = (looks[a - 1].at + looks[a].at) / 2 if a > 0 and looks[a].at - looks[a - 1].at < 1.5 else looks[a].at
+            end = (looks[b].at + looks[b + 1].at) / 2 if b + 1 < len(looks) and looks[b + 1].at - looks[b].at < 1.5 else looks[b].at
             part = [q for q in track.path if start - 0.05 <= q[0] <= end + 0.05]
             if end - start < r.shortest_s or len(part) < 2:
                 continue

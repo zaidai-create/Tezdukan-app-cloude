@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     # The recorder. One read-only user made for this system on the NVR.
     nvr_user: str = ""
     nvr_password: SecretStr = SecretStr("")
+    nvr_http_port: int = 80
     ring_hours: float = 3.0  # full-quality video kept here for cutting clips; the NVR keeps the long recording
     clip_days: int = 120  # clips and pictures nobody marked "keep"
     ffmpeg: str = "ffmpeg"
@@ -40,6 +41,7 @@ class Settings(BaseSettings):
     threads: int = 2
     detectors: int = 1
     watch_fps: float = 5.0
+    scan_minutes: float = 15.0  # how often each camera counts the cartons it can see
 
     # WhatsApp Cloud API (official). Empty means off.
     wa_phone_id: str = ""

@@ -24,7 +24,7 @@ class View:
     def ends(self, feet: Sequence[Point]) -> tuple[str | None, str | None]:
         """The places where a path begins and ends. The most common of the first and last few points,
         so one shaky box at a border does not decide."""
-        k = max(1, min(5, len(feet) // 3))
+        k = max(1, min(3, len(feet) // 3))
         return _most([self.zone_at(p) for p in feet[:k]]), _most([self.zone_at(p) for p in feet[-k:]])
 
     def crossing(self, feet: Sequence[Point]) -> str | None:
