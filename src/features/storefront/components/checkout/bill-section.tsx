@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgePercent, ReceiptText, ShieldCheck } from "lucide-react";
+import { BadgePercent, CloudRain, ReceiptText, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatRs } from "@/lib/money";
@@ -77,6 +77,12 @@ export function BillCard({
           <dd className="text-ink">{formatRs(bill.total)}</dd>
         </div>
       </dl>
+      {bill.rushFee > 0 ? (
+        <p className="num flex items-center gap-2 rounded-md bg-awning-soft px-3 py-2.5 text-sm font-semibold text-awning-ink">
+          <CloudRain aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
+          {t("busy", { amount: formatRs(bill.rushFee) })}
+        </p>
+      ) : null}
       {bill.savings > 0 ? (
         <p className="num flex items-center gap-2 rounded-md bg-primary-soft px-3 py-2.5 text-sm font-semibold text-primary-strong">
           <BadgePercent aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />

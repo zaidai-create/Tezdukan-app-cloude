@@ -96,7 +96,11 @@ function usePlaceOrder(
       });
       if (!result.ok) {
         haptic("warning");
-        toast.error(tOrders(`errors.${result.error}`));
+        toast.error(
+          result.limit
+            ? tOrders(`limits.${result.limit.error}`, { amount: formatRs(result.limit.paisa) })
+            : tOrders(`errors.${result.error}`),
+        );
         return;
       }
       haptic("success");

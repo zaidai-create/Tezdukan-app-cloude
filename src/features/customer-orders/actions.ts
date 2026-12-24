@@ -7,6 +7,8 @@ import { flushPushOutboxQuietly } from "@/features/notifications/dispatch";
 import { storefrontProductSchema, type StorefrontProduct } from "@/features/storefront/schemas";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import {
+  type AmountLimit,
+  amountLimitOf,
   type CouponOffer,
   couponOfferSchema,
   customerOrderStatuses,
@@ -21,7 +23,8 @@ import {
   type PlaceOrderInput,
 } from "./schemas";
 
-export type OrderResult<T> = { ok: true; data: T } | { ok: false; error: OrderError };
+export type OrderResult<T> =
+  { ok: true; data: T } | { ok: false; error: OrderError; limit?: AmountLimit | null };
 
 const placedSchema = z.object({ id: z.uuid(), order_number: z.string() });
 
@@ -49,7 +52,13 @@ export async function placeCustomerOrder(
     ? await supabase.rpc("place_order_with_coupon", { ...args, p_coupon: parsed.data.coupon })
     : await supabase.rpc("place_customer_order", args);
   const placed = placedSchema.safeParse(data);
-  if (error || !placed.success) return { ok: false, error: orderErrorKey(error?.message) };
+  if (error || !placed.success) {
+    return {
+      ok: false,
+      error: orderErrorKey(error?.message),
+      limit: amountLimitOf(error?.message, error?.details),
+    };
+  }
   after(flushPushOutboxQuietly);
   return { ok: true, data: { id: placed.data.id, orderNumber: placed.data.order_number } };
 }

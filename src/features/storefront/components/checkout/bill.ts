@@ -33,6 +33,8 @@ export type Bill = {
   usualFee: number;
   freeAbove: number | null;
   fee: number;
+  /** How much of the fee is there only because it is a busy time. */
+  rushFee: number;
   minOrder: number;
   /** How much more is needed to reach the minimum order. */
   short: number;
@@ -73,6 +75,7 @@ export function billFor(
     usualFee,
     freeAbove,
     fee,
+    rushFee: fee > 0 ? Math.min(shop?.rush_fee_paisa ?? 0, fee) : 0,
     minOrder,
     short: Math.max(minOrder - itemTotal, 0),
     discount,

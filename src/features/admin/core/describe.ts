@@ -68,7 +68,8 @@ export async function getDescriber() {
     }
     if (Array.isArray(raw)) {
       if (field === "sections") return sections(raw);
-      if (raw.length === 0) return t("describe.none");
+      if (raw.length === 0)
+        return t(field === "area_ids" ? "describe.everywhere" : "describe.none");
       const words = raw.filter((item): item is string => typeof item === "string");
       const ids = words.some((word) => /^[0-9a-f]{8}-/.test(word));
       return ids || words.length !== raw.length
@@ -88,7 +89,13 @@ export async function getDescriber() {
     }
     if (field === "phone" || field === "whatsapp") return formatPkMobile(text);
     if (field === "link") return screenName(t, text) ?? text;
-    if (/(_path|_id|^path)$/.test(field)) return t("describe.changed");
+    // A photo or another record: its name is not in the log.
+    if (
+      /(_path|_id|^path)$/.test(field) ||
+      /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(text)
+    ) {
+      return t("describe.changed");
+    }
     return option(field, text);
   };
 

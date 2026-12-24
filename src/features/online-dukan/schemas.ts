@@ -13,6 +13,9 @@ export const shopStorefrontSchema = z.object({
   /** Who sets the delivery terms: this dukan, the city's defaults, or the team for this dukan. */
   terms_by: z.enum(["dukan", "platform", "admin"]).catch("dukan").default("dukan"),
   locked_terms: z.array(z.string()).catch([]).default([]),
+  /** What TezDukan adds on top for now (rush hour); the numbers below are the dukan's own. */
+  rush_fee_paisa: z.number().int().nonnegative().catch(0).default(0),
+  rush_minutes: z.number().int().nonnegative().catch(0).default(0),
   tagline: z.string().nullable(),
   eta_minutes: z.number().int(),
   min_order_paisa: z.number().int().nonnegative(),

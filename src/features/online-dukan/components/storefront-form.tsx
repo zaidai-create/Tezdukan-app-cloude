@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, LockKeyhole } from "lucide-react";
+import { CloudRain, Loader2, LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -76,6 +76,16 @@ export function StorefrontForm({ store }: { store: ShopStorefront }) {
         <p className="flex items-start gap-2 rounded-md bg-primary-soft px-3 py-2.5 text-sm text-primary-strong">
           <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
           {store.terms_by === "admin" ? t("locked.dukan") : t("locked.area")}
+        </p>
+      ) : null}
+
+      {store.rush_fee_paisa > 0 || store.rush_minutes > 0 ? (
+        <p className="num flex items-start gap-2 rounded-md bg-awning-soft px-3 py-2.5 text-sm text-awning-ink">
+          <CloudRain aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+          {t("rush", {
+            amount: formatRs(store.rush_fee_paisa),
+            minutes: String(store.rush_minutes),
+          })}
         </p>
       ) : null}
 

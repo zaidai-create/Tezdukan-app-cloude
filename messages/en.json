@@ -1507,7 +1507,8 @@
         "saves": "Saves {amount}",
         "discount": "Coupon",
         "none": "No offers right now. If you have a code, type it above."
-      }
+      },
+      "busy": "Busy time: delivery is {amount} more right now"
     },
     "addAddressHint": "Add your address for the right dukans and delivery time",
     "etaShort": "{minutes, number} min",
@@ -1672,7 +1673,8 @@
         "sat": "Saturday",
         "sun": "Sunday"
       }
-    }
+    },
+    "busyTime": "Busy time"
   },
   "customerOrders": {
     "title": "My orders",
@@ -1775,7 +1777,11 @@
       "coupon_minimum": "Add a little more to use this coupon.",
       "coupon_nothing_off": "This coupon takes nothing off this bill.",
       "too_many_requests": "Too many tries. Please wait a few minutes.",
-      "dukan_closed": "This dukan is closed right now. Your cart is safe; please order when it opens."
+      "dukan_closed": "This dukan is closed right now. Your cart is safe; please order when it opens.",
+      "order_too_big": "This order is too big for now. Take a few items out.",
+      "first_order_too_big": "This is too big for a first order. Start a little smaller.",
+      "too_many_open": "You already have orders on the way. Order again when one arrives.",
+      "too_many_cancelled": "Many of your orders were cancelled lately. Please call TezDukan to order."
     },
     "hero": {
       "placed": "Waiting for {shop} to accept",
@@ -1904,7 +1910,11 @@
       "cancelled": "{count, plural, one {# cancelled by them} other {# cancelled by them}}"
     },
     "noteTitle": "Instructions for the dukan",
-    "discount": "Coupon"
+    "discount": "Coupon",
+    "limits": {
+      "order_too_big": "One order can be up to {amount}. Take a few items out.",
+      "first_order_too_big": "Your first order can be up to {amount}. After it arrives you can order more."
+    }
   },
   "shopDash": {
     "online": "Online",
@@ -2273,7 +2283,8 @@
     },
     "freeDelivery": "Free delivery",
     "noFreeDelivery": "No free delivery",
-    "heldTitle": "Paused by the TezDukan team"
+    "heldTitle": "Paused by the TezDukan team",
+    "rush": "Busy time is on. TezDukan adds {amount} and {minutes} minutes to every delivery right now. Your own numbers stay the same."
   },
   "admin": {
     "status": {
@@ -2759,6 +2770,66 @@
         "flags": {
           "auto_approve_registrations": "Approve new dukans at once",
           "sindhi_ui": "Sindhi language"
+        },
+        "rush": {
+          "on": "Rush hour",
+          "extra_fee_paisa": "Added to the delivery fee",
+          "extra_minutes": "Added to the delivery time",
+          "ends_at": "Until",
+          "area_ids": "Where"
+        },
+        "speed": {
+          "accept_minutes": "Dukan accepts within",
+          "pack_minutes": "Packed within",
+          "road_minutes": "Delivered within",
+          "remind_dukan": "Remind the dukan",
+          "tell_team": "Tell our team",
+          "cancel_minutes": "Cancel by itself after",
+          "pause_after": "Close the dukan after missed orders"
+        },
+        "customers": {
+          "new_days": "New for",
+          "regular_orders": "Regular from",
+          "vip_orders": "Best customer from (orders)",
+          "vip_spend_paisa": "Or having spent",
+          "quiet_days": "Gone quiet after",
+          "lost_days": "Gone after"
+        },
+        "limits": {
+          "open_orders": "Orders on the way at once",
+          "first_order_paisa": "Biggest first order",
+          "order_paisa": "Biggest order",
+          "cancelled_orders": "Cancelled orders in 30 days",
+          "gift_paisa": "Biggest sorry-coupon"
+        },
+        "rules": {
+          "welcome_on": "Welcome coupon",
+          "welcome_paisa": "Welcome coupon: money off",
+          "welcome_min_paisa": "Welcome coupon: smallest bill",
+          "welcome_days": "Welcome coupon: works for",
+          "back_on": "Come-back coupon",
+          "back_after_days": "Come-back coupon: sent after",
+          "back_paisa": "Come-back coupon: money off",
+          "back_min_paisa": "Come-back coupon: smallest bill",
+          "back_days": "Come-back coupon: works for",
+          "thanks_on": "Thank-you coupon",
+          "thanks_every": "Thank-you coupon: every",
+          "thanks_paisa": "Thank-you coupon: money off",
+          "thanks_min_paisa": "Thank-you coupon: smallest bill",
+          "thanks_days": "Thank-you coupon: works for",
+          "dukan_new_on": "New dukan without orders",
+          "dukan_new_days": "New dukan: after",
+          "dukan_quiet_on": "Dukan gone quiet",
+          "dukan_quiet_days": "Dukan gone quiet: after",
+          "review_on": "Unhappy customer",
+          "review_stars": "Unhappy customer: this many stars or fewer"
+        },
+        "riders": {
+          "on": "TezDukan riders",
+          "assign": "Who picks the rider",
+          "reach_m": "Rider at most this far from the dukan",
+          "pay_paisa": "Rider earns per delivery",
+          "cash_limit_paisa": "Cash a rider may hold"
         }
       },
       "hints": {
@@ -2802,6 +2873,11 @@
         },
         "delivery": {
           "free_above_paisa": "0 means delivery is never free."
+        },
+        "rush": {
+          "on": "Rain, a holiday or too few riders: delivery costs a little more and takes a little longer.",
+          "ends_at": "It switches itself off then. Empty: until you switch it off.",
+          "extra_fee_paisa": "Orders that get free delivery stay free."
         }
       },
       "options": {
@@ -2819,9 +2895,15 @@
         "decided_by": {
           "dukan": "Each dukan",
           "platform": "TezDukan"
+        },
+        "assign": {
+          "team": "Our team",
+          "auto": "The app, by itself"
         }
       },
-      "tongue": "Language of these words"
+      "tongue": "Language of these words",
+      "noLimit": "No limit",
+      "never": "Never"
     },
     "flags": {
       "auto_approve_registrations": {
@@ -3369,7 +3451,10 @@
     },
     "units": {
       "minutes": "minutes",
-      "km": "km"
+      "km": "km",
+      "days": "days",
+      "orders": "orders",
+      "stars": "stars"
     },
     "describe": {
       "empty": "empty",
@@ -3381,7 +3466,8 @@
       "minutes": "{value, number} minutes",
       "km": "{value, number} km",
       "count": "{count, plural, one {# chosen} other {# chosen}}",
-      "more": "{count, plural, one {# more} other {# more}}"
+      "more": "{count, plural, one {# more} other {# more}}",
+      "everywhere": "Everywhere"
     },
     "planned": {
       "title": "Planned changes",
@@ -3490,6 +3576,16 @@
         "freeAbove": "From {amount} delivery is free.",
         "neverFree": "Delivery is never free.",
         "rest": "Orders start at {min} and should arrive in {minutes} minutes."
+      },
+      "rush": {
+        "title": "Rush hour",
+        "hint": "For rain, Eid or a busy evening. Dukandars keep their own fee; this comes on top.",
+        "running": "On now",
+        "runningUntil": "On until {time}",
+        "on": "Shoppers see \"Busy time\" with the extra amount.",
+        "off": "Normal fees and times.",
+        "everywhere": "Everywhere",
+        "example": "Delivery of {fee} becomes {total}, and {minutes} minutes become {later}."
       }
     },
     "areas": {
@@ -4094,7 +4190,8 @@
       "control": "App control",
       "support": "Support",
       "money": "Money",
-      "team": "Team"
+      "team": "Team",
+      "crm": "CRM"
     },
     "period": {
       "month": "This month",
@@ -4371,7 +4468,8 @@
         "operations": "Daily work",
         "support": "Support",
         "finance": "Money and orders",
-        "content": "Catalog and offers"
+        "content": "Catalog and offers",
+        "sales": "Bringing dukans"
       },
       "can": {
         "people": "Approve and edit dukans and distributors, see customers, block an account",
@@ -4381,7 +4479,8 @@
         "growth": "Banners, coupons, reviews and messages to phones",
         "control": "Switches, home screen, announcement, pages and words",
         "support": "Answer people who write for help",
-        "money": "Commission, what each dukan owes, reports and Excel files"
+        "money": "Commission, what each dukan owes, reports and Excel files",
+        "crm": "New dukans on their way to TezDukan, follow-ups, notes and customer groups"
       },
       "change": "Change",
       "remove": "Take off the team",

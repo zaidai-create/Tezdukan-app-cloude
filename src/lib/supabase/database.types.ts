@@ -839,12 +839,15 @@ export type Database = {
         Row: {
           audience: Database["public"]["Enums"]["broadcast_audience"];
           body: string;
+          coupon_id: string | null;
           created_at: string;
           created_by: string | null;
+          grp: string | null;
           id: string;
           link: string | null;
           push_count: number;
           sent_count: number;
+          tag: string | null;
           title: string;
           to_user_id: string | null;
           updated_at: string;
@@ -853,12 +856,15 @@ export type Database = {
         Insert: {
           audience: Database["public"]["Enums"]["broadcast_audience"];
           body: string;
+          coupon_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          grp?: string | null;
           id?: string;
           link?: string | null;
           push_count?: number;
           sent_count?: number;
+          tag?: string | null;
           title: string;
           to_user_id?: string | null;
           updated_at?: string;
@@ -866,17 +872,27 @@ export type Database = {
         Update: {
           audience?: Database["public"]["Enums"]["broadcast_audience"];
           body?: string;
+          coupon_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          grp?: string | null;
           id?: string;
           link?: string | null;
           push_count?: number;
           sent_count?: number;
+          tag?: string | null;
           title?: string;
           to_user_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "broadcasts_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "broadcasts_created_by_fkey";
             columns: ["created_by"];
@@ -1637,6 +1653,69 @@ export type Database = {
           },
         ];
       };
+      coupon_people: {
+        Row: {
+          coupon_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string | null;
+          id: string;
+          note: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          coupon_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          id?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          coupon_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          id?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupon_people_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_people_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_people_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_people_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       coupon_uses: {
         Row: {
           code: string;
@@ -1732,8 +1811,10 @@ export type Database = {
           is_active: boolean;
           is_listed: boolean;
           kind: Database["public"]["Enums"]["coupon_kind"];
+          made_for: string | null;
           max_discount_paisa: number | null;
           min_order_paisa: number;
+          only_chosen: boolean;
           paid_by: string;
           per_person_limit: number;
           percent: number | null;
@@ -1757,8 +1838,10 @@ export type Database = {
           is_active?: boolean;
           is_listed?: boolean;
           kind: Database["public"]["Enums"]["coupon_kind"];
+          made_for?: string | null;
           max_discount_paisa?: number | null;
           min_order_paisa?: number;
+          only_chosen?: boolean;
           paid_by?: string;
           per_person_limit?: number;
           percent?: number | null;
@@ -1781,8 +1864,10 @@ export type Database = {
           is_active?: boolean;
           is_listed?: boolean;
           kind?: Database["public"]["Enums"]["coupon_kind"];
+          made_for?: string | null;
           max_discount_paisa?: number | null;
           min_order_paisa?: number;
+          only_chosen?: boolean;
           paid_by?: string;
           per_person_limit?: number;
           percent?: number | null;
@@ -1911,6 +1996,414 @@ export type Database = {
           },
           {
             foreignKeyName: "credit_notes_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_cards: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          keeper_id: string | null;
+          limits: string;
+          open_orders: number | null;
+          order_paisa: number | null;
+          org_id: string | null;
+          person_id: string | null;
+          shop_id: string | null;
+          tags: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keeper_id?: string | null;
+          limits?: string;
+          open_orders?: number | null;
+          order_paisa?: number | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keeper_id?: string | null;
+          limits?: string;
+          open_orders?: number | null;
+          order_paisa?: number | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_cards_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_keeper_id_fkey";
+            columns: ["keeper_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_leads: {
+        Row: {
+          address: string | null;
+          area_id: string | null;
+          assigned_to: string | null;
+          contact_name: string | null;
+          created_at: string;
+          created_by: string | null;
+          expected_monthly_paisa: number | null;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          lat: number | null;
+          lng: number | null;
+          lost_reason: string | null;
+          name: string;
+          note: string | null;
+          org_id: string | null;
+          phone: string | null;
+          reached: number;
+          shop_id: string | null;
+          source: string;
+          stage: string;
+          stage_since: string;
+          tags: string[];
+          updated_at: string;
+          whatsapp: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          area_id?: string | null;
+          assigned_to?: string | null;
+          contact_name?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          expected_monthly_paisa?: number | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lat?: number | null;
+          lng?: number | null;
+          lost_reason?: string | null;
+          name: string;
+          note?: string | null;
+          org_id?: string | null;
+          phone?: string | null;
+          reached?: number;
+          shop_id?: string | null;
+          source?: string;
+          stage?: string;
+          stage_since?: string;
+          tags?: string[];
+          updated_at?: string;
+          whatsapp?: string | null;
+        };
+        Update: {
+          address?: string | null;
+          area_id?: string | null;
+          assigned_to?: string | null;
+          contact_name?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          expected_monthly_paisa?: number | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lat?: number | null;
+          lng?: number | null;
+          lost_reason?: string | null;
+          name?: string;
+          note?: string | null;
+          org_id?: string | null;
+          phone?: string | null;
+          reached?: number;
+          shop_id?: string | null;
+          source?: string;
+          stage?: string;
+          stage_since?: string;
+          tags?: string[];
+          updated_at?: string;
+          whatsapp?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "service_areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_notes: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          created_by: string | null;
+          data: NonNullable<Json>;
+          deleted_at: string | null;
+          event: string | null;
+          happened_at: string;
+          id: string;
+          kind: string;
+          lead_id: string | null;
+          org_id: string | null;
+          outcome: string | null;
+          person_id: string | null;
+          shop_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          deleted_at?: string | null;
+          event?: string | null;
+          happened_at?: string;
+          id?: string;
+          kind: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          outcome?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          deleted_at?: string | null;
+          event?: string | null;
+          happened_at?: string;
+          id?: string;
+          kind?: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          outcome?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_notes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_leads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_tasks: {
+        Row: {
+          assigned_to: string | null;
+          created_at: string;
+          created_by: string | null;
+          data: NonNullable<Json>;
+          done_at: string | null;
+          done_by: string | null;
+          due_at: string;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          lead_id: string | null;
+          org_id: string | null;
+          person_id: string | null;
+          reminded_at: string | null;
+          rule: string | null;
+          shop_id: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_to?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_at: string;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          reminded_at?: string | null;
+          rule?: string | null;
+          shop_id?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          assigned_to?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_at?: string;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          reminded_at?: string | null;
+          rule?: string | null;
+          shop_id?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_tasks_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_done_by_fkey";
+            columns: ["done_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_leads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
@@ -7865,6 +8358,8 @@ export type Database = {
           paused_reason: string | null;
           payment_options: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled: boolean;
+          rush_fee_paisa: number;
+          rush_minutes: number;
           serves_all_city: boolean;
           shop_id: string;
           tagline: string | null;
@@ -7894,6 +8389,8 @@ export type Database = {
           paused_reason?: string | null;
           payment_options?: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled?: boolean;
+          rush_fee_paisa?: number;
+          rush_minutes?: number;
           serves_all_city?: boolean;
           shop_id: string;
           tagline?: string | null;
@@ -7922,6 +8419,8 @@ export type Database = {
           paused_reason?: string | null;
           payment_options?: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled?: boolean;
+          rush_fee_paisa?: number;
+          rush_minutes?: number;
           serves_all_city?: boolean;
           shop_id?: string;
           tagline?: string | null;
@@ -8356,6 +8855,42 @@ export type Database = {
           },
         ];
       };
+      team_settings: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key: string;
+          updated_at: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key?: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "team_settings_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       trip_stops: {
         Row: {
           arrived_at: string | null;
@@ -8553,6 +9088,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           desks: string[] | null;
+          desks_before_crm: string[] | null;
           granted_by: string | null;
           id: string;
           revoked_at: string | null;
@@ -8565,6 +9101,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           desks?: string[] | null;
+          desks_before_crm?: string[] | null;
           granted_by?: string | null;
           id?: string;
           revoked_at?: string | null;
@@ -8576,6 +9113,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           desks?: string[] | null;
+          desks_before_crm?: string[] | null;
           granted_by?: string | null;
           id?: string;
           revoked_at?: string | null;
@@ -9097,6 +9635,7 @@ export type Database = {
     };
     Functions: {
       add_shop_products: { Args: { p_items: Json; p_shop_id: string }; Returns: Json };
+      admin_about: { Args: { p_id: string; p_subject: string }; Returns: Json };
       admin_activity: {
         Args: {
           p_actor?: string;
@@ -9131,9 +9670,30 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
         Returns: Json;
       };
+      admin_colleagues: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_confirm: { Args: { p_id: string; p_yes?: boolean }; Returns: Json };
       admin_content: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_coupons: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_crm_drop_note: { Args: { p_back?: boolean; p_id: string }; Returns: undefined };
+      admin_crm_join: {
+        Args: { p_lead_id: string; p_org_id?: string; p_shop_id?: string };
+        Returns: undefined;
+      };
+      admin_crm_log: {
+        Args: {
+          p_body?: string;
+          p_done?: string[];
+          p_id: string;
+          p_kind: string;
+          p_lost_reason?: string;
+          p_next?: Json;
+          p_outcome?: string;
+          p_stage?: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
+      admin_crm_results: { Args: { p_from: string; p_to: string }; Returns: Json };
       admin_decide_deletion: {
         Args: { p_id: string; p_notes?: string; p_status: string };
         Returns: Json;
@@ -9151,7 +9711,60 @@ export type Database = {
       admin_find: { Args: { p_each?: number; p_query: string }; Returns: Json };
       admin_finish_chat: { Args: { p_id: string }; Returns: undefined };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_followups: {
+        Args: { p_limit?: number; p_mine?: boolean; p_offset?: number; p_view?: string };
+        Returns: Json;
+      };
+      admin_give_coupon: {
+        Args: {
+          p_amount_paisa: number;
+          p_days?: number;
+          p_note?: string;
+          p_order_id?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      admin_group_people: {
+        Args: {
+          p_group?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_tag?: string;
+        };
+        Returns: Json;
+      };
+      admin_groups: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_health: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_lead: { Args: { p_id: string }; Returns: Json };
+      admin_leads: {
+        Args: {
+          p_area?: string;
+          p_assigned?: string;
+          p_kind?: string;
+          p_limit?: number;
+          p_nobody?: boolean;
+          p_offset?: number;
+          p_query?: string;
+          p_source?: string;
+          p_stage?: string;
+          p_tag?: string;
+        };
+        Returns: Json;
+      };
+      admin_message_group: {
+        Args: {
+          p_body: string;
+          p_coupon?: Json;
+          p_group: string;
+          p_link?: string;
+          p_tag: string;
+          p_title: string;
+        };
+        Returns: Json;
+      };
       admin_money: { Args: { p_from: string; p_to: string }; Returns: Json };
       admin_move_order: {
         Args: { p_kind: string; p_order_id: string; p_reason?: string; p_to: string };

@@ -2,6 +2,7 @@ import { cn } from "cn";
 import {
   Bike,
   Clock3,
+  CloudRain,
   DoorOpen,
   Megaphone,
   MessageSquareShare,
@@ -143,6 +144,12 @@ export async function ShopHeader({
                 ? t("freeDelivery")
                 : t("deliveryFee", { amount: formatRs(shop.delivery_fee_paisa) })}
             </span>
+            {shop.rush_fee_paisa > 0 ? (
+              <span className={`${pill} bg-awning-soft text-awning-ink`}>
+                <CloudRain aria-hidden className="size-3.5" />
+                {t("busyTime")}
+              </span>
+            ) : null}
             {shop.min_order_paisa > 0 ? (
               <span className={`${pill} bg-subtle text-ink`}>
                 <ShoppingBag aria-hidden className="size-3.5" />

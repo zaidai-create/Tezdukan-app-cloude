@@ -184,10 +184,28 @@ export const orderErrors = [
   "area_paused",
   "dukan_closed",
   "account_blocked",
+  // Limits the team has set against joke orders.
+  "order_too_big",
+  "first_order_too_big",
+  "too_many_open",
+  "too_many_cancelled",
   ...couponErrors,
   "generic",
 ] as const;
 export type OrderError = (typeof orderErrors)[number];
+
+/** Refusals that name an amount: said with it when the database sends one. */
+export const amountLimits = ["order_too_big", "first_order_too_big"] as const;
+export type AmountLimit = { error: (typeof amountLimits)[number]; paisa: number };
+
+export function amountLimitOf(
+  message: string | undefined,
+  detail: string | null | undefined,
+): AmountLimit | null {
+  const error = amountLimits.find((key) => key === message);
+  const paisa = Number(detail);
+  return error && Number.isSafeInteger(paisa) && paisa > 0 ? { error, paisa } : null;
+}
 
 export function orderErrorKey(message: string | undefined): OrderError {
   return orderErrors.find((key) => key === message) ?? "generic";

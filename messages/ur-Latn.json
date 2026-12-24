@@ -1507,7 +1507,8 @@
         "saves": "{amount} ki bachat",
         "discount": "Coupon",
         "none": "Abhi koi offer nahi. Code hai to upar likhein."
-      }
+      },
+      "busy": "Masroof waqt: abhi delivery {amount} zyada hai"
     },
     "addAddressHint": "Sahi dukanein aur delivery ka waqt dekhne ke liye apna pata add karein",
     "etaShort": "{minutes, number} min",
@@ -1672,7 +1673,8 @@
         "sat": "hafta",
         "sun": "itwar"
       }
-    }
+    },
+    "busyTime": "Masroof waqt"
   },
   "customerOrders": {
     "title": "Mere orders",
@@ -1775,7 +1777,11 @@
       "coupon_minimum": "Ye coupon lagane ke liye thora aur saman dalein.",
       "coupon_nothing_off": "Is bill par is coupon se koi kami nahi hoti.",
       "too_many_requests": "Bohat zyada koshishein ho gayin. Chand minute rukein.",
-      "dukan_closed": "Yeh dukan abhi band hai. Aap ki tokri mehfooz hai; khulne par order karein."
+      "dukan_closed": "Yeh dukan abhi band hai. Aap ki tokri mehfooz hai; khulne par order karein.",
+      "order_too_big": "Yeh order abhi bohat bara hai. Kuch cheezein nikal dein.",
+      "first_order_too_big": "Pehle order ke liye yeh bohat bara hai. Thora chhota order karein.",
+      "too_many_open": "Aap ke order pehle hi raste mein hain. Aik pohanch jaye to phir order karein.",
+      "too_many_cancelled": "Haal hi mein aap ke kai order cancel hue. Order ke liye TezDukan ko call karein."
     },
     "hero": {
       "placed": "{shop} ke qubool karne ka intezar",
@@ -1904,7 +1910,11 @@
       "cancelled": "{count, plural, one {# unhon ne cancel kiya} other {# unhon ne cancel kiye}}"
     },
     "noteTitle": "Dukan ke liye hidayat",
-    "discount": "Coupon"
+    "discount": "Coupon",
+    "limits": {
+      "order_too_big": "Aik order {amount} tak ho sakta hai. Kuch cheezein nikal dein.",
+      "first_order_too_big": "Aap ka pehla order {amount} tak ho sakta hai. Pohanchne ke baad zyada order kar sakte hain."
+    }
   },
   "shopDash": {
     "online": "Online",
@@ -2273,7 +2283,8 @@
     },
     "freeDelivery": "Free delivery",
     "noFreeDelivery": "Free delivery nahi",
-    "heldTitle": "TezDukan team ne roka hua hai"
+    "heldTitle": "TezDukan team ne roka hua hai",
+    "rush": "Abhi masroof waqt chal raha hai. TezDukan har delivery mein {amount} aur {minutes} minute jor rahi hai. Aap ke apne number wahi rahenge."
   },
   "admin": {
     "status": {
@@ -2759,6 +2770,66 @@
         "flags": {
           "auto_approve_registrations": "Nayi dukanein foran manzoor",
           "sindhi_ui": "Sindhi zaban"
+        },
+        "rush": {
+          "on": "Rush hour",
+          "extra_fee_paisa": "Delivery fee mein izafa",
+          "extra_minutes": "Delivery ke waqt mein izafa",
+          "ends_at": "Kab tak",
+          "area_ids": "Kahan"
+        },
+        "speed": {
+          "accept_minutes": "Dukan itni der mein qubool kare",
+          "pack_minutes": "Pack hone ki hadd",
+          "road_minutes": "Pohanchne ki hadd",
+          "remind_dukan": "Dukan ko yaad dilayein",
+          "tell_team": "Hamari team ko batayein",
+          "cancel_minutes": "Khud cancel ho itni der baad",
+          "pause_after": "Itne order reh jane par dukan band"
+        },
+        "customers": {
+          "new_days": "Kitne din naya",
+          "regular_orders": "Regular kab se",
+          "vip_orders": "Behtareen gahak (order)",
+          "vip_spend_paisa": "Ya itni khareedari",
+          "quiet_days": "Khamosh kitne din baad",
+          "lost_days": "Chala gaya kitne din baad"
+        },
+        "limits": {
+          "open_orders": "Aik waqt mein kitne order",
+          "first_order_paisa": "Pehla order zyada se zyada",
+          "order_paisa": "Aik order zyada se zyada",
+          "cancelled_orders": "30 din mein cancel order",
+          "gift_paisa": "Maazrat coupon zyada se zyada"
+        },
+        "rules": {
+          "welcome_on": "Khush aamdeed coupon",
+          "welcome_paisa": "Khush aamdeed coupon: riayat",
+          "welcome_min_paisa": "Khush aamdeed coupon: kam se kam bill",
+          "welcome_days": "Khush aamdeed coupon: kitne din chale",
+          "back_on": "Wapsi coupon",
+          "back_after_days": "Wapsi coupon: kitne din baad",
+          "back_paisa": "Wapsi coupon: riayat",
+          "back_min_paisa": "Wapsi coupon: kam se kam bill",
+          "back_days": "Wapsi coupon: kitne din chale",
+          "thanks_on": "Shukriya coupon",
+          "thanks_every": "Shukriya coupon: har itne order par",
+          "thanks_paisa": "Shukriya coupon: riayat",
+          "thanks_min_paisa": "Shukriya coupon: kam se kam bill",
+          "thanks_days": "Shukriya coupon: kitne din chale",
+          "dukan_new_on": "Nayi dukan jis par order nahi",
+          "dukan_new_days": "Nayi dukan: kitne din baad",
+          "dukan_quiet_on": "Khamosh dukan",
+          "dukan_quiet_days": "Khamosh dukan: kitne din baad",
+          "review_on": "Naraz gahak",
+          "review_stars": "Naraz gahak: itne ya kam sitare"
+        },
+        "riders": {
+          "on": "TezDukan ke rider",
+          "assign": "Rider kaun chune",
+          "reach_m": "Rider dukan se zyada se zyada itni door",
+          "pay_paisa": "Fi delivery rider ki kamai",
+          "cash_limit_paisa": "Rider ke paas zyada se zyada cash"
         }
       },
       "hints": {
@@ -2802,6 +2873,11 @@
         },
         "delivery": {
           "free_above_paisa": "0 ka matlab delivery kabhi free nahi."
+        },
+        "rush": {
+          "on": "Barish, tehwar ya kam rider: delivery thori mehngi aur thori der se hoti hai.",
+          "ends_at": "Us waqt khud band ho jayega. Khali: jab tak aap band na karein.",
+          "extra_fee_paisa": "Muft delivery wale order muft hi rehte hain."
         }
       },
       "options": {
@@ -2819,9 +2895,15 @@
         "decided_by": {
           "dukan": "Har dukan khud",
           "platform": "TezDukan"
+        },
+        "assign": {
+          "team": "Hamari team",
+          "auto": "App khud"
         }
       },
-      "tongue": "In alfaz ki zaban"
+      "tongue": "In alfaz ki zaban",
+      "noLimit": "Koi hadd nahi",
+      "never": "Kabhi nahi"
     },
     "flags": {
       "auto_approve_registrations": {
@@ -3369,7 +3451,10 @@
     },
     "units": {
       "minutes": "minute",
-      "km": "km"
+      "km": "km",
+      "days": "din",
+      "orders": "order",
+      "stars": "sitare"
     },
     "describe": {
       "empty": "khali",
@@ -3381,7 +3466,8 @@
       "minutes": "{value, number} minute",
       "km": "{value, number} km",
       "count": "{count, plural, one {# chuna} other {# chune}}",
-      "more": "{count, plural, one {# aur} other {# aur}}"
+      "more": "{count, plural, one {# aur} other {# aur}}",
+      "everywhere": "Har jagah"
     },
     "planned": {
       "title": "Tay shuda tabdeeliyan",
@@ -3490,6 +3576,16 @@
         "freeAbove": "{amount} se upar delivery free.",
         "neverFree": "Delivery kabhi free nahi.",
         "rest": "Order {min} se shuru, {minutes} minute mein pohnchega."
+      },
+      "rush": {
+        "title": "Rush hour",
+        "hint": "Barish, Eid ya masroof sham ke liye. Dukandar ki apni fee wahi rehti hai, yeh us ke upar hai.",
+        "running": "Abhi chal raha hai",
+        "runningUntil": "{time} tak",
+        "on": "Gahakon ko \"Masroof waqt\" aur izafi raqam nazar aati hai.",
+        "off": "Aam fee aur aam waqt.",
+        "everywhere": "Har jagah",
+        "example": "{fee} ki delivery {total} ho jayegi, aur {minutes} minute {later} ho jayenge."
       }
     },
     "areas": {
@@ -4094,7 +4190,8 @@
       "control": "App control",
       "support": "Support",
       "money": "Hisab",
-      "team": "Team"
+      "team": "Team",
+      "crm": "CRM"
     },
     "period": {
       "month": "Yeh mahina",
@@ -4371,7 +4468,8 @@
         "operations": "Roz ka kaam",
         "support": "Support",
         "finance": "Hisab aur order",
-        "content": "Catalog aur offers"
+        "content": "Catalog aur offers",
+        "sales": "Dukanein lana"
       },
       "can": {
         "people": "Dukanein aur distributor manzoor aur edit karna, customers dekhna, account block karna",
@@ -4381,7 +4479,8 @@
         "growth": "Banners, coupons, reviews aur phone par paigham",
         "control": "Switches, home screen, announcement, pages aur alfaz",
         "support": "Madad ke liye likhne walon ko jawab dena",
-        "money": "Commission, har dukan ka hisab, reports aur Excel files"
+        "money": "Commission, har dukan ka hisab, reports aur Excel files",
+        "crm": "TezDukan par aane wali nayi dukanein, follow-up, note aur gahakon ke group"
       },
       "change": "Badlein",
       "remove": "Team se hatayein",

@@ -113,6 +113,8 @@ const shopTerms = {
   eta_minutes: z.number().int().nullable(),
   min_order_paisa: z.number().int().nonnegative(),
   delivery_fee_paisa: z.number().int().nonnegative(),
+  /** The part of the fee that is only for now (rain, a busy evening); 0 most of the time. */
+  rush_fee_paisa: z.number().int().nonnegative().catch(0).default(0),
   free_delivery_above_paisa: z.number().int().nonnegative().nullable(),
   /** Average stars from delivered orders, one decimal; null until the first rating. */
   rating: z.number().min(1).max(5).nullable(),

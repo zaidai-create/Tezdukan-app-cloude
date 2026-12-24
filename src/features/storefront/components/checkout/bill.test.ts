@@ -109,3 +109,19 @@ describe("a coupon on the bill", () => {
     expect(bill(40000, offer({ min_order_paisa: 50000 })).discount).toBe(0);
   });
 });
+
+describe("a busy time", () => {
+  it("says how much of the fee is only for now", () => {
+    const [group] = groupByShop([line({ pricePaisa: 40000 })]);
+    if (!group) throw new Error("no group");
+    const busy = shop({ delivery_fee_paisa: 7000, rush_fee_paisa: 2000 });
+    expect(billFor(group, busy)).toMatchObject({ fee: 7000, rushFee: 2000, total: 47000 });
+    expect(billFor(group, shop({})).rushFee).toBe(0);
+  });
+
+  it("says nothing when delivery is free anyway", () => {
+    const [group] = groupByShop([line({ pricePaisa: 100000 })]);
+    if (!group) throw new Error("no group");
+    expect(billFor(group, shop({ rush_fee_paisa: 2000 })).rushFee).toBe(0);
+  });
+});

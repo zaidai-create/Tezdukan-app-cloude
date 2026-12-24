@@ -16,6 +16,9 @@ All notable changes, newest first. Dates are Asia/Karachi.
   the page shows the result before anyone else sees it.
 - Delivery and fees: one set of fees for everyone or each dukan its own, different fees per area, a
   map to place an area, and a switch to pause delivery anywhere.
+- Rush hour, for rain, Eid or a busy evening: a little more for delivery and a little more time,
+  everywhere or in some areas, until a time you choose. Shoppers see "Busy time" and the amount;
+  each dukandar's own fee stays as it was underneath.
 - Catalog: every product, brand and category in one place, with what is missing (no photo, no Urdu
   name, no price). A photo is added from the list in one tap; more photos, other names people search
   by, and the order of categories are all there. An edit reaches every dukan and distributor that

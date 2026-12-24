@@ -8,6 +8,7 @@ export const desks = [
   "delivery",
   "catalog",
   "growth",
+  "crm",
   "control",
   "support",
   "money",
@@ -21,5 +22,6 @@ export const deskPresets = {
   support: ["orders", "support"],
   finance: ["money", "orders"],
   content: ["catalog", "growth", "control"],
+  sales: ["crm"],
 } as const satisfies Record<string, readonly AssignableDesk[]>;
 export type DeskPreset = keyof typeof deskPresets;
