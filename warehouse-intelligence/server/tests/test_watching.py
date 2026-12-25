@@ -387,6 +387,22 @@ def test_a_passing_at_the_door_is_shown_at_once():
     assert [s.direction for s in sights] == ["in"], "and the movement that is written down says the same"
 
 
+@pytest.mark.parametrize(("line", "expected"), [(0.62, "in"), (0.76, None)])
+def test_a_carton_hidden_by_the_back_still_goes_through_the_door(line, expected):
+    """Somebody who walks away covers the carton. The line comes 0.8 s after it was last seen, or 3 s: then it was put down."""
+    from wi.vision.watch import Models
+
+    eyes, weights = Eyes(), np.zeros(WIDTH, np.float32)
+    weights[-5] = 8.0
+    view = View(gate={"a": [line, 0], "b": [line, 1], "inside": [0.98, 0.5]})
+    watcher = Watcher(Camera("cam", "Cam", "", "", view=view), Models(eyes, Describe(), Head(np.zeros(WIDTH, "f4"), np.ones(WIDTH, "f4"), weights, -3.0)))
+    rng, sights = np.random.default_rng(0), []
+    for i in range(200):
+        eyes.at = i / 5
+        sights += [s for s in watcher.step(rng.integers(90, 110, (H, W, 3), np.uint8), eyes.at) if isinstance(s, Sight)]
+    assert [s.direction for s in sights] == [expected]
+
+
 def test_the_door_without_a_line_is_judged_by_its_place():
     from wi.vision.carry import Carry, Look
 

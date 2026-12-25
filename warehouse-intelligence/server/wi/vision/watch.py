@@ -190,7 +190,7 @@ class Watcher:
         feet = [foot(q[1:5]) for q in track]
         view, cam = self.camera.view, self.camera
         start, end = view.ends(feet)
-        direction = view.crossing([q[1:5] for q in track])
+        direction = view.crossing([q[1:5] for q in track]) or view.crossing([(q[0] / w, q[1] / h, q[2] / w, q[3] / h) for q in c.around])
         if direction is None and not view.gate and cam.gate_zones and start != end:
             # No line drawn across the door: judge by the place where the carry begins or ends.
             if start in cam.gate_zones and c.began_carrying:

@@ -1,5 +1,6 @@
 # Does the easy start of Warehouse Intelligence work on an ordinary computer? The start file is run as a user
-# runs it, a pretend phone joins as a camera and plays a film, and the system has to report the carton.
+# runs it, a pretend phone joins as a camera and plays a film, and the system has to report the carton. The
+# second job installs it for good on a throwaway Ubuntu computer, pulls the plug, and brings it up to date.
 name: Warehouse easy start
 
 on:
@@ -8,6 +9,7 @@ on:
       - "warehouse-intelligence/server/**"
       - "warehouse-intelligence/start.sh"
       - "warehouse-intelligence/START-WINDOWS.bat"
+      - "warehouse-intelligence/deploy/**"
       - ".github/workflows/warehouse-start.yml"
   workflow_dispatch:
 
@@ -36,3 +38,26 @@ jobs:
         env:
           WI_NO_PAUSE: "1"
           PYTHONUTF8: "1"
+
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install
+        run: sudo bash warehouse-intelligence/deploy/install.sh --no-training
+      - name: Use it, pull the plug, make a copy
+        run: |
+          code=$(sudo sed -n "s/^WI_SETUP_CODE='\(.*\)'/\1/p" /etc/warehouse-intelligence/wi.env)
+          sudo WI_CODE="$code" /opt/warehouse-intelligence/parts/bin/python warehouse-intelligence/server/tests/installed.py
+      - name: Bring it up to date
+        run: |
+          sudo bash warehouse-intelligence/deploy/install.sh --no-training
+          sudo /opt/warehouse-intelligence/parts/bin/python warehouse-intelligence/server/tests/installed.py again
+      - name: Take it away
+        run: |
+          sudo bash warehouse-intelligence/deploy/install.sh --remove
+          test ! -e /opt/warehouse-intelligence
+          sudo test -d /var/lib/warehouse-intelligence/backups

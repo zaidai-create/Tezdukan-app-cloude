@@ -8,6 +8,7 @@ the system says about it. The GitHub check runs this on Windows, Mac and Linux."
 from __future__ import annotations
 
 import json
+import os
 import sys
 import threading
 import time
@@ -34,7 +35,7 @@ class Visitor:
     def come_in(self) -> None:
         door = self.ask("GET", "/api/door")
         if not door["ready"]:
-            self.ask("POST", "/api/setup", json={"site": "Trial godown", "name": "Owner", "pin": PIN})
+            self.ask("POST", "/api/setup", json={"site": "Trial godown", "name": "Owner", "pin": PIN, "code": os.environ.get("WI_CODE", "")})
         else:
             self.ask("POST", "/api/sign-in", json={"person": door["people"][0]["id"], "pin": PIN})
 

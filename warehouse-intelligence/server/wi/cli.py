@@ -149,8 +149,13 @@ def _stamp(file: Path) -> tuple[int, int] | None:
 
 def serve(_: argparse.Namespace) -> int:
     """The web server for phones and screens."""
-    stop = until_stopped()
-    return run_web(settings(), stop)
+    from .start import certificate
+    from .vision.discover import own_addresses
+
+    stop, s = until_stopped(), settings()
+    if s.safe_port and s.cert:
+        certificate(s.cert, own_addresses())  # new addresses since the last time, or a lock that is about to run out
+    return run_web(s, stop)
 
 
 def run_web(s: Settings, stop: threading.Event) -> int:
@@ -392,7 +397,11 @@ def fetch(_: argparse.Namespace) -> int:
     """Gets the one large model that is not in the repository (88 MB, once)."""
     from .doctor import fetch as get
 
-    get(EMBED, settings().compare_model() / "model.onnx", EMBED_SHA256)
+    s = settings()
+    folder = s.compare_model()
+    if not os.access(s.models, os.W_OK):  # installed for good: the programs belong to somebody else
+        folder = s.data / "embed"
+    get(EMBED, folder / "model.onnx", EMBED_SHA256)
     log.info("the comparison model is in place")
     return 0
 

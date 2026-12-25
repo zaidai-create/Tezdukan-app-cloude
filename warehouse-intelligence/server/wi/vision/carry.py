@@ -78,6 +78,7 @@ class Carry:
     path: list[tuple[float, float, float, float, float, float]]  # (time, box…, probability)
     ended_carrying: bool  # the person left the picture still carrying
     began_carrying: bool  # the person entered the picture already carrying
+    around: list[tuple[float, float, float, float]] = field(default_factory=list)  # the person's boxes, also from shortly before and after
 
     @property
     def features(self) -> np.ndarray:
@@ -101,6 +102,7 @@ class CarryRules:
     shortest_s: float = 0.8
     bridge_s: float = 1.6  # a gap this short (person behind a rack) does not end a carry
     least_travel: float = 0.0  # in body heights; 0 also reports cartons that are lifted where they stand
+    around_s: float = 1.5  # somebody who walks away hides the carton with their back: the door still counts for this long
     settle_s: float = 2.4  # not carrying for this long: the carry before it is over
     longest_s: float = 90.0  # report a very long carry in parts instead of waiting for its end
 
@@ -158,7 +160,7 @@ class CarryFinder:
             return []
         done = self.cut(track, p.looks, p.smooth) if max(p.smooth) >= r.high else []
         p.looks, p.smooth = p.looks[-1:], p.smooth[-1:]
-        track.path = [q for q in track.path if q[0] >= p.looks[0].at]
+        track.path = [q for q in track.path if q[0] >= p.looks[0].at - r.around_s]
         return done
 
     def finished(self, track: Track) -> list[Carry]:
@@ -208,7 +210,8 @@ class CarryFinder:
             # The score of a carry is its typical look, not its best one: one lucky frame proves nothing.
             score = float(np.mean(sorted(values)[len(values) // 4 :]))
             path = [(q[0], q[1], q[2], q[3], q[4], float(np.interp(q[0], times, values))) for q in part]
-            found.append(Carry(track.id, start, end, score, inside, path, b >= len(looks) - 2, a <= 1))
+            around = [(q[1], q[2], q[3], q[4]) for q in track.path if start - r.around_s <= q[0] <= end + r.around_s]
+            found.append(Carry(track.id, start, end, score, inside, path, b >= len(looks) - 2, a <= 1, around))
         return found
 
     def _pass(self, looks: Sequence[Look]) -> list[float]:
