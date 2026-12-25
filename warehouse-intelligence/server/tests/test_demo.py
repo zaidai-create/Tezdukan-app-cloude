@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import random
 import shutil
 import time
 from pathlib import Path
@@ -11,11 +12,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from wi.api import create_app
+from wi.config import Settings
 from wi.db import Database
 from wi.demo.phone import Phone
-from wi.demo.pretend import Pretend
+from wi.demo.pool import Pool
+from wi.demo.pretend import Pretend, way
 from wi.demo.show import _still_today, demo_settings, fill, own_server
-from wi.demo.world import CAMERAS, afternoon_zone, floor_points, tokens
+from wi.demo.world import CAMERAS, DOOR, WATCHED_BY, ZONES, afternoon_zone, floor_points, seen_shape, tokens
 from wi.vision.geometry import Floor
 
 
@@ -118,7 +121,7 @@ def test_live_pictures_of_the_demo(demo):
         while time.monotonic() < end and not ((folder / "floor.json").exists() and all((folder / f"{c}.now").exists() for c in cameras)):
             time.sleep(0.05)
         about, picture = unpack((folder / f"{cameras[0]}.now").read_bytes())
-        assert about["size"] == [854, 480]
+        assert about["size"] == [960, 540]
         assert picture[:2] == b"\xff\xd8"
     finally:
         pretend.stop()
@@ -142,9 +145,32 @@ def test_a_demo_of_yesterday_is_built_again():
 
 
 def test_the_invented_cameras_know_the_floor():
-    for stand, at, _ in CAMERAS.values():
-        plan = Floor(floor_points(stand, at))
-        u, v, x, y = floor_points(stand, at)[0]
+    for eye in CAMERAS.values():
+        plan = Floor(floor_points(eye))
+        u, v, x, y = floor_points(eye)[0]
         found = plan.at((u, v))
         assert found is not None
         assert abs(found[0] - x) + abs(found[1] - y) < 0.2
+
+
+def test_people_find_their_way_between_all_places():
+    for a in ZONES:
+        for b in ZONES:
+            assert (way(a, b) == []) == (a == b)
+
+
+def test_every_place_is_seen_by_the_camera_that_is_named_for_it():
+    for zone, camera in WATCHED_BY.items():
+        assert seen_shape(ZONES[zone][1], CAMERAS[camera]), f"{camera} does not see {zone}"
+    a, b, inside = (CAMERAS["Gate"].put(*p) for p in DOOR)
+    side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])  # noqa: E731
+    assert side(inside) * side(CAMERAS["Gate"].put(-1.5, 4.6)) < 0, "the line lies between the hall and the street"
+
+
+def test_a_film_fits_the_way_somebody_went(tmp_path):
+    pool, dice = Pool.load(Settings(_env_file=None, data=tmp_path)), random.Random(1)
+    for direction in ("in", "out", "inside"):
+        for real in (True, False):
+            film = pool.take(real, dice, direction)
+            assert film.direction in (direction, None)
+        assert pool.take(True, dice, direction).real

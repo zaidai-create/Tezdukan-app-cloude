@@ -242,7 +242,7 @@ def quick_ways(cores: int, graphics: bool) -> list[Way]:
 def known_picture() -> np.ndarray:
     import cv2
 
-    whole = cv2.imread(str(Path(__file__).parent / "demo" / "films" / "c01.jpg"))
+    whole = cv2.imread(str(Path(__file__).parent / "demo" / "films" / "out-1.jpg"))
     return cv2.resize(whole, (704, 396), interpolation=cv2.INTER_AREA)
 
 

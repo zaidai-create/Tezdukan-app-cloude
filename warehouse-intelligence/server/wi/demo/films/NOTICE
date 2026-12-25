@@ -1,11 +1,13 @@
-These short films, pictures and picture descriptions are cut from
+These short films, pictures and picture descriptions show an invented godown. They are computer-made for this
+project with Blender 5.0: no real person, no real godown and no real brand can be seen.
 
-    PhysicalAI SDG-Warehouse (scenario "warehouse box pickup"), NVIDIA Corporation, 2026
-    https://huggingface.co/datasets/nvidia/PhysicalAI-WorldModel-Synthetic-Warehouse-Operations-Scenes
+Parts used, all of them in the public domain (CC0 1.0):
+- the people: MakeHuman system assets and the beards pack "bodyparts05_cc0"  http://www.makehumancommunity.org
+- walls, floor, ground and wood: Poly Haven  https://polyhaven.com
+The hall, the ways people walk and carry, the cartons and the names printed on them are our own.
 
-under the OpenMDW License Agreement 1.1 (see LICENSE-OpenMDW-1.1.txt). They are computer-made: no real
-person and no real warehouse can be seen. Changes: shortened, made smaller, single pictures taken out.
-
-`score` in films.json is what this product's own model said about each film. For every film a version of
-the model was used that had not learned from that part of the synthetic building. `real` comes from the
-dataset's exact truth.
+films.json    `real`, `direction` and `camera` are the exact truth, because we made the scene. `score`, `track`,
+              `live`, `passed` and `noticed` are what this product's own programs said when they watched the
+              films. The finder of people and cartons had never seen this hall. The judgement "is somebody
+              carrying goods" was taught, among other pictures, with other invented halls made in the same way
+              (other heaps, goods, people and cameras), so its scores here say little about a real godown.

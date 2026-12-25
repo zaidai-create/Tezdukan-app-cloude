@@ -1,27 +1,62 @@
 {
- "name": "carry-1",
+ "name": "carry-2",
  "what": "Tells whether a person is carrying a carton, from DINOv2-S descriptions of the person's picture. One logistic layer, 1,536 numbers.",
- "learned_from": "4,379 looks at people (860 carrying) in 24 scenes of NVIDIA PhysicalAI SDG-Warehouse. Computer-made video with exact truth, OpenMDW-1.1.",
+ "learned_from": [
+  {
+   "data": "NVIDIA PhysicalAI SDG-Warehouse, 24 scenes: 4,379 looks at people, 860 carrying",
+   "licence": "OpenMDW-1.1",
+   "kind": "computer-made, exact truth"
+  },
+  {
+   "data": "Our own invented godowns, 4 halls filled in different ways: 850 pictures of people, about 46 % carrying in the arms, on the shoulder or on the head",
+   "licence": "our own; parts from MakeHuman and Poly Haven, CC0",
+   "kind": "computer-made, exact truth"
+  },
+  {
+   "data": "Open Images V6, class Box: 968 people, 28 of them carrying a box",
+   "licence": "annotations CC BY 4.0, pictures CC BY 2.0",
+   "kind": "photos, marked by looking at them"
+  }
+ ],
  "settings": {
   "yes": null,
   "no": null
  },
  "metrics": {
-  "data": "synthetic warehouse, every part of the building judged by a version that had not learned from it",
-  "looks": 4379,
-  "carrying": 860,
-  "auc": 0.905,
-  "average_precision": 0.821,
-  "recall": 0.655,
-  "false_alarm": 0.029,
-  "worst_area_average_precision": 0.639,
-  "whole": {
+  "note": "Measured on data other than your warehouse. Every picture was judged by a version that had not learned from that scene, hall or photo. The mixture of the three sources was chosen on these same numbers, so they are a little too friendly. Nobody can promise them for your cameras: the learning page shows what was measured there.",
+  "synthetic_warehouse": {
+   "looks": 4379,
+   "carrying": 860,
+   "auc": 0.879,
+   "average_precision": 0.783,
+   "found": 0.6,
+   "false_alarms": 0.025
+  },
+  "invented_godowns": {
+   "looks": 1700,
+   "auc": 0.936,
+   "average_precision": 0.936,
+   "found": 0.83,
+   "false_alarms": 0.106,
+   "note": "850 pictures, each also mirrored. Hard single looks: many people stand right beside a carton."
+  },
+  "photos": {
+   "people": 968,
+   "carrying": 28,
+   "auc": 0.963,
+   "average_precision": 0.569,
+   "found": 0.57,
+   "false_alarms": 0.014,
+   "note": "Only 28 people who carry, so 'found' can easily be off by 20 points."
+  },
+  "whole_walks": {
    "views": 198,
-   "noticed": 149,
+   "noticed": 132,
    "scenes": 24,
    "scenes_noticed": 23,
-   "false_alarms": 4,
-   "minutes": 55
+   "false_alarms": 5,
+   "minutes": 55,
+   "data": "synthetic warehouse, ten cameras"
   }
  }
 }

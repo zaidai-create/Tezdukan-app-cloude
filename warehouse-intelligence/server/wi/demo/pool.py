@@ -1,7 +1,7 @@
-"""Short films for the demo: people who carry a carton, and people who only look like it.
+"""Short films for the demo: people who carry a carton through a small godown, and people who do not.
 
-They are computer-made (NVIDIA SDG-Warehouse, see `films/NOTICE`). What the models say about each of
-them is not made up: the films went through the same programs that watch real cameras."""
+They are computer-made (see `films/NOTICE`). What the models say about each of them is not made up: the
+films went through the same programs that watch real cameras."""
 
 from __future__ import annotations
 
@@ -36,11 +36,15 @@ class Film:
     score: float
     track: list[list[float]]
     features: np.ndarray
+    direction: str | None = None  # in / out / inside
+    camera: str | None = None
+    live: list[list[Any]] = field(default_factory=list)  # what the models saw all along: [second, [[person, x0, y0, x1, y1, carries], …]]
+    passed: list[list[Any]] = field(default_factory=list)  # who went through the door: [second, person, in/out, carries]
 
 
 @dataclass(frozen=True)
 class Still:
-    """A quiet picture of shelves with the cartons the detector found in it."""
+    """A quiet picture of one camera with the cartons the detector found in it."""
 
     name: str
     camera: str
@@ -66,7 +70,7 @@ class Pool:
         if (folder / "films.json").exists():
             about = json.loads((folder / "films.json").read_text())
             with np.load(folder / "features.npz", allow_pickle=False) as f:
-                films = [Film(x["name"], x["real"], x["seconds"], x["lead"], x["length"], x["best"], x["score"], x["track"], f[x["name"]].astype(np.float32)) for x in about]
+                films = [Film(x["name"], x["real"], x["seconds"], x["lead"], x["length"], x["best"], x["score"], x["track"], f[x["name"]].astype(np.float32), x.get("direction"), x.get("camera"), x.get("live", []), x.get("passed", [])) for x in about]
                 stills = [Still(x["name"], x["camera"], x["width"], x["height"], x["boxes"], f[x["name"]]) for x in json.loads((folder / "stills.json").read_text())]
         pool = cls(films or [_drawn(i) for i in range(12)], stills)
         target = s.folder("demo")
@@ -100,8 +104,10 @@ class Pool:
             self.model_id = str(row["id"])
         self.limits = {k: (row["settings"] or {}).get(k) for k in ("yes", "no")}
 
-    def take(self, real: bool, dice: random.Random) -> Film:
-        return dice.choice([f for f in self.films if f.real == real] or self.films)
+    def take(self, real: bool, dice: random.Random, direction: str | None = None, camera: str | None = None) -> Film:
+        """A film that fits: the way somebody went matters most, then whether it shows a carton at all."""
+        way = [f for f in self.films if (not direction or f.direction in (direction, None)) and (not camera or f.camera in (camera, None))] or self.films
+        return dice.choice([f for f in way if f.real == real] or [f for f in self.films if f.real == real] or way)
 
     def seen(self, film: Film, dice: random.Random) -> tuple[float, str, bytes]:
         """No two carries look exactly the same: the description of the pictures varies a little."""
@@ -133,9 +139,10 @@ class Pool:
 
     def films_for_wanted(self, db: Database, dice: random.Random) -> int:
         """No camera program runs in the demo. Whoever asks for the video of a moment gets one of the films."""
-        rows = db.all("select e.id, e.kind::text as kind, exists (select 1 from wi.evidence_link l where l.evidence_id = e.id and l.type = 'movement') as carry from wi.evidence e where state = 'wanted' and to_at < now()")
+        rows = db.all("""select e.id, e.kind::text as kind, c.name as camera, m.direction::text as direction from wi.evidence e join wi.camera c on c.id = e.camera_id
+                         left join wi.evidence_link l on l.evidence_id = e.id and l.type = 'movement' left join wi.movement m on m.id = l.id where e.state = 'wanted' and e.to_at < now()""")
         for r in rows:
-            film = self.take(r["carry"], dice)
+            film = self.take(r["direction"] is not None, dice, r["direction"], r["camera"])
             file = self.files.get((film.name, r["kind"]))
             if file:
                 db.run("update wi.evidence set state = 'ready', path = %s, mime = %s, bytes = %s, sha256 = %s, source = 'recorder' where id = %s", (file[0], KINDS[r["kind"]][1], file[1], file[2], r["id"]))
@@ -151,4 +158,4 @@ def _drawn(n: int) -> Film:
     real = n % 3 != 0
     features = dice.normal(0.1 if real else -0.1, 0.05, (1, WIDTH)).astype(np.float32)
     track = [[round(t, 2), round(0.3 + 0.08 * t, 3), 0.3, round(0.42 + 0.08 * t, 3), 0.8, 0.8 if real else 0.5] for t in np.arange(0, 4, 0.2)]
-    return Film(f"drawn-{n}", real, 3.8, 3.0, 9.8, 2.0, 0.55 + 0.04 * (n % 10) if real else 0.35 + 0.02 * n, track, features)
+    return Film(f"drawn-{n}", real, 3.8, 3.0, 9.8, 2.0, 0.55 + 0.04 * (n % 10) if real else 0.35 + 0.02 * n, track, features, ("out", "in", "inside")[n // 3 % 3] if real else None)

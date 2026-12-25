@@ -60,83 +60,100 @@ GOODS = [
     Good("Cream Biscuits Family Pack", "Grocery", 24, 85.0, "Tea side", False, 2, 31),
     Good("Instant Noodles Chicken 65g", "Grocery", 60, 47.5, "Tea side", False, 2, 22),
     Good("Tomato Ketchup 800g", "Grocery", 12, 345.0, "Middle heap", True, 3, 12),
-    Good("Cooking Oil Pouch 1L", "Grocery", 12, 545.0, "Middle heap", True, 3, 24),
-    Good("Mango Juice 200ml", "Drinks", 27, 52.0, "Middle heap", False, 3, 28),
+    Good("Cooking Oil Pouch 1L", "Grocery", 12, 545.0, "Back wall", True, 3, 24),
+    Good("Mango Juice 200ml", "Drinks", 27, 52.0, "Back wall", False, 3, 28),
     Good("Washing Powder 1kg", "Laundry", 12, 410.0, "Middle heap", True, 4, 19),
-    Good("Tissue Box 150s", "Paper", 48, 128.0, "By the stairs", False, 4, 6),
-    Good("Mosquito Coil 10s", "Household", 60, 75.0, "By the stairs", False, 4, 5),
+    Good("Tissue Box 150s", "Paper", 48, 128.0, "Door side", False, 4, 6),
+    Good("Mosquito Coil 10s", "Household", 60, 75.0, "Door side", False, 4, 5),
 ]
 SUPPLIERS = [("Noor Distribution Co", "0301 2223344", "a"), ("Rehmat Enterprises", "0302 3334455", "d"), ("Blue River Wholesale", "0303 4445566", "e"), ("Sample Traders Karachi", "0304 5556677", "b"), ("City Star Distributors", "0305 6667788", "c")]
 CUSTOMERS = [("Bismillah General Store", "0311 1112233"), ("Al Madina Mart", "0312 2223344"), ("Faisal Karyana", "0313 3334455"), ("New City Superstore", "0314 4445566"), ("Hira Traders", "0315 5556677"), ("Corner Shop Block 5", "0316 6667788")]
-ZONES = {  # metres on the floor of the hall, 24 × 16
-    "Gate": ("gate", [[0, 6], [2, 6], [2, 10], [0, 10]]),
-    "Receiving": ("receiving", [[2.7, 4.6], [6.9, 4.6], [6.9, 11.4], [2.7, 11.4]]),
-    "Dispatch": ("dispatch", [[2.7, 12.3], [6.9, 12.3], [6.9, 15.4], [2.7, 15.4]]),
-    "Soap corner": ("storage", [[8.2, 0.8], [15.2, 0.8], [15.2, 3.6], [8.2, 3.6]]),
-    "Wall side": ("storage", [[8.2, 5.1], [15.2, 5.1], [15.2, 7.9], [8.2, 7.9]]),
-    "Tea side": ("storage", [[8.2, 9.4], [15.2, 9.4], [15.2, 12.2], [8.2, 12.2]]),
-    "Middle heap": ("storage", [[16.6, 0.8], [23.3, 0.8], [23.3, 7], [16.6, 7]]),
-    "Opening table": ("opening", [[16.6, 8.6], [20, 8.6], [20, 11.6], [16.6, 11.6]]),
-    "By the stairs": ("storage", [[8.2, 13.4], [19.2, 13.4], [19.2, 15.4], [8.2, 15.4]]),
-    "Office": ("office", [[20.8, 12.6], [23.3, 12.6], [23.3, 15.4], [20.8, 15.4]]),
+ZONES = {  # metres on the floor of the hall, 12 × 9: a basement as there are many, with the door at the left of the plan
+    "Gate": ("gate", [[0, 2.95], [1.3, 2.95], [1.3, 6.25], [0, 6.25]]),
+    "Receiving": ("receiving", [[1.5, 2.2], [4.5, 2.2], [4.5, 4.4], [1.5, 4.4]]),
+    "Dispatch": ("dispatch", [[1.5, 4.7], [3.0, 4.7], [3.0, 7.1], [1.5, 7.1]]),
+    "Soap corner": ("storage", [[1.0, 0.1], [5.4, 0.1], [5.4, 2.0], [1.0, 2.0]]),
+    "Tea side": ("storage", [[5.6, 0.1], [11.7, 0.1], [11.7, 2.5], [5.6, 2.5]]),
+    "Middle heap": ("storage", [[5.3, 4.8], [7.7, 4.8], [7.7, 6.6], [5.3, 6.6]]),
+    "Back wall": ("storage", [[8.5, 3.2], [11.7, 3.2], [11.7, 6.9], [8.5, 6.9]]),
+    "Wall side": ("storage", [[6.1, 7.5], [11.7, 7.5], [11.7, 9.1], [6.1, 9.1]]),
+    "Opening table": ("opening", [[3.2, 7.2], [4.9, 7.2], [4.9, 9.1], [3.2, 9.1]]),
+    "Door side": ("storage", [[0.4, 7.3], [3.0, 7.3], [3.0, 9.1], [0.4, 9.1]]),
 }
-# name: stands at (x, y, height), looks at (x, y), is at the gate
+STORES = [z for z, (kind, _) in ZONES.items() if kind == "storage"]
+
+
+@dataclass(frozen=True)
+class Eye:
+    """Where a camera hangs, where it looks (metres on the plan and above the floor) and how wide it sees."""
+
+    stand: tuple[float, float, float]
+    look: tuple[float, float, float]
+    wide: float
+    gate: bool = False
+
+    def put(self, x: float, y: float, z: float = 0.0) -> tuple[float, float] | None:
+        """A spot of the plan in the 16:9 picture, 0..1."""
+        # The plan is drawn from above with y pointing down the page, so left and right change places.
+        real = lambda p: np.array([p[1], p[0], p[2]], float)  # noqa: E731
+        eye = real(self.stand)
+        ahead = real(self.look) - eye
+        ahead /= np.linalg.norm(ahead)
+        right = np.cross(ahead, [0, 0, 1.0])
+        right /= np.linalg.norm(right)
+        down = np.cross(ahead, right)
+        ray = real((x, y, z)) - eye
+        depth = float(ray @ ahead)
+        if depth < 0.2:
+            return None
+        f = 0.5 / np.tan(np.radians(self.wide / 2))
+        return float(0.5 + f * float(ray @ right) / depth), float(0.5 + f * float(ray @ down) / depth * 16 / 9)
+
+
+# The same places as in the films, so that plan and picture show the same hall.
 CAMERAS = {
-    "Gate": ((7.2, 8.0, 3.2), (1.6, 8.0), True), "Receiving": ((1.0, 3.0, 3.3), (5.4, 8.6), False), "Dispatch": ((0.8, 11.2, 3.2), (5.2, 14.2), False), "Back wall": ((7.4, 0.6, 3.4), (12.6, 5.4), False),
-    "Tea side": ((15.8, 15.6, 3.3), (11.4, 11.4), False), "Middle heap": ((23.6, 7.6, 3.3), (19.0, 3.4), False), "Opening table": ((22.6, 12.0, 3.2), (18.2, 10.0), False),
+    "Gate": Eye((5.6, 8.5, 3.05), (-0.4, 4.25, 0.75), 82, True),
+    "Middle heap": Eye((0.35, 2.2, 3.0), (6.4, 5.5, 0.7), 84),
+    "Tea side": Eye((3.35, 4.7, 3.0), (8.4, 1.3, 0.7), 84),
+    "Opening table": Eye((0.5, 5.5, 3.0), (4.6, 7.9, 0.7), 84),
+    "Back wall": Eye((11.6, 8.5, 3.05), (4.6, 4.0, 0.6), 82),
+    "Street": Eye((-0.5, 1.2, 3.3), (-3.6, 5.2, 0.6), 88),
 }
+# Which camera sees a place best.
+WATCHED_BY = {"Gate": "Gate", "Receiving": "Gate", "Dispatch": "Gate", "Soap corner": "Tea side", "Tea side": "Tea side", "Middle heap": "Middle heap", "Back wall": "Back wall", "Wall side": "Back wall",
+              "Opening table": "Opening table", "Door side": "Opening table"}
+DOOR = ((0.05, 2.95), (0.05, 6.25), (1.2, 4.6))  # its two ends, and a spot inside
 
 
-def floor_points(stand: tuple[float, float, float], at: tuple[float, float], view: float = 92.0) -> list[list[float]]:
+def floor_points(eye: Eye) -> list[list[float]]:
     """What a person would tie together with the help of the place signs: spots in the picture and on the plan."""
-    put = _lens(stand, at, view)
-    toward = np.array(at, float) - np.array(stand[:2], float)
+    stand, look = np.array(eye.stand[:2]), np.array(eye.look[:2])
+    toward = look - stand
     ahead = toward / np.linalg.norm(toward)
     side = np.array([-ahead[1], ahead[0]])
     out = []
     for far, wide in ((0.62, 1.1), (0.62, -1.1), (1.0, 0.0), (1.35, 1.9), (1.35, -1.9)):
-        x, y = np.array(stand[:2]) + toward * far + side * wide
-        spot = put(x, y)
+        x, y = stand + toward * far + side * wide
+        spot = eye.put(x, y)
         if spot is not None and 0 <= spot[0] <= 1 and 0 <= spot[1] <= 1:
             out.append([round(spot[0], 4), round(spot[1], 4), round(float(x), 2), round(float(y), 2)])
     return out
 
 
-def _lens(stand: tuple[float, float, float], at: tuple[float, float], view: float) -> Callable[[float, float], tuple[float, float] | None]:
-    """A camera with `view` degrees from left to right and a 16:9 picture."""
-    eye = np.array(stand, float)
-    ahead = np.array([at[0], at[1], 0.0]) - eye
-    ahead /= np.linalg.norm(ahead)
-    right = np.cross(ahead, [0, 0, 1.0])
-    right /= np.linalg.norm(right)
-    down = np.cross(ahead, right)
-    f = 0.5 / np.tan(np.radians(view / 2))
-
-    def put(x: float, y: float) -> tuple[float, float] | None:
-        ray = np.array([x, y, 0.0]) - eye
-        depth = float(ray @ ahead)
-        if depth < 0.2:
-            return None
-        return 0.5 + f * float(ray @ right) / depth, 0.5 + f * float(ray @ down) / depth * 16 / 9
-
-    return put
-
-
-def seen_shape(polygon: Sequence[Sequence[float]], stand: tuple[float, float, float], at: tuple[float, float], view: float = 92.0) -> list[list[float]] | None:
+def seen_shape(polygon: Sequence[Sequence[float]], eye: Eye) -> list[list[float]] | None:
     """A place of the hall as it appears in the picture, cut at the edges."""
     import cv2
 
-    put = _lens(stand, at, view)
     ring: list[tuple[float, float]] = []
     for a, b in zip(polygon, [*polygon[1:], polygon[0]], strict=True):
         for t in np.linspace(0, 1, 12, endpoint=False):
-            spot = put(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            spot = eye.put(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
             if spot is not None and abs(spot[0]) < 4 and abs(spot[1]) < 4:
                 ring.append(spot)
     if len(ring) < 3:
         return None
     area, cut = cv2.intersectConvexConvex(cv2.convexHull(np.array(ring, np.float32)), np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float32))
-    if area < 0.02 or cut is None:
+    if area < 0.008 or cut is None:
         return None
     small = cv2.approxPolyDP(cut, 0.012, True).reshape(-1, 2)
     return [[round(float(np.clip(x, 0, 1)), 4), round(float(np.clip(y, 0, 1)), 4)] for x, y in small] if len(small) >= 3 else None
@@ -214,17 +231,16 @@ class World:
                                                             "sale_price_paisa": round(g.cost * 1.12) * 100, "home_zone_id": self.zones[g.home]})["id"]
         for i, g in enumerate(GOODS):
             owner.post(f"/api/product/{self.goods[g.name]}/barcode", {"code": f"896400{1000 + i * 37}{i % 10}", "pieces": 1})
-        for name, (stand, at, is_gate) in CAMERAS.items():
-            c = self.app.insert("camera", {"name": name, "kind": "file", "main_url": f"demo:{name}", "sub_url": f"demo:{name}", "is_gate": is_gate, "read_tags": True, "width": 1920, "height": 1080, "view_set_at": dt.datetime.now(dt.UTC)}, "id")["id"]
+        for name, eye in CAMERAS.items():
+            c = self.app.insert("camera", {"name": name, "kind": "file", "main_url": f"demo:{name}", "sub_url": f"demo:{name}", "is_gate": eye.gate, "read_tags": True, "width": 1920, "height": 1080, "view_set_at": dt.datetime.now(dt.UTC)}, "id")["id"]
             self.cameras[name] = str(c)
-            zones = [{"zone": self.zones[z], "shape": shape} for z, (_, floor) in ZONES.items() if (shape := seen_shape(floor, stand, at))]
+            zones = [{"zone": self.zones[z], "shape": shape} for z, (_, floor) in ZONES.items() if (shape := seen_shape(floor, eye))]
             line = None
-            if is_gate:
-                put = _lens(stand, at, 92.0)
-                a, b, inside = put(2.3, 6.0), put(2.3, 10.0), put(3.4, 8.0)
+            if eye.gate:
+                a, b, inside = (eye.put(*p) for p in DOOR)
                 assert a and b and inside
                 line = {"a": [round(v, 4) for v in a], "b": [round(v, 4) for v in b], "inside": [round(v, 4) for v in inside]}
-            owner.put(f"/api/camera/{c}/drawing", {"zones": zones, "gate_line": line, "floor_points": floor_points(stand, at)})
+            owner.put(f"/api/camera/{c}/drawing", {"zones": zones, "gate_line": line, "floor_points": floor_points(eye)})
             self.worker.run("insert into wi.camera_health (camera_id, status, fps, looked_fps, sharpness, brightness) values (%s, 'ok', 15, 5, 180, 118) on conflict (camera_id) do update set status = 'ok'", (c,))
 
     def first_stock(self) -> None:
@@ -298,8 +314,8 @@ class World:
             for code, g in fresh:
                 hand.do("carton_move_to", code=code, zone=self.zones[g.home])
         for home in {g.home for _, g in fresh}:
-            self.labels_read(day, hour + unload.total_seconds() / 3600 + 0.9, [c for c, g in fresh if g.home == home], {"Soap corner": "Back wall", "Wall side": "Back wall"}.get(home, home), home, 0.35)
-        self._inside(day, hour + unload.total_seconds() / 3600 + 0.3, "Receiving", self.dice.choice(["Soap corner", "Wall side", "Tea side", "Middle heap"]), max(2, cartons // 14))
+            self.labels_read(day, hour + unload.total_seconds() / 3600 + 0.9, [c for c, g in fresh if g.home == home], WATCHED_BY[home], home, 0.35)
+        self._inside(day, hour + unload.total_seconds() / 3600 + 0.3, "Receiving", self.dice.choice(STORES), max(2, cartons // 14))
         with self.worker.tx() as tx:
             matching.gate_check(tx, "receiving", r)
         return key
@@ -343,7 +359,7 @@ class World:
                 if stop != "loading":
                     hand.do("dispatch_close", dispatch=d)
         self._gate(day, hour, load, "out", cartons, "dispatch", d)
-        self._inside(day, hour - 0.3, self.dice.choice(["Soap corner", "Wall side", "Tea side", "Middle heap"]), "Dispatch", max(2, cartons // 12))
+        self._inside(day, hour - 0.3, self.dice.choice(STORES), "Dispatch", max(2, cartons // 12))
         if stop != "loading":
             with self.worker.tx() as tx:
                 matching.gate_check(tx, "dispatch", d)
@@ -369,10 +385,10 @@ class World:
         """One movement as the camera process writes it. `real` is the truth, known only to the pretend owner."""
         from_zone, to_zone = (b, a) if direction == "in" else (a, b)
         real = self.dice.random() < 0.93 if real is None else real
-        film = self.pool.take(real, self.dice)
+        film = self.pool.take(real, self.dice, direction)
         score, verdict, features = self.pool.seen(film, self.dice)
         end = at + dt.timedelta(seconds=film.seconds)
-        camera = self.cameras[camera or ("Gate" if direction != "inside" else self.dice.choice([c for c in CAMERAS if c != "Gate"]))]
+        camera = self.cameras[camera or film.camera or ("Gate" if direction != "inside" else WATCHED_BY[from_zone])]
         state = state or ("matched" if matched else "not_needed")
         m = str(uuid.uuid4())
         with self.worker.tx() as tx:
@@ -390,10 +406,10 @@ class World:
         rows = []
         for walker in range(3):
             t = OPEN + self.dice.random() * 0.4
-            zone = self.dice.choice(["Receiving", "Soap corner", "Office"])
+            zone = self.dice.choice(["Receiving", "Soap corner", "Opening table"])
             while t < until - 0.05:
                 stay = self.dice.expovariate(1 / 0.16) + 0.02
-                camera = {"Gate": "Gate", "Receiving": "Receiving", "Dispatch": "Dispatch", "Soap corner": "Back wall", "Wall side": "Back wall", "Tea side": "Tea side", "Middle heap": "Middle heap", "Opening table": "Opening table", "By the stairs": "Tea side", "Office": "Opening table"}[zone]
+                camera = WATCHED_BY[zone]
                 rows.append((self.cameras[camera], self.zones[zone], self.at(day, t), self.at(day, min(until, t + stay)), 1 + (walker == 0 and self.dice.random() < 0.2)))
                 t += stay + 0.01
                 zone = self.dice.choice([z for z in ZONES if z != zone])
@@ -405,12 +421,12 @@ class World:
         """When nobody is in view the cameras count the cartons they can see."""
         at = self.at(day, hour)
         have = {str(r["home_zone_id"]): r["n"] for r in self.app.all("select home_zone_id, sum(bulk_cartons + labelled_cartons)::int as n from wi.stock where home_zone_id is not null group by 1")}
-        sees = {"Back wall": ("Soap corner", "Wall side"), "Tea side": ("Tea side", "By the stairs"), "Middle heap": ("Middle heap",)}
+        sees = {"Back wall": ("Back wall", "Wall side"), "Tea side": ("Tea side", "Soap corner"), "Middle heap": ("Middle heap",), "Opening table": ("Door side",)}
         with self.step(at, S), self.worker.tx() as tx:
             for camera, places in sees.items():
                 for z in places:
                     tx.insert("visible_count", {"camera_id": self.cameras[camera], "zone_id": self.zones[z], "at": at, "cartons": round(have.get(self.zones[z], 0) * self.dice.uniform(0.58, 0.7))}, "camera_id")
-            for x in self.pool.stills:
+            for x in (y for y in self.pool.stills if y.camera in sees):
                 row = tx.insert("frame", {"camera_id": self.cameras[x.camera], "at": at, "path": f"demo/{x.name}.jpg", "width": x.width, "height": x.height, "boxes": x.boxes, "features": x.features.tobytes(), "created_at": at}, "id")
                 if ask_one and ask.about_frame(tx, row["id"], at):
                     ask_one = False

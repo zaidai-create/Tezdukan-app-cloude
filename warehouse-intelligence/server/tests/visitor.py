@@ -19,7 +19,7 @@ import cv2
 import httpx
 
 PIN = "482913"
-FILM = Path(__file__).parents[1] / "wi" / "demo" / "films" / "c10.mp4"
+FILM = Path(__file__).parents[1] / "wi" / "demo" / "films" / "out-1.mp4"
 
 
 class Visitor:

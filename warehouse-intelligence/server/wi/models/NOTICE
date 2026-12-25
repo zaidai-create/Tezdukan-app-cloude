@@ -1,0 +1,19 @@
+What the shipped models were made from. The files `about.json` say how each was made and what was measured.
+
+detector/   RF-DETR Nano by Roboflow, Apache-2.0  https://github.com/roboflow/rf-detr
+            with the picture encoder DINOv2 by Meta, Apache-2.0  https://github.com/facebookresearch/dinov2
+embed/      DINOv2-S by Meta, Apache-2.0, as ONNX by onnx-community (fetched at the first start, not kept here)
+carry/      our own small layer on top of DINOv2-S
+
+Pictures they were taught with:
+
+- NVIDIA PhysicalAI SDG-Warehouse, scenario "warehouse box pickup", OpenMDW-1.1 (LICENSE-OpenMDW-1.1.txt)
+  https://huggingface.co/datasets/nvidia/PhysicalAI-WorldModel-Synthetic-Warehouse-Operations-Scenes
+- Mact0/warehouse-object-detection, CC BY 4.0, (c) 2025 McCarthy Howe, Cassandra Phillips, Alfred Lee,
+  Varun Sethi, Jada Hall  https://huggingface.co/datasets/Mact0/warehouse-object-detection
+- Open Images V6, class Box: annotations CC BY 4.0 by Google, pictures CC BY 2.0 by their photographers
+  https://storage.googleapis.com/openimages/web/index.html
+- Our own computer-made godowns (Blender; people from MakeHuman, surfaces from Poly Haven, both CC0)
+
+`carry/anchors.npz` keeps 600 of the picture descriptions (numbers, not pictures) from the first and the last
+of these, so that a warehouse computer can check that it does not forget them while it learns.

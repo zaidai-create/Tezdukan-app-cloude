@@ -3,31 +3,34 @@ them through its real network connection, and what it saw arrives on the owner's
 
 from __future__ import annotations
 
+import json
 import time
-from pathlib import Path
 
 import pytest
 from web import Phone, web
 
 from wi.config import Settings
+from wi.demo.pool import FILMS
 from wi.demo.stage import Stage, ready
+from wi.demo.world import CAMERAS, DOOR
 from wi.jobs.worker import Worker
 from wi.learning.models import register_factory
 
 pytestmark = pytest.mark.slow
-FILMS = Path(__file__).parent.parent / "wi" / "demo" / "films"
 MODELS = Settings(_env_file=None).models
+TABLE = next(f["name"] for f in json.loads((FILMS / "films.json").read_text()) if f["camera"] == "Opening table" and f["real"])
 
 
 @pytest.fixture
 def running(world, tmp_path):
     if not (MODELS / "embed" / "model.onnx").exists() or not (MODELS / "detector" / "model.onnx").exists():
         pytest.skip("the models are not here (wi fetch)")
-    # Everybody who carries, and one who does not. The first camera is the gate: its line runs across the way.
+    # One carries a carton out through the gate, one carries inside the hall, one walks with empty hands.
     wide = {"receiving": [[0, 0], [1, 0], [1, 1], [0, 1]]}
-    films = [ready(FILMS / f"{film}.mp4", tmp_path / "films" / name) for name, film in (("Gate", "c10"), ("Rack", "c15"), ("Quiet", "n08"))]
-    films = [f.__class__(f.name, f.main, f.sub, {"zones": wide}) for f in films]
-    for name, gate in (("Gate", True), ("Rack", False), ("Quiet", False)):
+    a, b, inside = (list(CAMERAS["Gate"].put(*p)) for p in DOOR)
+    films = [ready(FILMS / f"{film}.mp4", tmp_path / "films" / name) for name, film in (("Gate", "out-1"), ("Table", TABLE), ("Quiet", "empty-1"))]
+    films = [f.__class__(f.name, f.main, f.sub, {"zones": wide, **({"gate_line": {"a": a, "b": b, "inside": inside}} if f.name == "Gate" else {})}) for f in films]
+    for name, gate in (("Gate", True), ("Table", False), ("Quiet", False)):
         world.app.insert("camera", {"name": name, "main_url": "rtsp://127.0.0.1/none", "sub_url": "rtsp://127.0.0.1/none", "is_gate": gate})
     s = Settings(_env_file=None, admin_db=world.urls["postgres"], app_db=world.urls["wi_app"], worker_db=world.urls["wi_worker"], data=tmp_path / "data", threads=1, detectors=2, watch_fps=5, scan_minutes=0.1)
     register_factory(world.admin, s)
@@ -57,8 +60,9 @@ def test_from_the_camera_to_the_phone(world, running, tmp_path):
     assert ok, app.all("select c.name, s.status, s.detail from wi.camera_state s join wi.camera c on c.id = s.camera_id")
 
     seen = lambda name: app.all("""select m.*, v.clip_id, v.snapshot_id, v.strip_id from wi.movement m join wi.movement_view v on v.movement_id = m.id join wi.camera c on c.id = v.camera_id where c.name = %s order by m.started_at""", (name,))  # noqa: E731
-    assert until(45, lambda: seen("Gate") and seen("Rack")), "both people who carry are noticed"
-    m = seen("Rack")[0]
+    assert until(45, lambda: seen("Gate") and seen("Table")), "both people who carry are noticed"
+    assert seen("Gate")[0]["direction"] == "out", "the way through the door is known"
+    m = seen("Table")[0]
     assert until(25, lambda: app.value("select bool_and(state = 'ready') from wi.evidence where id = any(%s)", ([m["clip_id"], m["snapshot_id"], m["strip_id"]],))), app.all("select kind, state, detail from wi.evidence")
     assert seen("Quiet") == [], "a person without a carton is no movement"
     assert m["verdict"] == "pending", "a new warehouse asks first"

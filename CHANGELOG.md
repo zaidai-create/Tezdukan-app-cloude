@@ -26,6 +26,9 @@ All notable changes, newest first. Dates are Asia/Karachi.
 - For the people in the hall: point the phone at a label to look up, move, load or label a carton,
   and count without seeing what the record expects. Handwritten bills can be typed in beside their
   picture, line by line (2026-12-25).
+- The demo shows an untidy local godown with its own computer-made films, and the camera program was
+  taught again with people who carry in the arms, on the shoulder and on the head. What got better and
+  what got worse is in `docs/RESULTS.md` (2026-12-25).
 
 ### Design your store, the Shopify way (2026-11-29)
 
