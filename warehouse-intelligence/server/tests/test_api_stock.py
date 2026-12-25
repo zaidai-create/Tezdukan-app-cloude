@@ -84,6 +84,9 @@ def test_labels_are_printed_scanned_and_put_on_cartons(owner, hand, world, goods
     blank = cv2.imencode(".png", np.full((200, 200, 3), 255, np.uint8))[1].tobytes()
     r = hand.raw("POST", "/api/scan", files={"file": ("a.png", blank, "image/png")})
     assert (r.status_code, r.json()["error"]["message"]) == (404, "Nothing was recognised. Hold the label straight and closer.")
+    r = hand.raw("POST", "/api/scan?looking=true", files={"file": ("a.png", blank, "image/png")})
+    assert (r.status_code, r.json()) == (200, {"type": "nothing"})
+    assert hand.raw("POST", "/api/scan?looking=true", files={"file": ("a.jpg", photo, "image/jpeg")}).json()["type"] == "carton"
     assert hand.raw("POST", "/api/scan", files={"file": ("a.png", b"no picture", "image/png")}).status_code == 422
 
 

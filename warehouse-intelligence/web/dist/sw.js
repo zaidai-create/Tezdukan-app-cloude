@@ -1,7 +1,7 @@
 /* Keeps the app itself on the phone, so that it opens without a connection; shows messages; takes shared bills.
    Records and pictures are never kept here: they belong to the person who is signed in. */
-const KEEP = "godown-95ef3a538524";
-const FILES = ["/assets/eye-worker-Bn5L4SlB.js","/assets/index-CaGTvYo5.css","/assets/index-RNuK8lrS.js","/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2","/assets/inter-cyrillic-wght-normal-2agz58b6.woff2","/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2","/assets/inter-greek-wght-normal-Cya7PFu9.woff2","/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2","/assets/inter-latin-wght-normal-B-_oQOMI.woff2","/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2","/assets/plus-jakarta-sans-cyrillic-ext-wght-normal-lLTsRRxN.woff2","/assets/plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2","/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2","/assets/plus-jakarta-sans-vietnamese-wght-normal-qRpaaN48.woff2"];
+const KEEP = "godown-df1226ccb201";
+const FILES = ["/assets/eye-worker-Bn5L4SlB.js","/assets/index-BR1tCjRa.css","/assets/index-C4JTHbMz.js","/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2","/assets/inter-cyrillic-wght-normal-2agz58b6.woff2","/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2","/assets/inter-greek-wght-normal-Cya7PFu9.woff2","/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2","/assets/inter-latin-wght-normal-B-_oQOMI.woff2","/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2","/assets/plus-jakarta-sans-cyrillic-ext-wght-normal-lLTsRRxN.woff2","/assets/plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2","/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2","/assets/plus-jakarta-sans-vietnamese-wght-normal-qRpaaN48.woff2"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

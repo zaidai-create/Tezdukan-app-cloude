@@ -155,8 +155,10 @@ def _tags(gray: Any) -> list[Any]:
 
 
 @router.post("/api/scan")
-def scan(c: C, file: UploadFile) -> Answer:
-    """For phones that cannot scan by themselves: they send a photo, and the label is read here."""
+def scan(c: C, file: UploadFile, looking: bool = False) -> Answer:
+    """What a phone's camera sees. Read here and not on the phone: that works in every browser, and the large
+    square pattern is read too, from farther away than the bars. While it is still `looking`, a picture without
+    a label is no mistake."""
     import cv2
     import numpy as np
     import zxingcpp
@@ -176,6 +178,8 @@ def scan(c: C, file: UploadFile) -> Answer:
             if text:
                 seen.insert(0, what_is(c.db, text))
     best = next((s for s in seen if s["type"] != "unknown"), seen[0] if seen else None)
+    if looking and (best is None or best["type"] == "unknown"):
+        return Answer({"type": "nothing"})
     if best is None:
         raise Problem("WI003", "Nothing was recognised. Hold the label straight and closer.")
     return Answer(best)

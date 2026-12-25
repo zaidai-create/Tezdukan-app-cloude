@@ -2,7 +2,8 @@
 
 A separate product that happens to live in the TezDukan repository. It shares no code, database,
 packages or settings with TezDukan, and TezDukan's tools ignore this folder. Read
-`docs/ARCHITECTURE.md` for how it works and `docs/DECISIONS.md` for why.
+`docs/ARCHITECTURE.md` for how it works, `docs/DECISIONS.md` for why and `docs/LIMITS.md` before
+promising anything.
 
 ## Commands (run in `server/`)
 
@@ -12,6 +13,11 @@ packages or settings with TezDukan, and TezDukan's tools ignore this folder. Rea
 | Tests | `uv run pytest -n 3` (starts its own throwaway Postgres; needs the Postgres server tools) |
 | Tests with models and video | `uv run pytest -n 2 -m slow` |
 | Lint | `uv run ruff check wi tests` |
+| Everything in one window, on this computer | `uv run --extra try python -m wi start` |
+| Demo with an invented month | `uv run python -m wi demo` |
+
+In `web/`: `npx tsc --noEmit`, `npx oxlint src`, `npx vitest run`, `npm run build`. The built files in
+`web/dist` are kept in the repository, so that START works without Node: build before every commit.
 
 ## Rules that must never be broken
 
@@ -36,3 +42,12 @@ packages or settings with TezDukan, and TezDukan's tools ignore this folder. Rea
 - Money is integer paisa. Times are UTC in the database and shown in the site's time zone.
 - Migrations are numbered files that run once. Never edit one that has been released.
 - New behaviour comes with a test. A bug fix starts with a test that shows the bug.
+
+## Look and language
+
+- English only, short plain words; made for Pakistani godowns that are not tidy. Nothing may need racks,
+  places or labels before it is useful.
+- The owner's taste, taken from their own earlier designs: glass over a calm light background, one deep green
+  for actions, large calm numbers, soft shadows, Plus Jakarta Sans and Inter, Lucide icons, no emoji. Colours
+  and sizes are variables at the top of `web/src/style.css`; day and night are both designed.
+- The live picture is the centre. Every screen works on a phone 360 pixels wide.

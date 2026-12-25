@@ -1,13 +1,14 @@
 /** Bills: read by the computer, checked by a person beside the picture, and never proof that goods arrived. */
-import { Check, CloudUpload, FileText, RefreshCw, Trash2 } from "lucide-react";
+import { Check, CloudUpload, FileText, Keyboard, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { act, post, put } from "../lib/api.ts";
 import { refresh, useData } from "../lib/data.ts";
+import { lineAmount } from "../lib/line.ts";
 import { useMay } from "../lib/me.tsx";
 import { A, go, useRoute, useTitle } from "../lib/route.tsx";
 import { date, many, moment, num, rupees, shortRupees } from "../lib/say.ts";
 import { billStatus, paperState } from "../lib/words.ts";
-import { B, Card, Chips, complain, Empty, Field, Fold, Head, In, Load, MoneyIn, Note, NumIn, Pick, say, Status, Sure } from "../ui/bits.tsx";
+import { B, Card, Chips, complain, Empty, Field, Fold, Head, In, Load, MoneyIn, Note, NumIn, Pick, say, Sheet, Status, Sure, Trouble, Wait } from "../ui/bits.tsx";
 import { Feed, type Happening } from "../ui/rows.tsx";
 
 interface BillRow {
@@ -38,6 +39,7 @@ export function BillsScreen() {
   const { query } = useRoute();
   const [show, setShow] = useState<Show>(query.has("check") ? "check" : query.has("waiting_for_goods") ? "waiting" : "all");
   const pick = useRef<HTMLInputElement>(null);
+  const paper = query.get("paper");
   // The phone's "Share" menu ended here (see public/sw.js).
   const shared = query.get("shared");
   useEffect(() => {
@@ -70,6 +72,17 @@ export function BillsScreen() {
     >
       <Head title="Bills" under="Photo or PDF. A bill is what the supplier says, not what arrived.">
         <input ref={pick} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => e.target.files && void send(e.target.files)} />
+        <B
+          look="quiet"
+          icon={Keyboard}
+          run={async () => {
+            const bill = await act<{ id: string }>("invoice_by_hand");
+            refresh("/api/bills");
+            go(`/bills/${bill.id}`);
+          }}
+        >
+          Type one in
+        </B>
         <B look="go" icon={CloudUpload} run={() => pick.current?.click()}>
           Add a bill
         </B>
@@ -98,7 +111,9 @@ export function BillsScreen() {
                     <div key={p.id}>
                       <FileText className="soft" aria-hidden />
                       <span className="grow">
-                        <b>{p.file_name ?? "Paper"}</b>
+                        <A to={`/bills?paper=${p.id}`} className="link">
+                          <b>{p.file_name ?? "Paper"}</b>
+                        </A>
                         <br />
                         <span className="small soft">
                           {p.sender_name ?? "Uploaded"} · {moment(p.received_at)}
@@ -150,7 +165,57 @@ export function BillsScreen() {
           </>
         )}
       </Load>
+      {paper && <PaperSheet id={paper} onClose={() => go("/bills", true)} />}
     </div>
+  );
+}
+
+/** One paper that came in: its bill if it was read, else its picture and the way to type it in. */
+function PaperSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  const { data: d, error } = useData<Paper & { bill: string | null; pages: number | null; caption: string | null }>(`/api/document/${id}`);
+  useEffect(() => {
+    if (d?.bill) go(`/bills/${d.bill}`, true);
+  }, [d?.bill]);
+  const s = d && paperState(d.state);
+  return (
+    <Sheet title={d?.file_name ?? "Paper"} onClose={onClose} wide>
+      {error && <Trouble error={error} />}
+      {d && s && !d.bill && (
+        <>
+          <div className="row wrap">
+            <span className="grow small soft">
+              {d.sender_name ?? "Uploaded"} · {moment(d.received_at)}
+            </span>
+            <Status tone={s.tone} icon={s.icon}>
+              {s.text}
+            </Status>
+          </div>
+          {d.caption && <p>{d.caption}</p>}
+          {Array.from({ length: Math.min(d.pages ?? 1, 6) }, (_, i) => (
+            <img key={i} src={`/api/document/${d.id}/page/${i}`} alt={`Page ${i + 1}`} style={{ width: "100%", borderRadius: 14 }} />
+          ))}
+          <div className="row wrap">
+            <B
+              look="go"
+              icon={Keyboard}
+              run={async () => {
+                const bill = await act<{ id: string }>("invoice_by_hand", { document: d.id });
+                refresh("/api/bills");
+                go(`/bills/${bill.id}`, true);
+              }}
+            >
+              Type it in beside the picture
+            </B>
+            {d.state === "failed" && (
+              <B icon={RefreshCw} run={() => post(`/api/document/${d.id}/again`).then(() => refresh("/api/bills"))} done="It is being read again">
+                Read it again
+              </B>
+            )}
+          </div>
+        </>
+      )}
+      {!d && !error && <Wait />}
+    </Sheet>
   );
 }
 
@@ -170,7 +235,12 @@ interface Line {
   amount_paisa: number | null;
   adds_up: boolean | null;
   spot: { at: number[]; page: number } | null;
+  /** Typed in just now: its amount follows from the numbers until somebody types another one. */
+  auto?: boolean;
 }
+const NEW = "+";
+let fresh = 0;
+const emptyLine = (): Line => ({ id: `${NEW}${++fresh}`, description: "", raw_text: null, product_id: null, product: null, product_from: null, cartons: null, pack_size: null, loose_pieces: 0, rate_paisa: null, rate_per: "carton", discount_paisa: 0, amount_paisa: null, adds_up: null, spot: null, auto: true });
 interface BillPage {
   id: string;
   code: string;
@@ -217,7 +287,16 @@ function Bill({ b }: { b: BillPage }) {
   const s = billStatus(b.status);
   const open = b.state === "check";
   const edit = (more: Partial<BillPage>) => (setTouched(true), setV({ ...v, ...more }));
-  const line = (id: string, more: Partial<Line>) => edit({ lines: v.lines.map((l) => (l.id === id ? { ...l, ...more } : l)) });
+  const line = (id: string, more: Partial<Line>) =>
+    edit({
+      lines: v.lines.map((l) => {
+        if (l.id !== id) return l;
+        const now = { ...l, ...more, auto: l.auto && !("amount_paisa" in more) };
+        return now.auto ? { ...now, amount_paisa: lineAmount(now) } : now;
+      }),
+    });
+  const choose = (l: Line, id: string, pack?: number | null) => line(l.id, id ? { product_id: id, product_from: "person", pack_size: l.pack_size ?? pack ?? products?.find((p) => p.id === id)?.pieces_per_carton ?? null } : { product_id: null });
+  const [adding, setAdding] = useState<{ what: "product"; line: Line } | { what: "supplier" } | null>(null);
   const save = () =>
     put(`/api/bill/${b.id}`, {
       supplier_id: v.supplier_id,
@@ -228,7 +307,7 @@ function Bill({ b }: { b: BillPage }) {
       tax_paisa: v.tax_paisa,
       other_paisa: v.other_paisa,
       total_paisa: v.total_paisa,
-      lines: v.lines.map(({ id, description, product_id, cartons, pack_size, loose_pieces, rate_paisa, rate_per, discount_paisa, amount_paisa }) => ({ id, description, product_id, cartons, pack_size, loose_pieces, rate_paisa, rate_per, discount_paisa, amount_paisa })),
+      lines: v.lines.filter((l) => !l.id.startsWith(NEW) || l.product_id || l.description || l.amount_paisa).map(({ id, description, product_id, cartons, pack_size, loose_pieces, rate_paisa, rate_per, discount_paisa, amount_paisa }) => ({ id: id.startsWith(NEW) ? null : id, description: description || (products?.find((p) => p.id === product_id)?.name ?? ""), product_id, cartons, pack_size, loose_pieces, rate_paisa, rate_per, discount_paisa, amount_paisa })),
     }).then(() => {
       setTouched(false);
       refresh();
@@ -261,7 +340,7 @@ function Bill({ b }: { b: BillPage }) {
       )}
       <div className="two">
         <div className="stack wide">
-          <Card title="What was read" flush>
+          <Card title={b.lines.some((l) => l.raw_text) ? "What was read" : "What stands on it"} flush>
             <Fold>
               <table>
                 <thead>
@@ -281,11 +360,8 @@ function Bill({ b }: { b: BillPage }) {
                           <Pick
                             value={l.product_id ?? ""}
                             empty={l.description || "Which product?"}
-                            onPick={(id) => {
-                              if (id && may("catalogue.manage") && id !== l.product_id) line(l.id, { product_id: id, product_from: "person", pack_size: l.pack_size ?? products?.find((p) => p.id === id)?.pieces_per_carton ?? null });
-                              else line(l.id, { product_id: id || null });
-                            }}
-                            of={products?.map((p) => ({ value: p.id, label: p.name })) ?? []}
+                            onPick={(id) => (id === NEW ? setAdding({ what: "product", line: l }) : choose(l, id))}
+                            of={[...(may("catalogue.manage") ? [{ value: NEW, label: "A new product…" }] : []), ...(products?.map((p) => ({ value: p.id, label: p.name })) ?? [])]}
                             aria-label="Product"
                           />
                         ) : (
@@ -294,9 +370,17 @@ function Bill({ b }: { b: BillPage }) {
                           </A>
                         )}
                         <span className="small soft" style={{ display: "block" }}>
-                          On the paper: {l.description || l.raw_text}
+                          {l.id.startsWith(NEW) ? "Typed in by you" : `On the paper: ${l.description || l.raw_text || "not readable"}`}
                           {l.product_from === "learned" && " · known from this supplier"}
                           {l.product_from === "similar" && " · similar name, please look"}
+                          {open && (
+                            <>
+                              {" · "}
+                              <button type="button" className="link small" onClick={() => edit({ lines: v.lines.filter((x) => x.id !== l.id) })}>
+                                Take away
+                              </button>
+                            </>
+                          )}
                         </span>
                       </td>
                       <td className="r">{open ? <Small value={l.cartons} onNum={(cartons) => line(l.id, { cartons })} name="Cartons" /> : num(l.cartons)}</td>
@@ -304,7 +388,13 @@ function Bill({ b }: { b: BillPage }) {
                       <td className="r">
                         {open ? <span style={{ display: "inline-block", width: 104 }}><MoneyIn value={l.rate_paisa} onPaisa={(rate_paisa) => line(l.id, { rate_paisa })} aria-label="Rate" /></span> : rupees(l.rate_paisa)}
                         <br />
-                        <span className="small soft">a {l.rate_per}</span>
+                        {open ? (
+                          <button type="button" className="link small" onClick={() => line(l.id, { rate_per: l.rate_per === "piece" ? "carton" : "piece" })} aria-label={`Rate is for a ${l.rate_per}. Change it`}>
+                            a {l.rate_per}
+                          </button>
+                        ) : (
+                          <span className="small soft">a {l.rate_per}</span>
+                        )}
                       </td>
                       <td className="r">
                         <b>{open ? <span style={{ display: "inline-block", width: 122 }}><MoneyIn value={l.amount_paisa} onPaisa={(amount_paisa) => line(l.id, { amount_paisa })} aria-label="Amount" /></span> : rupees(l.amount_paisa)}</b>
@@ -320,12 +410,19 @@ function Bill({ b }: { b: BillPage }) {
                 </tfoot>
               </table>
             </Fold>
+            {open && (
+              <div className="card-foot">
+                <B small icon={Plus} run={() => edit({ lines: [...v.lines, emptyLine()] })}>
+                  {v.lines.length ? "One more line" : "The first line"}
+                </B>
+              </div>
+            )}
           </Card>
           {open && (
             <Card>
               <div className="fields">
                 <Field name="Supplier">
-                  <Pick value={v.supplier_id ?? ""} empty="Choose" onPick={(id) => edit({ supplier_id: id || null })} of={suppliers?.map((x) => ({ value: x.id, label: x.name })) ?? []} />
+                  <Pick value={v.supplier_id ?? ""} empty="Choose" onPick={(id) => (id === NEW ? setAdding({ what: "supplier" }) : edit({ supplier_id: id || null }))} of={[...(may("catalogue.manage") ? [{ value: NEW, label: "A new supplier…" }] : []), ...(suppliers?.map((x) => ({ value: x.id, label: x.name })) ?? [])]} />
                 </Field>
                 <Field name="Number of the bill">
                   <In value={v.number ?? ""} onText={(number) => edit({ number: number || null })} />
@@ -370,8 +467,51 @@ function Bill({ b }: { b: BillPage }) {
           {b.paper && <p className="small soft">{b.paper.reader === "ocr" ? "Read on this computer. Nothing was sent anywhere." : b.paper.reader === "pdf" ? "The text was taken from the PDF." : b.paper.reader === "cloud" ? "Read with help from the cloud." : ""} Point at a line to see where it stands.</p>}
         </div>
       </div>
+      {adding?.what === "product" && (
+        <NewOne
+          title="A new product"
+          name={adding.line.description}
+          pack
+          onClose={() => setAdding(null)}
+          save={async (name, pack) => {
+            const p = await post<{ id: string }>("/api/product", { name, pieces_per_carton: pack });
+            refresh("/api/products");
+            choose(adding.line, p.id, pack);
+          }}
+        />
+      )}
+      {adding?.what === "supplier" && (
+        <NewOne
+          title="A new supplier"
+          onClose={() => setAdding(null)}
+          save={async (name) => {
+            const x = await post<{ id: string }>("/api/supplier", { name });
+            refresh("/api/suppliers");
+            edit({ supplier_id: x.id });
+          }}
+        />
+      )}
       {away && <Sure title="Put this bill aside?" text="It stays in the book, marked as cancelled." yes="Put it aside" look="stop" reason="Why?" onClose={() => setAway(false)} run={(reason) => act("invoice_cancel", { invoice: b.id, reason }).then(() => (refresh(), go("/bills")))} />}
     </>
+  );
+}
+
+function NewOne({ title, name = "", pack, save, onClose }: { title: string; name?: string; pack?: boolean; save: (name: string, pack: number | null) => Promise<unknown>; onClose: () => void }) {
+  const [v, setV] = useState<{ name: string; pack: number | null }>({ name, pack: null });
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <Field name="Name">
+        <In value={v.name} onText={(n) => setV({ ...v, name: n })} autoFocus maxLength={120} />
+      </Field>
+      {pack && (
+        <Field name="Pieces in one carton">
+          <NumIn value={v.pack} least={1} onNum={(n) => setV({ ...v, pack: n })} />
+        </Field>
+      )}
+      <B look="go" wide icon={Check} disabled={!v.name.trim() || (pack && !v.pack)} run={() => save(v.name.trim(), v.pack).then(onClose)}>
+        Add
+      </B>
+    </Sheet>
   );
 }
 

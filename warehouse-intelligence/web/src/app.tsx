@@ -1,4 +1,4 @@
-import { Bell, BookOpenCheck, Boxes, BrainCircuit, Cctv, CircleHelp, Ellipsis, FileText, ListChecks, LogIn, LogOut, type LucideIcon, Map as MapIcon, MessageCircleQuestion, Moon, Radio, Search, Settings, Sun, Truck, Users, WifiOff } from "lucide-react";
+import { Bell, BookOpenCheck, Boxes, BrainCircuit, Cctv, CircleHelp, ClipboardCheck, Ellipsis, FileText, ListChecks, LogIn, LogOut, type LucideIcon, Map as MapIcon, MessageCircleQuestion, Moon, Radio, ScanLine, Search, Settings, Sun, Truck, Users, WifiOff } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { onSignedOut, post } from "./lib/api.ts";
 import { forget, hangUp, listen, refresh, useData, useLine } from "./lib/data.ts";
@@ -20,6 +20,7 @@ import { MovementScreen } from "./screens/movement.tsx";
 import { NowScreen } from "./screens/now.tsx";
 import { DayScreen, PeopleScreen, PersonScreen, SupplierScreen, SuppliersScreen, SystemScreen } from "./screens/office.tsx";
 import { ReviewScreen } from "./screens/review.tsx";
+import { CountScreen, ScanScreen } from "./screens/scan.tsx";
 import { SearchScreen } from "./screens/search.tsx";
 import { B, Empty, Sheet, Toasts, Trouble, Wait } from "./ui/bits.tsx";
 
@@ -76,6 +77,7 @@ interface Place {
 function usePlaces(): { title: string; of: Place[] }[] {
   const may = useMay();
   const { data } = useData<{ n: number; questions: number }>(may("review.answer") ? "/api/todo" : null);
+  const { data: counts } = useData<{ state: string }[]>(may("stock.count") ? "/api/counts" : null);
   const only = (of: (Place | false)[]) => of.filter((x): x is Place => !!x);
   return [
     {
@@ -89,9 +91,11 @@ function usePlaces(): { title: string; of: Place[] }[] {
     {
       title: "Goods",
       of: only([
+        may("carton.move") && { to: "/scan", name: "Scan", icon: ScanLine },
         may("stock.view") && { to: "/stock", name: "Stock", icon: Boxes },
         may("stock.view") && { to: "/in", name: "Goods in", icon: LogIn },
         may("stock.view") && { to: "/out", name: "Goods out", icon: LogOut },
+        may("stock.count") && { to: "/count", name: "Count", icon: ClipboardCheck, count: counts?.filter((c) => c.state === "asked").length },
         may("invoice.check") && { to: "/bills", name: "Bills", icon: FileText },
         may("invoice.check") && { to: "/suppliers", name: "Suppliers", icon: Truck },
       ]),
@@ -149,7 +153,8 @@ function Frame() {
     return stopEye;
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const first = ["/", "/check", "/stock"].map((to) => places.find((p) => p.to === to)).filter((x): x is Place => !!x);
+  // The owner asks, the people in the hall scan: that is the large button in the middle.
+  const first = (asks ? ["/", "/check", "/stock"] : ["/", "/count", "/stock"]).map((to) => places.find((p) => p.to === to)).filter((x): x is Place => !!x);
   const turn = () => {
     setMode(night ? "light" : "dark");
     setNight(!night);
@@ -233,6 +238,12 @@ function Frame() {
             Ask
           </button>
         )}
+        {!asks && may("carton.move") && (
+          <A to="/scan" className="dock-ask">
+            <ScanLine size={22} aria-hidden />
+            Scan
+          </A>
+        )}
         {first.slice(2).map((p) => (
           <DockItem key={p.to} of={p} on={here(route.path, p.to)} />
         ))}
@@ -247,7 +258,7 @@ function Frame() {
         <Sheet title="Everything" onClose={() => setSheet(null)}>
           <div className="more-grid">
             {places
-              .filter((p) => !first.some((f) => f.to === p.to))
+              .filter((p) => !first.some((f) => f.to === p.to) && (asks || p.to !== "/scan"))
               .map((p) => (
                 <A key={p.to} to={p.to}>
                   <p.icon size={23} aria-hidden />
@@ -326,6 +337,12 @@ function Screen({ path }: { path: string }): ReactNode {
       return id ? <BillScreen key={id} id={id} /> : <BillsScreen />;
     case "suppliers":
       return id ? <SupplierScreen key={id} id={id} /> : <SuppliersScreen />;
+    case "scan":
+    case "work":
+    case "find":
+      return <ScanScreen />;
+    case "count":
+      return <CountScreen />;
     case "search":
       return <SearchScreen />;
     case "map":

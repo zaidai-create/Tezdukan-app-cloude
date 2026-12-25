@@ -1,5 +1,5 @@
 /** Stock, cartons, deliveries and dispatches. */
-import { ArrowDownLeft, ArrowUpRight, Boxes, Check, Hash, LogIn, LogOut, MapPin, PackageCheck, PackageOpen, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Boxes, Check, Hash, LogIn, LogOut, MapPin, PackageCheck, PackageOpen, ScanLine, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { act } from "../lib/api.ts";
 import { refresh, useData } from "../lib/data.ts";
@@ -7,7 +7,7 @@ import { useMay } from "../lib/me.tsx";
 import { A, go, useRoute, useTitle } from "../lib/route.tsx";
 import { date, many, moment, num, phone, rupees, shortRupees } from "../lib/say.ts";
 import { cartonState, deliveryState, dispatchState } from "../lib/words.ts";
-import { B, Card, Cell, Chips, Empty, Field, Fold, Head, In, Load, Note, Sheet, Status, Stepper, Sure, Tile } from "../ui/bits.tsx";
+import { B, BA, Card, Cell, Chips, Empty, Field, Fold, Head, In, L, Load, Note, Sheet, Status, Stepper, Sure, Tile } from "../ui/bits.tsx";
 import { Chart } from "../ui/chart.tsx";
 import { type Carried, CarriedCard, Feed, type Happening, inCartons } from "../ui/rows.tsx";
 import { InNow, type OutPage, OutNow, RunningOut } from "./quick.tsx";
@@ -43,6 +43,8 @@ export function StockScreen() {
   const { query } = useRoute();
   const [show, setShow] = useState<"all" | "low">(query.has("low") ? "low" : "all");
   const [text, setText] = useState("");
+  const place = query.get("place");
+  if (place) return <PlaceStock key={place} id={place} />;
   return (
     <div className="page">
       <Head title="Stock" under="What the records say is in the godown" />
@@ -138,6 +140,46 @@ export function StockScreen() {
                 )}
               </div>
             </>
+          );
+        }}
+      </Load>
+    </div>
+  );
+}
+
+/** What stands at one place: the labelled cartons with that as their best known place. */
+function PlaceStock({ id }: { id: string }) {
+  const { data: places } = useData<{ id: string; name: string }[]>("/api/places");
+  const name = places?.find((p) => p.id === id)?.name ?? "This place";
+  return (
+    <div className="page">
+      <Head to="/stock" title={name} under="Labelled cartons that were last scanned or seen here" />
+      <Load<{ id: string; code: string; product: string; product_id: string; pieces: number; pack_size: number; place_from: string | null; place_at: string | null }[]> path={`/api/cartons?place=${id}&limit=200`}>
+        {(rows) => {
+          const groups = new Map<string, typeof rows>();
+          for (const r of rows) groups.set(r.product, [...(groups.get(r.product) ?? []), r]);
+          return rows.length ? (
+            [...groups].map(([product, of]) => (
+              <Card key={product} title={product} more={<b>{many(of.length, "carton", "cartons")}</b>} flush>
+                <div className="list">
+                  {of.map((r) => (
+                    <A key={r.id} to={`/carton/${r.code}`}>
+                      <L>{r.code}</L>
+                      <span className="grow small soft">
+                        {r.place_from === "camera" ? "read by a camera" : "scanned"} {moment(r.place_at)}
+                      </span>
+                      <span className="n">
+                        {num(r.pieces)} of {num(r.pack_size)}
+                      </span>
+                    </A>
+                  ))}
+                </div>
+              </Card>
+            ))
+          ) : (
+            <Empty title="No labelled carton is known here" icon={Boxes}>
+              Only cartons with a label have a known place. Scan them here once.
+            </Empty>
           );
         }}
       </Load>
@@ -442,6 +484,11 @@ export function InScreen({ id }: { id: string }) {
           return (
             <>
               <Head to="/in" title={d.supplier ?? "Goods in"} under={`${d.code} · ${moment(d.opened_at)}${d.vehicle ? ` · ${d.vehicle}` : ""}`}>
+                {d.state === "open" && may("carton.label") && (
+                  <BA to={`/scan?in=${d.id}`} icon={ScanLine}>
+                    Put labels on
+                  </BA>
+                )}
                 {d.state === "open" && may("receiving.count") && (
                   <B icon={Hash} run={() => setAdding(true)}>
                     Enter a count
@@ -737,7 +784,12 @@ export function OutScreen({ id }: { id: string }) {
                       </table>
                     </Fold>
                     {open && may("dispatch.close") && (
-                      <div className="card-foot">
+                      <div className="card-foot row wrap">
+                        {d.lines.some((l) => l.label_cartons) && may("dispatch.load") && (
+                          <BA to={`/scan?out=${d.id}`} icon={ScanLine}>
+                            Scan the cartons
+                          </BA>
+                        )}
                         <B look="go" icon={PackageCheck} run={() => run("dispatch_close", { dispatch: d.id })} done="Closed. The stock went down.">
                           The goods have left
                         </B>

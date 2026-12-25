@@ -32,10 +32,15 @@ export interface Trip {
 }
 
 const COS = Math.cos(Math.PI / 6);
-const BOX = 0.94;
-const GAP = 0.1;
-const TALL = 0.72;
 const LEVELS = 3;
+/** How large one drawn box is, in metres: smaller in a small hall, so that a small heap still looks like one. */
+function boxSize(floors: Point[][]): number {
+  const all = floors.flat();
+  const long = (n: 0 | 1) => Math.max(...all.map((p) => p[n])) - Math.min(...all.map((p) => p[n]));
+  return all.length ? Math.min(0.94, Math.max(0.52, Math.max(long(0), long(1)) * 0.045)) : 0.94;
+}
+const gapOf = (box: number) => box * 0.1;
+const tallOf = (box: number) => box * 0.77;
 
 export const middle = (floor: Point[]): Point => {
   const xs = floor.map((p) => p[0]);
@@ -53,24 +58,27 @@ const inside = ([x, y]: Point, shape: Point[]) => {
 };
 
 /** Where boxes can stand in a place, back to front. */
-function pitches(floor: Point[]): Point[] {
+function pitches(floor: Point[], box: number): Point[] {
   const xs = floor.map((p) => p[0]);
   const ys = floor.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const step = BOX + GAP;
-  const nx = Math.max(1, Math.floor((x1 - x0 - 0.25) / step));
-  const ny = Math.max(1, Math.floor((y1 - y0 - 0.25) / step));
-  const [sx, sy] = [x0 + (x1 - x0 - nx * step + GAP) / 2, y0 + (y1 - y0 - ny * step + GAP) / 2];
+  const gap = gapOf(box);
+  const step = box + gap;
+  const nx = Math.max(1, Math.floor((x1 - x0 - box * 0.27) / step));
+  const ny = Math.max(1, Math.floor((y1 - y0 - box * 0.27) / step));
+  const [sx, sy] = [x0 + (x1 - x0 - nx * step + gap) / 2, y0 + (y1 - y0 - ny * step + gap) / 2];
   const out: Point[] = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) out.push([sx + i * step, sy + j * step]);
-  const free = out.filter(([x, y]) => inside([x + BOX / 2, y + BOX / 2], floor));
-  return free.length ? free : [middle(floor).map((v) => v - BOX / 2) as Point];
+  const free = out.filter(([x, y]) => inside([x + box / 2, y + box / 2], floor));
+  return free.length ? free : [middle(floor).map((v) => v - box / 2) as Point];
 }
 
 const UNITS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
 /** One drawn box stands for this many cartons, so that the fullest place still fits. */
 export function boxUnit(spots: Spot[]): number {
-  const room = spots.filter((s) => s.floor).map((s) => ({ n: s.cartons, fits: Math.min(48, pitches(s.floor as Point[]).length * LEVELS) }));
+  const placed = spots.filter((s) => s.floor);
+  const box = boxSize(placed.map((s) => s.floor as Point[]));
+  const room = placed.map((s) => ({ n: s.cartons, fits: Math.min(48, pitches(s.floor as Point[], box).length * LEVELS) }));
   return UNITS.find((u) => room.every((r) => Math.ceil(r.n / u) <= r.fits)) ?? 1000;
 }
 
@@ -78,12 +86,14 @@ interface Geo {
   w: number;
   h: number;
   k: number;
+  box: number;
   at: (x: number, y: number, z?: number) => Point;
   edge: [number, number, number, number];
 }
 function geometry(floors: Point[][], width: number): Geo {
   const pts = floors.flat();
-  const pad = 1;
+  const box = boxSize(floors);
+  const pad = box * 1.06;
   const x0 = Math.min(...pts.map((p) => p[0])) - pad;
   const x1 = Math.max(...pts.map((p) => p[0])) + pad;
   const y0 = Math.min(...pts.map((p) => p[1])) - pad;
@@ -92,11 +102,12 @@ function geometry(floors: Point[][], width: number): Geo {
   const k = (width - 2 * side) / ((x1 - x0 + y1 - y0) * COS);
   const top = 2.6 * k + 30;
   const at = (x: number, y: number, z = 0): Point => [side + (x - x0 + y1 - y) * COS * k, top + ((x - x0 + y - y0) / 2 - z) * k];
-  return { w: width, h: top + ((x1 - x0 + y1 - y0) / 2 + 0.45) * k + 12, k, at, edge: [x0, y0, x1, y1] };
+  return { w: width, h: top + ((x1 - x0 + y1 - y0) / 2 + 0.45) * k + 12, k, box, at, edge: [x0, y0, x1, y1] };
 }
 const poly = (pts: Point[]) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
 function Box({ g, x, y, z, open }: { g: Geo; x: number; y: number; z: number; open: boolean }) {
+  const [BOX, TALL] = [g.box, tallOf(g.box)];
   const [a, b, c, d] = [g.at(x, y, z + TALL), g.at(x + BOX, y, z + TALL), g.at(x + BOX, y + BOX, z + TALL), g.at(x, y + BOX, z + TALL)];
   const [c0, d0, b0] = [g.at(x + BOX, y + BOX, z), g.at(x, y + BOX, z), g.at(x + BOX, y, z)];
   const mid = (p: Point, q: Point): Point => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -113,7 +124,7 @@ function Box({ g, x, y, z, open }: { g: Geo; x: number; y: number; z: number; op
 }
 
 function Stack({ g, spot, unit }: { g: Geo; spot: Spot; unit: number }) {
-  const places = pitches(spot.floor as Point[]);
+  const places = pitches(spot.floor as Point[], g.box);
   const n = Math.min(Math.ceil(spot.cartons / unit), places.length * LEVELS);
   const open = Math.min(n, Math.ceil(spot.open / unit));
   const boxes = Array.from({ length: n }, (_, i) => ({ p: places[i % places.length], z: Math.floor(i / places.length), open: i >= n - open }));
@@ -121,7 +132,7 @@ function Stack({ g, spot, unit }: { g: Geo; spot: Spot; unit: number }) {
   return (
     <>
       {boxes.map((b, i) => (
-        <Box key={i} g={g} x={b.p[0]} y={b.p[1]} z={b.z * TALL} open={b.open} />
+        <Box key={i} g={g} x={b.p[0]} y={b.p[1]} z={b.z * tallOf(g.box)} open={b.open} />
       ))}
     </>
   );
@@ -279,7 +290,7 @@ function spread(g: Geo, spots: Spot[], unit: number, boxes: boolean): { s: Spot;
   const out = spots.map((s) => {
     const floor = s.floor as Point[];
     const full = boxes && s.cartons > 0;
-    const high = full ? Math.min(LEVELS, Math.ceil(Math.ceil(s.cartons / unit) / pitches(floor).length)) * TALL : 0;
+    const high = full ? Math.min(LEVELS, Math.ceil(Math.ceil(s.cartons / unit) / pitches(floor, g.box).length)) * tallOf(g.box) : 0;
     const back = floor.reduce((a, b) => (sum(b) < sum(a) ? b : a));
     const [cx, cy] = full ? middle(floor) : back;
     const [x, y] = g.at(cx, cy, high + (full ? 0.35 : 0.1));

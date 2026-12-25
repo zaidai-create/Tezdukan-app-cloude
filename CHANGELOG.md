@@ -18,6 +18,14 @@ All notable changes, newest first. Dates are Asia/Karachi.
   picture with its boxes and the door line is the centre. All owner screens exist: stock, goods in and
   out, bills beside their paper, suppliers, cameras, search, map, learning, reports, people, settings
   (2026-12-25).
+- `deploy/install.sh` installs it on the computer that stays in the warehouse (Ubuntu 24.04): three
+  services, a copy of the records every night, updates that keep the records. Every change is tried
+  on real Windows, Mac and Ubuntu computers (2026-12-25).
+- A carton hidden behind somebody's back still counts as gone out or come in when they cross the
+  door line (2026-12-25).
+- For the people in the hall: point the phone at a label to look up, move, load or label a carton,
+  and count without seeing what the record expects. Handwritten bills can be typed in beside their
+  picture, line by line (2026-12-25).
 
 ### Design your store, the Shopify way (2026-11-29)
 

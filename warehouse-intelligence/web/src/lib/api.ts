@@ -26,7 +26,7 @@ export function uuid(): string {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function send(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<any> {
+export async function send(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<any> {
   const file = body instanceof FormData;
   const headers: Record<string, string> = { "X-From": "wi", "X-Lang": "en" };
   if (body !== undefined && !file) headers["Content-Type"] = "application/json";

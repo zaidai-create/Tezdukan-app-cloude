@@ -2258,6 +2258,30 @@ dialog.sheet[open] {
   border-top: 1px solid var(--line);
 }
 
+/* --- scanning -------------------------------------------------------------------------------------------------------- */
+
+.scan-view {
+  aspect-ratio: 4 / 3;
+}
+.scan-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scan-frame {
+  position: absolute;
+  inset: 16% 12% 24%;
+  border-radius: 22px;
+  box-shadow: 0 0 0 100vmax rgb(5 12 9 / 0.28);
+  border: 3px solid rgb(255 255 255 / 0.9);
+}
+.scan-view .pane {
+  white-space: normal;
+  border-radius: 18px;
+  padding-block: 9px;
+}
+
 /* --- the live picture ------------------------------------------------------------------------------------------------ */
 
 .live {
