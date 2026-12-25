@@ -1,0 +1,38 @@
+# Does the easy start of Warehouse Intelligence work on an ordinary computer? The start file is run as a user
+# runs it, a pretend phone joins as a camera and plays a film, and the system has to report the carton.
+name: Warehouse easy start
+
+on:
+  push:
+    paths:
+      - "warehouse-intelligence/server/**"
+      - "warehouse-intelligence/start.sh"
+      - "warehouse-intelligence/START-WINDOWS.bat"
+      - ".github/workflows/warehouse-start.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warehouse-start-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start it twice and use it
+        run: python3 -u warehouse-intelligence/server/tests/first_start.py
+        shell: bash
+        env:
+          WI_NO_PAUSE: "1"
+          PYTHONUTF8: "1"

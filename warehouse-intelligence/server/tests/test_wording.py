@@ -27,6 +27,7 @@ from wi.core.wording import (
     REPORT,
     WHATSAPP,
     WORDS,
+    fill,
 )
 
 HOME = Path(wi.__file__).parent
@@ -157,3 +158,9 @@ def test_money_as_people_write_it():
     assert [to_paisa(t) for t in ("1,25,000", "Rs. 450/-", "1250.50", "PKR 99", "-20", "", "12a", None, 12.5)] == [12500000, 45000, 125050, 9900, -2000, None, None, None, 1250]
     assert [rupees(p) for p in (125000, 125050, -500, 0, None)] == ["Rs 1,250", "Rs 1,250.50", "-Rs 5", "Rs 0", "–"]
     assert wording.pieces(1, "en") == "1 piece"
+
+
+def test_one_thing_is_not_said_like_many():
+    pair = ("{n:bill does|bills do} not match", "{n} بل نہیں ملتے")
+    assert fill(pair, "en", {"n": 1}) == "1 bill does not match" and fill(pair, "en", {"n": 12}) == "12 bills do not match" and fill(pair, "en", {"n": 0}) == "0 bills do not match"
+    assert "1" in fill(pair, "ur", {"n": 1})

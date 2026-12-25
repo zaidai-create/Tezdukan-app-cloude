@@ -179,7 +179,7 @@ def test_numbers_come_from_the_records(busy):
     assert a.title == f"Soap Lux: {58 * 48 + 80:,} pieces in stock"
     assert "57 cartons closed, without label" in text and "1 carton open, 43 pieces inside" in text and "85 pieces loose on the shelf" in text
     a, text = say(w, "which bills do not match")
-    assert a.title == "1 bills do not match the goods that came" and "Bill KT-77, Karachi Traders: Tea Tapal: 24 pieces missing (Rs 240)" in text
+    assert a.title == "1 bill does not match the goods that came" and "Bill KT-77, Karachi Traders: Tea Tapal: 24 pieces missing (Rs 240)" in text
     a, text = say(w, "which cartons arrived today?")
     assert a.title == "Today: 4 cartons arrived in 1 delivery" and "Tea Tapal: 96 pieces (4 cartons)" in text and "does not match the bill" in text
     a, text = say(w, "which cartons were dispatched today")

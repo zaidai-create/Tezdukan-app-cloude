@@ -171,7 +171,7 @@ def test_a_bill_that_does_not_add_up_is_reported(shop, reader):
     checks = {c["code"]: c for c in shop.app.value("select checks from wi.invoice where id = %s", (invoice["id"],))}
     assert (checks["line_sum"]["ok"], checks["total_sum"]["ok"]) == (False, False)
     [k] = cases(shop.app, "k.state = 'open'", (), "en", "Asia/Karachi")
-    assert "in 1 lines, quantity × rate is not the amount; the lines add up to Rs 69,720, the bill says Rs 66,720" in k["text"]
+    assert "in 1 line, quantity × rate is not the amount; the lines add up to Rs 69,720, the bill says Rs 66,720" in k["text"]
 
 
 def test_the_same_bill_twice(shop, reader):

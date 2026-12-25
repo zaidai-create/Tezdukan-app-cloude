@@ -234,11 +234,11 @@ BILL_REASONS: dict[str, tuple[str, str]] = {
     "supplier_unknown": ("the supplier is not known yet", "سپلائر ابھی معلوم نہیں"),
     "number_missing": ("the bill number could not be read", "بل نمبر پڑھا نہیں گیا"),
     "date_missing": ("the date could not be read", "تاریخ پڑھی نہیں گئی"),
-    "product_unknown": ("{n} products are new", "{n} پراڈکٹ نئے ہیں"),
-    "quantity_missing": ("{n} quantities could not be read", "{n} تعداد پڑھی نہیں گئی"),
-    "unit_unknown": ("in {n} lines it is not clear if cartons or pieces are meant", "{n} لائنوں میں واضح نہیں کہ کارٹن ہیں یا پیس"),
+    "product_unknown": ("{n:product is|products are} new", "{n} پراڈکٹ نئے ہیں"),
+    "quantity_missing": ("{n:quantity|quantities} could not be read", "{n} تعداد پڑھی نہیں گئی"),
+    "unit_unknown": ("in {n:line|lines} it is not clear if cartons or pieces are meant", "{n} لائنوں میں واضح نہیں کہ کارٹن ہیں یا پیس"),
     "no_lines": ("the products could not be read", "پراڈکٹ پڑھے نہیں گئے"),
-    "line_sum": ("in {n} lines, quantity × rate is not the amount", "{n} لائنوں میں تعداد × ریٹ رقم کے برابر نہیں"),
+    "line_sum": ("in {n:line|lines}, quantity × rate is not the amount", "{n} لائنوں میں تعداد × ریٹ رقم کے برابر نہیں"),
     "total_sum": ("the lines add up to {found}, the bill says {written}", "لائنوں کا جمع {found} ہے، بل پر {written} لکھا ہے"),
     "total_missing": ("the total could not be read", "کل رقم پڑھی نہیں گئی"),
     "hard_to_read": ("the picture is hard to read", "تصویر صاف نہیں"),
@@ -268,13 +268,13 @@ LEARNING: dict[str, tuple[str, str]] = {
 # Lines of the daily report and short facts in answers.
 REPORT: dict[str, tuple[str, str]] = {
     "day_title": ("{site}, {day}", "{site}، {day}"),
-    "in_line": ("Came in: {cartons} in {deliveries}", "آیا: {deliveries} میں {cartons}"),
+    "in_line": ("Came in: {cartons} in {deliveries:delivery|deliveries}", "آیا: {deliveries} ڈیلیوری میں {cartons}"),
     "in_none": ("No delivery was recorded", "کوئی ڈیلیوری درج نہیں ہوئی"),
-    "out_line": ("Went out: {cartons} in {dispatches}", "گیا: {dispatches} میں {cartons}"),
+    "out_line": ("Went out: {cartons} in {dispatches:dispatch|dispatches}", "گیا: {dispatches} ڈسپیچ میں {cartons}"),
     "out_none": ("No dispatch was recorded", "کوئی ڈسپیچ درج نہیں ہوا"),
     "seen_line": ("Seen by the cameras at the gate: {in} in, {out} out", "گیٹ پر کیمروں نے دیکھا: {in} اندر، {out} باہر"),
-    "unsure_line": ("{n} gate movements are still waiting for an answer", "گیٹ کی {n} حرکتیں ابھی جواب کی منتظر ہیں"),
-    "blind_line": ("The gate was not watched for {n} minutes", "{n} منٹ گیٹ پر نظر نہیں تھی"),
+    "unsure_line": ("{n:gate movement is|gate movements are} still waiting for an answer", "گیٹ کی {n} حرکتیں ابھی جواب کی منتظر ہیں"),
+    "blind_line": ("The gate was not watched for {n:minute|minutes}", "{n} منٹ گیٹ پر نظر نہیں تھی"),
     "cases_line": ("To check: {n}", "دیکھنے کے لیے: {n}"),
     "cases_none": ("Nothing needs to be checked", "دیکھنے کے لیے کچھ نہیں"),
     "questions_line": ("Questions waiting: {n}", "سوال باقی ہیں: {n}"),
@@ -290,10 +290,10 @@ NOTICES: dict[str, tuple[str, str]] = {
     "approve_dispatch": ("Dispatch {code} is waiting for your approval", "ڈسپیچ {code} آپ کی منظوری کا منتظر ہے"),
     "owner_asked": ("{who} asks about dispatch {code}", "{who} ڈسپیچ {code} کے بارے میں پوچھ رہا ہے"),
     "verify_delivery": ("Delivery {code} is counted. Please approve it", "ڈیلیوری {code} گن لی گئی۔ منظوری دیں"),
-    "questions": ("{n} short questions are waiting", "{n} چھوٹے سوال باقی ہیں"),
-    "counts": ("Please count {n} things today", "آج {n} چیزیں گن لیں"),
+    "questions": ("{n:short question is|short questions are} waiting", "{n} چھوٹے سوال باقی ہیں"),
+    "counts": ("Please count {n:thing|things} today", "آج {n} چیزیں گن لیں"),
     "summary": ("The day in short", "دن کا خلاصہ"),
-    "low_stock": ("{n} products are running low", "{n} پراڈکٹ کم ہو رہے ہیں"),
+    "low_stock": ("{n:product is|products are} running low", "{n} پراڈکٹ کم ہو رہے ہیں"),
     "disk": ("Only {n} GB are free on the warehouse computer. The video there will become shorter", "گودام کے کمپیوٹر پر صرف {n} GB جگہ باقی ہے۔ وہاں کی ویڈیو کم وقت کی رہ جائے گی"),
     "test": ("Notices work on this phone", "اس فون پر اطلاع آ رہی ہے"),
 }
@@ -323,9 +323,19 @@ def isolated(text: Any, lang: str) -> str:
     return f"\u2068{text}\u2069" if lang == "ur" else str(text)
 
 
+class _Counting(string.Formatter):
+    """{n:bill|bills} becomes "1 bill" or "3 bills"."""
+
+    def format_field(self, value: Any, format_spec: str) -> str:
+        if "|" not in format_spec:
+            return super().format_field(value, format_spec)
+        one, many = format_spec.split("|")
+        return f"{value} {one if value == '1' else many}"
+
+
 def fill(pair: tuple[str, str], lang: str, values: Mapping[str, Any] | None = None) -> str:
     text = pair[1] if lang == "ur" else pair[0]
-    return string.Formatter().vformat(text, (), _Gaps({k: isolated(v, lang) for k, v in (values or {}).items() if v is not None and v != ""}))
+    return _Counting().vformat(text, (), _Gaps({k: isolated(v, lang) for k, v in (values or {}).items() if v is not None and v != ""}))
 
 
 def word(key: str, lang: str, **values: Any) -> str:
@@ -338,14 +348,6 @@ def cartons(n: int | None, lang: str) -> str:
 
 def pieces(n: int | None, lang: str) -> str:
     return f"{n or 0:,} پیس" if lang == "ur" else f"{n} piece" if n == 1 else f"{n or 0:,} pieces"
-
-
-def deliveries_n(n: int, lang: str) -> str:
-    return f"{n} ڈیلیوری" if lang == "ur" else "1 delivery" if n == 1 else f"{n} deliveries"
-
-
-def dispatches_n(n: int, lang: str) -> str:
-    return f"{n} ڈسپیچ" if lang == "ur" else "1 dispatch" if n == 1 else f"{n} dispatches"
 
 
 def people(n: int, lang: str) -> str:

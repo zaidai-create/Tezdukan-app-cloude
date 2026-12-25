@@ -54,7 +54,7 @@ def test_from_a_photo_to_a_confirmed_bill(owner, boss, hand, world, send):
     assert (soap["product"], soap["product_from"], soap["cartons"], soap["pack_size"]) == ("Soap", "similar", 10, 48)
     assert tea["product_id"] is None and [x["name"] for x in tea["likely"]] == ["Tea"]
     assert {x["code"]: x["ok"] for x in page["checks"]}["product_unknown"] is False
-    assert [x["text"] for x in page["checks"] if not x["ok"]] == ["1 products are new"]
+    assert [x["text"] for x in page["checks"] if not x["ok"]] == ["1 product is new"]
     # The line can be marked on the picture that is shown next to it.
     assert soap["spot"]["page"] == 0 and page["paper"]["pages"] == 1
     r = boss.raw("GET", f"/api/document/{sent['document']}/page/0")
@@ -90,7 +90,7 @@ def test_correcting_a_bill_by_hand(owner, send):
     # A wrong quantity: the sum no longer fits, and it says so. Nothing is quietly repaired.
     edited = owner.put(f"/api/bill/{page['id']}", {**head, "lines": [line(soap, cartons=9), line(tea)]})
     bad = {x["code"]: x["text"] for x in edited["checks"] if not x["ok"]}
-    assert bad["line_sum"] == "in 1 lines, quantity × rate is not the amount"
+    assert bad["line_sum"] == "in 1 line, quantity × rate is not the amount"
     assert edited["lines"][0]["amount_paisa"] == soap["amount_paisa"]
     # New order, one line more, one line gone.
     extra = {"description": "Matches", "cartons": 1, "pack_size": 10, "rate_paisa": 1000, "amount_paisa": 10000}
