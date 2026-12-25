@@ -466,8 +466,9 @@ interface InPage extends InRow {
   lines: { id: string; product_id: string; product: string; pack_size: number; cartons: number; loose_pieces: number; damaged_pieces: number; counted_by: string; labelled: number }[];
   expected: { product_id: string; product: string; pack_size: number }[];
   compare: { product_id: string; product: string; invoiced_pieces: number; received_pieces: number; difference: number; pack_size: number; difference_paisa: number | null }[] | null;
-  events: Happening[];
-  movements: Carried[];
+  events?: Happening[];
+  /** Not there for people who may not see what the cameras saw. */
+  movements?: Carried[];
 }
 export function InScreen({ id }: { id: string }) {
   const may = useMay();
@@ -479,7 +480,7 @@ export function InScreen({ id }: { id: string }) {
       <Load<InPage & { invoice: { id: string; number: string } | null }> path={`/api/in/${id}`} lines={7}>
         {(d) => {
           const s = deliveryState(d.state);
-          const seen = d.movements.filter((m) => m.direction === "in" && m.verdict !== "no" && m.verdict !== "auto_no").reduce((a, m) => a + m.cartons, 0);
+          const seen = (d.movements ?? []).filter((m) => m.direction === "in" && m.verdict !== "no" && m.verdict !== "auto_no").reduce((a, m) => a + m.cartons, 0);
           const counted = d.lines.reduce((a, l) => a + l.cartons, 0);
           return (
             <>
@@ -509,9 +510,11 @@ export function InScreen({ id }: { id: string }) {
                 <Tile name="Counted by hand" icon={Hash} under={d.counted_by_name ?? undefined}>
                   {num(counted)}
                 </Tile>
-                <Tile name="Seen by the camera" icon={ArrowDownLeft} tone="in" under="a hint, never the stock">
-                  {num(seen)}
-                </Tile>
+                {d.movements && (
+                  <Tile name="Seen by the camera" icon={ArrowDownLeft} tone="in" under="a hint, never the stock">
+                    {num(seen)}
+                  </Tile>
+                )}
                 <Tile name="State" icon={PackageCheck} under={d.verified_by_name ? `Approved by ${d.verified_by_name}` : undefined}>
                   <span style={{ fontSize: 18 }}>{s.text}</span>
                 </Tile>
@@ -561,7 +564,7 @@ export function InScreen({ id }: { id: string }) {
                       </Empty>
                     )}
                   </Card>
-                  {d.movements.length > 0 && (
+                  {!!d.movements?.length && (
                     <Card title="Seen at the door" flush>
                       <div className="list">
                         {d.movements.slice(0, 6).map((m) => (
@@ -579,9 +582,11 @@ export function InScreen({ id }: { id: string }) {
                       </A>
                     </Card>
                   )}
-                  <Card title="Its story" flush>
-                    <Feed of={story(d.events)} days />
-                  </Card>
+                  {d.events && (
+                    <Card title="Its story" flush>
+                      <Feed of={story(d.events)} days />
+                    </Card>
+                  )}
                   {(d.state === "open" || d.state === "counted") && may("receiving.verify") && (
                     <B look="quiet" run={() => setSure("cancel")}>
                       Cancel this delivery
@@ -710,7 +715,7 @@ interface OutWhole extends OutPage {
   created_by_name: string | null;
   authorised_by_name: string | null;
   closed_at: string | null;
-  events: Happening[];
+  events?: Happening[];
   loads: { code: string | null }[];
 }
 export function OutScreen({ id }: { id: string }) {
@@ -796,7 +801,7 @@ export function OutScreen({ id }: { id: string }) {
                       </div>
                     )}
                   </Card>
-                  {d.movements.length > 0 && (
+                  {!!d.movements?.length && (
                     <Card title="Seen at the door" flush>
                       <div className="list">
                         {d.movements.slice(0, 8).map((m) => (
@@ -806,9 +811,11 @@ export function OutScreen({ id }: { id: string }) {
                     </Card>
                   )}
                 </div>
-                <Card title="Its story" flush>
-                  <Feed of={story(d.events)} days />
-                </Card>
+                {d.events && (
+                  <Card title="Its story" flush>
+                    <Feed of={story(d.events)} days />
+                  </Card>
+                )}
               </div>
               {sure && <Sure title="Cancel this dispatch?" text="Nothing of it may leave any more." yes="Cancel it" look="stop" reason="Why?" onClose={() => setSure(false)} run={(reason) => run("dispatch_cancel", { dispatch: d.id, reason })} />}
             </>

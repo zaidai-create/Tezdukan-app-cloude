@@ -95,10 +95,10 @@ export function Feed({ of, days, fresh }: { of: (Happening | Carried)[]; days?: 
   );
 }
 
-export const Way = ({ of }: { of: Pick<Carried, "from_zone" | "to_zone"> }) => (
+export const Way = ({ of }: { of: Pick<Carried, "from_zone" | "to_zone" | "direction"> }) => (
   <span className="way" dir="ltr">
-    {of.from_zone ?? "?"} <ArrowRight size={14} aria-hidden /> <span className="hidden">to</span>
-    {of.to_zone ?? "?"}
+    {of.from_zone ?? (of.direction === "in" ? "Outside" : "?")} <ArrowRight size={14} aria-hidden /> <span className="hidden">to</span>
+    {of.to_zone ?? (of.direction === "out" ? "Outside" : "?")}
   </span>
 );
 

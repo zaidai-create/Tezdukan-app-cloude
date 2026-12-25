@@ -174,28 +174,33 @@ interface SupplierRow {
   name: string;
   phone: string | null;
   last_bill: string | null;
-  bills: number;
-  billed_paisa: number;
-  paid_paisa: number;
-  claim_paisa: number;
-  owed_paisa: number;
+  /** The rest only for people who may see money. */
+  bills?: number;
+  billed_paisa?: number;
+  paid_paisa?: number;
+  claim_paisa?: number;
+  owed_paisa?: number;
 }
 export function SuppliersScreen() {
   useTitle("Suppliers");
+  const money = useMay()("finance.view");
+  const all = (rows: SupplierRow[], of: "owed_paisa" | "claim_paisa") => rows.reduce((a, r) => a + (r[of] ?? 0), 0);
   return (
     <div className="page">
-      <Head title="Suppliers" under="What you bought, paid and still owe, from your checked bills" />
+      <Head title="Suppliers" under={money ? "What you bought, paid and still owe, from your checked bills" : "Who brings the goods"} />
       <Load<SupplierRow[]> path="/api/suppliers">
         {(rows) => (
           <>
-            <section className="tiles">
-              <Tile name="You owe" icon={Wallet} tone="out">
-                <span title={rupees(rows.reduce((a, r) => a + r.owed_paisa, 0))}>{shortRupees(rows.reduce((a, r) => a + r.owed_paisa, 0))}</span>
-              </Tile>
-              <Tile name="Short or damaged goods" icon={Scale} tone="warn" under="you can ask it back">
-                <span title={rupees(rows.reduce((a, r) => a + r.claim_paisa, 0))}>{shortRupees(rows.reduce((a, r) => a + r.claim_paisa, 0))}</span>
-              </Tile>
-            </section>
+            {money && (
+              <section className="tiles">
+                <Tile name="You owe" icon={Wallet} tone="out">
+                  <span title={rupees(all(rows, "owed_paisa"))}>{shortRupees(all(rows, "owed_paisa"))}</span>
+                </Tile>
+                <Tile name="Short or damaged goods" icon={Scale} tone="warn" under="you can ask it back">
+                  <span title={rupees(all(rows, "claim_paisa"))}>{shortRupees(all(rows, "claim_paisa"))}</span>
+                </Tile>
+              </section>
+            )}
             <div className="card flush list">
               {rows.length ? (
                 rows.map((r) => (
@@ -207,16 +212,16 @@ export function SuppliersScreen() {
                       <b>{r.name}</b>
                       <br />
                       <span className="small soft">
-                        {many(r.bills, "bill", "bills")}
-                        {r.last_bill && ` · last ${ago(r.last_bill)}`}
-                        {r.claim_paisa > 0 && ` · ${rupees(r.claim_paisa)} to ask back`}
+                        {[r.bills !== undefined && many(r.bills, "bill", "bills"), r.last_bill ? `last bill ${ago(r.last_bill)}` : "no bill yet", !!r.claim_paisa && `${rupees(r.claim_paisa)} to ask back`].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <span className="r">
-                      <b className="n">{rupees(r.owed_paisa)}</b>
-                      <br />
-                      <span className="small soft">owed</span>
-                    </span>
+                    {r.owed_paisa !== undefined && (
+                      <span className="r">
+                        <b className="n">{rupees(r.owed_paisa)}</b>
+                        <br />
+                        <span className="small soft">owed</span>
+                      </span>
+                    )}
                   </A>
                 ))
               ) : (
@@ -233,9 +238,10 @@ export function SuppliersScreen() {
 }
 
 interface SupplierPage extends SupplierRow {
-  account: { billed_paisa: number; paid_paisa: number; claim_paisa: number; owed_paisa: number };
+  /** Only for people who may see money. */
+  account?: { billed_paisa: number; paid_paisa: number; claim_paisa: number; owed_paisa: number };
   products: { id: string; product: string; pieces: number; bills: number; last: string; piece_cost_paisa: number | null; before_paisa: number | null }[];
-  payments: { id: string; amount_paisa: number; paid_on: string; method: string; invoice: string | null; by: string | null; undone: boolean; reverses: string | null }[];
+  payments?: { id: string; amount_paisa: number; paid_on: string; method: string; invoice: string | null; by: string | null; undone: boolean; reverses: string | null }[];
 }
 type SupplierWhole = Omit<SupplierPage, "bills"> & { bills: { id: string; number: string | null; code: string; invoice_date: string; total_paisa: number; status: string }[] };
 export function SupplierScreen({ id }: { id: string }) {
@@ -253,16 +259,18 @@ export function SupplierScreen({ id }: { id: string }) {
                 </B>
               )}
             </Head>
-            <section className="tiles">
-              <Tile name="You owe" icon={Wallet} tone="out" under={rupees(s.account.owed_paisa)}>
-                {shortRupees(s.account.owed_paisa)}
-              </Tile>
-              <Tile name="Bought" under={rupees(s.account.billed_paisa)}>{shortRupees(s.account.billed_paisa)}</Tile>
-              <Tile name="Paid" under={rupees(s.account.paid_paisa)}>{shortRupees(s.account.paid_paisa)}</Tile>
-              <Tile name="To ask back" tone={s.account.claim_paisa ? "warn" : undefined}>
-                {shortRupees(s.account.claim_paisa)}
-              </Tile>
-            </section>
+            {s.account && (
+              <section className="tiles">
+                <Tile name="You owe" icon={Wallet} tone="out" under={rupees(s.account.owed_paisa)}>
+                  {shortRupees(s.account.owed_paisa)}
+                </Tile>
+                <Tile name="Bought" under={rupees(s.account.billed_paisa)}>{shortRupees(s.account.billed_paisa)}</Tile>
+                <Tile name="Paid" under={rupees(s.account.paid_paisa)}>{shortRupees(s.account.paid_paisa)}</Tile>
+                <Tile name="To ask back" tone={s.account.claim_paisa ? "warn" : undefined}>
+                  {shortRupees(s.account.claim_paisa)}
+                </Tile>
+              </section>
+            )}
             <div className="two">
               <div className="stack wide">
                 <Card title="Bills" flush>
@@ -286,7 +294,7 @@ export function SupplierScreen({ id }: { id: string }) {
                     })}
                   </div>
                 </Card>
-                {s.payments.length > 0 && (
+                {!!s.payments?.length && (
                   <Card title="Payments" flush>
                     <ul className="list">
                       {s.payments.map((p) => (
@@ -324,7 +332,7 @@ export function SupplierScreen({ id }: { id: string }) {
                 </ul>
               </Card>
             </div>
-            {pay && <PaySheet supplier={s.id} owed={s.account.owed_paisa} onClose={() => setPay(false)} />}
+            {pay && s.account && <PaySheet supplier={s.id} owed={s.account.owed_paisa} onClose={() => setPay(false)} />}
           </>
         )}
       </Load>

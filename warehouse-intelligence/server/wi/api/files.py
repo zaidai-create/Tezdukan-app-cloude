@@ -19,7 +19,7 @@ from ..core import labels, reports
 from ..core.clock import day_span, local, today
 from ..core.tell import events
 from ..db import Row
-from .base import Answer, C, Call, Problem, found, key_of
+from .base import Answer, C, Call, Problem, being_counted, found, key_of
 from .goods import what_is
 
 router = APIRouter()
@@ -227,14 +227,15 @@ def export(c: C, what: str, first: dt.date | None = None, last: dt.date | None =
     if what == "stock":
         c.need("stock.view")
         money = c.may("finance.view")
-        rows = reports.stock(db, "true", (), 100_000)
+        blind = being_counted(c)
+        rows = [r for r in reports.stock(db, "true", (), 100_000) if str(r["product_id"]) not in blind]
         return _csv(c, f"stock-{now}", [("Product", "name"), ("Brand", "brand"), ("Group", "category"), ("Pieces in a carton", "pieces_per_carton"), ("Pieces in stock", "pieces"), ("Cartons without label", "bulk_cartons"),
                                         ("Labelled cartons", "labelled_cartons"), ("Open cartons", "open_cartons"), ("Loose pieces", "loose_pieces"), ("Damaged pieces", "damaged_pieces"), ("Left the warehouse in 28 days", "used_pieces"),
                                         ("Lasts days", "days_left"), *([("Cost of a piece, Rs", _rs("piece_cost_paisa")), ("Value, Rs", _rs("value_paisa"))] if money else [])], rows)
     if what == "cartons":
         c.need("stock.view")
         return _csv(c, f"cartons-{now}", [("Carton", "code"), ("Product", "product_name"), ("Brand", "brand"), ("State", "state"), ("Size", "pack_size"), ("Pieces", "pieces"), ("Place", "place_name"), ("Known since", "place_at"), ("Known from", "place_from")],
-                    db.all("select *, state::text as state from wi.carton_now where state in ('arriving', 'sealed', 'open') order by code"))
+                    db.all("select *, state::text as state from wi.carton_now where state in ('arriving', 'sealed', 'open') and product_id <> all(%s::uuid[]) order by code", (list(being_counted(c)),)))
     if what == "ledger":
         c.need("finance.view")
         rows = db.all("""select t.id, t.at, t.kind::text as kind, p.name as product, p.brand, e.account::text as account, n.code as carton, e.pack_size, e.pieces, w.name as by, z.action, t.reverses, t.note

@@ -1,5 +1,5 @@
-import { Bell, BookOpenCheck, Boxes, BrainCircuit, Cctv, CircleHelp, ClipboardCheck, Ellipsis, FileText, ListChecks, LogIn, LogOut, type LucideIcon, Map as MapIcon, MessageCircleQuestion, Moon, Radio, ScanLine, Search, Settings, Sun, Truck, Users, WifiOff } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { Bell, BookOpenCheck, Boxes, BrainCircuit, Cctv, CircleAlert, CircleHelp, ClipboardCheck, Ellipsis, FileText, ListChecks, LogIn, LogOut, type LucideIcon, Map as MapIcon, MessageCircleQuestion, Moon, Radio, RefreshCw, ScanLine, Search, Settings, Sun, Truck, Users, WifiOff } from "lucide-react";
+import { Component, type ReactNode, useEffect, useState } from "react";
 import { onSignedOut, post } from "./lib/api.ts";
 import { forget, hangUp, listen, refresh, useData, useLine } from "./lib/data.ts";
 import { ownPass, startEye, stopEye, useEye } from "./lib/eye.ts";
@@ -67,6 +67,27 @@ function Inside() {
   );
 }
 
+/** A fault on one screen must never take the menu away with it. */
+class Safe extends Component<{ children: ReactNode }, { broken: boolean }> {
+  override state = { broken: false };
+  static getDerivedStateFromError() {
+    return { broken: true };
+  }
+  override render() {
+    if (!this.state.broken) return this.props.children;
+    return (
+      <div className="page slim">
+        <Empty title="This screen has a fault" icon={CircleAlert}>
+          <p>Your records are safe. Try again, or go on with another screen.</p>
+          <B icon={RefreshCw} small run={() => this.setState({ broken: false })}>
+            Try again
+          </B>
+        </Empty>
+      </div>
+    );
+  }
+}
+
 interface Place {
   to: string;
   name: string;
@@ -83,7 +104,7 @@ function usePlaces(): { title: string; of: Place[] }[] {
     {
       title: "",
       of: only([
-        { to: "/", name: "Live", icon: Radio },
+        may("evidence.view") ? { to: "/", name: "Live", icon: Radio } : { to: "/", name: "Today", icon: Sun },
         may("review.answer") && { to: "/check", name: "To check", icon: ListChecks, count: data?.n },
         may("review.answer") && { to: "/review", name: "Yes or no", icon: CircleHelp, count: data?.questions },
       ]),
@@ -225,7 +246,9 @@ function Frame() {
           </button>
         </header>
         <main>
-          <Screen path={route.path} />
+          <Safe key={route.path}>
+            <Screen path={route.path} />
+          </Safe>
         </main>
       </div>
       <nav className="dock" aria-label="Menu">

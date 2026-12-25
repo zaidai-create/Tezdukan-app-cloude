@@ -137,7 +137,8 @@ export interface OutPage {
   customer: string | null;
   lines: { product_id: string; product: string; label_cartons: boolean; pack_size: number; cartons: number; loose_pieces: number; pieces: number; in_stock: number }[];
   compare: { product_id: string; product: string; wanted: number; loaded: number; difference: number; pack_size: number | null; label_cartons: boolean }[];
-  movements: Carried[];
+  /** Not there for people who may not see what the cameras saw. */
+  movements?: Carried[];
 }
 
 /** An approved dispatch while it is being carried out: approved here, seen by the camera there. */
@@ -146,7 +147,9 @@ export function RunningOut({ id }: { id: string }) {
   const { data: d } = useData<OutPage>(`/api/out/${id}`);
   if (!d || (d.state !== "authorised" && d.state !== "loading")) return null;
   const approved = d.lines.reduce((a, l) => a + l.cartons, 0);
-  const seen = d.movements.filter((m) => m.direction === "out" && m.verdict !== "no" && m.verdict !== "auto_no").reduce((a, m) => a + m.cartons, 0);
+  const seen = d.movements
+    ? d.movements.filter((m) => m.direction === "out" && m.verdict !== "no" && m.verdict !== "auto_no").reduce((a, m) => a + m.cartons, 0)
+    : d.compare.reduce((a, c) => a + Math.floor(c.loaded / (c.pack_size || 1)), 0);
   const by = d.lines.every((l) => !l.label_cartons);
   const close = async () => {
     for (const l of d.lines) {
@@ -159,7 +162,7 @@ export function RunningOut({ id }: { id: string }) {
   return (
     <Card>
       <div className="row wrap">
-        <span className="grow">
+        <span className="grow roomy">
           <A to={`/out/${d.id}`} className="link code">
             {d.code}
           </A>{" "}
@@ -168,7 +171,7 @@ export function RunningOut({ id }: { id: string }) {
           <span className="soft small">{d.lines.map((l) => `${num(l.cartons)} × ${l.product}`).join(", ")}</span>
         </span>
         <Status tone={seen > approved ? "warn" : seen === approved ? "good" : "plain"}>
-          Approved {num(approved)} · seen out {num(seen)}
+          Approved {num(approved)} · {d.movements ? "seen out" : "loaded"} {num(seen)}
         </Status>
       </div>
       {approved <= 60 && (
@@ -178,7 +181,7 @@ export function RunningOut({ id }: { id: string }) {
           ))}
         </div>
       )}
-      {seen > approved && <p className="small" style={{ marginTop: 10 }}>{many(seen - approved, "carton", "cartons")} more than approved passed the camera.</p>}
+      {seen > approved && <p className="small" style={{ marginTop: 10 }}>{many(seen - approved, "carton", "cartons")} more than approved {d.movements ? "passed the camera" : "are loaded"}.</p>}
       {may("dispatch.close") && by && (
         <div className="row wrap" style={{ marginTop: 14 }}>
           <B small look="go" icon={PackageCheck} run={close} done="Closed. The stock went down.">

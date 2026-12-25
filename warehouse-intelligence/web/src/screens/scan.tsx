@@ -111,10 +111,10 @@ export function ScanScreen() {
   );
   const ready = job === "look" || (job === "move" && !!zone) || (job === "load" && !!out) || (job === "label" && !!what.product && !!pack);
   const jobs = [
-    { value: "look" as Job, label: "What is it?" },
-    ...(may("carton.move") ? [{ value: "move" as Job, label: "Put here" }] : []),
+    { value: "look" as Job, label: "Look up" },
+    ...(may("carton.move") ? [{ value: "move" as Job, label: "Move" }] : []),
     ...(may("dispatch.load") ? [{ value: "load" as Job, label: "Load", count: leaving.length }] : []),
-    ...(may("carton.label") ? [{ value: "label" as Job, label: "New label" }] : []),
+    ...(may("carton.label") ? [{ value: "label" as Job, label: "Label" }] : []),
   ];
   const hint = { look: "Point at a carton label, a place sign or a barcode", move: zone ? `Every carton you scan is at ${zone.name}` : "Scan the sign of the place, or choose it", load: "Every carton you scan is loaded", label: "Every new label you scan is on a carton of this product" }[job];
 
@@ -295,7 +295,7 @@ function What({ of: f, again }: { of: Found; again: () => void }) {
   if (f.type === "carton") return <CartonDo key={f.code} of={f} next={next} again={again} />;
   if (f.type === "label")
     return (
-      <Result icon={TagIcon} title={f.code} text={f.void ? "This label was cancelled. Take it off." : "A new label. It is not on a carton yet: choose New label above, then the product."}>
+      <Result icon={TagIcon} title={f.code} text={f.void ? "This label was cancelled. Take it off." : "A new label. It is not on a carton yet: choose Label above, then the product."}>
         {next}
       </Result>
     );

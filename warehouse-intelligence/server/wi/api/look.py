@@ -16,7 +16,7 @@ from ..core.when import Span
 from ..core.wording import NOTICES, fill
 from ..db import Row
 from ..learning import ask
-from .base import Answer, C, P, Problem, found, key_of
+from .base import Answer, C, P, Problem, being_counted, found, key_of
 
 router = APIRouter()
 
@@ -42,6 +42,8 @@ def now(c: C) -> Answer:
         out["in"] = [_short(r) for r in reports.deliveries(db, a, b)] + [_short(r) for r in reports.deliveries(db, a - dt.timedelta(days=30), a) if r["state"] in ("open", "counted")]
         out["out"] = [_short(r) for r in reports.dispatches(db, a, b)] + [_short(r) for r in reports.dispatches(db, a - dt.timedelta(days=30), a) if r["state"] in ("authorised", "loading", "draft")]
         have = reports.stock_at(db, b)
+        if blind := being_counted(c):  # the sum of everything would give the hidden number away
+            have["pieces"] = db.value("select coalesce(sum(pieces), 0)::int from wi.stock where active and product_id <> all(%s::uuid[])", (list(blind),))
         out["stock"] = {**have, "low": len(reports.low_stock(db))} if c.may("finance.view") else {"pieces": have["pieces"], "low": len(reports.low_stock(db))}
     if c.may("evidence.view"):
         out["inside"] = reports._inside(db, a, b)

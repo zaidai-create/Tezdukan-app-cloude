@@ -64,7 +64,8 @@ export function useData<T = any>(path: string | null): Shown<T> & { reload: () =
     },
     [path],
   );
-  const shown = useSyncExternalStore(watch, () => (path ? entry(path).shown : NOTHING));
+  const now = () => (path ? entry(path).shown : NOTHING);
+  const shown = useSyncExternalStore(watch, now, now);
   return { ...(shown as Shown<T>), reload: () => path && void load(path) };
 }
 

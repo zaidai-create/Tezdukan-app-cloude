@@ -29,6 +29,8 @@ All notable changes, newest first. Dates are Asia/Karachi.
 - The demo shows an untidy local godown with its own computer-made films, and the camera program was
   taught again with people who carry in the arms, on the shoulder and on the head. What got better and
   what got worse is in `docs/RESULTS.md` (2026-12-25).
+- People who load, count or check bills no longer get an empty page where the server leaves out what they
+  may not see, and the sum of all stock no longer gives a hidden count away (2026-12-25).
 
 ### Design your store, the Shopify way (2026-11-29)
 

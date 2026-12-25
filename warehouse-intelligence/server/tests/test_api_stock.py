@@ -194,6 +194,12 @@ def test_blind_counts(owner, hand, world, goods):
     assert mine["pieces"] is None and mine["counting"] is True
     assert "history" not in hand.get(f"/api/stock/{soap}")
     assert hand.get("/api/map")["counting"] is True
+    shown = sum(s["pieces"] or 0 for s in hand.get("/api/stock"))
+    assert hand.get("/api/now")["stock"]["pieces"] == shown, "the sum of everything does not give it away either"
+    assert owner.get("/api/now")["stock"]["pieces"] == shown + 970
+    for table in ("stock", "cartons"):
+        assert "Soap" not in hand.raw("GET", f"/api/export/{table}").text
+    assert "Soap" in owner.raw("GET", "/api/export/stock").text
     assert {s["name"]: s for s in owner.get("/api/stock")}["Soap"]["pieces"] == 970
     hand.do("count_enter", count=asked["id"], pieces=19 * 48)
     assert hand.get("/api/counts") == []

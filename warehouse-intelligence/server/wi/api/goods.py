@@ -10,7 +10,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from ..core import proof, reports, search
 from ..core.tell import cases, events
 from ..db import Row, Tx
-from .base import Answer, C, Call, P, changes, found, key_of, once
+from .base import Answer, C, Call, P, being_counted, changes, found, key_of, once
 from .do import Id, Key, Pack, Phone, Text
 from .look import compare_bill, compare_dispatch
 
@@ -20,15 +20,9 @@ NUMBERS = ("pieces", "bulk_cartons", "labelled_cartons", "open_cartons", "open_p
 IN_STOCK = "('arriving', 'sealed', 'open')"
 
 
-def _being_counted(c: Call) -> set[str]:
-    """Products whose number is hidden from those who count: a count that already knows the answer is
-    worth nothing."""
-    return set() if c.may("case.resolve") else {str(r["product_id"]) for r in c.db.all("select distinct product_id from wi.stock_count where state = 'asked'")}
-
-
 def _hide(c: Call, rows: list[Row]) -> list[Row]:
     """Prices only for people who may see money, and no number of a product that is being counted."""
-    blind = _being_counted(c)
+    blind = being_counted(c)
     for r in rows:
         if not c.may("finance.view"):
             for k in ("piece_cost_paisa", "value_paisa"):
@@ -193,7 +187,7 @@ def dispatch(c: C, key: str) -> Answer:
                                   (select z.name from wi.zone z where z.id = p.home_zone_id) as usual_place,
                                   (select jsonb_agg(jsonb_build_object('code', t.code, 'place', t.place_name) order by t.zone_at nulls last, t.code) from (select * from wi.carton_now n where n.product_id = l.product_id and n.state = 'sealed' order by n.code limit 6) t) as pick
                              from wi.dispatch_line l join wi.product p on p.id = l.product_id join wi.stock s on s.product_id = p.id where l.dispatch_id = %s order by product""", (key,))
-    blind = _being_counted(c)
+    blind = being_counted(c)
     for x in r["lines"]:
         if str(x["product_id"]) in blind:
             x.update(in_stock=None, labelled_cartons=None, bulk_cartons=None, counting=True)

@@ -225,6 +225,10 @@ button {
   flex: 1;
   min-width: 0;
 }
+/* Takes its own line on a phone instead of being squeezed beside something wide. */
+.grow.roomy {
+  flex-basis: 220px;
+}
 .end {
   margin-inline-start: auto;
 }
@@ -708,7 +712,7 @@ a.cell:hover {
 }
 .tile {
   display: grid;
-  align-content: space-between;
+  align-content: start;
   gap: 9px;
   padding: 16px 18px;
   transition: transform 0.16s ease-out;
@@ -1817,6 +1821,11 @@ dialog.sheet[open] {
   overflow: hidden;
   background: #0b120f;
 }
+@media (width < 480px) {
+  .thumb {
+    width: 84px;
+  }
+}
 .thumb img {
   width: 100%;
   height: 100%;
@@ -2395,6 +2404,7 @@ button.pane[aria-pressed="true"] {
   font-size: 26px;
 }
 .numbers .value small {
+  margin-inline-start: 0.3em;
   font-size: 15px;
 }
 .gate-count.jump b {

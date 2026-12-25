@@ -188,3 +188,9 @@ def page_of(before: str | None = None, limit: int = 60) -> Page:
 
 
 P = Annotated[Page, Depends(page_of)]
+
+
+def being_counted(c: Call) -> set[str]:
+    """Products whose number is hidden from those who count: a count that already knows the answer is
+    worth nothing."""
+    return set() if c.may("case.resolve") else {str(r["product_id"]) for r in c.db.all("select distinct product_id from wi.stock_count where state = 'asked'")}
