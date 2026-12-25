@@ -4,6 +4,29 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### Warehouse Intelligence, a separate product, starts in its own folder (2026-12-24)
+
+- `warehouse-intelligence/` holds a new product for warehouses with cameras. It shares no code or
+  data with TezDukan. TezDukan's types, lint, formatting, styles, deploys and code graph skip it.
+- So far: the database with its stock ledger, reading supplier bills, watching cameras, matching what
+  they saw with the records, learning from yes/no answers, the web server, a demo with a pretend
+  warehouse, and the first screens of the app (sign-in, now, to check, yes or no, one movement).
+- One command (`START-WINDOWS.bat` or `start.sh`) starts everything on one computer: its own database,
+  the web server, the cameras and the learning. The computer's own camera, any phone on the same Wi-Fi
+  (by a code to scan) and films exported from a recorder can be cameras (2026-12-24).
+- The app has a new look, after the owner's own earlier designs, and is in English only. The live
+  picture with its boxes and the door line is the centre. All owner screens exist: stock, goods in and
+  out, bills beside their paper, suppliers, cameras, search, map, learning, reports, people, settings
+  (2026-12-25).
+- `deploy/install.sh` installs it on the computer that stays in the warehouse (Ubuntu 24.04): three
+  services, a copy of the records every night, updates that keep the records. Every change is tried
+  on real Windows, Mac and Ubuntu computers (2026-12-25).
+- A carton hidden behind somebody's back still counts as gone out or come in when they cross the
+  door line (2026-12-25).
+- For the people in the hall: point the phone at a label to look up, move, load or label a carton,
+  and count without seeing what the record expects. Handwritten bills can be typed in beside their
+  picture, line by line (2026-12-25).
+
 ### Design your store, the Shopify way (2026-11-29)
 
 - Dukandars get "Design my store" (My store > Design my store): pick a theme colour, write an

@@ -1,0 +1,11 @@
+These short films, pictures and picture descriptions are cut from
+
+    PhysicalAI SDG-Warehouse (scenario "warehouse box pickup"), NVIDIA Corporation, 2026
+    https://huggingface.co/datasets/nvidia/PhysicalAI-WorldModel-Synthetic-Warehouse-Operations-Scenes
+
+under the OpenMDW License Agreement 1.1 (see LICENSE-OpenMDW-1.1.txt). They are computer-made: no real
+person and no real warehouse can be seen. Changes: shortened, made smaller, single pictures taken out.
+
+`score` in films.json is what this product's own model said about each film. For every film a version of
+the model was used that had not learned from that part of the synthetic building. `real` comes from the
+dataset's exact truth.

@@ -1,0 +1,46 @@
+{
+ "name": "RF-DETR Nano, taught to see cartons and people from above",
+ "from": "RF-DETR Nano by Roboflow, Apache-2.0 (https://github.com/roboflow/rf-detr); picture encoder DINOv2 by Meta, Apache-2.0",
+ "how": "Average of two trainings: one that never saw the test building and one that saw other parts of it.",
+ "learned_from": [
+  {
+   "data": "NVIDIA PhysicalAI SDG-Warehouse, scenario warehouse box pickup",
+   "licence": "OpenMDW-1.1",
+   "pictures": 750,
+   "kind": "computer-made",
+   "used_by": "second training"
+  },
+  {
+   "data": "Mact0/warehouse-object-detection (McCarthy Howe, Cassandra Phillips, Alfred Lee, Varun Sethi, Jada Hall)",
+   "licence": "CC BY 4.0",
+   "pictures": 939,
+   "kind": "computer-made"
+  },
+  {
+   "data": "Open Images V6, class Box",
+   "licence": "annotations CC BY 4.0, pictures CC BY 2.0",
+   "pictures": 1300,
+   "kind": "photos"
+  }
+ ],
+ "metrics": {
+  "note": "Measured on data other than your warehouse. Nobody can promise these numbers for your cameras: the learning page shows what was measured there.",
+  "synthetic_cctv": {
+   "pictures": 480,
+   "size": "704x396",
+   "person_ap50": 0.913,
+   "person_found": 0.893,
+   "carton_ap50": 0.576,
+   "carton_found": 0.648,
+   "carton_right": 0.483,
+   "carried_found": 0.835,
+   "note": "The test shows other areas of a synthetic building of which the second training had seen parts. The first training alone, which never saw it: persons 0.897, cartons 0.456, carried cartons found 0.534."
+  },
+  "photos": {
+   "pictures": 304,
+   "box_ap50": 0.725,
+   "box_found": 0.825,
+   "note": "Open Images photos with boxes, none used for training."
+  }
+ }
+}
