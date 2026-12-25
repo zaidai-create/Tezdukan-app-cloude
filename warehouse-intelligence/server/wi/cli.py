@@ -24,6 +24,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -113,6 +114,18 @@ def until_stopped() -> threading.Event:
 
 
 def _until_closed(number: int) -> None:
+    if sys.platform == "win32":
+        # Windows lets nobody else even look at an input that somebody is waiting on, and every library that
+        # is loaded takes a look: the web server would stand still for good. So this one only peeks.
+        import _winapi
+        import msvcrt
+
+        try:
+            while True:
+                _winapi.PeekNamedPipe(msvcrt.get_osfhandle(number), 0)
+                time.sleep(0.5)
+        except OSError:
+            return
     try:
         while os.read(number, 64):
             pass
