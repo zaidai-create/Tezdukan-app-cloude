@@ -1,10 +1,12 @@
 import "server-only";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
 import { defaultLocale, isLocale } from "@/i18n/locales";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { appRoles, roleHome, type AppRole } from "./roles";
+import { appRoles, PATH_HEADER, roleHome, type AppRole } from "./roles";
 import { isUsable, type RoleContext, type ShellSession } from "./session-types";
 
 const profileSchema = z.object({
@@ -42,6 +44,8 @@ function publicUrl(
  * (React cache) so layouts and pages share one lookup. Returns null when signed out.
  */
 export const getShellSession = cache(async (): Promise<ShellSession | null> => {
+  // The auth client checks the clock against the token, so this can never be prerendered.
+  await connection();
   const supabase = await getSupabaseServerClient();
   const { data: auth } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
@@ -58,6 +62,7 @@ export const getShellSession = cache(async (): Promise<ShellSession | null> => {
     supabase.rpc("my_role_contexts"),
   ]);
   if (profileResult.error || contextsResult.error) {
+    console.error("[session]", (profileResult.error ?? contextsResult.error)?.message);
     throw new Error("Could not load your account. Please try again.");
   }
 
@@ -110,7 +115,10 @@ export async function requireRole(role: AppRole, returnTo: string): Promise<Shel
   if (session.activeRole === role) return session;
   const candidate = session.contexts.find((c) => c.role === role && isUsable(c));
   if (candidate) {
-    const params = new URLSearchParams({ role, next: returnTo });
+    // The header and the page both ask for the role, and the first redirect wins. The address the
+    // person opened is the same for both, so a link in a message lands where it points.
+    const asked = (await headers()).get(PATH_HEADER);
+    const params = new URLSearchParams({ role, next: asked ?? returnTo });
     if (candidate.contextId) params.set("context", candidate.contextId);
     redirect(`/api/context/switch?${params}`);
   }

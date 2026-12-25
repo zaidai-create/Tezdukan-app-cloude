@@ -18,6 +18,7 @@ import { AddressChoices } from "@/features/addresses/components/address-list";
 import type { SavedAddress } from "@/features/addresses/schemas";
 import { usePathname } from "@/i18n/navigation";
 import { GeolocationProblem, getPosition } from "@/lib/geolocation";
+import { PausedMark } from "@/components/commerce/paused-mark";
 import { haptic } from "@/lib/haptics";
 import type { DeliveryZone } from "../schemas";
 import { useDeliveryPoint } from "../use-delivery-point";
@@ -110,17 +111,19 @@ export function LocationOptions({
                 <button
                   key={zone.id}
                   type="button"
-                  disabled={pending}
+                  disabled={pending || zone.paused}
                   onClick={() => {
                     set({ lat: zone.lat, lng: zone.lng, label: name });
                     onDone?.();
                   }}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink",
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink",
+                    zone.paused && "border-dashed text-muted",
                     "transition-colors duration-150 ease-out active:bg-primary-soft",
                   )}
                 >
                   {name}
+                  {zone.paused ? <PausedMark reason={zone.reason} /> : null}
                 </button>
               );
             })}

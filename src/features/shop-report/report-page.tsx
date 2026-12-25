@@ -15,12 +15,14 @@ import { cn } from "cn";
 import { EmptyState } from "@/components/states/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireDukan } from "@/features/ordering/data";
+import { DuesCard } from "@/features/shop-dues/dues-card";
 import { Link } from "@/i18n/navigation";
 import { TIME_ZONE, formatDate, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import { type ChartBar, SalesChart } from "./components/sales-chart";
 import { getSalesReport } from "./data";
 import { hourLabel, marginOf, peakIndex, percentChange, slotLabel } from "./figures";
+import { ServiceScoreCard } from "./score-card";
 import { type ReportRange, type SalesReport, reportRangeSchema, reportRanges } from "./schemas";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -361,6 +363,12 @@ async function ReportContent({ searchParams }: { searchParams: SearchParams }) {
           ) : null}
         </>
       )}
+      <Suspense fallback={null}>
+        <ServiceScoreCard shopId={shopId} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DuesCard shopId={shopId} />
+      </Suspense>
     </div>
   );
 }

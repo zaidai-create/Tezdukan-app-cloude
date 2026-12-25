@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { shopHoursSchema } from "./hours";
 
 export const storefrontProductSchema = z.object({
   id: z.uuid(),
@@ -112,10 +113,13 @@ const shopTerms = {
   eta_minutes: z.number().int().nullable(),
   min_order_paisa: z.number().int().nonnegative(),
   delivery_fee_paisa: z.number().int().nonnegative(),
+  /** The part of the fee that is only for now (rain, a busy evening); 0 most of the time. */
+  rush_fee_paisa: z.number().int().nonnegative().catch(0).default(0),
   free_delivery_above_paisa: z.number().int().nonnegative().nullable(),
   /** Average stars from delivered orders, one decimal; null until the first rating. */
   rating: z.number().min(1).max(5).nullable(),
   rating_count: z.number().int().nonnegative(),
+  hours: shopHoursSchema,
 };
 
 export const deliveryZoneSchema = z.object({
@@ -124,6 +128,9 @@ export const deliveryZoneSchema = z.object({
   name_ur: z.string().nullable(),
   lat: z.number(),
   lng: z.number(),
+  /** The team has stopped delivery here for now (rain, a strike), with the reason if given. */
+  paused: z.boolean().catch(false).default(false),
+  reason: z.string().nullable().catch(null).default(null),
 });
 export type DeliveryZone = z.infer<typeof deliveryZoneSchema>;
 
@@ -147,7 +154,6 @@ export const storefrontShopSchema = z.object({
   cover_path: z.string().nullable().optional(),
   area_name: z.string().nullable(),
   area_name_ur: z.string().nullable(),
-  pickup_enabled: z.boolean(),
   reviews: z.array(shopReviewSchema),
   products: shelfSchema,
   ...shopTerms,

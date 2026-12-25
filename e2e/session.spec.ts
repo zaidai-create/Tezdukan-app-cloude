@@ -127,7 +127,7 @@ test.describe("password reset", () => {
   });
 
   test("a forgotten password is reset with an SMS code", async ({ page }) => {
-    await page.goto("/forgot-password");
+    await page.goto("/forgot-password", { waitUntil: "networkidle" });
     await page.getByLabel(auth.phoneLabel).fill(phone);
     await page.getByRole("button", { name: auth.sendCode }).click();
 

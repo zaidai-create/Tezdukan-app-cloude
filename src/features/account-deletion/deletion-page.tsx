@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { getShellSession } from "@/lib/auth/session";
 import { whatsappHref } from "@/lib/contact";
-import { publicEnv } from "@/lib/env";
+import { getSupportContact } from "@/lib/platform/contact";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { DeletionForm } from "./components/deletion-form";
 
@@ -21,12 +21,13 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 async function DeletionState({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const done = (await searchParams).done === "1";
-  const [t, format, session] = await Promise.all([
+  const [t, format, session, support] = await Promise.all([
     getTranslations("dataDeletion"),
     getFormatter(),
     getShellSession(),
+    getSupportContact(),
   ]);
-  const whatsapp = whatsappHref(publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP, t("whatsappText"));
+  const whatsapp = whatsappHref(support.whatsapp, t("whatsappText"));
 
   if (done) {
     return (

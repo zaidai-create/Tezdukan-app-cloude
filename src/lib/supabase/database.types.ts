@@ -3,6 +3,62 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      account_blocks: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          ended_at: string | null;
+          ended_by: string | null;
+          id: string;
+          reason: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by?: string | null;
+          id?: string;
+          reason: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by?: string | null;
+          id?: string;
+          reason?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_blocks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_blocks_ended_by_fkey";
+            columns: ["ended_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_blocks_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       addresses: {
         Row: {
           area_id: string | null;
@@ -415,6 +471,97 @@ export type Database = {
           },
         ];
       };
+      app_texts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key: string;
+          locale: Database["public"]["Enums"]["app_locale"];
+          updated_at: string;
+          value: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key: string;
+          locale: Database["public"]["Enums"]["app_locale"];
+          updated_at?: string;
+          value?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key?: string;
+          locale?: Database["public"]["Enums"]["app_locale"];
+          updated_at?: string;
+          value?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_texts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      app_visits: {
+        Row: {
+          app_version: number | null;
+          created_at: string;
+          created_by: string | null;
+          day: string;
+          id: string;
+          platform: string;
+          role: Database["public"]["Enums"]["app_role"];
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          day?: string;
+          id?: string;
+          platform: string;
+          role: Database["public"]["Enums"]["app_role"];
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          app_version?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          day?: string;
+          id?: string;
+          platform?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_visits_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "app_visits_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -744,12 +891,15 @@ export type Database = {
         Row: {
           audience: Database["public"]["Enums"]["broadcast_audience"];
           body: string;
+          coupon_id: string | null;
           created_at: string;
           created_by: string | null;
+          grp: string | null;
           id: string;
           link: string | null;
           push_count: number;
           sent_count: number;
+          tag: string | null;
           title: string;
           to_user_id: string | null;
           updated_at: string;
@@ -758,12 +908,15 @@ export type Database = {
         Insert: {
           audience: Database["public"]["Enums"]["broadcast_audience"];
           body: string;
+          coupon_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          grp?: string | null;
           id?: string;
           link?: string | null;
           push_count?: number;
           sent_count?: number;
+          tag?: string | null;
           title: string;
           to_user_id?: string | null;
           updated_at?: string;
@@ -771,17 +924,27 @@ export type Database = {
         Update: {
           audience?: Database["public"]["Enums"]["broadcast_audience"];
           body?: string;
+          coupon_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          grp?: string | null;
           id?: string;
           link?: string | null;
           push_count?: number;
           sent_count?: number;
+          tag?: string | null;
           title?: string;
           to_user_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "broadcasts_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "broadcasts_created_by_fkey";
             columns: ["created_by"];
@@ -867,6 +1030,106 @@ export type Database = {
             columns: ["org_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      care_shifts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          ended_at: string | null;
+          ended_by_itself: boolean;
+          id: string;
+          started_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by_itself?: boolean;
+          id?: string;
+          started_at?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          ended_by_itself?: boolean;
+          id?: string;
+          started_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "care_shifts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "care_shifts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      care_topics: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          icon: string;
+          id: string;
+          is_active: boolean;
+          key: string | null;
+          name: string;
+          name_roman: string | null;
+          name_ur: string | null;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          key?: string | null;
+          name: string;
+          name_roman?: string | null;
+          name_ur?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          key?: string | null;
+          name?: string;
+          name_roman?: string | null;
+          name_ur?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "care_topics_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1439,6 +1702,7 @@ export type Database = {
           status: string;
           support_mode: string;
           team_requested_at: string | null;
+          topic_id: string | null;
           updated_at: string;
           user_id: string | null;
         };
@@ -1456,6 +1720,7 @@ export type Database = {
           status?: string;
           support_mode?: string;
           team_requested_at?: string | null;
+          topic_id?: string | null;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -1472,6 +1737,7 @@ export type Database = {
           status?: string;
           support_mode?: string;
           team_requested_at?: string | null;
+          topic_id?: string | null;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -1495,6 +1761,13 @@ export type Database = {
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
             referencedColumns: ["id"];
           },
           {
@@ -1535,6 +1808,241 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "counters_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      coupon_people: {
+        Row: {
+          coupon_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string | null;
+          id: string;
+          note: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          coupon_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          id?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          coupon_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          id?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupon_people_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_people_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_people_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_people_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      coupon_uses: {
+        Row: {
+          code: string;
+          coupon_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string;
+          discount_paisa: number;
+          id: string;
+          paid_by: string;
+          shop_id: string;
+          title: string;
+          updated_at: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          coupon_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id: string;
+          discount_paisa: number;
+          id?: string;
+          paid_by: string;
+          shop_id: string;
+          title: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          code?: string;
+          coupon_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string;
+          discount_paisa?: number;
+          id?: string;
+          paid_by?: string;
+          shop_id?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupon_uses_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: true;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_uses_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      coupons: {
+        Row: {
+          amount_paisa: number | null;
+          area_ids: string[] | null;
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string | null;
+          first_order_only: boolean;
+          id: string;
+          is_active: boolean;
+          is_listed: boolean;
+          kind: Database["public"]["Enums"]["coupon_kind"];
+          made_for: string | null;
+          max_discount_paisa: number | null;
+          min_order_paisa: number;
+          only_chosen: boolean;
+          paid_by: string;
+          per_person_limit: number;
+          percent: number | null;
+          shop_ids: string[] | null;
+          starts_at: string;
+          title: string;
+          title_ur: string | null;
+          total_limit: number | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa?: number | null;
+          area_ids?: string[] | null;
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          is_listed?: boolean;
+          kind: Database["public"]["Enums"]["coupon_kind"];
+          made_for?: string | null;
+          max_discount_paisa?: number | null;
+          min_order_paisa?: number;
+          only_chosen?: boolean;
+          paid_by?: string;
+          per_person_limit?: number;
+          percent?: number | null;
+          shop_ids?: string[] | null;
+          starts_at?: string;
+          title: string;
+          title_ur?: string | null;
+          total_limit?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number | null;
+          area_ids?: string[] | null;
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          is_active?: boolean;
+          is_listed?: boolean;
+          kind?: Database["public"]["Enums"]["coupon_kind"];
+          made_for?: string | null;
+          max_discount_paisa?: number | null;
+          min_order_paisa?: number;
+          only_chosen?: boolean;
+          paid_by?: string;
+          per_person_limit?: number;
+          percent?: number | null;
+          shop_ids?: string[] | null;
+          starts_at?: string;
+          title?: string;
+          title_ur?: string | null;
+          total_limit?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupons_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -1650,6 +2158,414 @@ export type Database = {
           },
           {
             foreignKeyName: "credit_notes_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_cards: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          keeper_id: string | null;
+          limits: string;
+          open_orders: number | null;
+          order_paisa: number | null;
+          org_id: string | null;
+          person_id: string | null;
+          shop_id: string | null;
+          tags: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keeper_id?: string | null;
+          limits?: string;
+          open_orders?: number | null;
+          order_paisa?: number | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keeper_id?: string | null;
+          limits?: string;
+          open_orders?: number | null;
+          order_paisa?: number | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_cards_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_keeper_id_fkey";
+            columns: ["keeper_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_cards_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_leads: {
+        Row: {
+          address: string | null;
+          area_id: string | null;
+          assigned_to: string | null;
+          contact_name: string | null;
+          created_at: string;
+          created_by: string | null;
+          expected_monthly_paisa: number | null;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          lat: number | null;
+          lng: number | null;
+          lost_reason: string | null;
+          name: string;
+          note: string | null;
+          org_id: string | null;
+          phone: string | null;
+          reached: number;
+          shop_id: string | null;
+          source: string;
+          stage: string;
+          stage_since: string;
+          tags: string[];
+          updated_at: string;
+          whatsapp: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          area_id?: string | null;
+          assigned_to?: string | null;
+          contact_name?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          expected_monthly_paisa?: number | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lat?: number | null;
+          lng?: number | null;
+          lost_reason?: string | null;
+          name: string;
+          note?: string | null;
+          org_id?: string | null;
+          phone?: string | null;
+          reached?: number;
+          shop_id?: string | null;
+          source?: string;
+          stage?: string;
+          stage_since?: string;
+          tags?: string[];
+          updated_at?: string;
+          whatsapp?: string | null;
+        };
+        Update: {
+          address?: string | null;
+          area_id?: string | null;
+          assigned_to?: string | null;
+          contact_name?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          expected_monthly_paisa?: number | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lat?: number | null;
+          lng?: number | null;
+          lost_reason?: string | null;
+          name?: string;
+          note?: string | null;
+          org_id?: string | null;
+          phone?: string | null;
+          reached?: number;
+          shop_id?: string | null;
+          source?: string;
+          stage?: string;
+          stage_since?: string;
+          tags?: string[];
+          updated_at?: string;
+          whatsapp?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "service_areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_leads_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_notes: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          created_by: string | null;
+          data: NonNullable<Json>;
+          deleted_at: string | null;
+          event: string | null;
+          happened_at: string;
+          id: string;
+          kind: string;
+          lead_id: string | null;
+          org_id: string | null;
+          outcome: string | null;
+          person_id: string | null;
+          shop_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          deleted_at?: string | null;
+          event?: string | null;
+          happened_at?: string;
+          id?: string;
+          kind: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          outcome?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          deleted_at?: string | null;
+          event?: string | null;
+          happened_at?: string;
+          id?: string;
+          kind?: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          outcome?: string | null;
+          person_id?: string | null;
+          shop_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_notes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_leads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_notes_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_tasks: {
+        Row: {
+          assigned_to: string | null;
+          created_at: string;
+          created_by: string | null;
+          data: NonNullable<Json>;
+          done_at: string | null;
+          done_by: string | null;
+          due_at: string;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          lead_id: string | null;
+          org_id: string | null;
+          person_id: string | null;
+          reminded_at: string | null;
+          rule: string | null;
+          shop_id: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_to?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_at: string;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          reminded_at?: string | null;
+          rule?: string | null;
+          shop_id?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          assigned_to?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: NonNullable<Json>;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_at?: string;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          lead_id?: string | null;
+          org_id?: string | null;
+          person_id?: string | null;
+          reminded_at?: string | null;
+          rule?: string | null;
+          shop_id?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_tasks_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_done_by_fkey";
+            columns: ["done_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_leads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_tasks_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
@@ -2498,6 +3414,218 @@ export type Database = {
           },
         ];
       };
+      fleet_riders: {
+        Row: {
+          area_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          duty_since: string | null;
+          id: string;
+          is_active: boolean;
+          lat: number | null;
+          lng: number | null;
+          location: unknown;
+          name: string;
+          note: string | null;
+          on_duty: boolean;
+          pay_paisa: number | null;
+          phone: string;
+          plate: string | null;
+          seen_at: string | null;
+          updated_at: string;
+          user_id: string | null;
+          vehicle: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          duty_since?: string | null;
+          id?: string;
+          is_active?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          location?: never;
+          name: string;
+          note?: string | null;
+          on_duty?: boolean;
+          pay_paisa?: number | null;
+          phone: string;
+          plate?: string | null;
+          seen_at?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+          vehicle?: string;
+        };
+        Update: {
+          area_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          duty_since?: string | null;
+          id?: string;
+          is_active?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          location?: never;
+          name?: string;
+          note?: string | null;
+          on_duty?: boolean;
+          pay_paisa?: number | null;
+          phone?: string;
+          plate?: string | null;
+          seen_at?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+          vehicle?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "fleet_riders_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "service_areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "fleet_riders_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "fleet_riders_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      help_questions: {
+        Row: {
+          answer: string;
+          answer_roman: string | null;
+          answer_ur: string | null;
+          audiences: string[];
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_published: boolean;
+          link: string | null;
+          question: string;
+          question_roman: string | null;
+          question_ur: string | null;
+          sort_order: number;
+          topic_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          answer_roman?: string | null;
+          answer_ur?: string | null;
+          audiences?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_published?: boolean;
+          link?: string | null;
+          question: string;
+          question_roman?: string | null;
+          question_ur?: string | null;
+          sort_order?: number;
+          topic_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: string;
+          answer_roman?: string | null;
+          answer_ur?: string | null;
+          audiences?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_published?: boolean;
+          link?: string | null;
+          question?: string;
+          question_roman?: string | null;
+          question_ur?: string | null;
+          sort_order?: number;
+          topic_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "help_questions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "help_questions_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      help_votes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          helpful: boolean;
+          id: string;
+          question_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          helpful: boolean;
+          id?: string;
+          question_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          helpful?: boolean;
+          id?: string;
+          question_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "help_votes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "help_votes_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "help_questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "help_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       integration_settings: {
         Row: {
           config: NonNullable<Json>;
@@ -3146,6 +4274,68 @@ export type Database = {
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      order_alerts: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string;
+          id: string;
+          late_at: string | null;
+          reminded_at: string | null;
+          reminders: number;
+          shop_id: string;
+          step: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id: string;
+          id?: string;
+          late_at?: string | null;
+          reminded_at?: string | null;
+          reminders?: number;
+          shop_id: string;
+          step: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string;
+          id?: string;
+          late_at?: string | null;
+          reminded_at?: string | null;
+          reminders?: number;
+          shop_id?: string;
+          step?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_alerts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_alerts_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_alerts_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
             referencedColumns: ["id"];
           },
         ];
@@ -4277,6 +5467,96 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "plans_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      platform_schedule: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          error: string | null;
+          id: string;
+          kind: string;
+          patch: NonNullable<Json>;
+          preview: Json | null;
+          ran_at: string | null;
+          run_at: string;
+          status: Database["public"]["Enums"]["schedule_status"];
+          target: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          id?: string;
+          kind: string;
+          patch: NonNullable<Json>;
+          preview?: Json | null;
+          ran_at?: string | null;
+          run_at: string;
+          status?: Database["public"]["Enums"]["schedule_status"];
+          target?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          id?: string;
+          kind?: string;
+          patch?: NonNullable<Json>;
+          preview?: Json | null;
+          ran_at?: string | null;
+          run_at?: string;
+          status?: Database["public"]["Enums"]["schedule_status"];
+          target?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_schedule_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      platform_settings: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key: string;
+          updated_at: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key?: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_settings_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -5861,6 +7141,177 @@ export type Database = {
           },
         ];
       };
+      rider_jobs: {
+        Row: {
+          asked_at: string;
+          cash_paisa: number | null;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string;
+          done_at: string | null;
+          given_at: string | null;
+          given_by: string | null;
+          going_at: string | null;
+          id: string;
+          pay_paisa: number | null;
+          picked_at: string | null;
+          problem: string | null;
+          problem_at: string | null;
+          refused: string[];
+          rider_id: string | null;
+          shop_id: string;
+          status: Database["public"]["Enums"]["rider_job_status"];
+          told_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asked_at?: string;
+          cash_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id: string;
+          done_at?: string | null;
+          given_at?: string | null;
+          given_by?: string | null;
+          going_at?: string | null;
+          id?: string;
+          pay_paisa?: number | null;
+          picked_at?: string | null;
+          problem?: string | null;
+          problem_at?: string | null;
+          refused?: string[];
+          rider_id?: string | null;
+          shop_id: string;
+          status?: Database["public"]["Enums"]["rider_job_status"];
+          told_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          asked_at?: string;
+          cash_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string;
+          done_at?: string | null;
+          given_at?: string | null;
+          given_by?: string | null;
+          going_at?: string | null;
+          id?: string;
+          pay_paisa?: number | null;
+          picked_at?: string | null;
+          problem?: string | null;
+          problem_at?: string | null;
+          refused?: string[];
+          rider_id?: string | null;
+          shop_id?: string;
+          status?: Database["public"]["Enums"]["rider_job_status"];
+          told_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rider_jobs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: true;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_given_by_fkey";
+            columns: ["given_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_rider_id_fkey";
+            columns: ["rider_id"];
+            isOneToOne: false;
+            referencedRelation: "fleet_riders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_jobs_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rider_ledger: {
+        Row: {
+          amount_paisa: number;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          happened_on: string;
+          id: string;
+          job_id: string | null;
+          kind: string;
+          note: string | null;
+          rider_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa: number;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          job_id?: string | null;
+          kind: string;
+          note?: string | null;
+          rider_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          job_id?: string | null;
+          kind?: string;
+          note?: string | null;
+          rider_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rider_ledger_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_ledger_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "rider_jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rider_ledger_rider_id_fkey";
+            columns: ["rider_id"];
+            isOneToOne: false;
+            referencedRelation: "fleet_riders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rider_locations: {
         Row: {
           accuracy_m: number | null;
@@ -6245,12 +7696,18 @@ export type Database = {
           city: string;
           created_at: string;
           created_by: string | null;
+          delivery_fee_paisa: number | null;
+          delivery_paused: boolean;
+          eta_minutes: number | null;
+          free_delivery_above_paisa: number | null;
           id: string;
           is_active: boolean;
           kind: Database["public"]["Enums"]["area_kind"];
+          min_order_paisa: number | null;
           name: string;
           name_ur: string | null;
           parent_id: string | null;
+          pause_reason: string | null;
           radius_m: number | null;
           slug: string;
           sort_order: number;
@@ -6265,12 +7722,18 @@ export type Database = {
           city?: string;
           created_at?: string;
           created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          delivery_paused?: boolean;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
           id?: string;
           is_active?: boolean;
           kind?: Database["public"]["Enums"]["area_kind"];
+          min_order_paisa?: number | null;
           name: string;
           name_ur?: string | null;
           parent_id?: string | null;
+          pause_reason?: string | null;
           radius_m?: number | null;
           slug: string;
           sort_order?: number;
@@ -6284,12 +7747,18 @@ export type Database = {
           city?: string;
           created_at?: string;
           created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          delivery_paused?: boolean;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
           id?: string;
           is_active?: boolean;
           kind?: Database["public"]["Enums"]["area_kind"];
+          min_order_paisa?: number | null;
           name?: string;
           name_ur?: string | null;
           parent_id?: string | null;
+          pause_reason?: string | null;
           radius_m?: number | null;
           slug?: string;
           sort_order?: number;
@@ -6308,6 +7777,49 @@ export type Database = {
             columns: ["parent_id"];
             isOneToOne: false;
             referencedRelation: "service_areas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_closings: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          missed_orders: number;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          missed_orders: number;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          missed_orders?: number;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_closings_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_closings_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
             referencedColumns: ["id"];
           },
         ];
@@ -6379,6 +7891,83 @@ export type Database = {
           },
           {
             foreignKeyName: "shop_customers_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_dues: {
+        Row: {
+          amount_paisa: number;
+          base_paisa: number | null;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string | null;
+          deleted_at: string | null;
+          happened_on: string;
+          id: string;
+          kind: Database["public"]["Enums"]["due_kind"];
+          method: Database["public"]["Enums"]["payment_method"] | null;
+          note: string | null;
+          rate_bps: number | null;
+          reference: string | null;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paisa: number;
+          base_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["due_kind"];
+          method?: Database["public"]["Enums"]["payment_method"] | null;
+          note?: string | null;
+          rate_bps?: number | null;
+          reference?: string | null;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_paisa?: number;
+          base_paisa?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          deleted_at?: string | null;
+          happened_on?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["due_kind"];
+          method?: Database["public"]["Enums"]["payment_method"] | null;
+          note?: string | null;
+          rate_bps?: number | null;
+          reference?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_dues_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_dues_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_dues_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
@@ -6587,6 +8176,67 @@ export type Database = {
             foreignKeyName: "shop_khata_entries_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_overrides: {
+        Row: {
+          commission_bps: number | null;
+          created_at: string;
+          created_by: string | null;
+          delivery_fee_paisa: number | null;
+          eta_minutes: number | null;
+          free_delivery_above_paisa: number | null;
+          id: string;
+          is_featured: boolean;
+          min_order_paisa: number | null;
+          note: string | null;
+          shop_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          commission_bps?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
+          id?: string;
+          is_featured?: boolean;
+          min_order_paisa?: number | null;
+          note?: string | null;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          commission_bps?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivery_fee_paisa?: number | null;
+          eta_minutes?: number | null;
+          free_delivery_above_paisa?: number | null;
+          id?: string;
+          is_featured?: boolean;
+          min_order_paisa?: number | null;
+          note?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_overrides_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_overrides_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
             referencedRelation: "shops";
             referencedColumns: ["id"];
           },
@@ -7352,15 +9002,22 @@ export type Database = {
           gallery_paths: string[];
           id: string;
           is_live: boolean;
+          locked_terms: string[];
           min_order_paisa: number;
+          own_terms: NonNullable<Json>;
+          paused_reason: string | null;
           payment_options: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled: boolean;
+          rush_fee_paisa: number;
+          rush_minutes: number;
           serves_all_city: boolean;
           shop_id: string;
           tagline: string | null;
+          terms_by: string;
           theme: Database["public"]["Enums"]["brand_theme"];
           timings: NonNullable<Json>;
           updated_at: string;
+          wants_live: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -7376,15 +9033,22 @@ export type Database = {
           gallery_paths?: string[];
           id?: string;
           is_live?: boolean;
+          locked_terms?: string[];
           min_order_paisa?: number;
+          own_terms?: NonNullable<Json>;
+          paused_reason?: string | null;
           payment_options?: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled?: boolean;
+          rush_fee_paisa?: number;
+          rush_minutes?: number;
           serves_all_city?: boolean;
           shop_id: string;
           tagline?: string | null;
+          terms_by?: string;
           theme?: Database["public"]["Enums"]["brand_theme"];
           timings?: NonNullable<Json>;
           updated_at?: string;
+          wants_live?: boolean;
         };
         Update: {
           about?: string | null;
@@ -7399,15 +9063,22 @@ export type Database = {
           gallery_paths?: string[];
           id?: string;
           is_live?: boolean;
+          locked_terms?: string[];
           min_order_paisa?: number;
+          own_terms?: NonNullable<Json>;
+          paused_reason?: string | null;
           payment_options?: Database["public"]["Enums"]["customer_payment_method"][];
           pickup_enabled?: boolean;
+          rush_fee_paisa?: number;
+          rush_minutes?: number;
           serves_all_city?: boolean;
           shop_id?: string;
           tagline?: string | null;
+          terms_by?: string;
           theme?: Database["public"]["Enums"]["brand_theme"];
           timings?: NonNullable<Json>;
           updated_at?: string;
+          wants_live?: boolean;
         };
         Relationships: [
           {
@@ -7657,6 +9328,145 @@ export type Database = {
           },
         ];
       };
+      support_cases: {
+        Row: {
+          answered_at: string | null;
+          answered_by: string | null;
+          asked_at: string;
+          assigned_at: string | null;
+          assigned_to: string | null;
+          closed_at: string | null;
+          closed_by: string | null;
+          conversation_id: string;
+          created_at: string;
+          created_by: string | null;
+          customer_order_id: string | null;
+          escalated_at: string | null;
+          handed_by: string | null;
+          id: string;
+          note: string | null;
+          opened_by: string;
+          priority: string;
+          rated_at: string | null;
+          reminded_at: string | null;
+          said: string | null;
+          stars: number | null;
+          topic_id: string | null;
+          updated_at: string;
+          waiting_since: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string | null;
+          answered_by?: string | null;
+          asked_at?: string;
+          assigned_at?: string | null;
+          assigned_to?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          conversation_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          escalated_at?: string | null;
+          handed_by?: string | null;
+          id?: string;
+          note?: string | null;
+          opened_by?: string;
+          priority?: string;
+          rated_at?: string | null;
+          reminded_at?: string | null;
+          said?: string | null;
+          stars?: number | null;
+          topic_id?: string | null;
+          updated_at?: string;
+          waiting_since?: string | null;
+        };
+        Update: {
+          answered_at?: string | null;
+          answered_by?: string | null;
+          asked_at?: string;
+          assigned_at?: string | null;
+          assigned_to?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          conversation_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          customer_order_id?: string | null;
+          escalated_at?: string | null;
+          handed_by?: string | null;
+          id?: string;
+          note?: string | null;
+          opened_by?: string;
+          priority?: string;
+          rated_at?: string | null;
+          reminded_at?: string | null;
+          said?: string | null;
+          stars?: number | null;
+          topic_id?: string | null;
+          updated_at?: string;
+          waiting_since?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "support_cases_answered_by_fkey";
+            columns: ["answered_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_closed_by_fkey";
+            columns: ["closed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_customer_order_id_fkey";
+            columns: ["customer_order_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_handed_by_fkey";
+            columns: ["handed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_cases_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       support_messages: {
         Row: {
           attachments: string[];
@@ -7712,6 +9522,64 @@ export type Database = {
             columns: ["ticket_id"];
             isOneToOne: false;
             referencedRelation: "support_tickets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      support_replies: {
+        Row: {
+          body: string;
+          body_roman: string | null;
+          body_ur: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          sort_order: number;
+          title: string;
+          topic_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          body_roman?: string | null;
+          body_ur?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          sort_order?: number;
+          title: string;
+          topic_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          body_roman?: string | null;
+          body_ur?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          sort_order?: number;
+          title?: string;
+          topic_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "support_replies_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "support_replies_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "care_topics";
             referencedColumns: ["id"];
           },
         ];
@@ -7830,6 +9698,42 @@ export type Database = {
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      team_settings: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key: string;
+          updated_at: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key?: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "team_settings_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -8026,12 +9930,69 @@ export type Database = {
           },
         ];
       };
+      uploads: {
+        Row: {
+          added: number;
+          changed: number;
+          created_at: string;
+          created_by: string | null;
+          entity: string;
+          file_name: string;
+          id: string;
+          left_out: number;
+          row_count: number;
+          undone: number;
+          undone_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added?: number;
+          changed?: number;
+          created_at?: string;
+          created_by?: string | null;
+          entity: string;
+          file_name: string;
+          id?: string;
+          left_out?: number;
+          row_count: number;
+          undone?: number;
+          undone_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          added?: number;
+          changed?: number;
+          created_at?: string;
+          created_by?: string | null;
+          entity?: string;
+          file_name?: string;
+          id?: string;
+          left_out?: number;
+          row_count?: number;
+          undone?: number;
+          undone_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "uploads_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           created_at: string;
           created_by: string | null;
+          desks: string[] | null;
+          desks_before_crm: string[] | null;
           granted_by: string | null;
           id: string;
+          revoked_at: string | null;
           role: Database["public"]["Enums"]["platform_role"];
           updated_at: string;
           user_id: string;
@@ -8040,8 +10001,11 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by?: string | null;
+          desks?: string[] | null;
+          desks_before_crm?: string[] | null;
           granted_by?: string | null;
           id?: string;
+          revoked_at?: string | null;
           role: Database["public"]["Enums"]["platform_role"];
           updated_at?: string;
           user_id: string;
@@ -8049,8 +10013,11 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by?: string | null;
+          desks?: string[] | null;
+          desks_before_crm?: string[] | null;
           granted_by?: string | null;
           id?: string;
+          revoked_at?: string | null;
           role?: Database["public"]["Enums"]["platform_role"];
           updated_at?: string;
           user_id?: string;
@@ -8569,8 +10536,22 @@ export type Database = {
     };
     Functions: {
       add_shop_products: { Args: { p_items: Json; p_shop_id: string }; Returns: Json };
+      admin_about: { Args: { p_id: string; p_subject: string }; Returns: Json };
+      admin_activity: {
+        Args: {
+          p_actor?: string;
+          p_before?: string;
+          p_desk?: string;
+          p_entity_id?: string;
+          p_limit?: number;
+        };
+        Returns: Json;
+      };
       admin_approvals: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_areas: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_assistant: { Args: { p_text?: string }; Returns: Json };
       admin_audit: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
+      admin_badges: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_broadcast: {
         Args: {
           p_audience: Database["public"]["Enums"]["broadcast_audience"];
@@ -8585,9 +10566,173 @@ export type Database = {
         Args: { p_audience: Database["public"]["Enums"]["broadcast_audience"] };
         Returns: Json;
       };
+      admin_broadcasts: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_care_cases: {
+        Args: { p_from: string; p_limit?: number; p_offset?: number; p_to: string };
+        Returns: Json;
+      };
+      admin_care_chat: { Args: { p_id: string }; Returns: Json };
+      admin_care_chats: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_topic?: string;
+          p_view?: string;
+          p_who?: string;
+        };
+        Returns: Json;
+      };
+      admin_care_team: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_change: { Args: { p_kind: string; p_patch: Json; p_target: Json }; Returns: Json };
+      admin_chats: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
+        Returns: Json;
+      };
+      admin_colleagues: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_confirm: { Args: { p_id: string; p_yes?: boolean }; Returns: Json };
+      admin_content: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_coupons: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_crm_drop_note: { Args: { p_back?: boolean; p_id: string }; Returns: undefined };
+      admin_crm_join: {
+        Args: { p_lead_id: string; p_org_id?: string; p_shop_id?: string };
+        Returns: undefined;
+      };
+      admin_crm_log: {
+        Args: {
+          p_body?: string;
+          p_done?: string[];
+          p_id: string;
+          p_kind: string;
+          p_lost_reason?: string;
+          p_next?: Json;
+          p_outcome?: string;
+          p_stage?: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
+      admin_crm_results: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_crm_tags: { Args: { p_subject: string }; Returns: Json };
+      admin_customer_report: {
+        Args: { p_area?: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
+      admin_decide_deletion: {
+        Args: { p_id: string; p_notes?: string; p_status: string };
+        Returns: Json;
+      };
+      admin_deletions: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_dues: {
+        Args: { p_limit?: number; p_offset?: number; p_shop_id: string };
+        Returns: Json;
+      };
+      admin_duty: { Args: { p_on: boolean }; Returns: Json };
+      admin_file_taken: {
+        Args: { p_rows: number; p_shop_id?: string; p_what: string };
+        Returns: undefined;
+      };
+      admin_fill_shelf: { Args: { p_items: Json; p_shop_id: string }; Returns: Json };
+      admin_find: { Args: { p_each?: number; p_query: string }; Returns: Json };
+      admin_finish_chat: { Args: { p_id: string }; Returns: undefined };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_followups: {
+        Args: { p_limit?: number; p_mine?: boolean; p_offset?: number; p_view?: string };
+        Returns: Json;
+      };
+      admin_free_riders: { Args: { p_order_id: string }; Returns: Json };
+      admin_give_coupon: {
+        Args: {
+          p_amount_paisa: number;
+          p_days?: number;
+          p_note?: string;
+          p_order_id?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      admin_give_order: { Args: { p_order_id: string; p_rider_id?: string }; Returns: Json };
+      admin_group_people: {
+        Args: {
+          p_group?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_tag?: string;
+        };
+        Returns: Json;
+      };
+      admin_groups: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_health: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_help: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_lead: { Args: { p_id: string }; Returns: Json };
+      admin_leads: {
+        Args: {
+          p_area?: string;
+          p_assigned?: string;
+          p_kind?: string;
+          p_limit?: number;
+          p_nobody?: boolean;
+          p_offset?: number;
+          p_query?: string;
+          p_source?: string;
+          p_stage?: string;
+          p_tag?: string;
+        };
+        Returns: Json;
+      };
+      admin_live: { Args: { p_area?: string }; Returns: Json };
+      admin_lock: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_lock_now: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_message_group: {
+        Args: {
+          p_body: string;
+          p_coupon?: Json;
+          p_group: string;
+          p_link?: string;
+          p_tag: string;
+          p_title: string;
+        };
+        Returns: Json;
+      };
+      admin_money: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_move_order: {
+        Args: { p_kind: string; p_order_id: string; p_reason?: string; p_to: string };
+        Returns: Json;
+      };
+      admin_new_password: { Args: { p_done?: boolean; p_user_id: string }; Returns: undefined };
+      admin_order: { Args: { p_id: string; p_kind: string }; Returns: Json };
+      admin_order_list: {
+        Args: {
+          p_kind?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_org_id?: string;
+          p_person_id?: string;
+          p_query?: string;
+          p_shop_id?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
       admin_orders: {
         Args: { p_kind?: string; p_limit?: number; p_query?: string; p_status?: string };
+        Returns: Json;
+      };
+      admin_org: { Args: { p_id: string }; Returns: Json };
+      admin_org_list: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
+        Returns: Json;
+      };
+      admin_org_products: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_org_id: string;
+          p_query?: string;
+          p_view?: string;
+        };
         Returns: Json;
       };
       admin_organizations: {
@@ -8595,9 +10740,104 @@ export type Database = {
         Returns: Json;
       };
       admin_overview: { Args: { p_range?: string }; Returns: Json };
+      admin_password: { Args: { p_password: string }; Returns: Json };
+      admin_people: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string; p_view?: string };
+        Returns: Json;
+      };
+      admin_person: { Args: { p_id: string }; Returns: Json };
+      admin_prepare: {
+        Args: {
+          p_at?: string;
+          p_kind: string;
+          p_patch: Json;
+          p_target: Json;
+          p_transcript?: string;
+        };
+        Returns: Json;
+      };
+      admin_product: { Args: { p_id: string }; Returns: Json };
+      admin_products: {
+        Args: {
+          p_brand?: string;
+          p_category?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
+      admin_promotions: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_propose: {
+        Args: { p_kind: string; p_patch: Json; p_target: Json; p_transcript?: string };
+        Returns: Json;
+      };
+      admin_record_due: {
+        Args: {
+          p_amount_paisa: number;
+          p_kind: string;
+          p_method?: string;
+          p_note?: string;
+          p_on?: string;
+          p_reference?: string;
+          p_shop_id: string;
+        };
+        Returns: Json;
+      };
+      admin_remind_shop: { Args: { p_order_id: string }; Returns: Json };
+      admin_report: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
+      admin_reset_pin: { Args: { p_user_id: string }; Returns: Json };
+      admin_reviews: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_shop_id?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
+      admin_rider: { Args: { p_id: string }; Returns: Json };
+      admin_rider_money: {
+        Args: { p_amount_paisa: number; p_kind: string; p_note?: string; p_rider_id: string };
+        Returns: Json;
+      };
+      admin_riders: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_risky: {
+        Args: { p_limit?: number; p_offset?: number; p_view?: string };
+        Returns: Json;
+      };
+      admin_rules: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_save: { Args: { p_entity: string; p_id: string; p_patch: Json }; Returns: Json };
+      admin_save_setting: { Args: { p_key: string; p_patch: Json }; Returns: Json };
+      admin_schedule: {
+        Args: { p_kind: string; p_patch: Json; p_run_at: string; p_target: Json };
+        Returns: Json;
+      };
+      admin_schedule_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_scorecard: { Args: { p_shop_id: string }; Returns: Json };
+      admin_scorecards: { Args: { p_area?: string; p_from: string; p_to: string }; Returns: Json };
+      admin_security: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_set_block: {
+        Args: { p_blocked: boolean; p_reason?: string; p_user_id: string };
+        Returns: Json;
+      };
+      admin_set_device: { Args: { p_do: string; p_id: string }; Returns: Json };
       admin_set_flag: { Args: { p_enabled: boolean; p_key: string }; Returns: Json };
       admin_set_org_status: {
         Args: { p_org_id: string; p_reason?: string; p_status: string };
+        Returns: Json;
+      };
+      admin_set_pin: {
+        Args: {
+          p_agent?: string;
+          p_code?: string;
+          p_device?: string;
+          p_ip?: string;
+          p_old?: string;
+          p_pin: string;
+        };
         Returns: Json;
       };
       admin_set_shop_delivery: {
@@ -8608,11 +10848,82 @@ export type Database = {
         Args: { p_reason?: string; p_shop_id: string; p_status: string };
         Returns: Json;
       };
+      admin_set_team: {
+        Args: { p_desks?: string[]; p_phone: string; p_role: string };
+        Returns: Json;
+      };
+      admin_set_text: {
+        Args: {
+          p_key: string;
+          p_locale: Database["public"]["Enums"]["app_locale"];
+          p_value: string;
+        };
+        Returns: Json;
+      };
+      admin_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_shelf_gaps: {
+        Args: {
+          p_category?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_shop_id: string;
+        };
+        Returns: Json;
+      };
+      admin_shelves: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_shop: { Args: { p_id: string }; Returns: Json };
+      admin_shop_list: {
+        Args: {
+          p_area?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
+      admin_shop_products: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_shop_id: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
       admin_shops: {
         Args: { p_limit?: number; p_query?: string; p_status?: string };
         Returns: Json;
       };
+      admin_team: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_touch: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_undo: { Args: { p_id: string }; Returns: Json };
+      admin_undo_upload: { Args: { p_id: string }; Returns: Json };
+      admin_unlock: {
+        Args: { p_agent?: string; p_device?: string; p_ip?: string; p_pin: string };
+        Returns: Json;
+      };
+      admin_unschedule: { Args: { p_id: string }; Returns: Json };
+      admin_upload: {
+        Args: {
+          p_add_brands?: boolean;
+          p_assigned_to?: string;
+          p_entity: string;
+          p_file?: string;
+          p_left_out?: number;
+          p_row_count?: number;
+          p_rows: Json;
+          p_upload?: string;
+        };
+        Returns: Json;
+      };
+      admin_uploads: { Args: { p_entity: string }; Returns: Json };
       admin_users: { Args: { p_limit?: number; p_query?: string }; Returns: Json };
+      admin_void_due: { Args: { p_id: string; p_reason: string }; Returns: Json };
+      admin_void_rider_money: { Args: { p_id: string; p_reason: string }; Returns: Json };
       apply_for_distributor: {
         Args: {
           p_address_line: string;
@@ -8728,6 +11039,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      ask_rider: { Args: { p_order_id: string }; Returns: Json };
       browse_catalog: {
         Args: {
           p_brand_id?: string;
@@ -8813,6 +11125,10 @@ export type Database = {
       cart_summary: { Args: { p_shop_id: string }; Returns: Json };
       catalog_facets: { Args: { p_category_id?: string; p_shop_id: string }; Returns: Json };
       chat_unread_count: { Args: { p_org_id?: string; p_shop_id?: string }; Returns: number };
+      check_coupon: {
+        Args: { p_code: string; p_shop_id: string; p_subtotal_paisa: number };
+        Returns: Json;
+      };
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_s: number };
         Returns: boolean;
@@ -8877,6 +11193,7 @@ export type Database = {
         }[];
       };
       delivery_zones: { Args: Record<PropertyKey, never>; Returns: Json };
+      home_banners: { Args: { p_lat?: number; p_lng?: number }; Returns: Json };
       khata_add_customer: {
         Args: { p_name: string; p_phone?: string; p_shop_id: string };
         Returns: string;
@@ -8894,6 +11211,7 @@ export type Database = {
       khata_customer: { Args: { p_customer_id: string }; Returns: Json };
       khata_remove_entry: { Args: { p_entry_id: string }; Returns: number };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
+      my_access: { Args: Record<PropertyKey, never>; Returns: Json };
       my_account_deletion: { Args: Record<PropertyKey, never>; Returns: Json };
       my_applications: { Args: Record<PropertyKey, never>; Returns: Json };
       my_buy_again: { Args: { p_lat?: number; p_limit?: number; p_lng?: number }; Returns: Json };
@@ -8901,6 +11219,8 @@ export type Database = {
         Args: { p_org_id?: string; p_shop_id?: string; p_support_queue?: boolean };
         Returns: Json;
       };
+      my_coupons: { Args: { p_shop_id: string; p_subtotal_paisa: number }; Returns: Json };
+      my_dues: { Args: { p_limit?: number; p_shop_id: string }; Returns: Json };
       my_role_contexts: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -8913,8 +11233,14 @@ export type Database = {
         }[];
       };
       my_saved_products: { Args: { p_lat?: number; p_lng?: number }; Returns: Json };
+      my_shop_score: { Args: { p_shop_id: string }; Returns: Json };
       nearby_dukans: { Args: { p_lat?: number; p_limit?: number; p_lng?: number }; Returns: Json };
       next_counter: { Args: { p_scope: string }; Returns: number };
+      note_support_topic: {
+        Args: { p_conversation_id: string; p_topic_id: string };
+        Returns: undefined;
+      };
+      note_visit: { Args: { p_app_version?: number; p_platform: string }; Returns: undefined };
       open_conversation: {
         Args: {
           p_kind: Database["public"]["Enums"]["conversation_kind"];
@@ -8925,6 +11251,7 @@ export type Database = {
       };
       order_delivery_code: { Args: { p_order_id: string }; Returns: string };
       order_item_replacements: { Args: { p_item_id: string }; Returns: Json };
+      order_rider: { Args: { p_order_id: string }; Returns: Json };
       org_brand: { Args: { p_org_id: string }; Returns: Json };
       org_catalog: {
         Args: {
@@ -8984,6 +11311,18 @@ export type Database = {
         };
         Returns: Json;
       };
+      place_order_with_coupon: {
+        Args: {
+          p_address_id: string;
+          p_coupon: string;
+          p_if_unavailable?: Database["public"]["Enums"]["unavailable_choice"];
+          p_items: Json;
+          p_note?: string;
+          p_request_id?: string;
+          p_shop_id: string;
+        };
+        Returns: Json;
+      };
       post_support_assistant_note: {
         Args: { p_code: string; p_conversation_id: string };
         Returns: boolean;
@@ -9001,11 +11340,16 @@ export type Database = {
         Args: { p_comment?: string; p_order_id: string; p_rating: number };
         Returns: Json;
       };
+      rate_help: { Args: { p_helpful: boolean; p_question_id: string }; Returns: undefined };
       rate_order: {
         Args: { p_comment?: string; p_order_id: string; p_rating: number };
         Returns: undefined;
       };
       rate_order_items: { Args: { p_order_id: string; p_ratings: Json }; Returns: number };
+      rate_support: {
+        Args: { p_conversation_id: string; p_said?: string; p_stars: number };
+        Returns: undefined;
+      };
       register_organization: {
         Args: {
           p_address_line: string;
@@ -9408,6 +11752,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      rider_duty: { Args: { p_lat?: number; p_lng?: number; p_on: boolean }; Returns: Json };
+      rider_home: { Args: Record<PropertyKey, never>; Returns: Json };
+      rider_spot: { Args: { p_lat: number; p_lng: number }; Returns: undefined };
+      rider_step: { Args: { p_job_id: string; p_reason?: string; p_step: string }; Returns: Json };
       save_distributor_product: { Args: { p_org_id: string; p_product: Json }; Returns: string };
       search_catalog: {
         Args: { p_limit?: number; p_query: string; p_shop_id: string };
@@ -9591,6 +11939,7 @@ export type Database = {
         Returns: undefined;
       };
       toggle_saved_product: { Args: { p_inventory_id: string }; Returns: boolean };
+      unask_rider: { Args: { p_order_id: string }; Returns: Json };
       unregister_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       update_customer_order_status: {
         Args: {
@@ -9719,6 +12068,7 @@ export type Database = {
       content_owner_type: "platform" | "org" | "shop";
       conversation_kind: "trade" | "support";
       counterparty_type: "shop" | "shop_customer";
+      coupon_kind: "percent" | "amount" | "free_delivery";
       credit_note_status: "issued" | "applied" | "void";
       customer_order_status:
         | "placed"
@@ -9730,6 +12080,7 @@ export type Database = {
         | "rejected";
       customer_payment_method: "cod" | "jazzcash" | "easypaisa" | "raast" | "bank_transfer";
       deletion_request_status: "requested" | "in_review" | "completed" | "rejected";
+      due_kind: "commission" | "coupon" | "payment" | "payout" | "adjustment" | "rider";
       expense_category: "rent" | "bijli" | "salaries" | "gas" | "transport" | "other";
       fulfilment_type: "delivery" | "pickup";
       integration_kind:
@@ -9807,7 +12158,9 @@ export type Database = {
       review_target_type: "shop" | "organization";
       reward_reason:
         "order_delivered" | "on_time_payment" | "streak_bonus" | "adjustment" | "redeemed";
+      rider_job_status: "wanted" | "given" | "going" | "picked" | "delivered" | "cancelled";
       sale_channel: "counter" | "online";
+      schedule_status: "waiting" | "done" | "failed" | "cancelled";
       scheme_kind: "buy_x_get_y" | "slab_discount" | "bundle" | "flat_discount";
       scheme_product_role: "trigger" | "reward" | "bundle_item";
       shop_kind:
@@ -10005,6 +12358,7 @@ export const Constants = {
       content_owner_type: ["platform", "org", "shop"],
       conversation_kind: ["trade", "support"],
       counterparty_type: ["shop", "shop_customer"],
+      coupon_kind: ["percent", "amount", "free_delivery"],
       credit_note_status: ["issued", "applied", "void"],
       customer_order_status: [
         "placed",
@@ -10017,6 +12371,7 @@ export const Constants = {
       ],
       customer_payment_method: ["cod", "jazzcash", "easypaisa", "raast", "bank_transfer"],
       deletion_request_status: ["requested", "in_review", "completed", "rejected"],
+      due_kind: ["commission", "coupon", "payment", "payout", "adjustment", "rider"],
       expense_category: ["rent", "bijli", "salaries", "gas", "transport", "other"],
       fulfilment_type: ["delivery", "pickup"],
       integration_kind: [
@@ -10101,7 +12456,9 @@ export const Constants = {
         "adjustment",
         "redeemed",
       ],
+      rider_job_status: ["wanted", "given", "going", "picked", "delivered", "cancelled"],
       sale_channel: ["counter", "online"],
+      schedule_status: ["waiting", "done", "failed", "cancelled"],
       scheme_kind: ["buy_x_get_y", "slab_discount", "bundle", "flat_discount"],
       scheme_product_role: ["trigger", "reward", "bundle_item"],
       shop_kind: [

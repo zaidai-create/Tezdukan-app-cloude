@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getPlatform } from "@/lib/platform/config";
+import { orderingState } from "@/lib/platform/schema";
 import { CartBoundary } from "../components/cart-boundary";
 import { getCart, getShopAddress, requireDukan } from "../data";
 import { CheckoutScreen } from "./checkout-screen";
@@ -19,10 +21,18 @@ function CheckoutSkeleton() {
 async function CheckoutContent() {
   await connection();
   const { shopId } = await requireDukan("/dukan/checkout");
-  const [cart, shop] = await Promise.all([getCart(shopId), getShopAddress(shopId)]);
+  const [cart, shop, platform] = await Promise.all([
+    getCart(shopId),
+    getShopAddress(shopId),
+    getPlatform(),
+  ]);
   return (
     <CartBoundary shopId={shopId} cart={cart}>
-      <CheckoutScreen shopId={shopId} shop={shop} />
+      <CheckoutScreen
+        shopId={shopId}
+        shop={shop}
+        orderingOpen={orderingState(platform, "stock", new Date()).open}
+      />
     </CartBoundary>
   );
 }

@@ -6,7 +6,7 @@ const ROMAN_URDU = new Set(
 
 /**
  * Which language to answer in, from the person's own words: Urdu script, Roman Urdu or
- * English. The FAQ is in English, so without this the model drifts into English.
+ * English. The help answers are given to the model in English, so without this the model drifts into English.
  */
 export function replyLanguage(text: string): "Urdu (Urdu script)" | "Roman Urdu" | "English" {
   if (/[\u0600-\u06FF]/.test(text)) return "Urdu (Urdu script)";

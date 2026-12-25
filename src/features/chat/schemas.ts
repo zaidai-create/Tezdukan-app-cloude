@@ -50,6 +50,11 @@ export const conversationDetailSchema = z.object({
   conversation: conversationCardSchema,
   messages: z.array(chatMessageSchema),
   has_more: z.boolean(),
+  /** The team has finished the chat a short while ago: the stars the person gave, if any. */
+  finished: z
+    .object({ at: timestamp, stars: z.number().int().nullable(), said: z.string().nullable() })
+    .nullable()
+    .optional(),
 });
 export type ConversationDetail = z.infer<typeof conversationDetailSchema>;
 
@@ -60,4 +65,5 @@ export const SYSTEM_CODES = {
   support_team_requested: "teamRequested",
   support_assistant_unavailable: "assistantUnavailable",
   support_assistant_retry: "assistantRetry",
+  support_finished: "finished",
 } as const;

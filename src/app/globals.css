@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A name that reads left to right on a page that reads right to left: with dir="auto" it is cut
+ * at its end, and this keeps it on the side of the page where the rest of the text begins. */
+@utility match-parent {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 @utility bg-aisle-green {
   background-image: var(--aisle-green);
 }
@@ -89,6 +96,29 @@
   /* Materials: translucent bars that blur what scrolls under them (nav dock, sticky header). */
   --material: rgb(255 255 255 / 0.74);
   --material-edge: rgb(255 255 255 / 0.7);
+
+  /*
+   * The control panel's glass (owner's call, Dec 2026: Apple-style glass for admin only). Panels
+   * are translucent over "awning light": wide bands of the brand's colours, like sun through a
+   * dukan's awning. Only the bars that content scrolls under also blur.
+   */
+  --glass: rgb(255 255 255 / 0.52);
+  --glass-panel: rgb(255 255 255 / 0.66);
+  --glass-well: rgb(17 22 20 / 0.05);
+  --glass-line: rgb(17 22 20 / 0.08);
+  --glass-hover: rgb(255 255 255 / 0.6);
+  --glass-lit: rgb(255 255 255 / 0.95);
+  --glass-ring: rgb(255 255 255 / 0.5);
+  --glass-shadow: 0 1px 1px rgb(17 22 20 / 0.03), 0 14px 32px -18px rgb(11 60 40 / 0.28);
+  --glass-bar-shadow: 0 1px 1px rgb(17 22 20 / 0.04), 0 20px 44px -22px rgb(11 60 40 / 0.42);
+  --glass-solid: #fafcf9;
+  --glass-thumb: #ffffff;
+  --awning-light:
+    linear-gradient(112deg, transparent 2%, rgb(255 176 32 / 0.17) 13%, transparent 25%),
+    linear-gradient(112deg, transparent 27%, rgb(46 211 163 / 0.19) 39%, transparent 52%),
+    linear-gradient(112deg, transparent 54%, rgb(255 176 32 / 0.12) 65%, transparent 77%),
+    linear-gradient(112deg, transparent 78%, rgb(46 211 163 / 0.17) 91%, transparent 104%),
+    linear-gradient(180deg, #eaf1ec, #f3f5ef);
 
   /* Category tile tints (soft, photo-friendly) */
   /* Aisle cards on home: one deep colour per aisle, white text, the same in dark mode. */
@@ -177,6 +207,24 @@
   --material: rgb(22 33 28 / 0.76);
   --material-edge: rgb(255 255 255 / 0.08);
 
+  --glass: rgb(20 33 27 / 0.56);
+  --glass-panel: rgb(28 43 36 / 0.62);
+  --glass-well: rgb(0 0 0 / 0.26);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --glass-hover: rgb(255 255 255 / 0.07);
+  --glass-lit: rgb(255 255 255 / 0.17);
+  --glass-ring: rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 16px 36px -18px rgb(0 0 0 / 0.65);
+  --glass-bar-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 0 22px 48px -20px rgb(0 0 0 / 0.75);
+  --glass-solid: #18231e;
+  --glass-thumb: #f3f8f5;
+  --awning-light:
+    linear-gradient(112deg, transparent 2%, rgb(255 176 32 / 0.1) 13%, transparent 25%),
+    linear-gradient(112deg, transparent 27%, rgb(46 211 163 / 0.14) 39%, transparent 52%),
+    linear-gradient(112deg, transparent 54%, rgb(255 176 32 / 0.07) 65%, transparent 77%),
+    linear-gradient(112deg, transparent 78%, rgb(46 211 163 / 0.12) 91%, transparent 104%),
+    linear-gradient(180deg, #0d1613, #0a110e);
+
   --tint-green: #14231c;
   --tint-amber: #2a2312;
   --tint-peach: #2b1d14;
@@ -201,6 +249,10 @@
 
 @theme inline {
   /* Brand + derived colours */
+  --color-glass-line: var(--glass-line);
+  --color-glass-hover: var(--glass-hover);
+  --color-glass-well: var(--glass-well);
+  --color-glass-solid: var(--glass-solid);
   --color-primary: var(--primary);
   --color-primary-strong: var(--primary-strong);
   --color-mint: var(--mint);
@@ -603,6 +655,81 @@
       background-color: var(--surface);
     }
   }
+  /* The control panel. A fixed layer paints the light; it never repaints while scrolling. */
+  .awning-light {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--awning-light);
+  }
+  /* A floating bar: blurs what scrolls under it. */
+  .glass {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    backdrop-filter: blur(26px) saturate(185%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-lit),
+      inset 0 0 0 1px var(--glass-ring),
+      var(--glass-bar-shadow);
+  }
+  /* A card on the light: see-through, but nothing scrolls under it, so no blur to pay for. */
+  .glass-panel {
+    background-color: var(--glass-panel);
+    box-shadow:
+      inset 0 1px 0 var(--glass-lit),
+      inset 0 0 0 1px var(--glass-ring),
+      var(--glass-shadow);
+  }
+  /* A track pressed into the glass: segmented controls, search fields. */
+  .glass-well {
+    background-color: var(--glass-well);
+    box-shadow:
+      inset 0 1px 2px rgb(17 22 20 / 0.07),
+      inset 0 0 0 1px var(--glass-line);
+  }
+  /* The raised part inside a well: the chosen segment. */
+  .glass-chip {
+    background-color: var(--glass-solid);
+    box-shadow:
+      inset 0 1px 0 var(--glass-lit),
+      0 1px 2px rgb(17 22 20 / 0.12),
+      0 4px 12px -4px rgb(17 22 20 / 0.14);
+  }
+  /* Content fades out under the floating top bar instead of being cut by it. */
+  .glass-fade {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0) 45%, transparent);
+    mask-image: linear-gradient(180deg, rgb(0 0 0) 45%, transparent);
+  }
+  /* The end of a scrolling list fades, so it reads as "there is more". */
+  .fade-end {
+    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0) calc(100% - 28px), transparent);
+    mask-image: linear-gradient(180deg, rgb(0 0 0) calc(100% - 28px), transparent);
+  }
+  .lite .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--glass-solid);
+  }
+  .lite .glass-fade {
+    display: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: var(--glass-solid);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-panel {
+      background-color: var(--glass-solid);
+    }
+    .glass-fade {
+      display: none;
+    }
+  }
   /* Top-lit filled surface (primary buttons, the active tab, the cart bar). Pair with
      `inset-shadow-edge` for the lit top edge; outer shadows still compose with it. */
   .sheen {
@@ -641,6 +768,83 @@
 /* The opening screen, once a session: the boot script marks <html> when it was already shown,
    and picks the short brand splash once the intro has been seen on this phone. */
 html.td-ad-seen [data-launch-ad] {
+  display: none;
+}
+
+/*
+ * Inside the control panel the shared parts (cards, fields, buttons) sit on glass: the same
+ * tokens, see-through. Menus and sheets open on the body, outside this, and stay solid.
+ */
+:is([data-admin], [data-admin-sheet]) [data-slot="switch-thumb"] {
+  background-color: var(--glass-thumb);
+}
+[data-admin] {
+  /* Sales charts: steps of the brand pair that stay apart for colour-blind eyes on glass. */
+  --chart-1: #12784c;
+  --chart-2: #e08a00;
+  /* No nav dock here: what sits above it elsewhere goes down to the edge of the screen. */
+  --bottom-nav-space: var(--safe-bottom);
+  --surface: var(--glass-panel);
+  --border: var(--glass-line);
+  --subtle: var(--glass-well);
+  --elevation-card: inset 0 1px 0 var(--glass-lit), var(--glass-shadow);
+}
+/* Something solid drawn inside the panel (the phone preview): the everyday tokens again. */
+[data-admin] .solid {
+  --surface: var(--glass-solid);
+  --border: color-mix(in oklab, var(--ink), transparent 86%);
+  --subtle: color-mix(in oklab, var(--ink), transparent 94%);
+}
+.dark [data-admin] {
+  --chart-1: #17a07a;
+  --chart-2: #c98a1e;
+}
+
+/*
+ * The control panel on paper: a report, a dukan's statement, or "Save as PDF". Only the page
+ * itself, on white, without what is there to be pressed. PrintLight takes the dark colours off.
+ */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  [data-admin] {
+    display: block;
+    --glass-panel: rgb(255 255 255);
+    --glass-well: transparent;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-admin] > :not(:has(> main)),
+  [data-admin] > * > :not(main),
+  [data-admin] main :is(button, form, nav),
+  [data-sonner-toaster] {
+    display: none;
+  }
+  [data-admin] main {
+    padding-bottom: 0;
+  }
+  [data-admin] .glass-panel {
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+  }
+  [data-admin] li,
+  [data-admin] tr,
+  [data-admin] .glass-panel:not(:has(li)) {
+    break-inside: avoid;
+  }
+  /* A sheet that is already laid out for paper gives its frame up to the page. */
+  [data-admin] [data-paper] {
+    max-width: none;
+    background-color: rgb(255 255 255);
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+/* The app, or this account, is closed: the closed screen stands in for the whole shell. */
+[data-app-shell]:has(> [data-app-closed]) > :not([data-app-closed]) {
   display: none;
 }
 html.td-launch-splash [data-launch-ad] [data-launch-intro] {

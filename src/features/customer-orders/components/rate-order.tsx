@@ -1,11 +1,10 @@
 "use client";
 
-import { cn } from "cn";
-import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { StarPick, StarRow } from "@/components/ui/star-pick";
 import { Textarea } from "@/components/ui/textarea";
 import { haptic } from "@/lib/haptics";
 import { rateOrder } from "../actions";
@@ -32,18 +31,11 @@ export function RateOrder({
       <section className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-surface p-4 shadow-card">
         <div>
           <p className="font-semibold text-ink">{t("thanks", { shop })}</p>
-          <p className="flex gap-0.5 pt-1" aria-label={t("stars", { count: current.rating })}>
-            {[1, 2, 3, 4, 5].map((value) => (
-              <Star
-                key={value}
-                aria-hidden
-                className={cn(
-                  "size-5",
-                  value <= current.rating ? "fill-awning text-awning" : "text-border-strong",
-                )}
-              />
-            ))}
-          </p>
+          <StarRow
+            value={current.rating}
+            label={t("stars", { count: current.rating })}
+            className="pt-1"
+          />
         </div>
         <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
           {t("change")}
@@ -58,35 +50,12 @@ export function RateOrder({
         <h2 className="font-heading text-lg font-bold text-ink">{t("title", { shop })}</h2>
         <p className="text-sm text-muted">{t("hint")}</p>
       </div>
-      <div
-        role="radiogroup"
-        aria-label={t("title", { shop })}
-        className="flex justify-between gap-1"
-      >
-        {[1, 2, 3, 4, 5].map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={rating === value}
-            aria-label={t("stars", { count: value })}
-            onClick={() => {
-              haptic("tap");
-              setRating(value);
-            }}
-            className="flex size-14 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-90"
-          >
-            <Star
-              aria-hidden
-              className={cn(
-                "size-9 transition-colors duration-150",
-                value <= rating ? "fill-awning text-awning" : "text-border-strong",
-              )}
-              strokeWidth={1.75}
-            />
-          </button>
-        ))}
-      </div>
+      <StarPick
+        value={rating}
+        onChange={setRating}
+        label={t("title", { shop })}
+        starLabel={(count) => t("stars", { count })}
+      />
       {rating > 0 ? (
         <Textarea
           value={comment}

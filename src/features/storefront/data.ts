@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { z } from "zod";
+import { type Banner, bannerSchema } from "@/features/ordering/schemas";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getCustomerLocation } from "./location";
 import {
@@ -95,6 +96,18 @@ export const getDeliveryZones = cache(async (): Promise<DeliveryZone[]> => {
   if (error) throw new Error(error.message);
   return z.array(deliveryZoneSchema).parse(data);
 });
+
+/** The team's banners on the shopping home. They are extra: a failed read shows none. */
+export async function getHomeBanners(): Promise<Banner[]> {
+  const location = await getCustomerLocation();
+  const supabase = await getSupabaseServerClient();
+  const { data } = await supabase.rpc("home_banners", {
+    p_lat: location?.lat,
+    p_lng: location?.lng,
+  });
+  const banners = z.array(bannerSchema).safeParse(data);
+  return banners.success ? banners.data : [];
+}
 
 export async function getStorefrontShop(slug: string): Promise<StorefrontShop | null> {
   const supabase = await getSupabaseServerClient();

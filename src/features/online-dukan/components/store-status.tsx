@@ -16,6 +16,8 @@ export function StoreStatus({ store }: { store: ShopStorefront }) {
   const [, startTransition] = useTransition();
   const [live, setLive] = useOptimistic(store.is_live);
   const noProducts = store.visible_products === 0;
+  // The dukandar is open, but the team is holding the dukan closed for now.
+  const held = store.paused_reason !== null && !live;
 
   const change = (next: boolean) =>
     startTransition(async () => {
@@ -53,16 +55,22 @@ export function StoreStatus({ store }: { store: ShopStorefront }) {
         />
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-lg font-bold text-ink">
-            {live ? t("liveTitle") : t("offlineTitle")}
+            {live ? t("liveTitle") : held ? t("heldTitle") : t("offlineTitle")}
           </h2>
           <p className="text-sm text-ink/80">
-            {live ? t("liveHint") : noProducts ? t("offlineNeedsProducts") : t("offlineHint")}
+            {live
+              ? t("liveHint")
+              : held
+                ? store.paused_reason
+                : noProducts
+                  ? t("offlineNeedsProducts")
+                  : t("offlineHint")}
           </p>
         </div>
         <Switch
-          checked={live}
+          checked={live || (held && store.wants_live)}
           onCheckedChange={change}
-          disabled={!store.can_edit || (!live && noProducts)}
+          disabled={!store.can_edit || held || (!live && noProducts)}
           aria-label={t("switchLabel")}
         />
       </div>
@@ -70,7 +78,7 @@ export function StoreStatus({ store }: { store: ShopStorefront }) {
         {t("products", { count: store.visible_products })}
       </p>
       {!store.can_edit ? <p className="text-sm text-muted">{t("ownerOnly")}</p> : null}
-      {store.can_edit && !live && noProducts ? (
+      {store.can_edit && !live && !held && noProducts ? (
         <Link
           href="/dukan/products"
           className="sheen flex min-h-12 items-center justify-center rounded-md bg-action px-4 font-semibold text-on-action shadow-glow inset-shadow-edge"

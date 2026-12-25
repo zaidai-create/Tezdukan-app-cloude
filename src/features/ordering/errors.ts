@@ -23,6 +23,8 @@ export const orderingErrorKeys = [
   "return_window_closed",
   "return_exceeds_delivered",
   "order_not_found",
+  "maintenance",
+  "ordering_paused",
 ] as const;
 
 export type OrderingErrorKey = (typeof orderingErrorKeys)[number] | "generic" | "offline";

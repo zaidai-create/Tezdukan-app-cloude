@@ -62,6 +62,9 @@ export const registrationErrors = [
   "invalid_cnic",
   "documents_required",
   "location_required",
+  "registrations_closed",
+  "maintenance",
+  "account_blocked",
   "generic",
 ] as const;
 export type RegistrationError = (typeof registrationErrors)[number];

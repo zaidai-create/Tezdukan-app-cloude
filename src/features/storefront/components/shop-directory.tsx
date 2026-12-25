@@ -11,6 +11,7 @@ import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
 import { haptic } from "@/lib/haptics";
 import { formatRs } from "@/lib/money";
+import { hoursLine, isOpenNow } from "../hours";
 import type { NearbyShop } from "../schemas";
 
 const sorts = ["nearest", "topRated", "openNow", "freeDelivery", "fastest"] as const;
@@ -43,7 +44,7 @@ function arrange(shops: NearbyShop[], sort: Sort): NearbyShop[] {
     case "topRated":
       return list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || distance(a) - distance(b));
     case "openNow":
-      return list.filter((shop) => shop.is_live).sort((a, b) => distance(a) - distance(b));
+      return list.filter(isOpenNow).sort((a, b) => distance(a) - distance(b));
     case "freeDelivery":
       return list
         .filter((shop) => shop.is_live && shop.delivery_fee_paisa === 0)
@@ -63,6 +64,7 @@ function arrange(shops: NearbyShop[], sort: Sort): NearbyShop[] {
  */
 export function ShopDirectory({ shops }: { shops: NearbyShop[] }) {
   const t = useTranslations("storefront");
+  const tHours = useTranslations("storefront.hours");
   const locale = useLocale();
   const [sort, setSort] = useState<Sort>("nearest");
   const shown = arrange(shops, sort);
@@ -106,6 +108,7 @@ export function ShopDirectory({ shops }: { shops: NearbyShop[] }) {
           {shown.map((shop, index) => {
             const area = locale === "ur" && shop.area_name_ur ? shop.area_name_ur : shop.area_name;
             const photo = storageUrl(shop.photo_path, "shop-media");
+            const closed = isOpenNow(shop) ? null : hoursLine(tHours, shop.hours);
             const km = shop.distance_m === null ? null : (shop.distance_m / 1000).toFixed(1);
             return (
               <li key={shop.id}>
@@ -158,6 +161,10 @@ export function ShopDirectory({ shops }: { shops: NearbyShop[] }) {
                     {!shop.is_live ? (
                       <span className="absolute start-3 top-3 rounded-full bg-awning px-2.5 py-1 text-xs font-bold text-on-awning">
                         {t("callToOrder")}
+                      </span>
+                    ) : closed ? (
+                      <span className="num absolute start-3 top-3 rounded-full bg-awning px-2.5 py-1 text-xs font-bold text-on-awning">
+                        {closed}
                       </span>
                     ) : shop.delivery_fee_paisa === 0 ? (
                       <span className="absolute start-3 top-3 rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-ink">

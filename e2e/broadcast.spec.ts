@@ -1,9 +1,11 @@
 import { type Browser, expect, test } from "@playwright/test";
 import { expectAccessible } from "./support/a11y";
+import { deleteUserByPhone, endTeamRole } from "./support/admin";
 import { messages } from "./support/messages";
+import { openPanel } from "./support/panel";
 
 /**
- * The TezDukan team sends a notification from the admin dashboard (here to one person by phone
+ * The TezDukan team sends a notification from the control panel (here to one person by phone
  * number) and it reaches that person's notifications at once.
  */
 const { auth, admin, notifications } = messages.en;
@@ -26,10 +28,12 @@ test("an admin sends a notification and the person sees it", async ({ browser, b
   const base = baseURL ?? "";
   const title = `Free delivery ${Date.now().toString().slice(-5)}`;
 
-  const team = await signedIn(browser, base, "03000000001");
+  const context = await browser.newContext({ locale: "en-PK", timezoneId: "Asia/Karachi" });
+  const team = await context.newPage();
+  const member = await openPanel(team, base, "Panel Sender", ["growth"]);
   await team.goto(`${base}/admin/broadcast`, { waitUntil: "networkidle" });
   await expect(team.getByRole("heading", { level: 1, name: admin.broadcast.title })).toBeVisible();
-  await team.getByRole("radio", { name: admin.broadcast.audience.one }).click();
+  await team.getByText(admin.broadcast.audience.one, { exact: true }).click();
   await team.getByLabel(admin.broadcast.phone).fill("03000000006");
   await team.getByLabel(admin.broadcast.titleLabel).fill(title);
   await team.getByLabel(admin.broadcast.bodyLabel).fill("Order from any dukan near you today.");
@@ -38,7 +42,9 @@ test("an admin sends a notification and the person sees it", async ({ browser, b
   await team.getByRole("button", { name: admin.broadcast.confirmSend }).click();
   await expect(team.getByText(/^Sent to 1 person/)).toBeVisible();
   await expect(team.getByText(title).first()).toBeVisible();
-  await team.context().close();
+  await context.close();
+  await endTeamRole(member.e164);
+  await deleteUserByPhone(member.e164).catch(() => undefined);
 
   const shopper = await signedIn(browser, base, "03000000006");
   await shopper

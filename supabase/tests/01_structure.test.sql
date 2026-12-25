@@ -114,7 +114,8 @@ select is_empty(
         and not (
           v.priv = 'SELECT'
           and c.relname in ('service_areas', 'brands', 'categories', 'master_products', 'product_aliases',
-                            'product_images', 'plans', 'content_pages', 'feature_flags')
+                            'product_images', 'plans', 'content_pages', 'feature_flags',
+                            'platform_settings', 'app_texts', 'care_topics', 'help_questions')
         ) $$,
   'anon can only read reference data tables'
 );
@@ -171,8 +172,9 @@ select is_empty(
 
 select set_eq(
   $$ select tablename::text from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' $$,
-  array['orders', 'order_status_history', 'notifications', 'conversations', 'chat_messages', 'customer_orders'],
-  'realtime publishes orders, order events, notifications, chat and customer orders'
+  array['orders', 'order_status_history', 'notifications', 'conversations', 'chat_messages', 'customer_orders',
+        'platform_settings', 'crm_leads', 'crm_tasks', 'order_alerts', 'support_cases', 'rider_jobs'],
+  'realtime publishes orders, order events, order alerts, notifications, chat and its cases, customer orders and their riders, platform settings and the CRM board'
 );
 
 select ok(

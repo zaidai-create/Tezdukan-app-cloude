@@ -49,7 +49,6 @@ const homes = [
   { role: "booker", phone: "0300 0000004", path: /\/booker$/ },
   { role: "rider", phone: "0300 0000005", path: /\/rider$/ },
   { role: "customer", phone: "0300 0000006", path: /\/$/ },
-  { role: "admin", phone: "0300 0000001", path: /\/admin$/ },
 ];
 
 for (const home of homes) {

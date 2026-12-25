@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AddToCart } from "@/components/commerce/add-to-cart";
 import { ProductImage } from "@/components/commerce/product-image";
@@ -20,15 +20,18 @@ import { Progress } from "@/components/ui/progress";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import type { SavedAddress } from "@/features/addresses/schemas";
 import { placeCustomerOrder } from "@/features/customer-orders/actions";
+import type { CouponOffer } from "@/features/customer-orders/schemas";
 import { storageUrl } from "@/features/ordering/images";
 import { Link, useRouter } from "@/i18n/navigation";
 import { haptic } from "@/lib/haptics";
 import { formatRs } from "@/lib/money";
 import { useCustomerCart } from "../cart-store";
+import { hoursLine } from "../hours";
 import type { DeliveryZone, NearbyShop } from "../schemas";
 import { AddressSection } from "./checkout/address-section";
 import { type CartGroup, billFor, changeNotesFor, groupByShop, reachOf } from "./checkout/bill";
 import { BillCard, CancellationPolicy } from "./checkout/bill-section";
+import { CouponRow } from "./checkout/coupon-row";
 import { ForgetRow } from "./checkout/forget-row";
 import {
   InstructionsSection,
@@ -44,7 +47,12 @@ function reveal(id: string) {
 }
 
 /** Places one dukan's part of the cart at the chosen address, with instructions and note. */
-function usePlaceOrder(group: CartGroup, address: SavedAddress | null, total: number) {
+function usePlaceOrder(
+  group: CartGroup,
+  address: SavedAddress | null,
+  total: number,
+  coupon: CouponOffer | null,
+) {
   const t = useTranslations("storefront.cart");
   const tOrders = useTranslations("customerOrders");
   const router = useRouter();
@@ -83,10 +91,16 @@ function usePlaceOrder(group: CartGroup, address: SavedAddress | null, total: nu
         note: text || undefined,
         requestId: requestId.current,
         ifUnavailable: state.ifUnavailable,
+        // A coupon the bill no longer reaches stays behind instead of stopping the order.
+        coupon: coupon ? coupon.code : undefined,
       });
       if (!result.ok) {
         haptic("warning");
-        toast.error(tOrders(`errors.${result.error}`));
+        toast.error(
+          result.limit
+            ? tOrders(`limits.${result.limit.error}`, { amount: formatRs(result.limit.paisa) })
+            : tOrders(`errors.${result.error}`),
+        );
         return;
       }
       haptic("success");
@@ -109,7 +123,10 @@ export function CartView({
   addresses,
   zones,
   selectedAddressId,
+  orderingOpen,
 }: {
+  /** The team may have paused orders; the bar under the header says why. */
+  orderingOpen: boolean;
   /** Dukans that deliver to the chosen delivery point. */
   shops: NearbyShop[];
   addresses: SavedAddress[];
@@ -118,6 +135,8 @@ export function CartView({
 }) {
   const t = useTranslations("storefront.cart");
   const lines = useCustomerCart((state) => state.lines);
+  // One coupon per dukan's order.
+  const [coupons, setCoupons] = useState<Record<string, CouponOffer | null>>({});
   const groups = groupByShop(lines);
   // Orders need a pin; an older address without one has to be placed on the map first.
   const address =
@@ -147,7 +166,9 @@ export function CartView({
   const single = groups.length === 1 ? groups[0] : undefined;
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   // Change is asked once, against the largest bill (with several dukans, each pays its own).
-  const largest = Math.max(...groups.map((group) => billFor(group, shopOf(group)).total));
+  const largest = Math.max(
+    ...groups.map((group) => billFor(group, shopOf(group), coupons[group.shopId]).total),
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-5">
@@ -181,12 +202,23 @@ export function CartView({
           shop={shopOf(group)}
           address={address}
           single={Boolean(single)}
+          orderingOpen={orderingOpen}
+          coupon={coupons[group.shopId] ?? null}
+          onCoupon={(coupon) => setCoupons((current) => ({ ...current, [group.shopId]: coupon }))}
         />
       ))}
 
       <CancellationPolicy />
 
-      {single ? <PlaceBar group={single} shop={shopOf(single)} address={address} /> : null}
+      {single ? (
+        <PlaceBar
+          group={single}
+          shop={shopOf(single)}
+          address={address}
+          orderingOpen={orderingOpen}
+          coupon={coupons[single.shopId] ?? null}
+        />
+      ) : null}
     </div>
   );
 }
@@ -197,26 +229,54 @@ function GroupBill({
   shop,
   address,
   single,
+  orderingOpen,
+  coupon,
+  onCoupon,
 }: {
   group: CartGroup;
   shop: NearbyShop | undefined;
   address: SavedAddress | null;
   single: boolean;
+  orderingOpen: boolean;
+  coupon: CouponOffer | null;
+  onCoupon: (coupon: CouponOffer | null) => void;
 }) {
   const t = useTranslations("storefront.cart");
-  const bill = billFor(group, shop);
+  const bill = billFor(group, shop, coupon);
   const reach = reachOf(shop, address);
-  const { place, placing } = usePlaceOrder(group, address, bill.total);
+  const { place, placing } = usePlaceOrder(
+    group,
+    address,
+    bill.total,
+    bill.discount > 0 ? coupon : null,
+  );
   if (reach === "out" || reach === "closed") return null;
   return (
     <BillCard
       id={single ? "cart-bill" : undefined}
       bill={bill}
       shopName={single ? undefined : group.shopName}
+      coupon={
+        <CouponRow
+          shopId={group.shopId}
+          itemTotal={bill.itemTotal}
+          fee={bill.fee}
+          coupon={coupon}
+          onChange={onCoupon}
+        />
+      }
       action={
         single ? null : (
-          <Button size="lg" block loading={placing} disabled={bill.short > 0} onClick={place}>
-            <span className="num">{t("placeOrder", { total: formatRs(bill.total) })}</span>
+          <Button
+            size="lg"
+            block
+            loading={placing}
+            disabled={bill.short > 0 || !orderingOpen}
+            onClick={place}
+          >
+            <span className="num">
+              {orderingOpen ? t("placeOrder", { total: formatRs(bill.total) }) : t("ordersPaused")}
+            </span>
           </Button>
         )
       }
@@ -232,16 +292,25 @@ function PlaceBar({
   group,
   shop,
   address,
+  orderingOpen,
+  coupon,
 }: {
   group: CartGroup;
   shop: NearbyShop | undefined;
   address: SavedAddress | null;
+  orderingOpen: boolean;
+  coupon: CouponOffer | null;
 }) {
   const t = useTranslations("storefront.cart");
-  const bill = billFor(group, shop);
+  const bill = billFor(group, shop, coupon);
   const reach = reachOf(shop, address);
-  const blocked = reach === "out" || reach === "closed";
-  const { place, placing } = usePlaceOrder(group, address, bill.total);
+  const blocked = reach === "out" || reach === "closed" || !orderingOpen;
+  const { place, placing } = usePlaceOrder(
+    group,
+    address,
+    bill.total,
+    bill.discount > 0 ? coupon : null,
+  );
   return (
     <StickyActionBar className="flex items-center gap-1.5">
       <button
@@ -265,11 +334,15 @@ function PlaceBar({
           onClick={place}
         >
           <span className="num truncate">
-            {bill.short > 0
-              ? t("addMoreToOrder", { amount: formatRs(bill.short) })
-              : t("placeOrderShort")}
+            {!orderingOpen
+              ? t("ordersPaused")
+              : bill.short > 0
+                ? t("addMoreToOrder", { amount: formatRs(bill.short) })
+                : t("placeOrderShort")}
           </span>
-          {bill.short > 0 ? null : <ChevronRight aria-hidden className="rtl:-scale-x-100" />}
+          {bill.short > 0 || !orderingOpen ? null : (
+            <ChevronRight aria-hidden className="rtl:-scale-x-100" />
+          )}
         </Button>
       ) : (
         <Button size="lg" className="min-w-0 flex-1" onClick={() => reveal("cart-address")}>
@@ -293,11 +366,13 @@ function ShopItemsCard({
 }) {
   const t = useTranslations("storefront.cart");
   const tShop = useTranslations("storefront");
+  const tHours = useTranslations("storefront.hours");
   const setQuantity = useCustomerCart((state) => state.setQuantity);
   const clearShop = useCustomerCart((state) => state.clearShop);
   const bill = billFor(group, shop);
   const reach = reachOf(shop, address);
   const blocked = reach === "out" || reach === "closed";
+  const opens = shop?.is_live ? hoursLine(tHours, shop.hours) : null;
 
   return (
     <section className="overflow-hidden rounded-lg border border-border/60 bg-surface shadow-card">
@@ -384,9 +459,12 @@ function ShopItemsCard({
             className="flex items-start gap-2 rounded-md bg-awning-soft px-3 py-2.5 text-sm font-semibold text-awning-ink"
           >
             <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />
-            {reach === "out"
-              ? t("notDelivering", { shop: group.shopName })
-              : t("notOpen", { shop: group.shopName })}
+            <span>
+              {reach === "out"
+                ? t("notDelivering", { shop: group.shopName })
+                : t("notOpen", { shop: group.shopName })}
+              {reach === "closed" && opens ? <span className="num block">{opens}</span> : null}
+            </span>
           </p>
           <Button variant="secondary" onClick={() => clearShop(group.shopId)}>
             <Trash2 aria-hidden />

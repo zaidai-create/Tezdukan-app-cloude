@@ -2,11 +2,13 @@
 -- per order, the report lands in the support chat and the dukan is told.
 begin;
 \ir helpers/setup.psql
-select plan(9);
+select plan(13);
 
 select tests.create_user('owner');
 select tests.create_user('shopper');
 select tests.create_user('stranger');
+select tests.create_user('boss');
+select tests.make_admin('boss');
 select tests.make_shop('kiryana', 'owner');
 select tests.make_address('home', 'shopper');
 grant insert, update on tests.refs to authenticated;
@@ -56,6 +58,27 @@ select ok(
      where n.user_id = tests.id('owner') and n.data ->> 'event' = 'customer_order.problem'
   ),
   'the dukan is told'
+);
+
+-- It used to wait in the chat while the assistant had it: nobody on the team was told.
+select is(
+  (select c.support_mode from public.conversations c where c.user_id = tests.id('shopper') and c.kind = 'support'), 'team',
+  'the report goes to a person, not to the assistant'
+);
+select is(
+  (select jsonb_build_object('about', t.key, 'urgent', k.priority, 'order', k.customer_order_id)
+     from public.support_cases k join public.care_topics t on t.id = k.topic_id),
+  jsonb_build_object('about', 'problem', 'urgent', 'urgent', 'order', tests.id('order')),
+  'as a case with the order, and a missing item is urgent'
+);
+select ok(
+  exists (select 1 from public.notifications n where n.user_id = tests.id('boss') and n.data ->> 'event' = 'support.team_requested'),
+  'the team is told'
+);
+select private.finish_chat((select k.conversation_id from public.support_cases k), tests.id('boss'));
+select is(
+  (select status::text from public.support_tickets where id = tests.id('ticket')), 'resolved',
+  'finishing the chat settles the report, so a new one can be made'
 );
 
 select tests.authenticate_as('stranger');

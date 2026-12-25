@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { AdminSettingsPage } from "@/features/admin/pages/settings-page";
+import { redirect } from "next/navigation";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("admin.settings");
-  return { title: t("title") };
-}
-
+// The old name of App control: saved links keep working.
 export default function Page() {
-  return <AdminSettingsPage />;
+  redirect("/admin/control");
 }

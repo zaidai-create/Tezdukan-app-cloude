@@ -45,7 +45,7 @@ import { Link } from "@/i18n/navigation";
 import { roleHome, type AppRole } from "@/lib/auth/roles";
 import { activeContextOf, type ShellSession } from "@/lib/auth/session-types";
 import { whatsappHref } from "@/lib/contact";
-import { publicEnv } from "@/lib/env";
+import type { SupportContact } from "@/lib/platform/contact";
 import { formatPkMobile } from "@/lib/phone";
 import { useTheme } from "@/lib/theme/use-theme";
 
@@ -140,6 +140,13 @@ function supportHref(role: AppRole): string {
   return "/account/support";
 }
 
+/** Questions and answers for this kind of person, and every way to reach the team. */
+function helpHref(role: AppRole): string {
+  if (role === "dukandar") return "/dukan/help";
+  if (role === "distributor") return "/distributor/help";
+  return "/help";
+}
+
 /** Profile, roles, preferences, support and sign-out. Shared by every role's account page. */
 /**
  * A registration that is waiting or was sent back: the most important thing on the page for
@@ -189,9 +196,11 @@ function ApplicationCard({ application }: { application: Application }) {
 function AccountView({
   session,
   applications = [],
+  support,
 }: {
   session: ShellSession;
   applications?: Application[];
+  support: SupportContact;
 }) {
   const t = useTranslations();
   const { preference, setPreference } = useTheme();
@@ -200,10 +209,13 @@ function AccountView({
   const name = session.fullName || formatPkMobile(session.phone ?? "");
   const active = activeContextOf(session);
   const role = session.activeRole;
-  const help = supportHref(role);
+  // The team works from the control panel: its menu has the pages, and it is the support.
+  const team = role === "admin";
+  const help = helpHref(role);
+  const chat = supportHref(role);
   const hasDukan = session.contexts.some((context) => context.role === "dukandar");
   const hasDistributor = session.contexts.some((context) => context.role === "distributor");
-  const supportWhatsapp = whatsappHref(publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP);
+  const supportWhatsapp = whatsappHref(support.whatsapp);
   const ActiveIcon = roleIcon[role];
 
   const tiles: Tile[] =
@@ -269,7 +281,12 @@ function AccountView({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-10">
-      <section className="-mx-4 flex flex-col items-center bg-gradient-to-b from-primary-soft via-mint-soft/40 to-canvas px-4 pt-8 pb-2 text-center">
+      <section
+        className={cn(
+          "-mx-4 flex flex-col items-center px-4 pt-8 pb-2 text-center",
+          !team && "bg-gradient-to-b from-primary-soft via-mint-soft/40 to-canvas",
+        )}
+      >
         <Avatar className="size-24 shadow-raised ring-4 ring-surface">
           {session.avatarUrl ? <AvatarImage src={session.avatarUrl} alt="" /> : null}
           <AvatarFallback name={name} className="text-2xl" />
@@ -290,18 +307,20 @@ function AccountView({
         </span>
       </section>
 
-      <nav className={cn("grid gap-3", tiles.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
-        {tiles.map((tile) => (
-          <Link
-            key={tile.href}
-            href={tile.href}
-            className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-border/60 bg-surface p-3 text-center shadow-card transition-transform duration-150 ease-out active:scale-[0.97]"
-          >
-            <RowIcon icon={tile.icon} tone={tile.tone} />
-            <span className="text-sm font-semibold text-ink">{tile.label}</span>
-          </Link>
-        ))}
-      </nav>
+      {team ? null : (
+        <nav className={cn("grid gap-3", tiles.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+          {tiles.map((tile) => (
+            <Link
+              key={tile.href}
+              href={tile.href}
+              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-border/60 bg-surface p-3 text-center shadow-card transition-transform duration-150 ease-out active:scale-[0.97]"
+            >
+              <RowIcon icon={tile.icon} tone={tile.tone} />
+              <span className="text-sm font-semibold text-ink">{tile.label}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {applications
         .filter(
@@ -311,7 +330,7 @@ function AccountView({
           <ApplicationCard key={application.id} application={application} />
         ))}
 
-      {hasDukan || hasDistributor || applications.length > 0 ? null : (
+      {team || hasDukan || hasDistributor || applications.length > 0 ? null : (
         <Link
           href="/start/dukan"
           className="flex items-center gap-4 rounded-xl border border-border/60 bg-surface p-4 shadow-raised"
@@ -410,73 +429,87 @@ function AccountView({
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
-        <div className="flex flex-col gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <RowIcon icon={Languages} tone="neutral" />
-            <RowBody label={t("settings.language")} hint={t("settings.languageHint")} />
+        {/* The panel is in English only. */}
+        {team ? null : (
+          <div className="flex flex-col gap-3 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <RowIcon icon={Languages} tone="neutral" />
+              <RowBody label={t("settings.language")} hint={t("settings.languageHint")} />
+            </div>
+            <LanguageChips />
           </div>
-          <LanguageChips />
-        </div>
+        )}
         <PushToggle className="rounded-none border-0 shadow-none" />
       </Group>
 
-      <Group title={t("account.groups.support")}>
-        <LinkRow
-          href={help}
-          icon={MessageCircle}
-          tone="primary"
-          label={t("account.liveChat")}
-          hint={t("account.helpHint")}
-        />
-        {supportWhatsapp ? (
-          <LinkRow
-            href={supportWhatsapp}
-            external
-            icon={MessageSquareShare}
-            tone="primary"
-            label={t("account.whatsappSupport")}
-          />
-        ) : null}
-        <LinkRow href="/terms" icon={FileText} label={t("account.terms")} />
-        <LinkRow href="/privacy" icon={ShieldCheck} label={t("account.privacy")} />
-        <LinkRow href="/refund-policy" icon={ReceiptText} label={t("account.refund")} />
-      </Group>
+      {team ? null : (
+        <>
+          <Group title={t("account.groups.support")}>
+            <LinkRow
+              href={help}
+              icon={LifeBuoy}
+              tone="primary"
+              label={t("account.helpCentre")}
+              hint={t("account.helpCentreHint")}
+            />
+            <LinkRow
+              href={chat}
+              icon={MessageCircle}
+              tone="primary"
+              label={t("account.liveChat")}
+              hint={t("account.helpHint")}
+            />
+            {supportWhatsapp ? (
+              <LinkRow
+                href={supportWhatsapp}
+                external
+                icon={MessageSquareShare}
+                tone="primary"
+                label={t("account.whatsappSupport")}
+              />
+            ) : null}
+            <LinkRow href="/terms" icon={FileText} label={t("account.terms")} />
+            <LinkRow href="/privacy" icon={ShieldCheck} label={t("account.privacy")} />
+            <LinkRow href="/refund-policy" icon={ReceiptText} label={t("account.refund")} />
+          </Group>
 
-      <Group title={t("account.groups.opportunities")}>
-        {hasDukan ? null : (
-          <LinkRow
-            href="/start/dukan"
-            icon={Plus}
-            tone="awning"
-            label={t("account.registerDukan")}
-          />
-        )}
-        {hasDistributor ? null : (
-          <LinkRow
-            href="/start/distributor"
-            icon={Truck}
-            tone="awning"
-            label={t("account.becomeDistributor")}
-          />
-        )}
-        <LinkRow
-          href={help}
-          icon={Bike}
-          tone="awning"
-          label={t("account.joinRider")}
-          hint={t("account.joinRiderHint")}
-        />
-      </Group>
+          <Group title={t("account.groups.opportunities")}>
+            {hasDukan ? null : (
+              <LinkRow
+                href="/start/dukan"
+                icon={Plus}
+                tone="awning"
+                label={t("account.registerDukan")}
+              />
+            )}
+            {hasDistributor ? null : (
+              <LinkRow
+                href="/start/distributor"
+                icon={Truck}
+                tone="awning"
+                label={t("account.becomeDistributor")}
+              />
+            )}
+            <LinkRow
+              href={chat}
+              icon={Bike}
+              tone="awning"
+              label={t("account.joinRider")}
+              hint={t("account.joinRiderHint")}
+            />
+          </Group>
 
-      <Group>
-        <LinkRow
-          href="/data-deletion"
-          icon={Trash2}
-          tone="danger"
-          label={t("account.deleteAccount")}
-          hint={t("account.deleteAccountHint")}
-        />
-      </Group>
+          <Group>
+            <LinkRow
+              href="/data-deletion"
+              icon={Trash2}
+              tone="danger"
+              label={t("account.deleteAccount")}
+              hint={t("account.deleteAccountHint")}
+            />
+          </Group>
+        </>
+      )}
 
       <Group>
         <button

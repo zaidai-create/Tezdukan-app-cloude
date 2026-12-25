@@ -5,35 +5,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { chime, chimeLate } from "@/lib/chime";
 import { haptic } from "@/lib/haptics";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { listen } from "@/lib/supabase/live";
 import { inScope, notificationSchema, type NotificationScope } from "../schemas";
 import { notificationText } from "../text";
-
-/** A short two-tone chime for new orders (Web Audio: no file to download). */
-function chime() {
-  try {
-    const AudioContextClass = window.AudioContext;
-    if (!AudioContextClass) return;
-    const context = new AudioContextClass();
-    const gain = context.createGain();
-    gain.connect(context.destination);
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.2, context.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.5);
-    [880, 1320].forEach((frequency, index) => {
-      const oscillator = context.createOscillator();
-      oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
-      oscillator.connect(gain);
-      oscillator.start(context.currentTime + index * 0.14);
-      oscillator.stop(context.currentTime + 0.5);
-    });
-    setTimeout(() => void context.close(), 800);
-  } catch {
-    // Audio is a nicety; browsers may block it before the first tap.
-  }
-}
 
 /**
  * Listens for new notifications over Realtime while the app is open: refreshes the bell,
@@ -52,10 +28,8 @@ export function NotificationsLive({ scope }: { scope: NotificationScope }) {
   });
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    const channel = supabase
-      .channel(`notifications:${scope.userId}`)
-      .on(
+    return listen((supabase) =>
+      supabase.channel(`notifications:${scope.userId}`).on(
         "postgres_changes",
         {
           event: "INSERT",
@@ -94,6 +68,7 @@ export function NotificationsLive({ scope }: { scope: NotificationScope }) {
             router.refresh();
           }
           if (n.data.event === "order.created" || n.data.event === "customer_order.placed") chime();
+          if (n.data.event === "customer_order.remind") chime(chimeLate);
 
           const text = notificationText(t, n);
           haptic("success");
@@ -109,11 +84,8 @@ export function NotificationsLive({ scope }: { scope: NotificationScope }) {
               : undefined,
           });
         },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+      ),
+    );
   }, [queryClient, scope.userId]);
 
   return null;

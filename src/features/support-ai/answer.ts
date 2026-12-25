@@ -1,14 +1,16 @@
 import "server-only";
 import { z } from "zod";
 import { GeminiError, geminiGenerate, hasGemini, type GeminiContent } from "@/lib/ai/gemini";
+import { getSupportContact } from "@/lib/platform/contact";
 import { getSupabaseAdminClient, hasAdminClient } from "@/lib/supabase/admin";
-import { faqText } from "./faq";
+import { helpText } from "@/features/help/data";
+import type { HelpAudience } from "@/features/help/topics";
 import { replyLanguage } from "./language";
 
 /**
  * The TezDukan assistant's turn in a support chat. Runs on the server after the person's
  * message is saved: reads the chat and the person's own recent orders, asks Gemini for a short
- * answer grounded in the support FAQ, and writes it with the service role. When it cannot help
+ * answer grounded in the help centre (the team keeps it in the control panel), and writes it with the service role. When it cannot help
  * (or the person is upset or asks for a human) it adds "Should I connect you with my team?".
  * If the AI is not set up or fails, the chat goes to the team at once, so nobody is left
  * waiting for an answer that will not come.
@@ -36,31 +38,42 @@ const messageSchema = z.object({
 const replySchema = z.object({
   reply: z.string().trim().min(1).max(1200),
   offer_team: z.boolean(),
+  topic: z.string().nullish().catch(null),
 });
 
-const REPLY_JSON_SCHEMA = {
+/** The answer's shape; `topic` files the chat for the team, should it come to them. */
+const replyShape = (topics: readonly string[]) => ({
   type: "object",
   properties: {
     reply: { type: "string", description: "The answer to send, short, in the person's language." },
     offer_team: {
       type: "boolean",
       description:
-        "True when the assistant cannot fully solve it, the person is upset, asks for a person, or it involves money, a dispute, an account problem or anything not in the FAQ.",
+        "True when the assistant cannot fully solve it, the person is upset, asks for a person, or it involves money, a dispute, an account problem or anything not in the help answers.",
     },
+    ...(topics.length > 0
+      ? {
+          topic: {
+            type: "string",
+            enum: [...topics],
+            description: "The topic that fits the person's question best.",
+          },
+        }
+      : {}),
   },
   required: ["reply", "offer_team"],
-} as const;
+});
 
 const SYSTEM = `You are the TezDukan Assistant, the first answer in TezDukan's support chat. TezDukan is a grocery app in Hyderabad, Sindh, Pakistan: customers order from nearby dukans (kiryana shops) and dukandars buy stock from distributors.
 
 How to answer:
 - When the person asks about their order ("where is my order", "kab aayega"), use the account facts: name the latest order's number, dukan and status in one line, then what they can do (call the dukan from the order, or wait for the next step).
-- Answer ONLY from the FAQ and the account facts below. Never invent features, fees, times, phone numbers, refunds or promises. If the answer is not there, say you will pass it to the team and set offer_team to true.
+- Answer ONLY from the help answers and the account facts below. Never invent features, fees, times, phone numbers, refunds or promises. If the answer is not there, say you will pass it to the team and set offer_team to true.
 - Be short: 1 to 3 short sentences, like a helpful shop assistant on WhatsApp. Use the app's own words for buttons and screens (for example: Account > Orders, Report a problem, Place order).
 - Reply in the same language and script the person wrote in: English, Urdu script, or Roman Urdu (Urdu in English letters). Sindhi in Sindhi script is fine too.
 - Greetings ("salam", "hi"): greet back warmly and ask how you can help, in one line. offer_team false.
 - Never ask for passwords, OTP codes or card numbers. Never share anyone else's details.
-- Set offer_team to true when: the person asks for a human / the team / a call; they are angry or upset; it is about money owed, a refund claim, a damaged or missing item that needs checking, an account or sign-in problem you cannot fix, a registration decision, or anything outside the FAQ; or the same question comes back unsolved. When offer_team is true, do not ask the question yourself: the app shows "Should I connect you with my team?" with Yes and No buttons right after your answer.
+- Set offer_team to true when: the person asks for a human / the team / a call; they are angry or upset; it is about money owed, a refund claim, a damaged or missing item that needs checking, an account or sign-in problem you cannot fix, a registration decision, or anything outside the help answers; or the same question comes back unsolved. When offer_team is true, do not ask the question yourself: the app shows "Should I connect you with my team?" with Yes and No buttons right after your answer.
 - If the person says no to the team or says thanks, close politely and ask if there is anything else. offer_team false.`;
 
 const ORDER_STATUS_WORDS: Record<string, string> = {
@@ -130,6 +143,9 @@ async function accountFacts(conversation: z.infer<typeof conversationSchema>): P
   return "";
 }
 
+const audienceOf = (chat: z.infer<typeof conversationSchema>): HelpAudience =>
+  chat.shop_id ? "dukandars" : chat.org_id ? "distributors" : "customers";
+
 /** Writes the assistant's answer to the newest message in a support chat, if it still needs one. */
 export async function answerSupportChat(conversationId: string, messageId: string): Promise<void> {
   if (!hasAdminClient()) return;
@@ -190,11 +206,17 @@ export async function answerSupportChat(conversationId: string, messageId: strin
     if (contents[0]?.role === "model") contents.shift();
     if (contents.length === 0) return;
 
-    const facts = await accountFacts(conversation.data);
+    const [facts, help, topicRows, contact] = await Promise.all([
+      accountFacts(conversation.data),
+      helpText(audienceOf(conversation.data)),
+      admin.from("care_topics").select("id, name").eq("is_active", true).order("sort_order"),
+      getSupportContact(),
+    ]);
+    const topics = topicRows.data ?? [];
     const result = await geminiGenerate({
-      system: `${SYSTEM}\n\nFAQ:\n${faqText()}\n\nAccount facts:\n${facts || "None."}\n\nReply language for this answer: ${replyLanguage(lastFromPerson.body)}. Translate the FAQ wording into it.`,
+      system: `${SYSTEM}\n\nHelp answers:\n${help || "None right now."}\n\nThe team answers: ${contact.hours ?? "9 am to 9 pm"}.\n\nAccount facts:\n${facts || "None."}\n\nReply language for this answer: ${replyLanguage(lastFromPerson.body)}. Translate the wording of the help answers into it.`,
       contents,
-      jsonSchema: REPLY_JSON_SCHEMA,
+      jsonSchema: replyShape(topics.map((topic) => topic.name)),
       model: "fast",
       temperature: 0.2,
       // It runs after the response, so it can wait a little longer for a busy model.
@@ -202,6 +224,13 @@ export async function answerSupportChat(conversationId: string, messageId: strin
       totalMs: 26_000,
     });
     const reply = replySchema.parse(JSON.parse(result.text));
+    const topic = topics.find((item) => item.name === reply.topic);
+    if (topic) {
+      await admin.rpc("note_support_topic", {
+        p_conversation_id: conversationId,
+        p_topic_id: topic.id,
+      });
+    }
     await admin.rpc("post_support_assistant_reply", {
       p_conversation_id: conversationId,
       p_body: reply.reply,

@@ -4,6 +4,169 @@ All notable changes, newest first. Dates are Asia/Karachi.
 
 ## Unreleased
 
+### A new control panel for the TezDukan team (2026-12-24)
+
+- A new look, on glass: a grouped sidebar and a top bar that float over the page, light and dark,
+  on a phone and on a computer. Ctrl+K finds any dukan, person,
+  order, product, area or single setting.
+- Overview: sales, orders, dukans online and new people with their trend, the newest orders as they
+  come in, what is waiting for you, and the main switches of the app.
+- App control: open and close ordering and set its hours, maintenance, the announcement bar, the
+  order of the shopping home, app switches, support contacts and the Android version. A phone beside
+  the page shows the result before anyone else sees it.
+- Delivery and fees: one set of fees for everyone or each dukan its own, different fees per area, a
+  map to place an area, and a switch to pause delivery anywhere.
+- Rush hour, for rain, Eid or a busy evening: a little more for delivery and a little more time,
+  everywhere or in some areas, until a time you choose. Shoppers see "Busy time" and the amount;
+  each dukandar's own fee stays as it was underneath.
+- Catalog: every product, brand and category in one place, with what is missing (no photo, no Urdu
+  name, no price). A photo is added from the list in one tap; more photos, other names people search
+  by, and the order of categories are all there. An edit reaches every dukan and distributor that
+  copied the product, except where they wrote their own words, and "off" really takes it out of the
+  shop, wholesale and old carts.
+- Dukans: everything about a dukan on one page, and all of it can be changed: name, photo, place on
+  the map, opening hours, fees or a deal of its own, words and colour, photos, prices and stock. The
+  team can add a dukan itself, fill its shelf from the master list, show it first, pause it with a
+  reason and start it again.
+- Riders of TezDukan's own: a dukan with nobody to send taps "Send a rider". The nearest free rider
+  is asked on their phone, says yes or no, picks up and delivers; no answer in time and the next one
+  is asked. The panel shows riders and orders on a map, who holds how much cash, what each is owed,
+  and gives any order to anybody. The customer sees who comes and where they are. Off until you
+  switch it on under Riders, Rules.
+- Products and leads from an Excel file: drop an .xlsx or a CSV, or paste cells. The panel finds the
+  columns by itself, shows for every row what would be new, what changes from what to what and what
+  is wrong, and saves only after that. A wrong row is left out and can be taken out as a file; one
+  tap takes a whole file back.
+- CRM: every dukan and distributor on its way to TezDukan, from the first call to the first order.
+  A board to drag cards on, a list, what was said and what comes next. When they sign up with the
+  same number the card moves on by itself, and one that says no is asked why, so the results page can
+  show where most of them are lost.
+- Follow-ups with a day, a person and a reminder on the phone. "What happened?" writes a call or a
+  visit down, moves the card and sets the next step in one go. The same team notes stand on every
+  customer, dukan, distributor and support chat.
+- Customer groups that fill themselves (best customers, regulars, new, gone quiet, never ordered)
+  and tags of your own. One message goes to a whole group, with a coupon only they can use.
+- A coupon to say sorry, from an order, a customer or a chat, up to an amount you set for the team.
+- Limits on orders: the biggest order, the biggest first one, how many may be on the way at once and
+  how many cancelled ones are too many; for everyone, for one customer, or none for one you trust.
+- Distributors, the same way: their fees, the areas they serve, their products and prices.
+- Approvals: each new dukan or distributor with its papers beside it, and a yes or no in one tap. A
+  dukan that was rejected can be approved later.
+- Customers: what each person bought, their addresses and orders, blocking with a reason, and the
+  requests to delete an account, which now really delete it.
+- Orders: every customer and wholesale order with what is late marked, its whole story on one page,
+  and the team can move it a step or cancel it. Both sides are told.
+- Promotions: the banners of all home screens, looking just as they do in the app while you write
+  them, with their dates, areas and order; coupons; which dukans come first; and the wholesale
+  schemes of distributors.
+- Reviews: what customers say, the unhappy ones in one tap, and hiding one that does not belong.
+- Pages and words: the terms, privacy, refund, delivery and deletion pages in three languages, as a
+  draft or live, and any text of the app, found by the words you see on the screen. Words the app
+  could not show are refused before they are saved.
+- Notifications: ready-made messages, a preview on a phone, one person or everyone, now or later,
+  and how many people opened each one.
+- Money: what TezDukan earned and what each dukan owes, for any dates. Payments, payouts and
+  corrections are written down with a slip number, a wrong one is crossed out with a reason, and a
+  dukan's statement prints on one clean sheet or goes out on WhatsApp.
+- Reports: sales by day, hour, dukan, area, category and product, and why orders were cancelled,
+  each beside the dates before it. Print it or save it as PDF.
+- Excel files of every list: dukans, distributors, customers, orders, products, money and reports.
+  Who took which file is kept in the activity log.
+- Team: add someone by phone number and tick what they may do. They see only those desks.
+- Activity: everything the team changed, by day, desk and person, with Undo; what is planned for
+  later; and a System page that shows which services are real, in Sandbox or off.
+- Support: who is waiting for a person comes first, with their orders beside the chat, ready answers,
+  and "Done", which hands the next question back to Tez.
+- A new password for someone who forgot theirs, given by the team after a call, while codes cannot be
+  sent by SMS.
+- Every change can wait for a time you pick, asks once more when it would stop people from ordering,
+  and can be undone.
+- Fixed: a deleted account could not really be removed. Its name now leaves the kept orders and the
+  activity log too, as the data deletion page promises.
+- Live: every customer order on its way with a clock on it, in four columns or on a map. A card says
+  how many minutes are left or how late it is; from it the team calls the dukan or the customer,
+  reminds the dukan, or moves the order on. New orders come in by themselves, with a chime if you
+  want one.
+- Time limits: how long a dukan has to answer, pack and deliver. By itself the app reminds the dukan
+  at half the time, tells the team when an order is late, cancels an order nobody answered (the
+  customer is told), and closes a dukan that misses several in a row. The last two are off until
+  you set them.
+- Quality: every dukan gets a score out of 100 from its own orders (carried out, at the door in
+  time, stars, quick answer). The weakest come first with the reason, and a ready WhatsApp message
+  tells the dukan. The team decides where good begins, and whether dukandars see their own score on
+  their Hisab page. A second tab lists customers who cancel often or did not take their order, with
+  order limits for one person or for everyone. Both lists download as Excel files.
+- Customer care: every chat with TezDukan is a question with a topic, a helper and a clock. Late
+  ones turn red and remind the helper, then the owner. Employees go on and off duty, take chats,
+  hand them over with a note, and answer with ready answers in the language the person writes in.
+  They see their own chats and the ones nobody has taken; the owner sees all of them, with how fast
+  each helper answers and the stars people give.
+- Help answers: the questions and answers of the app's new Help page are written here, in three
+  languages, for customers, dukandars and distributors. Tez answers from the same words.
+- My work: an employee's home shows their own chats, calls and numbers. The figures of the business
+  are for the owner.
+- Automatic: work that runs by itself, each with a switch and its numbers. A coupon for someone new,
+  for someone who stopped ordering, and after every few orders; a call for the team when a dukan gets
+  no orders or a customer gives few stars; a reminder for a dukan that owes commission. Under each
+  stands what it did in 30 days: how many it reached, orders, sales and what it cost.
+- Reports has a page about customers: how many are new, how many came back and after how many days,
+  what each spends, the busiest hour of every day of the week, how many still order months after
+  their first order, who opens the app each day and which Android version they have.
+- The control panel is in English for everybody; the app itself keeps all its languages.
+- A lock on the control panel: the password first, then a 4-digit PIN. It locks after 15 minutes
+  without use, asks for the password again every 12 hours, and stops after five wrong tries. Files,
+  money, passwords, the team and these rules ask for the PIN once more. A code on paper brings back
+  a forgotten PIN.
+- Security: every phone and computer that opened the panel, with a button to sign it out or shut it
+  out; which colleague has a PIN; and the owner's rules: when it locks, who may take Excel files
+  (only owners, until changed), new devices of employees that wait for an owner, and working hours.
+  Owners hear about wrong tries, new devices and new PINs.
+- Nothing of the control panel, and no photo of an identity card, stays on a device any more: the
+  app kept visited pages for a week and photos for a month so that they open offline.
+- Tez inside the panel: ask in Urdu, Roman Urdu or English, by typing or by voice. It looks things up
+  in everything your desks may see (orders, dukans, people, money, reports, riders, care) and
+  prepares changes: fees, prices, coupons, areas, settings, words of the app, messages to phones,
+  leads, orders. Each change is a card with before and after; nothing happens until Confirm, it can
+  be set for later, and every one has an Undo. Money still asks for the PIN.
+- What Tez sends to the AI company has no customer's name, number or address in it: people are
+  "person 3" there, and the real name is put back on your screen only. An owner can switch Tez off for
+  the whole panel (Security, Rules).
+- A dukan's own commission now asks for the PIN once more, like the usual commission.
+- An easy PIN (1111, 1234, a year) is refused at the first try, not after typing it twice.
+- Team shows when a colleague last used the control panel; it said "Not seen yet" even about someone
+  who was in it.
+
+### The app now obeys the control panel (2026-12-24)
+
+- Help: a page with common questions, search, a listen button and "Did this help?", for customers,
+  dukandars and distributors, also before signing in. When the team finishes a chat, people can give
+  it stars.
+- Whatever the team saves in the control panel shows in every open app within a few seconds: orders
+  paused or closed for the night, an announcement bar in three languages, maintenance with a "back
+  around" time, Google sign-in, the assistant, the launch ad, support numbers, the newest and the
+  oldest allowed Android version, and which parts of the shopping home show and in what order.
+- Coupons at checkout: pick an offer or type a code, per dukan. The discount shows on the bill, on
+  the order for both sides, and in the dukan's TezDukan account.
+- Banners on the shopping home, for everyone or for chosen areas.
+- Dukandars see which delivery terms the team has set for them (with a lock), why their dukan is
+  paused, and their account with TezDukan: commission, coupon money, payments.
+- An area where delivery is paused says so when choosing where to deliver.
+- Opening hours now mean something: a dukan shows "Open until 11 pm" or "Opens at 8 am", and one that
+  does not take orders at night says so in the cart instead of after the order.
+- Terms, privacy and refund pages, and any words in the app, can be rewritten from the panel.
+- Fixed: the "Design my store" card had white text on white in light mode; a clock warning on every
+  screen in development.
+
+### Fixed on the way (2026-12-24)
+
+- A problem reported on an order now reaches the team even while Tez is answering that chat.
+- The bell and its chime did not update while the app was open, so a dukandar heard of a new order
+  only from a phone notification. They now arrive within a second.
+- A link to a page of another role (a team member acting as a booker, say) opened that role's home.
+  It opens the page itself now.
+- "10 seconds ago" was in Urdu letters for people who read Roman Urdu.
+- The team's order page shows the customer's full address.
+
 ### Design your store, the Shopify way (2026-11-29)
 
 - Dukandars get "Design my store" (My store > Design my store): pick a theme colour, write an

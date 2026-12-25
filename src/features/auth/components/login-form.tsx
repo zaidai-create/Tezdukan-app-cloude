@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ShieldCheck, Store } from "lucide-react";
+import { LifeBuoy, ShieldCheck, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -58,7 +58,16 @@ function AdminNote() {
   );
 }
 
-function LoginForm({ next, oauthFailed = false }: { next?: string; oauthFailed?: boolean }) {
+function LoginForm({
+  next,
+  oauthFailed = false,
+  google = true,
+}: {
+  next?: string;
+  oauthFailed?: boolean;
+  /** "Continue with Google" is switched on in the control panel. */
+  google?: boolean;
+}) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [error, setError] = useFormError();
@@ -100,7 +109,7 @@ function LoginForm({ next, oauthFailed = false }: { next?: string; oauthFailed?:
         {next?.startsWith("/start/") ? <BusinessNote /> : null}
         {next === "/admin" || next?.startsWith("/admin/") ? <AdminNote /> : null}
         {oauthFailed ? <FormAlert>{t("googleFailed")}</FormAlert> : null}
-        <GoogleButton next={next} />
+        {google ? <GoogleButton next={next} /> : null}
       </div>
       {/* POST: a tap before the page has hydrated must not put
           the password in the URL. */}
@@ -156,6 +165,13 @@ function LoginForm({ next, oauthFailed = false }: { next?: string; oauthFailed?:
             {t("createAccount")}
           </Link>
         </p>
+        <Link
+          href="/help"
+          className="mx-auto -mt-2 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-muted underline-offset-4 hover:underline"
+        >
+          <LifeBuoy aria-hidden className="size-4" strokeWidth={1.75} />
+          {t("needHelp")}
+        </Link>
       </form>
     </Form>
   );

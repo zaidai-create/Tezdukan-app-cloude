@@ -1,5 +1,5 @@
-import { RoleHome } from "@/features/home/role-home";
+import { RiderHomePage } from "@/features/riders/page";
 
 export default function Page() {
-  return <RoleHome role="rider" />;
+  return <RiderHomePage />;
 }

@@ -480,6 +480,106 @@ section. Format: **decision** — reason (date).
   its public listing for patterns (quick view with swipe, search inside a store, lighter on
   low-memory phones, open stores first) and never copy its name, look or assets. (2026-11-28)
 
+## Control panel
+
+- **English only** — the owner's call: `proxy.ts` serves `/admin` in English whatever language the
+  same person reads the app in, and new `admin.*` texts live in `en.json` alone. (2026-12-24)
+- **Password first, then a 4-digit PIN, and the lock is in the database** — the owner's call. A
+  screen in the app could be walked around with a stolen session, so `private.is_admin()` and
+  `private.my_desks()` answer "no" until `private.panel_sessions` has an open row for this very
+  sign-in (`session_id` of the token). Every admin function and every policy for the team stands on
+  those two, so a new page or function is locked without doing anything for it. (2026-12-24)
+- **Being on the team and having the panel open are two things** — `private.team_desks(user)` is the
+  role (menus, alerts, who may switch to admin); `private.my_desks()` is what they may do now. Use
+  the first only where no data of others comes back. (2026-12-24)
+- **Four digits are enough because guessing stops** — five wrong tries lock the account for 15
+  minutes, then an hour, then a day, and the owners are told. PINs are stored as bcrypt hashes; easy
+  ones (1234, 0000, a year, the end of one's own number) are refused. (2026-12-24)
+- **A fresh PIN for what cannot be taken back** — Excel files, money, passwords, the team, deleting
+  an account and the lock's own rules want a PIN typed in the last five minutes
+  (`private.require_fresh()`, error `pin_needed`; `usePin()` asks and tries again). (2026-12-24)
+- **Lost PIN** — the paper code with the password, or another owner clears it (Security, Team). The
+  only owner who lost both runs `select private.clear_pin('+92…')` in the SQL editor of the
+  database. There is no way back in through the app on purpose. (2026-12-24)
+- **Employees take no files until the owner says so** — whole lists of people and money leave only
+  as files, so `security.files` is `owners` by default. (2026-12-24)
+- **Nothing of the panel is cached** — the service worker answers `/admin` and signed photo links
+  from the network only, and its own policy (`next.config.ts`) lets the panel talk to nobody but
+  this site, its database and the map. Going to the lock screen is a real page load, which empties
+  the tab's memory. (2026-12-24)
+
+- **Automatic rules look back a short while and never twice** — switched on for the first time, a
+  rule must not write to everybody who ever left. Each looks at the last days only and remembers in
+  the coupons, follow-ups and notes it made; there is no separate list of runs. One code a day per
+  rule. They run every 15 minutes and only in daytime. (2026-12-24)
+
+- **Opening the app is counted once a day** — `app_visits` holds the day, the role, the kind of app
+  and the Android version of a signed-in person. No pages, no places, no visitors, and the team is
+  left out of the figures. That is enough to see who stays and who has an old app. (2026-12-24)
+
+- **Tez in the panel cannot change anything** — there is no tool for it. `admin_prepare()` tries a
+  change out, always rolls it back and keeps it in `ai_actions`; the card on the screen is drawn from
+  what the database said, not from what the model said; the tap on Confirm runs `admin_confirm()` with
+  the person's own desks and PIN. So a wrong or tricked model can at worst show a wrong card. The
+  team, the lock and the rules of security are refused even as a card. (2026-12-25)
+- **No person's data goes to the AI company** — the free tier of Gemini may use what it is sent. The
+  `Veil` (`assistant/veil.ts`) gives every record a short name (`person_3`, `shop_1`), `reads.ts`
+  picks the fields that go out one by one (a new column stays home until somebody adds it), and every
+  text is searched for numbers, emails, CNICs and known names once more on the way out. Chats, reviews,
+  notes, addresses and map places are never sent; dukan names, product names and figures are. The
+  limit: a name typed into the question that matches no account goes out as typed. (2026-12-25)
+- **The panel's Tez is separate from the app's Munshi** — own route (`/api/tez`), own prompt, the
+  stronger model first (`GEMINI_MODEL_PANEL`), and no code of it in the customers' download. The talk
+  lives in the tab and is gone when the panel locks. `ai_actions` keeps the question in its hidden
+  form. (2026-12-25)
+- **Voice in the panel is a speech service** — what is spoken cannot be hidden before it is text, so
+  the listening screen asks people to type names and numbers. (2026-12-25)
+
+- **Frosted glass in the panel only** — the owner asked for Apple-style glass in the control panel.
+  `glass`, `glass-panel` and `glass-well` in `globals.css` are for `/admin`; the app keeps white cards
+  and frosted bars. Text sits on panels opaque enough for WCAG AA in light and dark, which
+  `e2e/panel.spec.ts` measures on every page. (2026-12-24)
+- **Settings are rows, with one list of what may be in them** — `platform_settings` is what every app
+  may read, `team_settings` is for the team only (time limits, the lock's rules, automatic work).
+  `private.setting_spec()` names each field with its type and limits, `private.save_setting()` is the
+  only way in, and `src/lib/platform/config.ts` holds the same defaults for a database that has no row
+  yet. A setting that must stay private never goes into `platform_settings`. (2026-12-24)
+- **One way to change anything** — `private.run_change(kind, target, patch)` serves the screens, the
+  changes planned for later, Undo and Tez alike, so all four have the same checks and the same line in
+  the activity log. What cannot be undone has no Undo button, not one that fails. (2026-12-24)
+- **Open apps hear one pulse** — a change that people see touches one row, and every app reloads its
+  data. Listening to each table would have cost every phone a dozen channels. (2026-12-24)
+- **Realtime waits for the sign-in** — a channel that joined before `setAuth()` counted as a visitor
+  and stayed silent, so new orders came only by push. Always `listen()` from `@/lib/supabase/live`.
+  (2026-12-24)
+- **An edit of the master list reaches every shelf** — dukans and distributors hold copies of names
+  and photos; a copy follows the master unless its owner wrote their own words. "Off" takes the
+  product out of shops, wholesale and old carts. (2026-12-24)
+- **Opening hours are rules now, not decoration** — an order at night is refused by the database, and
+  the cart says so before the tap. A dukan without hours is always open, as before. (2026-12-24)
+- **TezDukan's account with a dukan is its own book** — `shop_dues`: commission, coupons we promised,
+  payments. Lines are never changed; a wrong one is crossed out with a reason. The khata between a
+  dukan and its customers or distributors stays out of the panel. (2026-12-24)
+- **The team hands out new passwords** — nothing can send an SMS yet, so after a call the team gives a
+  password once; it wants a fresh PIN and is logged without the password. Goes when SMS works. (2026-12-24)
+- **Words are tried before they are saved** — a text with a missing `{name}` or a broken plural would
+  take a screen of the app down, so the panel renders it first and refuses what fails. (2026-12-24)
+- **A finished chat goes back to Tez** — "Done" ends the team's turn; the person's next question is
+  answered at once by the assistant instead of waiting for somebody who has left. (2026-12-24)
+- **Employees have their own front page** — My work shows a person's chats, calls and numbers. Sales
+  and money figures are for owners and the money desk; an employee sees their own chats and the ones
+  nobody has taken, an owner sees all. (2026-12-24)
+- **Orders close themselves only when told to** — reminding a dukan and telling the team are on;
+  cancelling an order nobody answered and closing a dukan that misses several are off until the owner
+  switches them on, because both cost somebody a sale. (2026-12-24)
+- **No daily figures by push** — a lock screen shows them to anybody, before the PIN. Alerts to the
+  team say that something waits, never how much was sold. (2026-12-25)
+- **Dates in files are 2026-12-24** — the screen says 24/12/2026, but Excel on a computer set to
+  American dates turns that into text. Every file taken is a line in the activity log. (2026-12-24)
+- **The lock is tested as a whole** — `54_panel_sweep.test.sql` calls every function of the panel and
+  reads every table as a shopper and as a team member whose panel is shut. A new function without a
+  lock fails there on the day it is written. (2026-12-25)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on
@@ -508,8 +608,8 @@ section. Format: **decision** — reason (date).
 ## Support
 
 - **The AI answers support first; the team is called only when needed** — the assistant
-  (Gemini, the same key as Tez) answers from `src/features/support-ai/faq.ts` (40 common
-  questions, kept true to the app) and the person's own latest orders, in their language. It
+  (Gemini, the same key as Tez) answers from the published help answers (`help_questions`, written in the panel in
+  three languages; the Help page shows the same words) and the person's own latest orders, in their language. It
   offers "Should I connect you with my team?" when it cannot fully help, the person is upset or
   asks for a person, or money or a dispute is involved; Yes notifies every admin and support
   member once. The team is not notified of each message while the assistant answers (owner's
@@ -531,3 +631,38 @@ section. Format: **decision** — reason (date).
   pg_cron + pg_net job calls `/api/push/flush` every minute (secret in Supabase Vault, set up by
   `hosted:setup` when CRON_SECRET is given); it also keeps the server warm. (2026-11-05)
 
+## TezDukan's own riders
+
+- **Off by default, and the dukan still delivers** — a dukan's own boy is faster and costs nothing;
+  TezDukan's rider is for a dukan with nobody to send. The team chooses "when a dukan asks" or
+  "every delivery", and whether the app or a person picks the rider. (2026-12-25)
+- **New tables, not the distributors' `riders` and `trips`** — those belong to a company and carry
+  planned rounds; a rider of the platform has one or two orders, a duty switch and cash of many
+  dukans. `fleet_riders`, `rider_jobs` and `rider_ledger` are closed to everybody but the team's
+  desks; riders, dukans and customers get functions that say only what each needs. (2026-12-25)
+- **Only the last place is kept, and only on duty** — no trail of anybody's day. The dukan sees the
+  rider coming; the customer sees the place once the goods are on the way, and the phone number is
+  gone after delivery. The buyer's name, number and door reach a rider only after "yes". (2026-12-25)
+- **Whose money it is** — cash taken at a door is the rider's debt to TezDukan (`took`), pay for the
+  order is TezDukan's debt to the rider (`earned`), and the dukan's share goes into its dues as
+  `rider` (delivery fee kept, goods owed). Entries are crossed out, never deleted; a rider at the
+  cash limit gets only orders that are paid already. (2026-12-25)
+- **Riders poll instead of Realtime** — they have no right to read the tables, so there is nothing
+  for Realtime to send. Twelve seconds on duty, plus a push for every new order. (2026-12-25)
+
+## Products and leads from a file
+
+- **The preview is a rehearsal, not a guess** — `admin_upload` without an upload number saves the rows
+  and rolls back, so what the panel shows went through the same checks as the real thing
+  (`private.save_entity`). With a number it saves; the PIN is asked first. (2026-12-25)
+- **An empty cell changes nothing** — a price list with two columns must not wipe names and photos.
+  Rows find their product by barcode, then code, then name and pack; a name alone counts only while
+  one product has it. Leads are found by phone. (2026-12-25)
+- **One file is one line in the activity list, and one Undo** — every row still has its own line on
+  its product or lead. Taking a file back skips what somebody changed since; what the file added is
+  switched off, not deleted, and the same file brings it back. (2026-12-25)
+- **.xlsx is read in the browser without a library** — only the words and numbers of the first sheet
+  matter: a zip and three small XML files, 200 lines with tests. The unpacked size is capped, since
+  a small zip can hold gigabytes. (2026-12-25)
+- **Barcodes like 8.96E+12 are not believed** — a CSV saved by Excel has lost the digits. The panel
+  says so and leaves the barcode as it is. (2026-12-25)

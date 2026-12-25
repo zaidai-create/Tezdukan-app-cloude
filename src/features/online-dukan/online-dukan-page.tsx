@@ -57,7 +57,7 @@ async function OnlineDukanContent() {
       {store.can_edit ? (
         <Link
           href="/dukan/store/design"
-          className="sheen relative flex items-center gap-4 overflow-hidden rounded-[22px] bg-aisle-plum p-4 text-on-forest shadow-raised"
+          className="relative flex items-center gap-4 overflow-hidden rounded-xl bg-aisle-plum p-4 text-on-forest shadow-raised inset-shadow-edge"
         >
           <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-on-forest/15">
             <Palette aria-hidden className="size-7" strokeWidth={1.75} />

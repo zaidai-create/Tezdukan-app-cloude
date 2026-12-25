@@ -5,6 +5,8 @@ import { cn } from "cn";
 import {
   ArrowLeft,
   Bot,
+  CircleCheck,
+  CircleHelp,
   Headset,
   LifeBuoy,
   MessageCircle,
@@ -14,16 +16,17 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
-import { publicEnv } from "@/lib/env";
 import { formatTime, TIME_ZONE } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { listen } from "@/lib/supabase/live";
+import { InsertText } from "../insert";
 import { requestSupportTeam, sendChatMessage } from "../actions";
 import { chatErrorKey } from "../errors";
 import {
@@ -34,6 +37,7 @@ import {
   type ChatSide,
   type ConversationDetail,
 } from "../schemas";
+import { RateTeam } from "./rate-team";
 
 type Local = ChatMessage & { state?: "sending" | "failed" };
 
@@ -61,17 +65,33 @@ export function ChatThread({
   backHref,
   quickReplies,
   orderBasePath,
+  supportWhatsapp,
+  supportHours = null,
+  helpHref,
   as,
+  actions,
+  tools,
 }: {
   initial: ConversationDetail;
   backHref: string;
   quickReplies: string[];
   /** Where an order mentioned in the chat opens for this reader, e.g. /dukan/orders. */
   orderBasePath: string | null;
+  /** The team's own WhatsApp, offered in a support chat. */
+  supportWhatsapp: string | null;
+  /** When the team answers, as the control panel says; else the usual hours. */
+  supportHours?: string | null;
+  /** The help centre of this reader, offered beside the quick replies of a support chat. */
+  helpHref?: string;
   /** Staff answering support speak as TezDukan. */
   as?: ChatSide;
+  /** What the team can do with the chat, in place of the call and WhatsApp buttons. */
+  actions?: ReactNode;
+  /** Shown above the message box; `useInsertText()` there puts a text into it. */
+  tools?: ReactNode;
 }) {
   const t = useTranslations("chat");
+  const hours = supportHours ?? t("usualHours");
   const dayLabel = useDayLabel();
   const queryClient = useQueryClient();
   const { conversation } = initial;
@@ -85,18 +105,16 @@ export function ChatThread({
   // The assistant is writing an answer to what was just sent (cleared by its reply or a timeout).
   const [awaiting, setAwaiting] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [finished, setFinished] = useState(initial.finished ?? null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const stickToEnd = useRef(true);
 
-  const isSupport = conversation.kind === "support" && mySide !== "staff";
-  const phone = isSupport
-    ? (publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? null)
-    : conversation.counterpart.phone;
-  const whatsapp = isSupport
-    ? (publicEnv.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? null)
-    : conversation.counterpart.whatsapp;
-  const tel = isSupport ? null : telHref(phone);
-  const wa = whatsappHref(whatsapp);
+  const staff = mySide === "staff";
+  const isSupport = conversation.kind === "support" && !staff;
+  const phone = isSupport ? supportWhatsapp : conversation.counterpart.phone;
+  const whatsapp = isSupport ? supportWhatsapp : conversation.counterpart.whatsapp;
+  const tel = isSupport || actions ? null : telHref(phone);
+  const wa = actions ? null : whatsappHref(whatsapp);
 
   const markRead = useCallback(() => {
     void getSupabaseBrowserClient()
@@ -113,10 +131,8 @@ export function ChatThread({
 
   // Live: messages from the other side (and our own, from another device).
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    const channel = supabase
-      .channel(`chat:${conversation.id}`)
-      .on(
+    return listen((supabase) =>
+      supabase.channel(`chat:${conversation.id}`).on(
         "postgres_changes",
         {
           event: "INSERT",
@@ -139,16 +155,18 @@ export function ChatThread({
           ) {
             setMode((current) => (current === null ? current : "team"));
           }
+          // Finished: the assistant takes the next question, and the person can give stars.
+          if (message.body === "support_finished" && message.sender_side === "system") {
+            setMode((current) => (current === null ? current : "assistant"));
+            setFinished({ at: message.created_at, stars: null, said: null });
+          }
           if (message.sender_side !== mySide) {
             haptic("tap");
             if (document.visibilityState === "visible") markRead();
           }
         },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+      ),
+    );
   }, [conversation.id, mySide, markRead]);
 
   // Follow the conversation down unless the reader scrolled up to read older messages.
@@ -271,10 +289,22 @@ export function ChatThread({
     ]);
   };
 
+  const insert = (text: string) => {
+    setDraft((current) => (current.trim() ? `${current.trimEnd()}\n${text}` : text));
+    window.requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      grow(el);
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
+
   const submit = () => {
     const text = draft;
     setDraft("");
     void send(text);
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     textareaRef.current?.focus();
   };
 
@@ -282,7 +312,15 @@ export function ChatThread({
     // Fills the screen between the app header and the nav dock, like a messaging app: the
     // composer sits at the bottom and new messages gather just above it.
     <div className="mx-auto flex min-h-[calc(100dvh-4rem-var(--bottom-nav-space)-24px)] w-full max-w-2xl flex-col lg:min-h-[calc(100dvh-6.5rem)]">
-      <header className="material sticky top-16 z-20 flex items-center gap-3 border-b border-border/70 px-4 py-3">
+      <header
+        className={cn(
+          "sticky z-20 flex items-center gap-3",
+          // The control panel's bars float: this one hangs just under its top bar.
+          staff
+            ? "glass top-[calc(var(--safe-top)+5rem)] mx-3 mt-3 rounded-2xl p-2 lg:mt-0"
+            : "material top-16 border-b border-border/70 px-4 py-3",
+        )}
+      >
         <Link
           href={backHref}
           aria-label={t("back")}
@@ -308,7 +346,11 @@ export function ChatThread({
           </h1>
           {isSupport ? (
             <p className="truncate text-xs text-muted">
-              {assistantOn ? t("assistantSubtitle") : t("supportReplyTime")}
+              {t(assistantOn ? "assistantSubtitle" : "supportReplyTime", { hours })}
+            </p>
+          ) : staff ? (
+            <p className="truncate text-sm text-muted">
+              {mode === "assistant" ? t("staffWithTez") : t("staffWithTeam")}
             </p>
           ) : null}
         </div>
@@ -332,6 +374,7 @@ export function ChatThread({
             <span className="sr-only">{t("whatsapp")}</span>
           </a>
         ) : null}
+        {actions}
       </header>
 
       <div className="flex flex-1 flex-col justify-end gap-1 px-4 py-4">
@@ -360,6 +403,8 @@ export function ChatThread({
               const mine = message.sender_side === mySide;
               const system = message.sender_side === "system";
               const assistant = message.sender_side === "assistant";
+              // The team reads the assistant's answers on its own side: both speak as TezDukan.
+              const ours = mine || (staff && assistant);
               const code = SYSTEM_CODES[message.body as keyof typeof SYSTEM_CODES];
               const offer = code === "offerTeam";
               const isLast = index === messages.length - 1;
@@ -378,17 +423,38 @@ export function ChatThread({
                       onNo={() => void send(t("noThanks"))}
                     />
                   ) : system ? (
-                    <p className="my-2 flex items-start gap-2 self-center rounded-lg bg-awning-soft px-3 py-2 text-sm text-ink">
-                      <LifeBuoy aria-hidden className="mt-0.5 size-4 shrink-0 text-awning-ink" />
-                      {code ? t(code) : message.body}
-                    </p>
+                    <>
+                      <p className="my-2 flex items-start gap-2 self-center rounded-lg bg-awning-soft px-3 py-2 text-sm text-ink">
+                        {code === "finished" ? (
+                          <CircleCheck
+                            aria-hidden
+                            className="mt-0.5 size-4 shrink-0 text-primary-strong"
+                          />
+                        ) : (
+                          <LifeBuoy
+                            aria-hidden
+                            className="mt-0.5 size-4 shrink-0 text-awning-ink"
+                          />
+                        )}
+                        {code ? t(code, { hours }) : message.body}
+                      </p>
+                      {code === "finished" && isLast && isSupport && finished ? (
+                        <RateTeam
+                          key={finished.at}
+                          conversationId={conversation.id}
+                          current={finished}
+                        />
+                      ) : null}
+                    </>
                   ) : (
                     <div
                       className={cn(
                         "flex max-w-[82%] flex-col gap-1 px-3.5 py-2 text-[15px] leading-snug shadow-card",
                         mine
                           ? "ms-auto rounded-2xl rounded-ee-md bg-action text-on-action"
-                          : "me-auto rounded-2xl rounded-es-md border border-border/70 bg-surface text-ink",
+                          : ours
+                            ? "ms-auto rounded-2xl rounded-ee-md border border-border/70 bg-primary-soft text-ink"
+                            : "me-auto rounded-2xl rounded-es-md border border-border/70 bg-surface text-ink",
                         message.state === "failed" && "opacity-70",
                       )}
                     >
@@ -454,7 +520,18 @@ export function ChatThread({
       </div>
 
       <div className="material sticky bottom-[calc(var(--bottom-nav-space)+10px)] z-20 mx-3 mb-3 flex flex-col gap-2 rounded-2xl p-2 shadow-float lg:bottom-6">
-        <div className="-mx-1 flex [scrollbar-width:none] gap-2 overflow-x-auto px-1 pb-0.5">
+        {staff && mode === "assistant" ? (
+          <p className="flex items-start gap-2 px-2 pt-1 text-sm text-muted">
+            <Bot
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-primary-strong"
+              strokeWidth={1.75}
+            />
+            {t("staffTakeOver")}
+          </p>
+        ) : null}
+        {tools ? <InsertText value={insert}>{tools}</InsertText> : null}
+        <div className="-mx-1 flex [scrollbar-width:none] gap-2 overflow-x-auto px-1 pb-0.5 empty:hidden">
           {assistantOn ? (
             <button
               type="button"
@@ -465,6 +542,15 @@ export function ChatThread({
               <Headset aria-hidden className="size-4" strokeWidth={1.75} />
               {t("talkToTeam")}
             </button>
+          ) : null}
+          {helpHref && isSupport ? (
+            <Link
+              href={helpHref}
+              className="relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold whitespace-nowrap text-ink after:absolute after:inset-x-0 after:-inset-y-1"
+            >
+              <CircleHelp aria-hidden className="size-4 text-primary-strong" strokeWidth={1.75} />
+              {t("commonQuestions")}
+            </Link>
           ) : null}
           {quickReplies.map((reply) => (
             <button
@@ -496,9 +582,7 @@ export function ChatThread({
             placeholder={t("placeholder")}
             onChange={(event) => {
               setDraft(event.target.value);
-              const el = event.target;
-              el.style.height = "auto";
-              el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+              grow(event.target);
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -567,6 +651,12 @@ function TypingDots() {
       ))}
     </span>
   );
+}
+
+/** The message box grows with its text, up to a few lines. */
+function grow(el: HTMLTextAreaElement) {
+  el.style.height = "auto";
+  el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
 }
 
 /**

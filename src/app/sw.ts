@@ -10,7 +10,7 @@ import {
   type SerwistGlobalConfig,
   StaleWhileRevalidate,
 } from "serwist";
-import { privateCacheNames } from "../lib/pwa/caches";
+import { isPanelPath, isSignedPhoto, privateCacheNames } from "../lib/pwa/caches";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -32,6 +32,13 @@ const runtimeCaching: RuntimeCaching[] = [
   // API routes change state or depend on the session: never answer them from a cache.
   {
     matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/api/"),
+    handler: new NetworkOnly(),
+  },
+  // The control panel holds everybody's phone numbers, orders and money, and private photos show
+  // identity cards: neither may stay on a phone or a computer.
+  {
+    matcher: ({ sameOrigin, url }) =>
+      (sameOrigin && isPanelPath(url.pathname)) || isSignedPhoto(url),
     handler: new NetworkOnly(),
   },
   // Screens already visited open offline from their last copy. A slow connection gets 10 s
@@ -117,6 +124,19 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+/** Copies an earlier version of this worker kept before the two rules above. */
+async function forgetPrivateCopies(): Promise<void> {
+  for (const name of await self.caches.keys()) {
+    if (name !== "images" && !Object.values<string>(privateCacheNames).includes(name)) continue;
+    const cache = await self.caches.open(name);
+    for (const request of await cache.keys()) {
+      const url = new URL(request.url);
+      if (isPanelPath(url.pathname) || isSignedPhoto(url)) await cache.delete(request);
+    }
+  }
+}
+self.addEventListener("activate", (event) => event.waitUntil(forgetPrivateCopies()));
 
 type PushMessage = { title: string; body?: string; link?: string; tag?: string };
 

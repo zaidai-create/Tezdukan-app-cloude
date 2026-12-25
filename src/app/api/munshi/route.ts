@@ -6,6 +6,7 @@ import { locales } from "@/i18n/locales";
 import { getAiConfig } from "@/lib/ai/config";
 import { GeminiError } from "@/lib/ai/gemini";
 import { getShellSession } from "@/lib/auth/session";
+import { getPlatform } from "@/lib/platform/config";
 
 const requestSchema = z.object({
   message: z.string().trim().min(1).max(2000),
@@ -32,6 +33,8 @@ const screenLabels = [
   "catalog",
   "reports",
   "store",
+  "help",
+  "supportChat",
 ] as const;
 type ScreenLabel = (typeof screenLabels)[number];
 const isScreenLabel = (value: string): value is ScreenLabel =>
@@ -48,6 +51,12 @@ export async function POST(request: Request) {
 
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+
+  // Switched off for everyone in the control panel; the team itself keeps it.
+  const { features } = await getPlatform();
+  if (!features.assistant && session.activeRole !== "admin") {
+    return NextResponse.json({ error: "assistant_off" }, { status: 503, headers: noStore });
+  }
 
   const ai = getAiConfig();
   if (!ai.configured) {

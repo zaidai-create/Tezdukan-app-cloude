@@ -32,6 +32,46 @@ export function mergeMessages(base: Json, override: Json): Json {
   return out;
 }
 
+/** The group of texts a key is in and its name there. Null for a key that is not a text. */
+function placeOf(messages: object, key: string): { group: Json; name: string } | null {
+  const path = key.split(".");
+  const name = path.pop();
+  let group: unknown = messages;
+  for (const part of path) {
+    group =
+      typeof group === "object" && group !== null && Object.hasOwn(group, part)
+        ? (group as Json)[part]
+        : undefined;
+  }
+  if (!name || typeof group !== "object" || group === null) return null;
+  const texts = group as Json;
+  return Object.hasOwn(texts, name) && typeof texts[name] === "string"
+    ? { group: texts, name }
+    : null;
+}
+
+/** One text by its key ("storefront.nearbyTitle"); null when there is none. */
+export function textAt(messages: object, key: string): string | null {
+  const place = placeOf(messages, key);
+  const text = place?.group[place.name];
+  return typeof text === "string" ? text : null;
+}
+
+/**
+ * Puts the team's own words over the ones that came with the app. Only an existing text can be
+ * changed: an unknown key, or one that names a group, is left alone.
+ */
+export function overrideMessages<T extends object>(messages: T, words: Record<string, string>): T {
+  const entries = Object.entries(words).filter(([, text]) => text.trim() !== "");
+  if (entries.length === 0) return messages;
+  const out = structuredClone(messages);
+  for (const [key, text] of entries) {
+    const place = placeOf(out, key);
+    if (place) place.group[place.name] = text;
+  }
+  return out;
+}
+
 export async function loadMessages(locale: Locale): Promise<Messages> {
   const layers = await Promise.all(chains[locale].map((l) => loaders[l]().then((m) => m.default)));
   return layers.reduce((acc, layer) => mergeMessages(acc, layer), {} as Json) as Messages;

@@ -52,7 +52,10 @@ export async function OrderProgress({ order }: { order: CustomerOrder }) {
     return (
       <div className="rounded-lg bg-danger-soft px-4 py-3 text-danger-ink">
         <p className="font-semibold">{t(`status.${order.status}`)}</p>
-        {reason ? <p className="text-sm">{reason}</p> : null}
+        {reason ? (
+          // Written by the database when nobody answered (private.miss_order).
+          <p className="text-sm">{reason === "no_answer" ? t("noAnswer") : reason}</p>
+        ) : null}
       </div>
     );
   }
@@ -139,6 +142,14 @@ export async function OrderSummary({
             {order.delivery_fee_paisa === 0 ? t("free") : formatRs(order.delivery_fee_paisa)}
           </dd>
         </div>
+        {order.discount_paisa > 0 ? (
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">{t("discount")}</dt>
+            <dd className="font-semibold text-primary-strong">
+              {`− ${formatRs(order.discount_paisa)}`}
+            </dd>
+          </div>
+        ) : null}
         <div className="flex justify-between gap-3 border-t border-border/70 pt-2 font-heading text-lg font-bold">
           <dt className="text-ink">{t("total")}</dt>
           <dd className="text-ink">{formatRs(order.total_paisa)}</dd>

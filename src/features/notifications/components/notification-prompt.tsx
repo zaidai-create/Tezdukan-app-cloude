@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { haptic } from "@/lib/haptics";
 import { usePushSubscription } from "../push-client";
 
-type Audience = "dukandar" | "distributor" | "customer";
+type Audience = "dukandar" | "distributor" | "customer" | "rider";
 
 /**
  * Asks for phone notifications where they matter (new orders for a dukan or distributor,

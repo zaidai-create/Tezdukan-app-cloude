@@ -30,6 +30,14 @@ const geminiEnvSchema = z.object({
     .string()
     .min(1)
     .default("gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-3.5-flash"),
+  // Tez in the control panel: few people, hard questions and changes that must be right, so the
+  // stronger model comes first and may think.
+  GEMINI_MODEL_PANEL: z
+    .string()
+    .min(1)
+    .default("gemini-3.5-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest"),
+  /** Another address for the same API: a proxy, or a stand-in while testing. */
+  GEMINI_BASE_URL: z.url().default("https://generativelanguage.googleapis.com"),
   // Measured on the free tier (Nov 2026): gemini-3.5-flash answers a short question in about
   // 1.2 s with "minimal" thinking against 3.2 s with "low", and a tool call needs two answers.
   GEMINI_THINKING: z.enum(["minimal", "low", "medium", "high"]).default("minimal"),
@@ -54,6 +62,8 @@ export function geminiEnv() {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
     GEMINI_MODEL_AGENT: process.env.GEMINI_MODEL_AGENT || undefined,
     GEMINI_MODEL_FAST: process.env.GEMINI_MODEL_FAST || undefined,
+    GEMINI_MODEL_PANEL: process.env.GEMINI_MODEL_PANEL || undefined,
+    GEMINI_BASE_URL: process.env.GEMINI_BASE_URL || undefined,
     GEMINI_THINKING: process.env.GEMINI_THINKING || undefined,
   });
 }
@@ -109,21 +119,26 @@ export async function geminiGenerate({
   contents: GeminiContent[];
   tools?: FunctionDeclaration[];
   jsonSchema?: Record<string, unknown>;
-  model?: "agent" | "fast";
+  model?: "agent" | "fast" | "panel";
   temperature?: number;
   attemptMs?: number;
   totalMs?: number;
 }): Promise<GenerateResult> {
   const env = geminiEnv();
   if (!env.GEMINI_API_KEY) throw new GeminiError("gemini_not_configured");
-  const models = modelList(model === "agent" ? env.GEMINI_MODEL_AGENT : env.GEMINI_MODEL_FAST);
+  const models = modelList(
+    { agent: env.GEMINI_MODEL_AGENT, fast: env.GEMINI_MODEL_FAST, panel: env.GEMINI_MODEL_PANEL }[
+      model
+    ],
+  );
+  const thinking = model === "panel" ? "low" : env.GEMINI_THINKING;
 
   const body: Record<string, unknown> = {
     contents,
     generationConfig: {
       temperature,
       // Shopkeepers wait on the answer, and these are short tasks: think as little as possible.
-      thinkingConfig: { thinkingLevel: env.GEMINI_THINKING },
+      thinkingConfig: { thinkingLevel: thinking },
       ...(jsonSchema ? { responseMimeType: "application/json", responseSchema: jsonSchema } : {}),
     },
   };
@@ -150,7 +165,7 @@ export async function geminiGenerate({
     }
     try {
       response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`,
+        `${env.GEMINI_BASE_URL.replace(/\/$/, "")}/v1beta/models/${encodeURIComponent(name)}:generateContent`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },

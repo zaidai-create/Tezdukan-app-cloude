@@ -48,8 +48,8 @@ GENERAL
 - Tez is the in-app helper: tap the mic to speak or type a question. Tez can answer questions
   about orders and sales, change prices and stock, switch the dukan online, and put products in
   a customer's cart.
-- Android app: download from tezdukan.vercel.app. The TezDukan team answers support chats from
-  9 am to 9 pm; the WhatsApp button in support reaches the team too.
+- Android app: download from tezdukan.vercel.app. Support: Account -> Help has the
+  common questions, a chat with the TezDukan team and its WhatsApp number.
 - Delete account: Account -> Delete my account, or the page tezdukan.vercel.app/data-deletion.
 - Policies: tezdukan.vercel.app/terms, /privacy and /refund-policy.
 `.trim();

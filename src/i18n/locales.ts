@@ -3,6 +3,9 @@ export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = "en";
 
+/** The control panel is written in one language; everything people see in the app is in all. */
+export const PANEL_LOCALE: Locale = "en";
+
 /** Locales offered in the language picker. Sindhi is wired up but hidden until reviewed. */
 export const pickerLocales: readonly Locale[] = ["en", "ur", "ur-Latn"];
 

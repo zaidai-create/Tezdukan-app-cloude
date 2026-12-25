@@ -9,6 +9,8 @@ import { reportRanges } from "@/features/shop-report/schemas";
 import { getNearbyShops, getStorefrontProducts } from "@/features/storefront/data";
 import type { StorefrontProduct } from "@/features/storefront/schemas";
 import { geminiGenerate, type FunctionDeclaration, type GeminiContent } from "@/lib/ai/gemini";
+import { helpText } from "@/features/help/data";
+import type { HelpAudience } from "@/features/help/topics";
 import { TEZDUKAN_KNOWLEDGE } from "@/lib/ai/knowledge";
 import type { AppRole } from "@/lib/auth/roles";
 import type { ShellSession } from "@/lib/auth/session-types";
@@ -45,6 +47,8 @@ const screens: Partial<Record<AppRole, Record<string, string>>> = {
     nearby: "/shops",
     cart: "/cart",
     orders: "/orders",
+    help: "/help",
+    supportChat: "/account/support",
     account: "/account",
   },
   dukandar: {
@@ -57,6 +61,8 @@ const screens: Partial<Record<AppRole, Record<string, string>>> = {
     ledger: "/dukan/ledger",
     stockOrders: "/dukan/orders",
     chat: "/dukan/chat",
+    help: "/dukan/help",
+    supportChat: "/dukan/chat/support",
     account: "/dukan/account",
   },
   distributor: {
@@ -64,6 +70,8 @@ const screens: Partial<Record<AppRole, Record<string, string>>> = {
     orders: "/distributor/orders",
     catalog: "/distributor/catalog",
     chat: "/distributor/chat",
+    help: "/distributor/help",
+    supportChat: "/distributor/chat/support",
     account: "/distributor/account",
   },
 };
@@ -554,6 +562,26 @@ const distributorTools: Tool[] = [
   },
 ];
 
+const helpFor: Partial<Record<AppRole, HelpAudience>> = {
+  customer: "customers",
+  dukandar: "dukandars",
+  distributor: "distributors",
+};
+
+/** The help centre's answers, the same ones people read under Account > Help. */
+function helpTool(role: AppRole): Tool | null {
+  const audience = helpFor[role];
+  if (!audience) return null;
+  return {
+    declaration: {
+      name: "help_answers",
+      description:
+        "TezDukan's help centre: how to do things in the app, delivery, payment, cancelling, refunds, coupons, accounts and joining. Use it for any question on how something works or what the rules are.",
+    },
+    run: async () => (await helpText(audience)) || { error: "help_not_available" },
+  };
+}
+
 function toolsFor(role: AppRole): Tool[] {
   const base =
     role === "dukandar"
@@ -563,8 +591,7 @@ function toolsFor(role: AppRole): Tool[] {
         : role === "distributor"
           ? distributorTools
           : [];
-  const open = openScreenTool(role);
-  return open ? [...base, open] : base;
+  return [...base, helpTool(role), openScreenTool(role)].filter((tool) => tool !== null);
 }
 
 function systemPrompt(
@@ -584,6 +611,8 @@ How to answer:
   returns nothing, say so plainly.
 - When they ask to change a price or stock or to add products, do it with the tools (find the
   product first) and then say exactly what changed. If two products match, ask which one.
+- For how something works or what the rules are, call help_answers and answer from it. If it
+  is not there either, say so and call open_screen with supportChat, where the team answers.
 - When a screen does what they want, call open_screen so they get a button.
 - When a customer asks for things ("doodh aur double roti mangwa do"), call add_to_cart once
   with every item, then say exactly what it added and from which dukan, and what it could not

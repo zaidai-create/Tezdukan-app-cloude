@@ -4,6 +4,7 @@ export const chatErrorKeys = [
   "rate_limited",
   "conversation_not_found",
   "not_allowed",
+  "nothing_to_rate",
 ] as const;
 
 export type ChatErrorKey = (typeof chatErrorKeys)[number] | "generic" | "offline";

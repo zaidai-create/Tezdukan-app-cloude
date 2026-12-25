@@ -52,6 +52,8 @@ export async function getOrderChanges(orderId: string): Promise<OrderChange[]> {
 
 /** One order with its lines; RLS lets the customer and the dukan's order staff read it. */
 export async function getCustomerOrder(id: string): Promise<CustomerOrder | null> {
+  // A mistyped address is "not found", not an error from the database.
+  if (!z.uuid().safeParse(id).success) return null;
   const supabase = await getSupabaseServerClient();
   const { data, error } = await supabase
     .from("customer_orders")

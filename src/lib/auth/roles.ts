@@ -61,6 +61,7 @@ const publicPrefixes = [
   "/refund-policy",
   "/delivery-policy",
   "/data-deletion",
+  "/help",
   "/dev",
   "/~offline",
 ];
@@ -81,6 +82,9 @@ export function isAdminHost(host: string | null | undefined): boolean {
   return label === "admin" || label.endsWith("-admin");
 }
 
+/** The control panel's own pages, on whichever host. */
+export const isAdminPath = (pathname: string): boolean => hasPrefix(pathname, "/admin");
+
 /** Auth screens that a signed-in person should be sent away from. */
 export function isAuthPath(pathname: string): boolean {
   return ["/welcome", "/login", "/signup", "/verify"].some((prefix) => hasPrefix(pathname, prefix));
@@ -88,6 +92,9 @@ export function isAuthPath(pathname: string): boolean {
 
 /** The active context: which role, and for which shop or distributor. */
 export type ActiveContext = { role: AppRole; contextId: string | null };
+
+/** The page that was asked for, put on the request by the proxy: a layout cannot see its address. */
+export const PATH_HEADER = "x-td-path";
 
 export const CONTEXT_COOKIE = "td_ctx";
 

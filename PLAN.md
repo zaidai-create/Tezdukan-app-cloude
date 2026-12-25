@@ -157,7 +157,7 @@ role's home. Role layouts verify membership server-side; RLS enforces it again i
 | Distributor | `/distributor` (dashboard), `/orders` (board + table), `/orders/[id]`, `/pick-lists`, `/catalog`, `/catalog/[id]`, `/catalog/import`, `/schemes`, `/price-tiers`, `/warehouse`, `/warehouse/stock-in`, `/warehouse/transfers`, `/retailers`, `/retailers/[id]`, `/collections`, `/settlements`, `/field-force`, `/delivery`, `/promotions`, `/analytics`, `/team`, `/billing`, `/integrations`, `/settings` |
 | Order booker | `/booker` (today's beat), `/booker/shops/[id]`, `/booker/shops/[id]/order`, `/booker/shops/[id]/collect`, `/booker/onboard`, `/booker/visits`, `/booker/targets` |
 | Rider | `/rider` (today's trips), `/rider/trips/[id]`, `/rider/stops/[id]`, `/rider/settlement` |
-| Admin | `/admin`, `/verifications`, `/shops`, `/distributors`, `/users`, `/subscriptions`, `/plans`, `/catalog`, `/banners`, `/campaigns`, `/areas`, `/disputes`, `/audit`, `/flags`, `/ai`, `/content`, `/integrations`, `/outbox` |
+| Admin | `/admin`, `/live`, `/approvals`, `/crm`, `/shops`, `/distributors`, `/users`, `/orders`, `/quality`, `/delivery`, `/riders`, `/catalog`, `/support`, `/promotions`, `/broadcast`, `/automatic`, `/reviews`, `/control`, `/content`, `/money`, `/reports`, `/team`, `/activity`, `/security` (old addresses lead there); the lock screen stands before all of them |
 | Public | `/privacy`, `/terms`, `/refund-policy`, `/delivery-policy`, `/data-deletion`, `/~offline`, `/dev/design-system` |
 | API | `POST /api/munshi` (streaming), `/api/munshi/transcribe`, `/api/v1/*` (public REST, per-org API keys), `/api/webhooks/payments/[provider]`, `/api/webhooks/whatsapp`, `/api/integrations/[kind]/test` |
 
@@ -223,7 +223,9 @@ called as `(select private.fn())` so Postgres caches them per statement:
 
 | Helper | Meaning |
 | --- | --- |
-| `is_admin()` / `is_platform_staff()` | `user_roles` has `admin` (/`support`) for `auth.uid()` |
+| `is_admin()` | `admin` in `user_roles`, and the control panel is open (password and PIN) in this very sign-in |
+| `my_desks()` / `has_desk(...)` / `require_desk(...)` | what a team member may do now; nothing while the panel is shut |
+| `require_fresh()` | the PIN was typed in the last five minutes |
 | `my_shop_ids()` / `my_org_ids()` | active memberships of the caller |
 | `has_shop_permission(shop_id, perm)` | owner, or `perm = any(permissions)` |
 | `has_org_permission(org_id, perm)` | owner, or role default, or explicit permission |
@@ -353,6 +355,13 @@ result, status, user, time), `product_embeddings` (pgvector), `audit_logs`, `fea
 (policy pages per locale), `data_deletion_requests`, `events` (product analytics),
 `counters` (human-readable numbers), `rate_limits`, `seed_registry`.
 
+**Control panel** (Dec 2026): `platform_settings` (what every app reads), `team_settings` (team
+only), `platform_schedule` (planned changes), `app_texts` and `content_pages` (words and pages),
+`coupons` / `coupon_uses`, `shop_dues` (TezDukan's account with each dukan), `crm_leads` /
+`crm_notes` / `crm_tasks`, `order_alerts`, `care_topics` / `help_questions`, `app_visits`,
+`fleet_riders` / `rider_jobs` / `rider_ledger` (TezDukan's own riders), `uploads`; and in `private`:
+`panel_pins`, `panel_devices`, `panel_sessions` (the lock).
+
 ### 6.4 RPC functions (atomic, validated, audited)
 
 | Function | Does |
@@ -367,6 +376,10 @@ result, status, user, time), `product_embeddings` (pgvector), `audit_logs`, `fea
 | `create_pos_bill(shop_id, bill)` | Idempotent on `client_id`; items, stock out, cash/udhaar journals. |
 | `switch_active_context(role, shop_id, org_id)` / `my_role_contexts()` | Role switcher. |
 | `register_shop(...)` / `register_organization(...)` / `approve_*` / `reject_*` | Onboarding and admin approval. |
+| `admin_unlock(pin)`, `admin_password(...)`, `admin_lock_now()` | The control panel's lock. |
+| `admin_change(kind, target, patch)`, `admin_schedule(...)`, `admin_undo(log)` | Every change of the team: now, later, back. |
+| `admin_prepare(...)` / `admin_confirm(id)` | Tez: tries a change out and rolls it back; Confirm runs it. |
+| `admin_upload(...)` | A file of products or leads: rehearsal first, then saved as one line that can be undone. |
 | `next_counter(scope)` / `check_rate_limit(key, max, window_s)` | Utilities. |
 | `search_catalog(query, shop_id, limit)` | Trigram + aliases + unaccent; later + embeddings, ranked by shop history. |
 | `storefront_*`, `nearby_shops(lat, lng, radius_m)` | Safe public reads. |
@@ -497,6 +510,14 @@ Performance budgets (LCP < 2.0 s, INP < 200 ms, CLS < 0.05, < 170 KB JS per rout
 ≥ 90 on every main page, WCAG 2.2 AA, security review (OWASP Top 10, dependency audit,
 Supabase advisors), load test, CSP and security headers, TWA/APK packaging, production deploy
 on Vercel + Supabase, README from zero.
+
+### Phase 8 — Control panel (Dec 2026)
+One dashboard for everything (`docs/admin/ADMIN_PLAN.md`): `src/features/admin/<module>` on top of
+`core/` (changes, toasts, PIN), `ui/` (panels, tables, sheets) and `shell/`. 24 pages: overview, live
+board, approvals, CRM, dukans, distributors, customers, orders, quality, delivery, riders, catalog,
+customer care, promotions, notifications, automatic work, reviews, app control, pages and words,
+money, reports, team, activity, security. Locked with a password and a PIN in the database. Tez
+(`assistant/`) reads with the person's own desks and prepares changes; it cannot save anything.
 
 ---
 

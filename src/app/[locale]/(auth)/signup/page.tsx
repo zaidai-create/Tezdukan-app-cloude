@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { SignupForm } from "@/features/auth/components/signup-form";
+import { getPlatform } from "@/lib/platform/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth");
@@ -25,6 +26,11 @@ export default async function SignupPage({ searchParams }: PageProps<"/[locale]/
 async function SignupWithNext({
   searchParams,
 }: Pick<PageProps<"/[locale]/signup">, "searchParams">) {
-  const { next } = await searchParams;
-  return <SignupForm next={typeof next === "string" ? next : undefined} />;
+  const [{ next }, { features }] = await Promise.all([searchParams, getPlatform()]);
+  return (
+    <SignupForm
+      next={typeof next === "string" ? next : undefined}
+      google={features.google_sign_in}
+    />
+  );
 }

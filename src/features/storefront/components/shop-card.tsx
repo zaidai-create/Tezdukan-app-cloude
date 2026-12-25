@@ -6,6 +6,7 @@ import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { formatRs } from "@/lib/money";
+import { hoursLine, isOpenNow } from "../hours";
 import type { NearbyShop } from "../schemas";
 import { RatingBadge } from "./rating-badge";
 
@@ -14,7 +15,12 @@ const contact =
 
 /** A dukan in a list: photo, name, area, delivery time and terms, Call and WhatsApp. */
 export async function ShopCard({ shop, compact = false }: { shop: NearbyShop; compact?: boolean }) {
-  const [t, locale] = await Promise.all([getTranslations("storefront"), getLocale()]);
+  const [t, tHours, locale] = await Promise.all([
+    getTranslations("storefront"),
+    getTranslations("storefront.hours"),
+    getLocale(),
+  ]);
+  const closed = isOpenNow(shop) ? null : hoursLine(tHours, shop.hours);
   const area = locale === "ur" && shop.area_name_ur ? shop.area_name_ur : shop.area_name;
   const tel = telHref(shop.phone);
   const wa = whatsappHref(shop.whatsapp ?? shop.phone);
@@ -44,6 +50,11 @@ export async function ShopCard({ shop, compact = false }: { shop: NearbyShop; co
         <RatingBadge rating={shop.rating} count={shop.rating_count} />
         {shop.is_live ? (
           <>
+            {closed ? (
+              <span className="num rounded-full bg-awning-soft px-2.5 py-1 font-semibold text-awning-ink">
+                {closed}
+              </span>
+            ) : null}
             {shop.eta_minutes ? (
               <span className="num inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 font-semibold text-primary-strong">
                 <Clock3 aria-hidden className="size-3.5" />

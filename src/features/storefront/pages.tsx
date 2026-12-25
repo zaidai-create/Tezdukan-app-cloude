@@ -14,16 +14,19 @@ import {
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import Image from "next/image";
-import { Suspense } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 import { cn } from "cn";
 import type { CategoryTint } from "@/components/commerce/category-tile";
 import { categoryTint } from "@/features/ordering/category-style";
+import { BannerCarousel } from "@/features/ordering/components/banner-carousel";
 import { storageUrl } from "@/features/ordering/images";
 import { EmptyState } from "@/components/states/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
+import { getPlatform } from "@/lib/platform/config";
+import { type HomeSectionId, orderingState } from "@/lib/platform/schema";
 import { getMyAddresses } from "@/features/addresses/data";
 import { getStorefrontDesign } from "@/features/store-design/data";
 import { BackToTop } from "./components/back-to-top";
@@ -44,6 +47,7 @@ import { ShopReviews } from "./components/shop-reviews";
 import { ShopShelf } from "./components/shop-shelf";
 import {
   getDeliveryZones,
+  getHomeBanners,
   getNearbyShops,
   getStorefrontBrands,
   getStorefrontCategories,
@@ -170,19 +174,33 @@ function brandShelves(products: StorefrontProduct[]): BrandShelf[] {
 async function HomeContent() {
   await connection();
   const session = await requireRole("customer", "/");
-  const [t, locale, categories, shops, allProducts, addresses, orders, buyAgain, location, zones] =
-    await Promise.all([
-      getTranslations(),
-      getLocale(),
-      getStorefrontCategories(),
-      getNearbyShops(),
-      getStorefrontProducts({ limit: 150 }),
-      getMyAddresses(),
-      getMyCustomerOrders(session.userId),
-      getBuyAgain(12),
-      getCustomerLocation(),
-      getDeliveryZones(),
-    ]);
+  const [
+    t,
+    locale,
+    categories,
+    shops,
+    allProducts,
+    addresses,
+    orders,
+    buyAgain,
+    location,
+    zones,
+    banners,
+    platform,
+  ] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getStorefrontCategories(),
+    getNearbyShops(),
+    getStorefrontProducts({ limit: 150 }),
+    getMyAddresses(),
+    getMyCustomerOrders(session.userId),
+    getBuyAgain(12),
+    getCustomerLocation(),
+    getDeliveryZones(),
+    getHomeBanners(),
+    getPlatform(),
+  ]);
   const active = orders.find((order) => isActive(order.status));
   // Deals: the biggest savings against MRP first.
   const deals = allProducts
@@ -194,8 +212,12 @@ async function HomeContent() {
     )
     .slice(0, 12);
   const firstName = session.fullName.split(" ")[0] ?? "";
-  const hasDukan = session.contexts.some((context) => context.role === "dukandar");
-  const hasDistributor = session.contexts.some((context) => context.role === "distributor");
+  const canOpenDukan =
+    platform.features.new_dukans &&
+    !session.contexts.some((context) => context.role === "dukandar");
+  const canDistribute =
+    platform.features.new_distributors &&
+    !session.contexts.some((context) => context.role === "distributor");
   const stocked = categories.filter((category) => category.product_count > 0);
   // One shelf per aisle, like walking through a store: the fullest categories first.
   const shelves = stocked
@@ -212,12 +234,16 @@ async function HomeContent() {
     .sort((a, b) => b.product_count - a.product_count)
     .slice(0, 5);
 
-  return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-7 px-4 pb-5">
-      <h1 className="sr-only">
-        {firstName ? t("home.greetingNamed", { name: firstName }) : t("home.greeting")}
-      </h1>
-      {stocked.length > 0 ? (
+  // The team decides which of these show, and in what order (control panel, App control).
+  const sections: Record<HomeSectionId, ReactNode> = {
+    banners:
+      banners.length > 0 ? (
+        <div className="-mx-4 first:pt-3">
+          <BannerCarousel banners={banners} fallbackHref="/categories" />
+        </div>
+      ) : null,
+    categories:
+      stocked.length > 0 ? (
         <CategoryTabs
           categories={stocked}
           activeId={null}
@@ -225,7 +251,99 @@ async function HomeContent() {
           label={t("storefront.categoriesTitle")}
           allLabel={t("storefront.categories.all")}
         />
-      ) : null}
+      ) : null,
+    spotlights: <CategorySpotlights categories={spotlights} locale={locale} />,
+    moment: <MomentRow products={allProducts} />,
+    buy_again:
+      buyAgain.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <SectionHeader title={t("storefront.buyAgainTitle")} />
+          <ProductRail products={buyAgain} label={t("storefront.buyAgainTitle")} />
+        </section>
+      ) : null,
+    deals:
+      deals.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <SectionHeader
+            title={t("storefront.dealsTitle")}
+            href="/categories?sort=discount"
+            action={t("storefront.seeAll")}
+          />
+          <ProductRail products={deals} label={t("storefront.dealsTitle")} />
+        </section>
+      ) : null,
+    aisles: shelves
+      .slice(0, 2)
+      .map(({ category, products }) => (
+        <Shelf key={category.id} category={category} locale={locale} products={products} />
+      )),
+    brands:
+      brands.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <SectionHeader title={t("storefront.brandsTitle")} />
+          <BrandShowcase brands={brands} />
+        </section>
+      ) : null,
+    dukans:
+      shops.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <SectionHeader
+            title={t("storefront.nearbyTitle")}
+            href="/shops"
+            action={t("storefront.seeAll")}
+          />
+          <div className="-mx-4 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1">
+            {shops.slice(0, 8).map((shop) => (
+              <ShopCard key={shop.id} shop={shop} compact />
+            ))}
+          </div>
+        </section>
+      ) : null,
+    more_aisles: shelves
+      .slice(2)
+      .map(({ category, products }) => (
+        <Shelf key={category.id} category={category} locale={locale} products={products} />
+      )),
+    grow:
+      canOpenDukan || canDistribute ? (
+        <section className="flex flex-col gap-3">
+          <SectionHeader title={t("storefront.growTitle")} />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {canOpenDukan ? (
+              <GrowCard
+                href="/start/dukan"
+                icon="store"
+                title={t("account.registerDukan")}
+                hint={t("storefront.becomeShopkeeperHint")}
+              />
+            ) : null}
+            {canDistribute ? (
+              <GrowCard
+                href="/start/distributor"
+                icon="truck"
+                title={t("account.becomeDistributor")}
+                hint={t("storefront.becomeDistributorHint")}
+              />
+            ) : null}
+          </div>
+        </section>
+      ) : null,
+  };
+  const shown = platform.home.sections.filter((section) => section.on).map(({ id }) => id);
+  // The category row is the way into the store: it leads, or follows the banners.
+  const lead = shown.slice(0, shown.indexOf("categories") + 1);
+  const isLead = lead.every((id) => id === "banners" || id === "categories");
+  const top = isLead ? lead : [];
+  const rest = shown.slice(top.length);
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-7 px-4 pb-5">
+      <h1 className="sr-only">
+        {firstName ? t("home.greetingNamed", { name: firstName }) : t("home.greeting")}
+      </h1>
+      {top.map((id) => (
+        <Fragment key={id}>{sections[id]}</Fragment>
+      ))}
 
       {/* Dukans deliver only so far: nothing is shown until we know where the shopper is. */}
       {location ? null : <LocationPrompt addresses={addresses} zones={zones} />}
@@ -239,56 +357,8 @@ async function HomeContent() {
 
       {active ? <ActiveOrderCard order={active} /> : null}
 
-      <CategorySpotlights categories={spotlights} locale={locale} />
-
-      <MomentRow products={allProducts} />
-
-      {buyAgain.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <SectionHeader title={t("storefront.buyAgainTitle")} />
-          <ProductRail products={buyAgain} label={t("storefront.buyAgainTitle")} />
-        </section>
-      ) : null}
-
-      {deals.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <SectionHeader
-            title={t("storefront.dealsTitle")}
-            href="/categories?sort=discount"
-            action={t("storefront.seeAll")}
-          />
-          <ProductRail products={deals} label={t("storefront.dealsTitle")} />
-        </section>
-      ) : null}
-
-      {shelves.slice(0, 2).map(({ category, products }) => (
-        <Shelf key={category.id} category={category} locale={locale} products={products} />
-      ))}
-
-      {brands.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <SectionHeader title={t("storefront.brandsTitle")} />
-          <BrandShowcase brands={brands} />
-        </section>
-      ) : null}
-
-      {shops.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <SectionHeader
-            title={t("storefront.nearbyTitle")}
-            href="/shops"
-            action={t("storefront.seeAll")}
-          />
-          <div className="-mx-4 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1">
-            {shops.slice(0, 8).map((shop) => (
-              <ShopCard key={shop.id} shop={shop} compact />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {shelves.slice(2).map(({ category, products }) => (
-        <Shelf key={category.id} category={category} locale={locale} products={products} />
+      {rest.map((id) => (
+        <Fragment key={id}>{sections[id]}</Fragment>
       ))}
 
       {location && shops.length > 0 && allProducts.length === 0 ? (
@@ -298,30 +368,6 @@ async function HomeContent() {
           description={t("storefront.shops.emptyHint")}
         />
       ) : null}
-
-      {hasDukan && hasDistributor ? null : (
-        <section className="flex flex-col gap-3">
-          <SectionHeader title={t("storefront.growTitle")} />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {hasDukan ? null : (
-              <GrowCard
-                href="/start/dukan"
-                icon="store"
-                title={t("account.registerDukan")}
-                hint={t("storefront.becomeShopkeeperHint")}
-              />
-            )}
-            {hasDistributor ? null : (
-              <GrowCard
-                href="/start/distributor"
-                icon="truck"
-                title={t("account.becomeDistributor")}
-                hint={t("storefront.becomeDistributorHint")}
-              />
-            )}
-          </div>
-        </section>
-      )}
 
       <BackToTop />
       <CustomerCartBar />
@@ -837,14 +883,16 @@ export function ShopPage({
 async function CartContent() {
   await connection();
   await requireRole("customer", "/cart");
-  const [shops, addresses, zones, location] = await Promise.all([
+  const [shops, addresses, zones, location, platform] = await Promise.all([
     getNearbyShops(),
     getMyAddresses(),
     getDeliveryZones(),
     getCustomerLocation(),
+    getPlatform(),
   ]);
   return (
     <CartView
+      orderingOpen={orderingState(platform, "customer", new Date()).open}
       shops={shops}
       addresses={addresses}
       zones={zones}

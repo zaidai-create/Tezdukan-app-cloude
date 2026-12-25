@@ -35,6 +35,7 @@ import type { DeliveryZone } from "@/features/storefront/schemas";
 import { rememberDeliveryPoint } from "@/features/storefront/use-delivery-point";
 import { Link, useRouter } from "@/i18n/navigation";
 import { GeolocationProblem, getPosition } from "@/lib/geolocation";
+import { PausedMark } from "@/components/commerce/paused-mark";
 import { haptic } from "@/lib/haptics";
 import type { GeocodedPlace } from "@/lib/integrations/geocoding";
 import {
@@ -393,14 +394,16 @@ export function AddressEditor({
                 <button
                   key={zone.id}
                   type="button"
+                  disabled={zone.paused}
                   onClick={() => {
                     haptic("tap");
                     setProblem(null);
                     goTo({ lat: zone.lat, lng: zone.lng });
                   }}
-                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-150 ease-out active:bg-primary-soft"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-150 ease-out active:bg-primary-soft disabled:border-dashed disabled:text-muted"
                 >
                   {(locale === "ur" || locale === "sd") && zone.name_ur ? zone.name_ur : zone.name}
+                  {zone.paused ? <PausedMark reason={zone.reason} /> : null}
                 </button>
               ))}
             </div>
