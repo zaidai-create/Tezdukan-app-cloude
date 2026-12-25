@@ -76,7 +76,17 @@ export function refresh(part = "") {
     else e.at = 0;
   }
 }
-export const forget = () => store.clear();
+/** Another person is here now: nothing of the last one stays. What a screen is waiting for keeps its ears. */
+export function forget() {
+  for (const [path, e] of store) {
+    if (!e.who.size) store.delete(path);
+    else {
+      e.data = e.error = undefined;
+      e.at = 0;
+      e.shown = { data: undefined, error: undefined, busy: true };
+    }
+  }
+}
 
 // --- the open line to the warehouse computer --------------------------------------------------------------
 

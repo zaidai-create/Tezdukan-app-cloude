@@ -7,7 +7,7 @@ import { useMay } from "../lib/me.tsx";
 import { A, go, useRoute, useTitle } from "../lib/route.tsx";
 import { date, many, moment, num, phone, rupees, shortRupees } from "../lib/say.ts";
 import { cartonState, deliveryState, dispatchState } from "../lib/words.ts";
-import { B, Card, Cell, Chips, Empty, Field, Head, In, Load, Note, Sheet, Status, Stepper, Sure, Tile } from "../ui/bits.tsx";
+import { B, Card, Cell, Chips, Empty, Field, Fold, Head, In, Load, Note, Sheet, Status, Stepper, Sure, Tile } from "../ui/bits.tsx";
 import { Chart } from "../ui/chart.tsx";
 import { type Carried, CarriedCard, Feed, type Happening, inCartons } from "../ui/rows.tsx";
 import { InNow, type OutPage, OutNow, RunningOut } from "./quick.tsx";
@@ -92,7 +92,7 @@ export function StockScreen() {
                         <th className="r">In stock</th>
                         <th className="r wide-only">Labelled</th>
                         <th className="r wide-only">Open</th>
-                        <th className="r">Lasts</th>
+                        <th className="r wide-only">Lasts</th>
                         {worth > 0 && <th className="r wide-only">Worth</th>}
                       </tr>
                     </thead>
@@ -117,10 +117,15 @@ export function StockScreen() {
                             <b>{num(r.pieces)}</b>
                             <br />
                             <span className="small soft">{r.pieces_per_carton ? inCartons(r.pieces, r.pieces_per_carton) : "pieces"}</span>
+                            {r.low && (
+                              <span className="phone-only">
+                                <Status tone="warn">Running low</Status>
+                              </span>
+                            )}
                           </td>
                           <td className="r wide-only">{num(r.labelled_cartons)}</td>
                           <td className="r wide-only">{num(r.open_cartons)}</td>
-                          <td className="r">{r.low ? <Status tone="warn">Low</Status> : r.days_left != null ? `${num(r.days_left)} days` : "–"}</td>
+                          <td className="r wide-only">{r.low ? <Status tone="warn">Low</Status> : r.days_left != null ? `${num(r.days_left)} days` : "–"}</td>
                           {worth > 0 && <td className="r wide-only">{shortRupees(r.value_paisa)}</td>}
                         </tr>
                       ))}
@@ -468,7 +473,7 @@ export function InScreen({ id }: { id: string }) {
                 <div className="stack wide">
                   <Card title="What was counted" flush>
                     {d.lines.length ? (
-                      <div className="scroll">
+                      <Fold>
                         <table>
                           <thead>
                             <tr>
@@ -502,7 +507,7 @@ export function InScreen({ id }: { id: string }) {
                             })}
                           </tbody>
                         </table>
-                      </div>
+                      </Fold>
                     ) : (
                       <Empty title="Nothing counted yet" icon={Hash}>
                         {d.expected.length ? <p>The bill names {d.expected.map((e) => e.product).join(", ")}. The numbers on it are hidden, so that the count is honest.</p> : <p>Count each product as it comes in.</p>}
@@ -692,7 +697,7 @@ export function OutScreen({ id }: { id: string }) {
               <div className="two">
                 <div className="stack wide">
                   <Card title="What may leave" flush>
-                    <div className="scroll">
+                    <Fold>
                       <table>
                         <thead>
                           <tr>
@@ -730,7 +735,7 @@ export function OutScreen({ id }: { id: string }) {
                           })}
                         </tbody>
                       </table>
-                    </div>
+                    </Fold>
                     {open && may("dispatch.close") && (
                       <div className="card-foot">
                         <B look="go" icon={PackageCheck} run={() => run("dispatch_close", { dispatch: d.id })} done="Closed. The stock went down.">

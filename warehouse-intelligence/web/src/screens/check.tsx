@@ -7,7 +7,7 @@ import { addressOf, useMay } from "../lib/me.tsx";
 import { A, useTitle } from "../lib/route.tsx";
 import { clock, date, lasting, moment, num, rupees } from "../lib/say.ts";
 import { cameraStatus } from "../lib/words.ts";
-import { B, Card, Cell, Chips, Empty, Field, Head, In, L, Load, More, Note, Status } from "../ui/bits.tsx";
+import { B, Card, Cell, Chips, Empty, Field, Fold, Head, In, L, Load, More, Note, Status } from "../ui/bits.tsx";
 import { Films, type Proof } from "../ui/film.tsx";
 import { type Carried, CarriedCard, Feed, type Happening, inCartons, TodoRow, type Waiting } from "../ui/rows.tsx";
 import { answerMovement, Explain, type Near } from "./movement.tsx";
@@ -250,7 +250,7 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
   const sum = (k: "invoiced_pieces" | "received_pieces") => rows.reduce((a, r) => a + r[k], 0);
   return (
     <Card title="Bill and goods side by side" flush>
-      <div className="scroll">
+      <Fold>
         <table>
           <thead>
             <tr>
@@ -311,7 +311,7 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
             </tr>
           </tfoot>
         </table>
-      </div>
+      </Fold>
     </Card>
   );
 }
@@ -319,7 +319,7 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
 export function LoadCompare({ rows }: { rows: LoadLine[] }) {
   return (
     <Card title="Approved and loaded side by side" flush>
-      <div className="scroll">
+      <Fold>
         <table>
           <thead>
             <tr>
@@ -347,7 +347,7 @@ export function LoadCompare({ rows }: { rows: LoadLine[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Fold>
     </Card>
   );
 }

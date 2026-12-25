@@ -215,11 +215,13 @@ function door(ctx: CanvasRenderingContext2D, w: number, h: number, line: DoorLin
   ctx.lineTo(bx, by);
   ctx.stroke();
   ctx.restore();
-  // Which side is the godown? The two words stand on their sides, near the middle of the line.
+  // Which side is the godown? The two words stand on their sides, at the end of the line nearer to the edge of the picture: people pass in the middle.
   const long = Math.hypot(bx - ax, by - ay) || 1;
   let [nx, ny] = [-(by - ay) / long, (bx - ax) / long];
   if (nx * (line.inside[0] * w - ax) + ny * (line.inside[1] * h - ay) < 0) [nx, ny] = [-nx, -ny];
-  const [mx, my] = [ax + (bx - ax) * 0.88, ay + (by - ay) * 0.88];
+  const edge = (x: number, y: number) => Math.min(x / w, 1 - x / w, y / h, 1 - y / h);
+  const at = edge(ax, ay) < edge(bx, by) ? 0.12 : 0.88;
+  const [mx, my] = [ax + (bx - ax) * at, ay + (by - ay) * at];
   ctx.font = `650 ${12 * unit}px "Inter Variable", sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

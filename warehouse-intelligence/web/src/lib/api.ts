@@ -47,7 +47,8 @@ async function send(method: string, path: string, body?: unknown, signal?: Abort
     const data = kind.includes("json") ? await answer.json() : null;
     if (answer.ok) return data;
     const error = data?.error ?? { code: "broken", message: "Something went wrong here. Please try again.", detail: {} };
-    if (answer.status === 401 && error.code === "WI001" && !path.startsWith("/api/sign-in")) for (const f of signedOut) f();
+    // "/api/me" is how the app finds out who is here. Its own "nobody" must not make the app ask again.
+    if (answer.status === 401 && error.code === "WI001" && path !== "/api/me" && !path.startsWith("/api/sign-in")) for (const f of signedOut) f();
     throw new Refused(error.code, error.message, answer.status, error.detail ?? {});
   }
 }

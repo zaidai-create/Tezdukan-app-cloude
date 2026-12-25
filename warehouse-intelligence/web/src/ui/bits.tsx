@@ -1,6 +1,6 @@
 /** The small parts every screen is made of. */
 import { ArrowLeft, Check, CircleAlert, LoaderCircle, Minus, Plus, RefreshCw, X } from "lucide-react";
-import { type ButtonHTMLAttributes, type ComponentType, type InputHTMLAttributes, type ReactNode, type SVGProps, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type ButtonHTMLAttributes, type ComponentType, type InputHTMLAttributes, type ReactNode, type SVGProps, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Refused } from "../lib/api.ts";
 import { useData } from "../lib/data.ts";
 import { A, back } from "../lib/route.tsx";
@@ -443,7 +443,7 @@ export function Tile({ name, icon: I, tone, to, under, children }: { name: React
       <span>
         <span className="value big">{children}</span>
         <br />
-        <span className="under">{under ?? " "}</span>
+        <span className="under">{under ?? "\u00a0"}</span>
       </span>
     </>
   );
@@ -453,6 +453,21 @@ export function Tile({ name, icon: I, tone, to, under, children }: { name: React
     </A>
   ) : (
     <div className="tile">{inside}</div>
+  );
+}
+
+/** A table that a phone shows as one block per line: the name on top, below it each number with its heading. */
+export function Fold({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const table = box.current?.querySelector("table");
+    const names = [...(table?.tHead?.rows[0]?.cells ?? [])].map((c) => c.textContent ?? "");
+    for (const row of table?.tBodies[0]?.rows ?? []) [...row.cells].forEach((c, i) => (c.dataset.name = names[i] ?? ""));
+  });
+  return (
+    <div className="scroll fold" ref={box}>
+      {children}
+    </div>
   );
 }
 

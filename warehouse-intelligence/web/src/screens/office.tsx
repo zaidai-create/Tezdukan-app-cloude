@@ -254,11 +254,11 @@ export function SupplierScreen({ id }: { id: string }) {
               )}
             </Head>
             <section className="tiles">
-              <Tile name="You owe" icon={Wallet} tone="out">
-                {rupees(s.account.owed_paisa)}
+              <Tile name="You owe" icon={Wallet} tone="out" under={rupees(s.account.owed_paisa)}>
+                {shortRupees(s.account.owed_paisa)}
               </Tile>
-              <Tile name="Bought">{shortRupees(s.account.billed_paisa)}</Tile>
-              <Tile name="Paid">{shortRupees(s.account.paid_paisa)}</Tile>
+              <Tile name="Bought" under={rupees(s.account.billed_paisa)}>{shortRupees(s.account.billed_paisa)}</Tile>
+              <Tile name="Paid" under={rupees(s.account.paid_paisa)}>{shortRupees(s.account.paid_paisa)}</Tile>
               <Tile name="To ask back" tone={s.account.claim_paisa ? "warn" : undefined}>
                 {shortRupees(s.account.claim_paisa)}
               </Tile>
@@ -273,12 +273,13 @@ export function SupplierScreen({ id }: { id: string }) {
                         <A key={b.id} to={`/bills/${b.id}`}>
                           <span className="grow">
                             <b>{b.number ? `Bill ${b.number}` : b.code}</b>
-                            <br />
-                            <span className="small soft">{date(b.invoice_date)}</span>
+                            <span className="row wrap small soft">
+                              {date(b.invoice_date)}
+                              <Status tone={w.tone} icon={w.icon}>
+                                {w.text}
+                              </Status>
+                            </span>
                           </span>
-                          <Status tone={w.tone} icon={w.icon}>
-                            {w.text}
-                          </Status>
                           <b className="n">{rupees(b.total_paisa)}</b>
                         </A>
                       );
@@ -587,7 +588,7 @@ export function SystemScreen() {
               <Tile name="Watching" icon={Camera} tone={s.programs.cameras.ok ? undefined : "bad"} under={s.programs.cameras.at ? `last sign ${ago(s.programs.cameras.at)}` : undefined}>
                 {s.programs.cameras.ok ? "Runs" : s.programs.cameras.needed === false ? "No camera" : "Stopped"}
               </Tile>
-              <Tile name="Comparing and learning" icon={Cpu} tone={s.programs.worker.ok ? undefined : "bad"} under={`${num(s.computer.cores)} cores, ${Math.round((s.computer.load / s.computer.cores) * 100)} % busy`}>
+              <Tile name="Comparing and learning" icon={Cpu} tone={s.programs.worker.ok ? undefined : "bad"} under={`${num(s.computer.cores)} cores, ${Math.min(100, Math.round((s.computer.load / s.computer.cores) * 100))} % busy`}>
                 {s.programs.worker.ok ? "Runs" : "Stopped"}
               </Tile>
               <Tile name="Disk free" icon={HardDrive} tone={s.disk.free < 1e10 ? "warn" : undefined} under={`of ${gb(s.disk.total)}`}>

@@ -12,13 +12,13 @@ export function rupees(paisa: number | null | undefined): string {
   return `Rs ${(paisa / 100).toLocaleString("en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
-/** For a headline: Rs 42.5 lakh, as people say it. */
+/** For a headline: Rs 42.5 lakh, as people say it, and never broken over two lines. */
 export function shortRupees(paisa: number | null | undefined): string {
   if (paisa == null) return "–";
   const r = paisa / 100;
-  if (Math.abs(r) < 100_000) return `Rs ${Math.round(r).toLocaleString("en-US")}`;
-  if (Math.abs(r) >= 10_000_000) return `Rs ${plain.format(r / 10_000_000)} crore`;
-  return `Rs ${plain.format(r / 100_000)} lakh`;
+  if (Math.abs(r) < 100_000) return `Rs\u00a0${Math.round(r).toLocaleString("en-US")}`;
+  if (Math.abs(r) >= 10_000_000) return `Rs\u00a0${plain.format(r / 10_000_000)}\u00a0crore`;
+  return `Rs\u00a0${plain.format(r / 100_000)}\u00a0lakh`;
 }
 
 let zone = "Asia/Karachi";

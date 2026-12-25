@@ -353,10 +353,11 @@ function Needs({ now }: { now: Now }) {
 function Numbers({ now }: { now: Now }) {
   const cartons = (rows: ShortRow[] | undefined) => (rows ?? []).reduce((a, r) => a + r.cartons, 0);
   const left = (now.out ?? []).filter((r) => r.state === "closed");
+  const waiting = (now.in ?? []).filter((r) => r.state !== "verified").length;
   return (
     <section className="tiles numbers">
       {now.in && (
-        <Tile name="Received today" icon={LogIn} tone="in" to="/in" under={many(now.in.length, "delivery", "deliveries")}>
+        <Tile name="Received today" icon={LogIn} tone="in" to="/in" under={`${many(now.in.length, "delivery", "deliveries")}${waiting ? `, ${num(waiting)} to approve` : ""}`}>
           {num(cartons(now.in))}
         </Tile>
       )}
@@ -387,7 +388,7 @@ function Numbers({ now }: { now: Now }) {
 
 /** "Rs 37.5 lakh": the number large, its unit small. */
 const Big = ({ money }: { money: string }) => {
-  const m = /^(.*\d)( \D+)$/.exec(money);
+  const m = /^(.*\d)(\s\D+)$/.exec(money);
   return m ? (
     <>
       {m[1]}

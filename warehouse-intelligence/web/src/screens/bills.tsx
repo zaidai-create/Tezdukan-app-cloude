@@ -7,7 +7,7 @@ import { useMay } from "../lib/me.tsx";
 import { A, go, useRoute, useTitle } from "../lib/route.tsx";
 import { date, many, moment, num, rupees, shortRupees } from "../lib/say.ts";
 import { billStatus, paperState } from "../lib/words.ts";
-import { B, Card, Chips, complain, Empty, Field, Head, In, Load, MoneyIn, Note, NumIn, Pick, say, Status, Sure } from "../ui/bits.tsx";
+import { B, Card, Chips, complain, Empty, Field, Fold, Head, In, Load, MoneyIn, Note, NumIn, Pick, say, Status, Sure } from "../ui/bits.tsx";
 import { Feed, type Happening } from "../ui/rows.tsx";
 
 interface BillRow {
@@ -262,7 +262,7 @@ function Bill({ b }: { b: BillPage }) {
       <div className="two">
         <div className="stack wide">
           <Card title="What was read" flush>
-            <div className="scroll">
+            <Fold>
               <table>
                 <thead>
                   <tr>
@@ -319,7 +319,7 @@ function Bill({ b }: { b: BillPage }) {
                   </tr>
                 </tfoot>
               </table>
-            </div>
+            </Fold>
           </Card>
           {open && (
             <Card>
