@@ -3023,7 +3023,8 @@
           "approve_devices": "New devices wait for an owner",
           "hours_on": "Only during working hours",
           "hours_from": "Opens at",
-          "hours_to": "Closes at"
+          "hours_to": "Closes at",
+          "assistant": "Tez may be used here"
         }
       },
       "hints": {
@@ -3108,7 +3109,8 @@
           "pin_minutes": "For files, money and passwords",
           "files": "Every file is written in the activity log with the name of who took it.",
           "approve_devices": "An employee cannot open the panel on a new phone or computer until an owner says yes.",
-          "hours_on": "Outside these hours the panel is closed for employees."
+          "hours_on": "Outside these hours the panel is closed for employees.",
+          "assistant": "Names, numbers and addresses of people are replaced before anything goes to the AI company. Sales figures, dukan and product names are not."
         }
       },
       "options": {
@@ -3571,7 +3573,8 @@
       "rider_has_it": "The rider has the goods already.",
       "rider_not_ready": "This rider cannot take orders now. They may be stopped or without an account.",
       "job_gone": "This order needs no rider any more.",
-      "too_much": "That is more than there is on the account."
+      "too_much": "That is more than there is on the account.",
+      "assistant_off": "Tez is switched off in the panel"
     },
     "reason": {
       "label": "Why?",
@@ -6103,7 +6106,9 @@
         "teamHint": "These rules do not hold back owners.",
         "files": "Excel files",
         "filesHint": "Whole lists of people, orders and money leave the panel only as files.",
-        "note": "Before a file, money, a password, the team or these rules, the panel always asks for the PIN once more. This cannot be switched off."
+        "note": "Before a file, money, a password, the team or these rules, the panel always asks for the PIN once more. This cannot be switched off.",
+        "assistant": "Tez in the panel",
+        "assistantHint": "It answers questions and prepares changes for the desks a person has."
       }
     },
     "automatic": {
@@ -6402,6 +6407,67 @@
         "which": "Several products have this name. Add the pack size or the barcode."
       },
       "nothingNew": "Nothing changes"
+    },
+    "tez": {
+      "title": "Tez",
+      "subtitle": "Looks things up, prepares changes",
+      "again": "Start again",
+      "hello": "Salaam, {name}",
+      "helloPlain": "Salaam",
+      "helpLine": "What do you need?",
+      "placeholder": "Ask, or say what to change",
+      "inputLabel": "Your question for Tez",
+      "looking": "Looking it up",
+      "retry": "Try again",
+      "openIt": "Open it",
+      "cardsOnly": "The changes are on the cards.",
+      "privacy": "Customers' names, numbers and addresses are hidden from the AI company. Nothing changes until you press Confirm.",
+      "voiceNote": "A speech service turns this into text. Type names and numbers of people instead.",
+      "problems": {
+        "ai_not_configured": "Tez has no AI key yet. Add GEMINI_API_KEY to the server's settings; everything else in the panel works without it.",
+        "agent_unavailable": "Tez could not answer just now.",
+        "assistant_off": "An owner has switched Tez off in the panel. It is under Security, tab Rules.",
+        "busy": "The AI service is busy. Try again in a minute.",
+        "rate_limited": "That was a lot of questions. Wait a few minutes.",
+        "panel_locked": "The panel has locked itself.",
+        "not_allowed": "Your desks do not include this.",
+        "offline": "No internet. Your question is still here."
+      },
+      "ideas": {
+        "waiting": "What is waiting for me?",
+        "today": "How is today going?",
+        "late": "Which orders are late now?",
+        "chats": "Which chats have waited too long?",
+        "leads": "Which leads need a call today?",
+        "best": "Our best 5 dukans this month",
+        "coupon": "Make a 10% coupon until Sunday",
+        "message": "Write a message to all customers",
+        "fee": "Change the delivery fee of an area",
+        "close": "Take no orders tonight after 11",
+        "price": "Which products have no photo?",
+        "about": {
+          "shop": "How is this dukan doing?",
+          "org": "How is this distributor doing?",
+          "person": "Tell me about this person",
+          "order": "What is happening with this order?",
+          "product": "Is this product complete?",
+          "lead": "What is next for this lead?",
+          "rider": "How is this rider doing?"
+        }
+      },
+      "cards": {
+        "confirm": "Confirm",
+        "no": "No",
+        "confirmAll": "Confirm all {count, number}",
+        "becomes": "becomes",
+        "later": "On {at}",
+        "state": {
+          "done": "Done",
+          "planned": "Planned. It happens by itself; cancel it under Activity.",
+          "cancelled": "Not done",
+          "undone": "Taken back"
+        }
+      }
     }
   },
   "map": {

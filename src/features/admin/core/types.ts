@@ -57,6 +57,7 @@ export const adminErrors = [
   "rider_not_ready",
   "job_gone",
   "too_much",
+  "assistant_off",
 ] as const;
 export type AdminErrorKey = (typeof adminErrors)[number];
 

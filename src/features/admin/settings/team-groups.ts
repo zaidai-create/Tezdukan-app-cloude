@@ -208,6 +208,7 @@ export function teamSpecs(t: T, { areas = [] }: { areas?: Option[] } = {}) {
         half: true,
       },
       { kind: "time", name: "hours_to", label: f("security.hours_to"), required: true, half: true },
+      sw("security", "assistant"),
     ],
   } satisfies Record<TeamGroup, FieldSpec[]>;
 }

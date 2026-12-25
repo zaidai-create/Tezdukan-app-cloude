@@ -517,6 +517,24 @@ section. Format: **decision** — reason (date).
   and the Android version of a signed-in person. No pages, no places, no visitors, and the team is
   left out of the figures. That is enough to see who stays and who has an old app. (2026-12-24)
 
+- **Tez in the panel cannot change anything** — there is no tool for it. `admin_prepare()` tries a
+  change out, always rolls it back and keeps it in `ai_actions`; the card on the screen is drawn from
+  what the database said, not from what the model said; the tap on Confirm runs `admin_confirm()` with
+  the person's own desks and PIN. So a wrong or tricked model can at worst show a wrong card. The
+  team, the lock and the rules of security are refused even as a card. (2026-12-25)
+- **No person's data goes to the AI company** — the free tier of Gemini may use what it is sent. The
+  `Veil` (`assistant/veil.ts`) gives every record a short name (`person_3`, `shop_1`), `reads.ts`
+  picks the fields that go out one by one (a new column stays home until somebody adds it), and every
+  text is searched for numbers, emails, CNICs and known names once more on the way out. Chats, reviews,
+  notes, addresses and map places are never sent; dukan names, product names and figures are. The
+  limit: a name typed into the question that matches no account goes out as typed. (2026-12-25)
+- **The panel's Tez is separate from the app's Munshi** — own route (`/api/tez`), own prompt, the
+  stronger model first (`GEMINI_MODEL_PANEL`), and no code of it in the customers' download. The talk
+  lives in the tab and is gone when the panel locks. `ai_actions` keeps the question in its hidden
+  form. (2026-12-25)
+- **Voice in the panel is a speech service** — what is spoken cannot be hidden before it is text, so
+  the listening screen asks people to type names and numbers. (2026-12-25)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on

@@ -15,9 +15,12 @@ import { getAndroidRelease } from "@/lib/platform/contact";
 export async function ShellExtras({
   role,
   fabClassName,
+  ownAssistant = false,
 }: {
   role: AppRole;
   fabClassName?: string;
+  /** The control panel brings its own Tez. */
+  ownAssistant?: boolean;
 }) {
   const [session, { features }, release] = await Promise.all([
     getShellSession(),
@@ -29,7 +32,7 @@ export async function ShellExtras({
   const assistant = features.assistant || role === "admin";
   return (
     <>
-      {assistant ? (
+      {assistant && !ownAssistant ? (
         <>
           <MunshiFab className={fabClassName} />
           <MunshiSheet role={role} name={firstName} />

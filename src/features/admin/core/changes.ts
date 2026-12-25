@@ -1,9 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { after } from "next/server";
 import { z } from "zod";
-import { flushPushOutboxQuietly } from "@/features/notifications/dispatch";
 import { APP_TEXTS_TAG } from "@/i18n/overrides";
 import { HELP_TAG } from "@/features/help/tag";
 import { CONTENT_PAGES_TAG } from "@/features/legal/data";
@@ -12,6 +10,7 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { contentLocales } from "../content/locales";
 import { wrongWords } from "../content/words";
 import { failure } from "./failure";
+import { finish, freshen } from "./freshen";
 import { type Change, changeSchema, type ChangesResult, type DoneResult } from "./types";
 
 /**
@@ -26,21 +25,6 @@ const answerSchema = z.object({
   result: z.object({ id: z.uuid().nullish() }).loose().nullish(),
   undo: z.uuid().nullable(),
 });
-
-const helpEntities: readonly (string | null | undefined)[] = ["topic", "question"];
-
-/** Words, legal pages and help answers are part of the pages' static shell: build those again. */
-function freshen(changes: readonly Pick<Change, "kind" | "target">[]) {
-  if (changes.some((change) => change.kind === "text")) updateTag(APP_TEXTS_TAG);
-  if (changes.some((change) => change.target.entity === "page")) updateTag(CONTENT_PAGES_TAG);
-  if (changes.some((change) => helpEntities.includes(change.target.entity))) updateTag(HELP_TAG);
-}
-
-function finish() {
-  // Changes may tell people (a dukan paused, an order moved): send the push now.
-  after(flushPushOutboxQuietly);
-  refresh();
-}
 
 /** New words the app could not show: a bracket left open, or a name it does not fill in. */
 async function unreadable(changes: readonly Pick<Change, "kind" | "target" | "patch">[]) {

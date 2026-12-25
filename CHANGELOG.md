@@ -123,6 +123,15 @@ All notable changes, newest first. Dates are Asia/Karachi.
   Owners hear about wrong tries, new devices and new PINs.
 - Nothing of the control panel, and no photo of an identity card, stays on a device any more: the
   app kept visited pages for a week and photos for a month so that they open offline.
+- Tez inside the panel: ask in Urdu, Roman Urdu or English, by typing or by voice. It looks things up
+  in everything your desks may see (orders, dukans, people, money, reports, riders, care) and
+  prepares changes: fees, prices, coupons, areas, settings, words of the app, messages to phones,
+  leads, orders. Each change is a card with before and after; nothing happens until Confirm, it can
+  be set for later, and every one has an Undo. Money still asks for the PIN.
+- What Tez sends to the AI company has no customer's name, number or address in it: people are
+  "person 3" there, and the real name is put back on your screen only. An owner can switch Tez off for
+  the whole panel (Security, Rules).
+- A dukan's own commission now asks for the PIN once more, like the usual commission.
 
 ### The app now obeys the control panel (2026-12-24)
 

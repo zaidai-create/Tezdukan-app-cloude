@@ -6,6 +6,7 @@ import { OfflineBanner } from "@/components/states/offline-banner";
 import { NotificationsLive } from "@/features/notifications/components/notifications-live";
 import { scopeOf } from "@/features/notifications/schemas";
 import { getAdminAccess } from "../access";
+import { TezSheet } from "../assistant/tez-sheet";
 import { LockKeeper } from "../lock/lock-keeper";
 import { PinGateProvider } from "../lock/pin-gate";
 import { getAdminBadges } from "./data";
@@ -43,14 +44,22 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             {children}
           </main>
         </div>
+        <Suspense fallback={null}>
+          <TezSlot />
+        </Suspense>
       </PinGateProvider>
       <Suspense fallback={null}>
-        <ShellExtras role="admin" fabClassName="hidden" />
+        <ShellExtras role="admin" ownAssistant />
       </Suspense>
       <InstallPrompt />
       <PrintLight />
     </div>
   );
+}
+
+async function TezSlot() {
+  const { session, desks } = await getAdminAccess("/admin");
+  return <TezSheet name={session.fullName.trim().split(/\s+/)[0] ?? ""} desks={desks} />;
 }
 
 async function SidebarSlot() {

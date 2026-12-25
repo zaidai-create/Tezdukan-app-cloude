@@ -1,7 +1,7 @@
 import "server-only";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { isLocale, localeDir } from "@/i18n/locales";
+import { defaultLocale, isLocale, type Locale, localeDir } from "@/i18n/locales";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
 import { formatPkMobile } from "@/lib/phone";
@@ -37,12 +37,18 @@ const own = (text: string) => `\u2068${text}\u2069`;
 
 const hidden = new Set(["id", "created_at", "updated_at", "created_by", "slug", "search_text"]);
 
+/** The panel's words where there is no page to read the language from (it speaks English). */
+export const panelWords = () => getTranslations({ locale: defaultLocale, namespace: "admin" });
+
 /**
  * Turns the columns and values in the log into words a shopkeeper would use. One place, so the
  * activity log, planned changes and the assistant's cards all speak the same way.
  */
-export async function getDescriber() {
-  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
+export async function getDescriber(given?: Locale) {
+  const [t, locale] = await Promise.all([
+    given ? getTranslations({ locale: given, namespace: "admin" }) : getTranslations("admin"),
+    given ?? getLocale(),
+  ]);
 
   const label = (field: string, setting?: string | null): string => {
     const own = `settings.fields.${setting}.${field}`;

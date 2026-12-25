@@ -1,6 +1,12 @@
 "use client";
 
-import { CalendarClock, FileSpreadsheet, LockKeyhole, MonitorSmartphone } from "lucide-react";
+import {
+  CalendarClock,
+  FileSpreadsheet,
+  LockKeyhole,
+  MonitorSmartphone,
+  Sparkles,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DraftField, DraftSwitch } from "../settings/draft";
 import { IconTile, Panel } from "../ui/panel";
@@ -54,6 +60,22 @@ export function SecurityRules() {
         <div className="grid grid-cols-1 gap-4 border-t border-glass-line px-4 py-4 sm:grid-cols-2 lg:px-5">
           <DraftField group="security" field="hours_from" />
           <DraftField group="security" field="hours_to" />
+        </div>
+      </Panel>
+      <Panel
+        id="assistant"
+        icon={Sparkles}
+        colour="teal"
+        title={t("assistant")}
+        hint={t("assistantHint")}
+        flush
+      >
+        <div className="border-t border-glass-line">
+          <DraftSwitch
+            group="security"
+            field="assistant"
+            tile={<IconTile icon={Sparkles} colour="teal" size="sm" />}
+          />
         </div>
       </Panel>
     </>

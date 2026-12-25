@@ -10549,6 +10549,7 @@ export type Database = {
       };
       admin_approvals: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_areas: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_assistant: { Args: { p_text?: string }; Returns: Json };
       admin_audit: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
       admin_badges: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_broadcast: {
@@ -10745,6 +10746,16 @@ export type Database = {
         Returns: Json;
       };
       admin_person: { Args: { p_id: string }; Returns: Json };
+      admin_prepare: {
+        Args: {
+          p_at?: string;
+          p_kind: string;
+          p_patch: Json;
+          p_target: Json;
+          p_transcript?: string;
+        };
+        Returns: Json;
+      };
       admin_product: { Args: { p_id: string }; Returns: Json };
       admin_products: {
         Args: {
