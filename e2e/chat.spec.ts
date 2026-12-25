@@ -12,6 +12,8 @@ const { auth, chat, account } = messages.en;
 const PASSWORD = "dukan-e2e-123";
 
 const throwawayNumber = () => `0397${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`;
+/** The office hours are a setting of the control panel, so look for the words before them. */
+const beforeHours = (text: string) => text.split(" ({hours}")[0] ?? text;
 const toE164 = (national: string) => `+92${national.slice(1)}`;
 
 async function signedIn(browser: Browser, baseURL: string, phone: string, password: string) {
@@ -93,13 +95,13 @@ test.describe("chat", () => {
       log
         .getByText(chat.assistantName)
         .or(log.getByText(chat.assistantRetry))
-        .or(log.getByText(chat.assistantUnavailable))
+        .or(log.getByText(beforeHours(chat.assistantUnavailable)))
         .first(),
     ).toBeVisible({ timeout: 40_000 });
     const talk = dukandar.getByRole("button", { name: chat.talkToTeam });
     if (await talk.isVisible()) {
       await talk.click();
-      await expect(log.getByText(chat.teamRequested)).toBeVisible();
+      await expect(log.getByText(beforeHours(chat.teamRequested))).toBeVisible();
       await expect(talk).toBeHidden();
     }
     await expectAccessible(dukandar);

@@ -132,16 +132,17 @@ export function AliasButton({
   const t = useTranslations("admin.names");
   const [open, setOpen] = useState(false);
   const wide = useMediaQuery("(min-width: 768px)");
+  const shown = aliases.length > 0 ? t("count", { count: aliases.length }) : t("none");
   return (
     <>
       <Button
         variant="ghost"
         size="sm"
         className="relative z-10 px-2.5"
-        aria-label={t("openFor", { name, count: String(aliases.length) })}
+        aria-label={t("openFor", { name, shown })}
         onClick={() => setOpen(true)}
       >
-        {aliases.length > 0 ? t("count", { count: aliases.length }) : t("none")}
+        {shown}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent

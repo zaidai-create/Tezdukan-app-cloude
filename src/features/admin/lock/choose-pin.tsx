@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { haptic } from "@/lib/haptics";
 import { savePin } from "./actions";
 import { PinPad } from "./pin-pad";
-import type { LockAnswer } from "./state";
+import { easyPin, type LockAnswer } from "./state";
 import { useTryWords } from "./try-words";
 
 type Part = "old" | "code" | "first" | "again";
@@ -76,6 +76,8 @@ export function ChoosePin({
     if (part === "old") {
       setOld(pin);
       go("first");
+    } else if (part === "first" && easyPin(pin)) {
+      fail(t("errors.weak_pin"), "first");
     } else if (part === "first") {
       setFirst(pin);
       go("again");

@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./support/a11y";
-import { createConfirmedUser, deleteUserByPhone } from "./support/admin";
+import { createConfirmedUser, deleteUserByPhone, endTeamRole } from "./support/admin";
 import { messages } from "./support/messages";
+import { openPanel } from "./support/panel";
 
 /**
  * A brand-new account lands on the shopping home and applies for a dukan from Account: the
  * business, then the owner's CNIC and a photo of the shop. It waits for the TezDukan team; the
- * demo admin approves it from Approvals, and the applicant's status page says it is ready.
+ * member of the team with the People desk approves it from Approvals, and the applicant's status page says it is ready.
  */
 const { auth, onboarding, account, applications, admin } = messages.en;
 const PASSWORD = "dukan-e2e-123";
-const DEMO_PASSWORD = "TezDukan-Demo-1";
 // A tiny real PNG: the phone shrinks every photo before upload, so it must decode.
 const PHOTO = {
   name: "photo.png",
@@ -78,28 +78,25 @@ test.describe("onboarding", () => {
     const team = await browser.newContext({ locale: "en-PK", timezoneId: "Asia/Karachi" });
     await team.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL ?? "" }]);
     const adminPage = await team.newPage();
-    await adminPage.goto("/login", { waitUntil: "networkidle" });
-    await adminPage.getByLabel(auth.phoneLabel).fill("03000000001");
-    await adminPage.getByLabel(auth.passwordLabel, { exact: true }).fill(DEMO_PASSWORD);
-    await adminPage.getByRole("button", { name: auth.signIn }).click();
-    await expect(adminPage).not.toHaveURL(/\/login/);
+    const member = await openPanel(adminPage, baseURL ?? "", "Panel Approver", ["people"]);
     await adminPage.goto("/admin/approvals", { waitUntil: "networkidle" });
     const card = adminPage.getByRole("listitem").filter({ hasText: shopName });
     await expect(card.getByText("41303-1234567-1")).toBeVisible();
     await expect(card.getByRole("img", { name: admin.approvals.cnicFront })).toBeVisible();
     await card.getByRole("button", { name: admin.actions.approve }).click();
     await expect(adminPage.getByText(admin.actions.approved)).toBeVisible();
-    // Once approved, the documents stay one tap away on the dukan in the directory.
+    // Once approved, the documents stay one tap away on the dukan's own page.
     await adminPage.goto(`/admin/shops?q=${encodeURIComponent(shopName)}`, {
       waitUntil: "networkidle",
     });
-    const row = adminPage.getByRole("listitem").filter({ hasText: shopName });
-    await expect(row.getByTitle(admin.list.cnicSent).filter({ visible: true })).toBeVisible();
-    await row.getByRole("button").first().click();
-    const sheet = adminPage.getByRole("dialog");
-    await expect(sheet.getByText("41303-1234567-1")).toBeVisible();
-    await expect(sheet.getByRole("img", { name: admin.approvals.cnicBack })).toBeVisible();
+    await adminPage.getByRole("link", { name: shopName }).filter({ visible: true }).first().click();
+    await expect(adminPage.getByRole("heading", { level: 1, name: shopName })).toBeVisible();
+    await adminPage.getByRole("button", { name: admin.approvals.show }).click();
+    await expect(adminPage.getByText("41303-1234567-1")).toBeVisible();
+    await expect(adminPage.getByRole("img", { name: admin.approvals.cnicBack })).toBeVisible();
     await team.close();
+    await endTeamRole(member.e164);
+    await deleteUserByPhone(member.e164).catch(() => undefined);
 
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByText(applications.approved, { exact: true })).toBeVisible();

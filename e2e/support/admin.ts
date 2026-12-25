@@ -36,6 +36,24 @@ export async function createConfirmedUser(e164: string, password: string, fullNa
   if (error) throw error;
 }
 
+/** Puts a test account on the TezDukan team: an owner, or an employee with only these desks. */
+export async function giveTeamRole(e164: string, desks?: string[]) {
+  const admin = adminClient();
+  const person = await admin.from("profiles").select("id").eq("phone", e164).single();
+  if (person.error) throw person.error;
+  const { error } = await admin
+    .from("user_roles")
+    .insert({ user_id: person.data.id, role: desks ? "support" : "admin", desks: desks ?? null });
+  if (error) throw error;
+}
+
+/** Takes a test account off the team again, whatever else it left behind. */
+export async function endTeamRole(e164: string) {
+  const admin = adminClient();
+  const person = await admin.from("profiles").select("id").eq("phone", e164).maybeSingle();
+  if (person.data) await admin.from("user_roles").delete().eq("user_id", person.data.id);
+}
+
 /**
  * A fresh dukandar with an approved shop in Latifabad Unit 6, acting as that dukan. Ordering
  * journeys use one per run, so parallel viewports never share a cart or an order list.

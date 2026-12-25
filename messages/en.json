@@ -4153,7 +4153,7 @@
       "removed": "{name} removed",
       "none": "Add",
       "count": "{count, plural, one {# name} other {# names}}",
-      "openFor": "Other names of {name} ({count})"
+      "openFor": "{shown}: other names of {name}"
     },
     "photo": {
       "add": "Add a photo of {name}",

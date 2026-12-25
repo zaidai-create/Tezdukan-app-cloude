@@ -66,3 +66,15 @@ export const lockHref = (next: string): string =>
 /** Where to go once the panel is open: only somewhere inside it. */
 export const insidePanel = (path: string): string =>
   (path === "/admin" || /^\/admin[/?]/.test(path)) && !path.startsWith(LOCK_PATH) ? path : "/admin";
+
+/**
+ * The PINs everybody tries first: 1111, 1212, 1122, 1221, a run like 3456, a year, the middle
+ * row of the pad. Said at once instead of after typing it twice; `private.weak_pin()` in the
+ * database decides, and also knows the end of the person's own number.
+ */
+export const easyPin = (pin: string): boolean =>
+  /^(\d)\1{3}$|^(\d\d)\2$|^(\d)\3(\d)\4$|^(\d)(\d)\6\5$|^(19|20)/.test(pin) ||
+  "01234567890".includes(pin) ||
+  "09876543210".includes(pin) ||
+  pin === "2580" ||
+  pin === "0852";
