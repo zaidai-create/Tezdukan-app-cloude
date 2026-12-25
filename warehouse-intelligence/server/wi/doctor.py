@@ -141,7 +141,9 @@ def _cameras(s: Settings) -> Iterator[Found]:
 
     db = Database(s.app_db, max_size=1).open(patience=4)
     try:
-        rows = db.all("select name, main_url, sub_url, is_gate, gate_line is not null as line, exists (select 1 from wi.camera_zone z where z.camera_id = c.id) as zones from wi.camera c where enabled order by name")
+        rows = db.all("""select c.name, c.kind::text as kind, c.main_url, c.sub_url, c.is_gate, c.gate_line is not null as line, s.status::text as status,
+                                exists (select 1 from wi.camera_zone z where z.camera_id = c.id) as zones
+                           from wi.camera c join wi.camera_state s on s.camera_id = c.id where c.enabled order by c.name""")
     finally:
         db.close()
     if not rows:
@@ -149,8 +151,11 @@ def _cameras(s: Settings) -> Iterator[Found]:
         return
 
     def try_one(r: dict[str, Any]) -> Found:
-        full, light = size_of(r["main_url"], s), size_of(r["sub_url"], s)
         what = f"Camera {r['name']}"
+        if r["kind"] == "device":  # a phone or a laptop: it sends its pictures by itself
+            return Found(GOOD, what, "a phone or computer, sending now") if r["status"] == "ok" else Found(LOOK, what, "a phone or computer that is not sending now. Open its camera page")
+        place = str(s.data) + "/" if r["kind"] == "file" and not r["main_url"].startswith("/") else ""
+        full, light = size_of(place + r["main_url"], s), size_of(place + r["sub_url"], s)
         if not full or not light:
             return Found(BAD, what, f"no picture on the {'main' if not full else 'light'} stream. Check its address, the network and the login")
         size = f"{full[0]}×{full[1]}, light {light[0]}×{light[1]} at {light[2]:.0f} pictures a second"
@@ -170,7 +175,8 @@ def _programs(s: Settings) -> Iterator[Found]:
 
     db = Database(s.app_db, max_size=1).open(patience=4)
     try:
-        marks = {r["name"]: r["at"] for r in db.all("select name, at from wi.bookmark where name in ('worker', 'cameras', 'backup')")}
+        marks = {r["name"]: r["at"] for r in db.all("""select name, at from wi.bookmark where name in ('worker', 'backup')
+                 union all select 'cameras', extract(epoch from max(checked_at)) from wi.camera_health having max(checked_at) is not null""")}
         cameras = db.value("select count(*) from wi.camera where enabled")
     finally:
         db.close()
@@ -178,11 +184,11 @@ def _programs(s: Settings) -> Iterator[Found]:
     for name, what, unit in (("worker", "Background work", "warehouse-work"), ("cameras", "Watching", "warehouse-watch")):
         if name == "cameras" and not cameras:
             continue
-        age = now - marks.get(name, 0)
+        age = now - float(marks.get(name, 0))
         where = f"look into {settings_file().parent / 'logs'}" if s.laptop else f"look with: journalctl -u {unit} -n 50"
         yield Found(GOOD, what, "running") if age < 120 else Found(LOOK, what, f"not running; {where}")
     if marks.get("backup"):
-        days = (now - marks["backup"]) / 86400
+        days = (now - float(marks["backup"])) / 86400
         yield Found(GOOD if days < 2 else LOOK, "Backup", f"{days:.0f} days old" if days >= 1 else "from today")
     else:
         yield Found(LOOK, "Backup", "none yet. Run: wi backup")

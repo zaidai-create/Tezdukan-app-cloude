@@ -179,6 +179,18 @@ def test_the_doctor_tries_each_camera(cluster, world, tmp_path):
     assert looked(s)["Camera Gate"].mark == doctor.BAD
 
 
+def test_the_doctor_knows_that_a_phone_is_not_called_but_calls(cluster, world, tmp_path):
+    s = settings_for(cluster, tmp_path, world.urls["postgres"].rpartition("/")[2])
+    phone = world.app.insert("camera", {"name": "Phone", "kind": "device", "key_hash": b"x" * 32, "main_url": "", "sub_url": ""})
+    found = looked(s)
+    assert found["Camera Phone"].mark == doctor.LOOK, "it is quiet now, but nothing is broken"
+    assert found["Watching"].mark == doctor.LOOK
+    world.admin.run("insert into wi.camera_health (camera_id, status, checked_at) values (%s, 'ok', now())", (phone["id"],))
+    found = looked(s)
+    assert found["Camera Phone"].mark == doctor.GOOD
+    assert found["Watching"].mark == doctor.GOOD, "the camera program shows by its cameras that it is alive"
+
+
 @pytest.mark.parametrize("cores", [1, 2, 4, 8])
 def test_one_core_stays_free(cores):
     for w in doctor.ways(cores, graphics=False):
