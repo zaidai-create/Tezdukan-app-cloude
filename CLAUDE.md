@@ -67,7 +67,8 @@ changed). After a phase: also `pnpm test:e2e` and `pnpm screenshots`, then revie
   Postgres function. Client components use TanStack Query hooks from `features/*/queries.ts`.
 - Optimistic updates for cart, stepper, status changes and khata entries, always with
   rollback on error and a toast (with Undo for reversible actions).
-- Realtime: subscribe in a client hook, update the TanStack Query cache, clean up on unmount.
+- Realtime: subscribe in a client hook with `listen()` from `@/lib/supabase/live` (it waits for the
+  sign-in; a channel opened before that hears nothing), update the TanStack Query cache, clean up.
 - Comments explain *why*, not *what*. Match the surrounding code.
 
 ## Money, numbers, dates, phones
@@ -86,6 +87,10 @@ changed). After a phase: also `pnpm test:e2e` and `pnpm screenshots`, then revie
 - The control panel is locked in the database: check a desk with `private.require_desk()` /
   `private.is_admin()` (both say no while it is locked), and add `private.require_fresh()` to
   anything that hands out many people's data, moves money or changes who may do what.
+  Name its functions `admin_*`: `54_panel_sweep.test.sql` tries every one with the panel shut.
+- What the panel saves goes through `private.run_change()` / `private.save_setting()` (checks, activity
+  log, Undo, planned changes and Tez all hang on them). Settings nobody outside the team may read
+  belong in `team_settings`, not `platform_settings`.
 - RLS on every table, with pgTAP tests in `supabase/tests/`. Policies call helpers as
   `(select private.fn())`. No direct insert/update policies on financial or stock tables.
 - Every foreign key and search column is indexed. Use enums for statuses.
@@ -117,7 +122,9 @@ changed). After a phase: also `pnpm test:e2e` and `pnpm screenshots`, then revie
   Munshi listening).
 - Must not look AI-generated: no purple gradients, no blobs, no cards inside cards, consistent
   spacing, real short copy for Pakistani shopkeepers. Frosted `material` is for bars only (the
-  nav dock, sticky headers), never for cards.
+  nav dock, sticky headers), never for cards. The one exception is the control panel (`/admin`), by
+  the owner's decision: there use `glass` for bars, `glass-panel` for sections, `glass-well` for
+  what lies inside them, and nowhere else in the app.
 - Motion 150–250 ms ease-out; spring for ADD→stepper and the cart bar; respect
   `prefers-reduced-motion`.
 - Every screen has designed loading (skeletons, never full-screen spinners), empty (awning +
@@ -147,6 +154,7 @@ implementation and a **Sandbox** implementation chosen by env vars. Sandbox mode
 
 - Unit tests next to the code (`*.test.ts`) or in `src/**/__tests__`.
 - E2E in `e2e/`, run at 390×844 (mobile) and 1440×900 (desktop).
+- Panel journeys use `openPanel()` from `e2e/support/panel.ts`: its own team member, password, PIN.
 - Each feature is covered by at least one test. RLS changes need pgTAP coverage.
 
 ## Git

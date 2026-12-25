@@ -132,6 +132,9 @@ All notable changes, newest first. Dates are Asia/Karachi.
   "person 3" there, and the real name is put back on your screen only. An owner can switch Tez off for
   the whole panel (Security, Rules).
 - A dukan's own commission now asks for the PIN once more, like the usual commission.
+- An easy PIN (1111, 1234, a year) is refused at the first try, not after typing it twice.
+- Team shows when a colleague last used the control panel; it said "Not seen yet" even about someone
+  who was in it.
 
 ### The app now obeys the control panel (2026-12-24)
 

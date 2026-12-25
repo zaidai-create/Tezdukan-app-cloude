@@ -535,6 +535,51 @@ section. Format: **decision** — reason (date).
 - **Voice in the panel is a speech service** — what is spoken cannot be hidden before it is text, so
   the listening screen asks people to type names and numbers. (2026-12-25)
 
+- **Frosted glass in the panel only** — the owner asked for Apple-style glass in the control panel.
+  `glass`, `glass-panel` and `glass-well` in `globals.css` are for `/admin`; the app keeps white cards
+  and frosted bars. Text sits on panels opaque enough for WCAG AA in light and dark, which
+  `e2e/panel.spec.ts` measures on every page. (2026-12-24)
+- **Settings are rows, with one list of what may be in them** — `platform_settings` is what every app
+  may read, `team_settings` is for the team only (time limits, the lock's rules, automatic work).
+  `private.setting_spec()` names each field with its type and limits, `private.save_setting()` is the
+  only way in, and `src/lib/platform/config.ts` holds the same defaults for a database that has no row
+  yet. A setting that must stay private never goes into `platform_settings`. (2026-12-24)
+- **One way to change anything** — `private.run_change(kind, target, patch)` serves the screens, the
+  changes planned for later, Undo and Tez alike, so all four have the same checks and the same line in
+  the activity log. What cannot be undone has no Undo button, not one that fails. (2026-12-24)
+- **Open apps hear one pulse** — a change that people see touches one row, and every app reloads its
+  data. Listening to each table would have cost every phone a dozen channels. (2026-12-24)
+- **Realtime waits for the sign-in** — a channel that joined before `setAuth()` counted as a visitor
+  and stayed silent, so new orders came only by push. Always `listen()` from `@/lib/supabase/live`.
+  (2026-12-24)
+- **An edit of the master list reaches every shelf** — dukans and distributors hold copies of names
+  and photos; a copy follows the master unless its owner wrote their own words. "Off" takes the
+  product out of shops, wholesale and old carts. (2026-12-24)
+- **Opening hours are rules now, not decoration** — an order at night is refused by the database, and
+  the cart says so before the tap. A dukan without hours is always open, as before. (2026-12-24)
+- **TezDukan's account with a dukan is its own book** — `shop_dues`: commission, coupons we promised,
+  payments. Lines are never changed; a wrong one is crossed out with a reason. The khata between a
+  dukan and its customers or distributors stays out of the panel. (2026-12-24)
+- **The team hands out new passwords** — nothing can send an SMS yet, so after a call the team gives a
+  password once; it wants a fresh PIN and is logged without the password. Goes when SMS works. (2026-12-24)
+- **Words are tried before they are saved** — a text with a missing `{name}` or a broken plural would
+  take a screen of the app down, so the panel renders it first and refuses what fails. (2026-12-24)
+- **A finished chat goes back to Tez** — "Done" ends the team's turn; the person's next question is
+  answered at once by the assistant instead of waiting for somebody who has left. (2026-12-24)
+- **Employees have their own front page** — My work shows a person's chats, calls and numbers. Sales
+  and money figures are for owners and the money desk; an employee sees their own chats and the ones
+  nobody has taken, an owner sees all. (2026-12-24)
+- **Orders close themselves only when told to** — reminding a dukan and telling the team are on;
+  cancelling an order nobody answered and closing a dukan that misses several are off until the owner
+  switches them on, because both cost somebody a sale. (2026-12-24)
+- **No daily figures by push** — a lock screen shows them to anybody, before the PIN. Alerts to the
+  team say that something waits, never how much was sold. (2026-12-25)
+- **Dates in files are 2026-12-24** — the screen says 24/12/2026, but Excel on a computer set to
+  American dates turns that into text. Every file taken is a line in the activity log. (2026-12-24)
+- **The lock is tested as a whole** — `54_panel_sweep.test.sql` calls every function of the panel and
+  reads every table as a shopper and as a team member whose panel is shut. A new function without a
+  lock fails there on the day it is written. (2026-12-25)
+
 ## Push delivery and broadcasts
 
 - **The database sends push the moment it is queued** — a statement trigger on
@@ -563,8 +608,8 @@ section. Format: **decision** — reason (date).
 ## Support
 
 - **The AI answers support first; the team is called only when needed** — the assistant
-  (Gemini, the same key as Tez) answers from the published help answers (`src/features/help/data.ts`, the common
-  questions, kept true to the app) and the person's own latest orders, in their language. It
+  (Gemini, the same key as Tez) answers from the published help answers (`help_questions`, written in the panel in
+  three languages; the Help page shows the same words) and the person's own latest orders, in their language. It
   offers "Should I connect you with my team?" when it cannot fully help, the person is upset or
   asks for a person, or money or a dispute is involved; Yes notifies every admin and support
   member once. The team is not notified of each message while the assistant answers (owner's

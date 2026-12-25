@@ -55,9 +55,9 @@ export function Stat({
 }) {
   const body = (
     <>
-      <span className="flex items-center gap-2 text-sm font-semibold text-muted">
+      <span className="flex min-h-9 items-center gap-2 text-sm leading-tight font-semibold text-muted">
         {icon ? <IconTile icon={icon} colour={colour} size="sm" /> : null}
-        <span className="min-w-0 truncate">{label}</span>
+        <span className="line-clamp-2 min-w-0">{label}</span>
       </span>
       <span
         className={cn(
@@ -99,7 +99,7 @@ export function MiniStat({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="truncate text-sm text-muted">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="num truncate font-heading text-xl font-bold text-ink">{value}</dd>
       {hint ? <dd className="text-sm text-muted">{hint}</dd> : null}
     </div>
