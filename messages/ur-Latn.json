@@ -3948,7 +3948,7 @@
       "removed": "{name} hata diya",
       "none": "Add karein",
       "count": "{count, plural, one {# naam} other {# naam}}",
-      "openFor": "{name} ke doosre naam ({count})"
+      "openFor": "{shown}: {name} ke doosre naam"
     },
     "photo": {
       "add": "{name} ki photo lagayein",

@@ -3948,7 +3948,7 @@
       "removed": "{name} ہٹا دیا",
       "none": "شامل کریں",
       "count": "{count, plural, one {# نام} other {# نام}}",
-      "openFor": "{name} کے دوسرے نام ({count})"
+      "openFor": "{shown}: {name} کے دوسرے نام"
     },
     "photo": {
       "add": "{name} کی تصویر لگائیں",
