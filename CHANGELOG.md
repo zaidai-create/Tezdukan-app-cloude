@@ -33,6 +33,10 @@ All notable changes, newest first. Dates are Asia/Karachi.
   is asked. The panel shows riders and orders on a map, who holds how much cash, what each is owed,
   and gives any order to anybody. The customer sees who comes and where they are. Off until you
   switch it on under Riders, Rules.
+- Products and leads from an Excel file: drop an .xlsx or a CSV, or paste cells. The panel finds the
+  columns by itself, shows for every row what would be new, what changes from what to what and what
+  is wrong, and saves only after that. A wrong row is left out and can be taken out as a file; one
+  tap takes a whole file back.
 - CRM: every dukan and distributor on its way to TezDukan, from the first call to the first order.
   A board to drag cards on, a list, what was said and what comes next. When they sign up with the
   same number the card moves on by itself, and one that says no is asked why, so the results page can

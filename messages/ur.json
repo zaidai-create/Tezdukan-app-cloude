@@ -858,7 +858,9 @@
       "riderGaveBack": "{name} نے آرڈر {number} واپس کر دیا",
       "riderHanded": "تیز دکان کو آپ سے {amount} نقد مل گئے",
       "riderPaid": "تیز دکان نے آپ کو {amount} ادا کیے",
-      "riderFixed": "آپ کے حساب میں {amount} کی درستی ہوئی"
+      "riderFixed": "آپ کے حساب میں {amount} کی درستی ہوئی",
+      "crmAssignedMany": "{count, plural, one {آپ کے لیے # نئی دکان} other {آپ کے لیے # نئی دکانیں}}",
+      "crmAssignedManyBody": "فائل ”{file}“ سے۔ انہیں فون کریں یا ملنے جائیں۔"
     },
     "push": {
       "title": "فون پر اطلاعات",

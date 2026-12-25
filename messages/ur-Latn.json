@@ -858,7 +858,9 @@
       "riderGaveBack": "{name} ne order {number} wapas kar diya",
       "riderHanded": "TezDukan ko aap se {amount} cash mil gaye",
       "riderPaid": "TezDukan ne aap ko {amount} ada kiye",
-      "riderFixed": "Aap ke hisaab mein {amount} ki durusti hui"
+      "riderFixed": "Aap ke hisaab mein {amount} ki durusti hui",
+      "crmAssignedMany": "{count, plural, one {Aap ke liye # nai dukan} other {Aap ke liye # nai dukanein}}",
+      "crmAssignedManyBody": "File \"{file}\" se. Unhein phone karein ya milne jayein."
     },
     "push": {
       "title": "Phone par notifications",

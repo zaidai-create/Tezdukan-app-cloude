@@ -49,7 +49,9 @@ export type JumpId =
   | "busyHours"
   | "riderMap"
   | "riderCash"
-  | "riderRules";
+  | "riderRules"
+  | "uploadProducts"
+  | "uploadLeads";
 
 export const adminJumps: readonly AdminJump[] = [
   { id: "ordering", href: "/admin/control#ordering", desk: "control" },
@@ -94,4 +96,6 @@ export const adminJumps: readonly AdminJump[] = [
   { id: "riderMap", href: "/admin/riders", desk: "delivery" },
   { id: "riderCash", href: "/admin/riders?tab=riders", desk: "money" },
   { id: "riderRules", href: "/admin/riders?tab=rules", desk: "delivery" },
+  { id: "uploadProducts", href: "/admin/catalog/upload", desk: "catalog" },
+  { id: "uploadLeads", href: "/admin/crm/upload", desk: "crm" },
 ];

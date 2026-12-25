@@ -296,6 +296,11 @@ export function notificationText(
         title: t("events.crmAssigned", { name: str(d.name) }),
         body: t("events.crmAssignedBody"),
       };
+    case "crm.assigned_many":
+      return {
+        title: t("events.crmAssignedMany", { count: num(d.count) }),
+        body: t("events.crmAssignedManyBody", { file: str(d.file) }),
+      };
     case "crm.due":
       return { title: t("events.crmDue", { title: taskWords(t, d) }), body: str(d.name) || null };
     case "support.team_requested":

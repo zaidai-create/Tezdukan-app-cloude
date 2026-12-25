@@ -9930,6 +9930,60 @@ export type Database = {
           },
         ];
       };
+      uploads: {
+        Row: {
+          added: number;
+          changed: number;
+          created_at: string;
+          created_by: string | null;
+          entity: string;
+          file_name: string;
+          id: string;
+          left_out: number;
+          row_count: number;
+          undone: number;
+          undone_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added?: number;
+          changed?: number;
+          created_at?: string;
+          created_by?: string | null;
+          entity: string;
+          file_name: string;
+          id?: string;
+          left_out?: number;
+          row_count: number;
+          undone?: number;
+          undone_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          added?: number;
+          changed?: number;
+          created_at?: string;
+          created_by?: string | null;
+          entity?: string;
+          file_name?: string;
+          id?: string;
+          left_out?: number;
+          row_count?: number;
+          undone?: number;
+          undone_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "uploads_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           created_at: string;
@@ -10836,11 +10890,26 @@ export type Database = {
       admin_team: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_touch: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_undo: { Args: { p_id: string }; Returns: Json };
+      admin_undo_upload: { Args: { p_id: string }; Returns: Json };
       admin_unlock: {
         Args: { p_agent?: string; p_device?: string; p_ip?: string; p_pin: string };
         Returns: Json;
       };
       admin_unschedule: { Args: { p_id: string }; Returns: Json };
+      admin_upload: {
+        Args: {
+          p_add_brands?: boolean;
+          p_assigned_to?: string;
+          p_entity: string;
+          p_file?: string;
+          p_left_out?: number;
+          p_row_count?: number;
+          p_rows: Json;
+          p_upload?: string;
+        };
+        Returns: Json;
+      };
+      admin_uploads: { Args: { p_entity: string }; Returns: Json };
       admin_users: { Args: { p_limit?: number; p_query?: string }; Returns: Json };
       admin_void_due: { Args: { p_id: string; p_reason: string }; Returns: Json };
       admin_void_rider_money: { Args: { p_id: string; p_reason: string }; Returns: Json };

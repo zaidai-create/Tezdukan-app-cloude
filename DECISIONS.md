@@ -586,3 +586,20 @@ section. Format: **decision** — reason (date).
   cash limit gets only orders that are paid already. (2026-12-25)
 - **Riders poll instead of Realtime** — they have no right to read the tables, so there is nothing
   for Realtime to send. Twelve seconds on duty, plus a push for every new order. (2026-12-25)
+
+## Products and leads from a file
+
+- **The preview is a rehearsal, not a guess** — `admin_upload` without an upload number saves the rows
+  and rolls back, so what the panel shows went through the same checks as the real thing
+  (`private.save_entity`). With a number it saves; the PIN is asked first. (2026-12-25)
+- **An empty cell changes nothing** — a price list with two columns must not wipe names and photos.
+  Rows find their product by barcode, then code, then name and pack; a name alone counts only while
+  one product has it. Leads are found by phone. (2026-12-25)
+- **One file is one line in the activity list, and one Undo** — every row still has its own line on
+  its product or lead. Taking a file back skips what somebody changed since; what the file added is
+  switched off, not deleted, and the same file brings it back. (2026-12-25)
+- **.xlsx is read in the browser without a library** — only the words and numbers of the first sheet
+  matter: a zip and three small XML files, 200 lines with tests. The unpacked size is capped, since
+  a small zip can hold gigabytes. (2026-12-25)
+- **Barcodes like 8.96E+12 are not believed** — a CSV saved by Excel has lost the digits. The panel
+  says so and leaves the barcode as it is. (2026-12-25)

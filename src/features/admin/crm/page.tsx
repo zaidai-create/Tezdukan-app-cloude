@@ -1,5 +1,8 @@
+import { FileUp } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { type AdminAccess, getAdminAccess, hasDesk } from "../access";
 import { first, hrefWith, oneOf, type Params, type SearchParams } from "../core/params";
 import { getAdminBadges } from "../shell/data";
@@ -96,6 +99,12 @@ async function PipelineActions({ t, params }: { t: T; params: Params }) {
           },
         )}
       />
+      <Button asChild variant="secondary" size="md">
+        <Link href={`${path}/upload`}>
+          <FileUp aria-hidden strokeWidth={1.75} />
+          {t("upload.button")}
+        </Link>
+      </Button>
       <AddLead t={t} tags={tags} />
     </>
   );

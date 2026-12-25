@@ -1,6 +1,8 @@
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { getAdminAccess, hasDesk } from "../access";
 import { first, hrefWith, oneOf, type SearchParams } from "../core/params";
 import { EditSheet } from "../ui/edit-sheet";
@@ -72,7 +74,15 @@ async function Catalog({ searchParams }: { searchParams: SearchParams }) {
       actions={
         <>
           {tab === "products" ? (
-            <DownloadButton href={hrefWith("/admin/export/products", params, { page: null })} />
+            <>
+              <DownloadButton href={hrefWith("/admin/export/products", params, { page: null })} />
+              <Button asChild variant="secondary" size="md">
+                <Link href={`${path}/upload`}>
+                  <FileUp aria-hidden strokeWidth={1.75} />
+                  {t("upload.button")}
+                </Link>
+              </Button>
+            </>
           ) : null}
           <EditSheet
             key={tab}

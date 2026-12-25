@@ -858,7 +858,9 @@
       "riderGaveBack": "{name} gave back order {number}",
       "riderHanded": "TezDukan received {amount} cash from you",
       "riderPaid": "TezDukan paid you {amount}",
-      "riderFixed": "Your account was corrected by {amount}"
+      "riderFixed": "Your account was corrected by {amount}",
+      "crmAssignedMany": "{count, plural, one {# new lead for you} other {# new leads for you}}",
+      "crmAssignedManyBody": "From the file \"{file}\". Call or visit them."
     },
     "push": {
       "title": "Phone notifications",
@@ -3515,6 +3517,14 @@
       "riderRules": {
         "label": "Rider rules and pay",
         "words": "rider settings automatic assign pay per delivery cash limit"
+      },
+      "uploadProducts": {
+        "label": "Products from an Excel file",
+        "words": "upload import csv excel bulk many prices list"
+      },
+      "uploadLeads": {
+        "label": "Leads from an Excel file",
+        "words": "upload import csv excel bulk many dukans list"
       }
     },
     "noDesk": {
@@ -3998,7 +4008,11 @@
         "rider_given": "Order given to a rider",
         "rider_taken_off": "Rider taken off an order",
         "rider_money": "Rider's account changed",
-        "rider_money_voided": "Rider's entry taken out"
+        "rider_money_voided": "Rider's entry taken out",
+        "product_uploaded": "Products brought in from a file",
+        "lead_uploaded": "Leads brought in from a file",
+        "product_upload_undone": "File of products taken back",
+        "lead_upload_undone": "File of leads taken back"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -6275,6 +6289,119 @@
       "onOrder": "Rider",
       "onOrderHint": "Where TezDukan's rider is with this order.",
       "onOrderNone": "No rider. The dukan brings it."
+    },
+    "upload": {
+      "product": {
+        "title": "Products from a file",
+        "hint": "Add many products at once, or change prices from a list. Nothing is saved before you have seen it.",
+        "match": "A product is found by its barcode, then by its code, then by name and pack size. Found: it is changed. Not found: it is added.",
+        "own": "The easiest way: take the list out as an Excel file, change it, and bring it back here.",
+        "nameless": "Choose the column that holds the names of the products.",
+        "save": "{count, plural, one {Save # product} other {Save # products}}",
+        "savedHint": "Every dukan can put these products on its shelf now.",
+        "taken": "Another product has this barcode or code already.",
+        "template": "tezdukan-products",
+        "backBody": "Products this file added are switched off, and what it changed goes back to what it was. Anything somebody changed since then stays."
+      },
+      "lead": {
+        "title": "Leads from a file",
+        "hint": "Bring in a list of dukans or distributors to call or visit. Nothing is saved before you have seen it.",
+        "match": "A lead is found by its phone number, or by name and area when there is no number. Found: it is changed. Not found: it is added.",
+        "own": "Dukans that are on TezDukan already are left out by themselves.",
+        "nameless": "Choose the column that holds the names of the dukans.",
+        "save": "{count, plural, one {Save # lead} other {Save # leads}}",
+        "savedHint": "New leads stand in the first column of the pipeline.",
+        "taken": "There is a lead like this already.",
+        "template": "tezdukan-leads",
+        "backBody": "Leads this file added are taken off the pipeline, and what it changed goes back to what it was. Anything somebody changed since then stays."
+      },
+      "button": "Upload a file",
+      "how": "How it works",
+      "empty": "An empty box changes nothing.",
+      "first": "The first row holds the names of the columns. The order does not matter.",
+      "past": "Files so far",
+      "pastHint": "One tap takes a whole file back",
+      "noPast": "No file yet",
+      "takenBack": "Taken back",
+      "takeBack": "Take it back",
+      "backTitle": "Take back \"{file}\"?",
+      "backDone": "{count, plural, one {# row is as it was before} other {# rows are as they were before}}",
+      "backKept": "{count, plural, one {# row was changed since and stays} other {# rows were changed since and stay}}",
+      "counts": "{added, number} added · {changed, number} changed · {left, number} left out",
+      "drop": "Put your Excel file here",
+      "dropHint": "Excel (.xlsx) or CSV, up to {most, number} rows. You can also copy the cells in Excel and press Ctrl V here.",
+      "choose": "Choose a file",
+      "template": "Empty file with the right columns",
+      "pasted": "Pasted cells",
+      "files": {
+        "old": "This is an old or a locked Excel file. Open it in Excel, save it as .xlsx without a password, and try again.",
+        "broken": "This file cannot be read. Save it again as .xlsx or CSV.",
+        "big": "This file is too big. Split it into smaller ones.",
+        "nothing": "There are no rows in this file.",
+        "many": "{count, number} rows are too many for one file. The most is {most, number}: split it."
+      },
+      "rows": "{count, plural, one {# row} other {# rows}}",
+      "another": "Another file",
+      "addBrands": "Add new brands",
+      "addBrandsHint": "Off: a row with a brand TezDukan does not know is left out",
+      "who": "Who follows them up",
+      "whoHint": "Only the new ones; a lead that has somebody keeps them",
+      "columns": "Columns",
+      "columnsHint": "What each column of your file is. Change it when it is not right.",
+      "column": "Column {number, number}",
+      "leaveOut": "Leave it out",
+      "nameless": "Which column is the name?",
+      "shortened": "{count, plural, one {Excel has shortened # barcode} other {Excel has shortened # barcodes}}",
+      "shortenedHint": "They look like 8.96E+12 in the file, so the numbers are lost. These barcodes are left as they are. Save the sheet as .xlsx instead of CSV to bring them in.",
+      "looking": "Checking {done, number} of {total, number}",
+      "saving": "Saving {done, number} of {total, number}. Keep this page open.",
+      "will": "What will happen",
+      "willHint": "Nothing is saved yet. Tap a number to see only those rows.",
+      "saved": "Saved",
+      "goOn": "Go on saving",
+      "done": "Done",
+      "show": "Which rows to show",
+      "states": {
+        "new": "will be added",
+        "change": "will change",
+        "same": "are the same already",
+        "bad": "cannot go in"
+      },
+      "wereStates": {
+        "new": "added",
+        "change": "changed",
+        "same": "were the same",
+        "bad": "left out"
+      },
+      "marks": {
+        "new": "New",
+        "change": "Change",
+        "same": "Same",
+        "bad": "Wrong"
+      },
+      "badHint": "Wrong rows are left out, the others go in.",
+      "badGet": "Get the wrong rows as a file",
+      "badFile": "wrong-rows",
+      "whatIsWrong": "What is wrong",
+      "noName": "No name",
+      "row": "Row {number, number}",
+      "more": "Show {count, number} more",
+      "fromTo": "{field}: {from} → {to}",
+      "newBrand": "New brand: {name}",
+      "shown": "Shown in the app",
+      "wrong": {
+        "category": "There is no category \"{name}\". Write it as it is in the Catalog.",
+        "brand": "There is no brand \"{name}\".",
+        "area": "There is no area \"{name}\". Write it as it is under Delivery.",
+        "here": "This number belongs to a dukan or company that is on TezDukan already.",
+        "needsCategory": "A new product needs a category.",
+        "field": "{field} is not right.",
+        "value": "{field} is not right: {value}",
+        "twice": "The same as row {row, number}.",
+        "name": "There is no name in this row.",
+        "which": "Several products have this name. Add the pack size or the barcode."
+      },
+      "nothingNew": "Nothing changes"
     }
   },
   "map": {
