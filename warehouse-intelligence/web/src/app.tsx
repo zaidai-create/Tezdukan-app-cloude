@@ -1,26 +1,35 @@
-import { BookOpenCheck, Boxes, BrainCircuit, Cctv, CircleHelp, Ellipsis, FileText, LayoutGrid, ListChecks, LogIn, LogOut, type LucideIcon, MessageCircleQuestion, PackageSearch, ScanLine, Search, Settings, ShoppingBag, Users, WifiOff } from "lucide-react";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
-import { onSignedOut } from "./lib/api.ts";
+import { Bell, BookOpenCheck, Boxes, BrainCircuit, Cctv, CircleHelp, Ellipsis, FileText, ListChecks, LogIn, LogOut, type LucideIcon, Map as MapIcon, MessageCircleQuestion, Moon, Radio, Search, Settings, Sun, Truck, Users, WifiOff } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import { onSignedOut, post } from "./lib/api.ts";
 import { forget, hangUp, listen, refresh, useData, useLine } from "./lib/data.ts";
-import { light } from "./lib/look.ts";
+import { ownPass, startEye, stopEye, useEye } from "./lib/eye.ts";
+import { light, setMode } from "./lib/look.ts";
 import { type Me, MeContext, useMay, useMe } from "./lib/me.tsx";
-import { A, go, useRoute } from "./lib/route.tsx";
-import { dress, inZone, language, onLanguage, t } from "./lib/say.ts";
+import { A, useRoute } from "./lib/route.tsx";
+import { inZone } from "./lib/say.ts";
+import { AskSheet, NoticeSheet } from "./screens/ask.tsx";
+import { BillScreen, BillsScreen } from "./screens/bills.tsx";
+import { CamScreen } from "./screens/cam.tsx";
+import { CameraScreen, CamerasScreen, ConnectScreen } from "./screens/cameras.tsx";
 import { CaseScreen, CheckScreen } from "./screens/check.tsx";
-import { DoorScreen, LanguageButton } from "./screens/door.tsx";
+import { DoorScreen, initials } from "./screens/door.tsx";
+import { CartonScreen, InScreen, InsScreen, OutScreen, OutsScreen, ProductScreen, StockScreen } from "./screens/goods.tsx";
+import { LearningScreen } from "./screens/learning.tsx";
+import { MapScreen } from "./screens/map.tsx";
 import { MovementScreen } from "./screens/movement.tsx";
 import { NowScreen } from "./screens/now.tsx";
+import { DayScreen, PeopleScreen, PersonScreen, SupplierScreen, SuppliersScreen, SystemScreen } from "./screens/office.tsx";
 import { ReviewScreen } from "./screens/review.tsx";
-import { Empty, Sheet, Toasts, Trouble, Wait } from "./ui/bits.tsx";
+import { SearchScreen } from "./screens/search.tsx";
+import { B, Empty, Sheet, Toasts, Trouble, Wait } from "./ui/bits.tsx";
 
-dress();
 light();
 
 export function App() {
-  const lang = useSyncExternalStore(onLanguage, language);
+  const { path, hash } = useRoute();
   return (
     <>
-      <Inside key={lang} />
+      {path === "/cam" ? <CamScreen hash={hash} /> : <Inside />}
       <Toasts />
     </>
   );
@@ -62,140 +71,279 @@ interface Place {
   name: string;
   icon: LucideIcon;
   count?: number;
-  rule?: boolean;
 }
 
-function usePlaces(): Place[] {
+function usePlaces(): { title: string; of: Place[] }[] {
   const may = useMay();
   const { data } = useData<{ n: number; questions: number }>(may("review.answer") ? "/api/todo" : null);
-  const all: (Place | false)[] = [
-    { to: "/", name: t("Now", "ابھی"), icon: LayoutGrid },
-    may("review.answer") && { to: "/check", name: t("To check", "چیک کریں"), icon: ListChecks, count: data?.n },
-    may("review.answer") && { to: "/review", name: t("Yes or no", "ہاں یا نہیں"), icon: CircleHelp, count: data?.questions, rule: true },
-    may("stock.view") && { to: "/stock", name: t("Stock", "اسٹاک"), icon: Boxes },
-    may("stock.view") && { to: "/in", name: t("Goods in", "مال آیا"), icon: LogIn },
-    may("stock.view") && { to: "/out", name: t("Goods out", "مال گیا"), icon: LogOut },
-    may("invoice.check") && { to: "/bills", name: t("Bills", "بل"), icon: FileText, rule: true },
-    may("evidence.view") && { to: "/search", name: t("Find a moment", "لمحہ ڈھونڈیں"), icon: Search },
-    may("evidence.view") && { to: "/cameras", name: t("Cameras", "کیمرے"), icon: Cctv },
-    (may("evidence.view") || may("finance.view")) && { to: "/reports", name: t("Reports", "رپورٹیں"), icon: BookOpenCheck, rule: true },
-    may("people.manage") && { to: "/people", name: t("People", "لوگ"), icon: Users },
-    may("invoice.check") && { to: "/suppliers", name: t("Suppliers", "سپلائر"), icon: ShoppingBag },
-    may("evidence.view") && { to: "/learning", name: t("Learning", "سیکھنا"), icon: BrainCircuit },
-    { to: "/system", name: t("Settings", "ترتیبات"), icon: Settings },
-  ];
-  return all.filter((x): x is Place => !!x);
+  const only = (of: (Place | false)[]) => of.filter((x): x is Place => !!x);
+  return [
+    {
+      title: "",
+      of: only([
+        { to: "/", name: "Live", icon: Radio },
+        may("review.answer") && { to: "/check", name: "To check", icon: ListChecks, count: data?.n },
+        may("review.answer") && { to: "/review", name: "Yes or no", icon: CircleHelp, count: data?.questions },
+      ]),
+    },
+    {
+      title: "Goods",
+      of: only([
+        may("stock.view") && { to: "/stock", name: "Stock", icon: Boxes },
+        may("stock.view") && { to: "/in", name: "Goods in", icon: LogIn },
+        may("stock.view") && { to: "/out", name: "Goods out", icon: LogOut },
+        may("invoice.check") && { to: "/bills", name: "Bills", icon: FileText },
+        may("invoice.check") && { to: "/suppliers", name: "Suppliers", icon: Truck },
+      ]),
+    },
+    {
+      title: "Eyes",
+      of: only([
+        may("evidence.view") && { to: "/search", name: "Find a moment", icon: Search },
+        may("evidence.view") && { to: "/cameras", name: "Cameras", icon: Cctv },
+        may("stock.view") && { to: "/map", name: "Godown map", icon: MapIcon },
+        may("evidence.view") && { to: "/learning", name: "Learning", icon: BrainCircuit },
+      ]),
+    },
+    {
+      title: "Office",
+      of: only([
+        (may("evidence.view") || may("finance.view")) && { to: "/reports", name: "Reports", icon: BookOpenCheck },
+        may("people.manage") && { to: "/people", name: "People", icon: Users },
+        { to: "/system", name: "Settings", icon: Settings },
+      ]),
+    },
+  ].filter((g) => g.of.length);
 }
 
 const here = (path: string, to: string) => (to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`));
 
 function Frame() {
-  const { person, site } = useMe();
+  const { person, site, demo } = useMe();
   const route = useRoute();
   const may = useMay();
-  const places = usePlaces();
+  const groups = usePlaces();
   const good = useLine();
-  const [sheet, setSheet] = useState<"ask" | "more" | "notices" | null>(null);
-  const hands = person.role === "worker" || person.role === "viewer";
+  const eye = useEye();
+  const [sheet, setSheet] = useState<"ask" | "more" | "notices" | "me" | null>(null);
+  const [night, setNight] = useState(document.documentElement.dataset.mode === "dark");
+  const { data: notices } = useData<{ read_at: string | null }[]>("/api/notices");
+  const unread = notices?.filter((n) => !n.read_at).length ?? 0;
+  const places = groups.flatMap((g) => g.of);
+  const asks = may("evidence.view");
   useEffect(() => setSheet(null), [route.path]);
-  const first = hands
-    ? [
-        { to: "/work", name: t("Work", "کام"), icon: ScanLine },
-        { to: "/find", name: t("Find", "ڈھونڈیں"), icon: PackageSearch },
-        { to: "/stock", name: t("Stock", "اسٹاک"), icon: Boxes },
-      ]
-    : ["/", "/check", "/stock", "/in"].map((to) => places.find((p) => p.to === to)).filter((x): x is Place => !!x);
   useEffect(() => {
-    if (hands && route.path === "/") go("/work", true);
-  }, [hands, route.path]);
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSheet("ask");
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  useEffect(() => {
+    // This computer was the camera when it was last closed: it is again.
+    const pass = ownPass();
+    if (pass && may("camera.manage")) void startEye(pass);
+    return stopEye;
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const first = ["/", "/check", "/stock"].map((to) => places.find((p) => p.to === to)).filter((x): x is Place => !!x);
+  const turn = () => {
+    setMode(night ? "light" : "dark");
+    setNight(!night);
+  };
   return (
     <div className="frame">
       {!good && (
         <div className="banner" role="alert">
           <WifiOff size={20} aria-hidden />
-          <span className="grow">{t("No connection to the warehouse computer. You see the last known state.", "گودام کے کمپیوٹر سے رابطہ نہیں۔ آخری معلوم حالت دکھائی جا رہی ہے۔")}</span>
+          <span className="grow">No connection to the godown's computer. You see the last known state.</span>
         </div>
       )}
-      <nav className="rail" aria-label={t("Menu", "مینو")}>
-        <div className="rail-name">
-          <b>{site.name}</b>
-          <span className="small soft">{person.name}</span>
-        </div>
-        <button type="button" className="rail-ask" onClick={() => setSheet("ask")}>
-          <MessageCircleQuestion size={20} aria-hidden /> {t("Ask", "پوچھیں")}
-        </button>
-        {(hands ? first : places).map((p) => (
-          <RailItem key={p.to} of={p} on={here(route.path, p.to)} />
-        ))}
-        {!hands && may("receiving.count") && <RailItem of={{ to: "/work", name: t("Worker screen", "ورکر اسکرین"), icon: ScanLine }} on={here(route.path, "/work")} />}
-        <span className="rail-end">
-          <LanguageButton />
-        </span>
-      </nav>
-      <main>
-        <Screen path={route.path} onAsk={() => setSheet("ask")} onNotices={() => setSheet("notices")} />
-      </main>
-      <nav className="dock" aria-label={t("Menu", "مینو")}>
-        {first.map((p) => (
-          <A key={p.to} to={p.to} aria-current={here(route.path, p.to) ? "page" : undefined}>
-            <p.icon size={23} aria-hidden />
-            {p.name}
-            {!!(p as Place).count && <span className="count">{(p as Place).count}</span>}
-          </A>
-        ))}
-        <button type="button" onClick={() => setSheet("more")}>
-          <Ellipsis size={23} aria-hidden />
-          {t("More", "مزید")}
-        </button>
-      </nav>
-      {sheet === "more" && (
-        <Sheet title={person.name} onClose={() => setSheet(null)}>
-          <div className="more-grid">
-            {(hands ? places.filter((p) => p.to === "/system") : places.filter((p) => !first.some((f) => f.to === p.to))).map((p) => (
-              <A key={p.to} to={p.to}>
-                <p.icon size={24} aria-hidden />
+      <nav className="side" aria-label="Menu">
+        <A to="/" className="side-name">
+          <Mark />
+          <span className="grow">
+            <b>{site.name}</b>
+          </span>
+        </A>
+        {groups.map((g) => (
+          <div key={g.title}>
+            {g.title && <h4>{g.title}</h4>}
+            {g.of.map((p) => (
+              <A key={p.to} to={p.to} aria-current={here(route.path, p.to) ? "page" : undefined}>
+                <p.icon size={19} aria-hidden />
                 {p.name}
                 {!!p.count && <span className="count">{p.count}</span>}
               </A>
             ))}
-            {!hands && (
-              <A to="/work">
-                <ScanLine size={24} aria-hidden />
-                {t("Worker screen", "ورکر اسکرین")}
-              </A>
-            )}
           </div>
-          <LanguageButton small={false} />
+        ))}
+        {demo && (
+          <div className="side-end">
+            <div className="demo-note">Demo: everything here is invented</div>
+          </div>
+        )}
+      </nav>
+      <div>
+        <header className="bar">
+          <span className="narrow-only">
+            <Mark />
+          </span>
+          <div className="bar-name narrow-only grow">
+            <b className="cut">{site.name}</b>
+            <span className="small soft">{demo ? "Demo, all invented" : good ? "Connected" : "No connection"}</span>
+          </div>
+          {asks && (
+            <button type="button" className="seek wide-only" onClick={() => setSheet("ask")}>
+              <MessageCircleQuestion size={18} aria-hidden /> Ask your godown anything
+              <kbd>Ctrl K</kbd>
+            </button>
+          )}
+          <span className="grow wide-only" />
+          {eye.state === "on" && (
+            <A to="/cameras" className="live-dot wide-only">
+              <i aria-hidden /> This computer is a camera
+            </A>
+          )}
+          <button type="button" className="round wide-only" onClick={turn} aria-label={night ? "Day colours" : "Night colours"}>
+            {night ? <Sun size={19} aria-hidden /> : <Moon size={19} aria-hidden />}
+          </button>
+          <button type="button" className="round" onClick={() => setSheet("notices")} aria-label={unread ? `${unread} new messages` : "Messages"}>
+            <Bell size={19} aria-hidden />
+            {unread > 0 && <span className="count">{unread}</span>}
+          </button>
+          <button type="button" className="face" onClick={() => setSheet("me")} aria-label={person.name}>
+            {initials(person.name)}
+          </button>
+        </header>
+        <main>
+          <Screen path={route.path} />
+        </main>
+      </div>
+      <nav className="dock" aria-label="Menu">
+        {first.slice(0, 2).map((p) => (
+          <DockItem key={p.to} of={p} on={here(route.path, p.to)} />
+        ))}
+        {asks && (
+          <button type="button" className="dock-ask" onClick={() => setSheet("ask")}>
+            <MessageCircleQuestion size={22} aria-hidden />
+            Ask
+          </button>
+        )}
+        {first.slice(2).map((p) => (
+          <DockItem key={p.to} of={p} on={here(route.path, p.to)} />
+        ))}
+        <button type="button" onClick={() => setSheet("more")}>
+          <Ellipsis size={22} aria-hidden />
+          More
+        </button>
+      </nav>
+      {sheet === "ask" && <AskSheet onClose={() => setSheet(null)} />}
+      {sheet === "notices" && <NoticeSheet onClose={() => setSheet(null)} />}
+      {sheet === "more" && (
+        <Sheet title="Everything" onClose={() => setSheet(null)}>
+          <div className="more-grid">
+            {places
+              .filter((p) => !first.some((f) => f.to === p.to))
+              .map((p) => (
+                <A key={p.to} to={p.to}>
+                  <p.icon size={23} aria-hidden />
+                  {p.name}
+                  {!!p.count && <span className="count">{p.count}</span>}
+                </A>
+              ))}
+          </div>
+        </Sheet>
+      )}
+      {sheet === "me" && (
+        <Sheet title={person.name} onClose={() => setSheet(null)}>
+          <p className="soft">Signed in on this device at {site.name}.</p>
+          <div className="row wrap">
+            <B icon={night ? Sun : Moon} run={turn}>
+              {night ? "Day colours" : "Night colours"}
+            </B>
+            <B
+              icon={LogOut}
+              run={async () => {
+                stopEye();
+                await post("/api/sign-out");
+                hangUp();
+                forget();
+                refresh("/api/me");
+                location.reload();
+              }}
+            >
+              Sign out
+            </B>
+          </div>
         </Sheet>
       )}
     </div>
   );
 }
 
-function RailItem({ of: p, on }: { of: Place; on: boolean }) {
-  return (
-    <>
-      <A to={p.to} aria-current={on ? "page" : undefined}>
-        <p.icon size={20} aria-hidden />
-        {p.name}
-        {!!p.count && <span className="count">{p.count}</span>}
-      </A>
-      {p.rule && <hr />}
-    </>
-  );
-}
+const Mark = () => (
+  <span className="mark" aria-hidden>
+    <Boxes size={20} />
+  </span>
+);
 
-function Screen({ path, onAsk, onNotices }: { path: string; onAsk: () => void; onNotices: () => void }): ReactNode {
+const DockItem = ({ of: p, on }: { of: Place; on: boolean }) => (
+  <A to={p.to} aria-current={on ? "page" : undefined}>
+    <p.icon size={22} aria-hidden />
+    {p.name}
+    {!!p.count && <span className="count">{p.count}</span>}
+  </A>
+);
+
+function Screen({ path }: { path: string }): ReactNode {
   const [first, id] = path.split("/").filter(Boolean).map(decodeURIComponent);
-  if (!first) return <NowScreen onAsk={onAsk} onNotices={onNotices} />;
-  if (first === "check") return id ? <CaseScreen key={id} id={id} /> : <CheckScreen />;
-  if (first === "review") return <ReviewScreen />;
-  if (first === "movement" && id) return <MovementScreen key={id} id={id} />;
+  switch (first) {
+    case undefined:
+      return <NowScreen />;
+    case "check":
+      return id ? <CaseScreen key={id} id={id} /> : <CheckScreen />;
+    case "review":
+      return <ReviewScreen />;
+    case "movement":
+      if (id) return <MovementScreen key={id} id={id} />;
+      break;
+    case "cameras":
+      return id === "new" ? <ConnectScreen /> : id ? <CameraScreen key={id} id={id} /> : <CamerasScreen />;
+    case "stock":
+      return id ? <ProductScreen key={id} id={id} /> : <StockScreen />;
+    case "carton":
+      if (id) return <CartonScreen key={id} id={id} />;
+      break;
+    case "in":
+      return id ? <InScreen key={id} id={id} /> : <InsScreen />;
+    case "out":
+      return id ? <OutScreen key={id} id={id} /> : <OutsScreen />;
+    case "bills":
+      return id ? <BillScreen key={id} id={id} /> : <BillsScreen />;
+    case "suppliers":
+      return id ? <SupplierScreen key={id} id={id} /> : <SuppliersScreen />;
+    case "search":
+      return <SearchScreen />;
+    case "map":
+      return <MapScreen />;
+    case "learning":
+      return <LearningScreen />;
+    case "reports":
+      return <DayScreen key={id} day={id && /^\d{4}-\d\d-\d\d$/.test(id) ? id : undefined} />;
+    case "people":
+      return id ? <PersonScreen key={id} id={id} /> : <PeopleScreen />;
+    case "system":
+      return <SystemScreen />;
+  }
   return (
     <div className="page slim">
-      <Empty title={t("This page does not exist", "یہ صفحہ موجود نہیں")}>
+      <Empty title="This page does not exist">
         <A to="/" className="b">
-          {t("To the first page", "پہلے صفحے پر")}
+          To the live picture
         </A>
       </Empty>
     </div>

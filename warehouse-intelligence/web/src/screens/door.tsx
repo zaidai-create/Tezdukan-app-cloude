@@ -1,24 +1,26 @@
-import { ArrowLeft, Delete, KeyRound } from "lucide-react";
+import { ArrowLeft, Boxes, Delete, KeyRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { post, Refused } from "../lib/api.ts";
 import { useData } from "../lib/data.ts";
-import { type Lang, language, speak, t } from "../lib/say.ts";
 import { roleName } from "../lib/words.ts";
 import { B, complain, digits, Field, In, Note, Trouble, Wait } from "../ui/bits.tsx";
 
 interface Door {
   ready: boolean;
   site: string | null;
-  language: Lang;
-  people: { id: string; name: string; role: string; language: Lang }[];
+  people: { id: string; name: string; role: string }[];
   demo: Record<string, string> | null;
+  /** The first visit must type the setup code: this page was not opened on the godown's own computer. */
+  code: boolean;
 }
 
-export const LanguageButton = ({ small = true }: { small?: boolean }) => (
-  <B small={small} look="quiet" run={() => speak(language() === "ur" ? "en" : "ur")} lang={language() === "ur" ? "en" : "ur"}>
-    {language() === "ur" ? "English" : "اردو"}
-  </B>
-);
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .toUpperCase();
 
 export function DoorScreen({ onIn }: { onIn: () => void }) {
   const { data: door, error, reload } = useData<Door>("/api/door");
@@ -31,32 +33,37 @@ export function DoorScreen({ onIn }: { onIn: () => void }) {
     );
   return (
     <main className="door">
-      <div className="door-card">
-        <div className="hazard" aria-hidden />
+      <div className={`door-card${door.ready ? "" : " setup"}`}>
         <div className="door-head">
-          <h1>{door.site ?? t("Your warehouse", "آپ کا گودام")}</h1>
-          <LanguageButton />
+          <span className="mark">
+            <Boxes size={24} aria-hidden />
+          </span>
+          <div>
+            <h1>{door.site ?? "Your godown"}</h1>
+            <p className="soft small">{door.ready ? "Sign in to see what is going on" : "Two minutes, and it can see"}</p>
+          </div>
         </div>
         {!door.ready ? (
-          <Setup onIn={onIn} />
+          <Setup onIn={onIn} code={door.code} />
         ) : who ? (
           <PinPad who={who} onBack={() => setWho(null)} onIn={onIn} hint={door.demo?.[who.name]} />
         ) : (
           <>
-            <p className="door-ask">{t("Who are you?", "آپ کون ہیں؟")}</p>
+            <p className="door-ask">Who are you?</p>
             <ul className="door-list">
               {door.people.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => setWho(p)}>
+                    <span className="face pale-face">{initials(p.name)}</span>
                     <b className="grow">{p.name}</b>
-                    <span className="soft">{roleName(p.role)}</span>
+                    <span className="soft small">{roleName(p.role)}</span>
                   </button>
                 </li>
               ))}
             </ul>
           </>
         )}
-        {door.demo && <div className="demo-note">{t("Demo. This warehouse, its people and its goods are invented.", "ڈیمو۔ یہ گودام، لوگ اور مال فرضی ہیں۔")}</div>}
+        {door.demo && <div className="demo-note">Demo. This godown, its people and its goods are invented.</div>}
       </div>
     </main>
   );
@@ -75,7 +82,6 @@ function PinPad({ who, onBack, onIn, hint }: { who: Door["people"][number]; onBa
     if (pin.length < 4 || wait > 0) return;
     try {
       await post("/api/sign-in", { person: who.id, pin });
-      speak(who.language);
       onIn();
     } catch (e) {
       setPin("");
@@ -98,65 +104,68 @@ function PinPad({ who, onBack, onIn, hint }: { who: Door["people"][number]; onBa
   return (
     <div className="pin">
       <button type="button" className="back" onClick={onBack}>
-        <ArrowLeft size={18} className="flip" aria-hidden /> {t("Somebody else", "کوئی اور")}
+        <ArrowLeft size={18} aria-hidden /> Somebody else
       </button>
-      <p className="door-ask">
-        {who.name}, {t("your PIN", "آپ کا پن")}
-      </p>
-      <div className="pin-dots" dir="ltr" role="status" aria-label={t(`${pin.length} digits entered`, `${pin.length} ہندسے درج`)}>
-        {pin ? [...pin].map((_, i) => <i key={i} />) : <span className="soft">{hint ? `${t("Demo PIN", "ڈیمو پن")}: ${hint}` : " "}</span>}
+      <p className="door-ask">{who.name}, your PIN</p>
+      <div className="pin-dots" role="status" aria-label={`${pin.length} digits entered`}>
+        {pin ? [...pin].map((_, i) => <i key={i} />) : <span className="soft">{hint ? `Demo PIN: ${hint}` : " "}</span>}
       </div>
-      <div className="pin-keys" dir="ltr">
+      <div className="pin-keys">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
           <button type="button" key={d} onClick={() => setPin(pin.length < 12 ? pin + d : pin)}>
             {d}
           </button>
         ))}
-        <button type="button" onClick={() => setPin(pin.slice(0, -1))} aria-label={t("Delete the last digit", "آخری ہندسہ مٹائیں")}>
+        <button type="button" onClick={() => setPin(pin.slice(0, -1))} aria-label="Delete the last digit">
           <Delete aria-hidden />
         </button>
         <button type="button" onClick={() => setPin(pin.length < 12 ? `${pin}0` : pin)}>
           0
         </button>
         <B look="go" run={enter} disabled={pin.length < 4 || wait > 0}>
-          {wait > 0 ? wait : t("Enter", "داخل")}
+          {wait > 0 ? wait : "Enter"}
         </B>
       </div>
-      {wrong && <p className="wrong" role="alert">{wrong}</p>}
+      {wrong && (
+        <p className="wrong" role="alert">
+          {wrong}
+        </p>
+      )}
     </div>
   );
 }
 
-function Setup({ onIn }: { onIn: () => void }) {
+function Setup({ onIn, code }: { onIn: () => void; code: boolean }) {
   const [v, setV] = useState({ code: "", site: "", name: "", phone: "", pin: "", again: "" });
   const put = (k: keyof typeof v) => (s: string) => setV({ ...v, [k]: s });
   const same = v.pin === v.again;
   return (
-    <form
-      className="stack"
-      onSubmit={(e) => {
-        e.preventDefault();
-      }}
-    >
-      <Note icon={KeyRound}>{t("The setup code was printed at the end of the installation.", "سیٹ اپ کوڈ انسٹالیشن کے آخر میں دکھایا گیا تھا۔")}</Note>
-      <Field name={t("Setup code", "سیٹ اپ کوڈ")}>
-        <In value={v.code} onText={put("code")} dir="ltr" />
+    <form className="stack" onSubmit={(e) => e.preventDefault()}>
+      {code && (
+        <>
+          <Note icon={KeyRound}>The setup code was printed at the end of the installation.</Note>
+          <Field name="Setup code">
+            <In value={v.code} onText={put("code")} />
+          </Field>
+        </>
+      )}
+      <Field name="Name of the godown">
+        <In value={v.site} onText={put("site")} placeholder="Madina Traders, basement" autoFocus />
       </Field>
-      <Field name={t("Name of the warehouse", "گودام کا نام")}>
-        <In value={v.site} onText={put("site")} />
-      </Field>
-      <Field name={t("Your name", "آپ کا نام")}>
+      <Field name="Your name">
         <In value={v.name} onText={put("name")} autoComplete="name" />
       </Field>
-      <Field name={t("Your WhatsApp number", "آپ کا واٹس ایپ نمبر")} hint={t("Not needed now. With it the system recognises your messages.", "ابھی ضروری نہیں۔ اس سے سسٹم آپ کے پیغام پہچانے گا۔")}>
-        <In value={v.phone} onText={put("phone")} inputMode="tel" dir="ltr" placeholder="0300 1234567" />
-      </Field>
-      <div className="fields">
-        <Field name={t("Choose a PIN", "پن چنیں")} hint={t("At least 6 digits", "کم از کم 6 ہندسے")}>
-          <In value={v.pin} onText={(s) => put("pin")(digits(s))} type="password" inputMode="numeric" dir="ltr" autoComplete="new-password" />
+      {code && (
+        <Field name="Your WhatsApp number" hint="Not needed now. With it the system recognises your messages.">
+          <In value={v.phone} onText={put("phone")} inputMode="tel" placeholder="0300 1234567" />
         </Field>
-        <Field name={t("The same PIN again", "وہی پن دوبارہ")} wrong={v.again && !same ? t("The two are not the same", "دونوں ایک جیسے نہیں") : undefined}>
-          <In value={v.again} onText={(s) => put("again")(digits(s))} type="password" inputMode="numeric" dir="ltr" autoComplete="new-password" />
+      )}
+      <div className="fields">
+        <Field name="Choose a PIN" hint="At least 6 digits, not 123456">
+          <In value={v.pin} onText={(s) => put("pin")(digits(s))} type="password" inputMode="numeric" autoComplete="new-password" />
+        </Field>
+        <Field name="The same PIN again" wrong={v.again && !same ? "The two are not the same" : undefined}>
+          <In value={v.again} onText={(s) => put("again")(digits(s))} type="password" inputMode="numeric" autoComplete="new-password" />
         </Field>
       </div>
       <B
@@ -164,11 +173,11 @@ function Setup({ onIn }: { onIn: () => void }) {
         type="submit"
         disabled={!v.site.trim() || !v.name.trim() || v.pin.length < 6 || !same}
         run={async () => {
-          await post("/api/setup", { code: v.code, site: v.site, name: v.name, pin: v.pin, phone: v.phone || null, language: language() });
+          await post("/api/setup", { code: v.code, site: v.site, name: v.name, pin: v.pin, phone: v.phone || null, language: "en" });
           onIn();
         }}
       >
-        {t("Open the warehouse", "گودام شروع کریں")}
+        Open the godown
       </B>
     </form>
   );

@@ -13,7 +13,7 @@ from ..db import Database, Row, Tx
 from .clock import day_span, today
 from .money import rupees
 from .tell import cases
-from .wording import REPORT, cartons, fill, pieces
+from .wording import REPORT, cartons, deliveries_n, dispatches_n, fill, pieces
 
 Db = Database | Tx
 
@@ -55,8 +55,8 @@ def day_text(r: Row, lang: str, money: bool = True) -> list[str]:
     g = r["gate"]
     came = [d for d in r["deliveries"] if d["state"] == "verified"]
     went = [d for d in r["dispatches"] if d["state"] == "closed"]
-    lines = [say("in_line", cartons=cartons(sum(d["cartons"] for d in came), lang), n=len(came)) if came else say("in_none"),
-             say("out_line", cartons=cartons(sum(d["cartons"] for d in went), lang), n=len(went)) if went else say("out_none")]
+    lines = [say("in_line", cartons=cartons(sum(d["cartons"] for d in came), lang), deliveries=deliveries_n(len(came), lang)) if came else say("in_none"),
+             say("out_line", cartons=cartons(sum(d["cartons"] for d in went), lang), dispatches=dispatches_n(len(went), lang)) if went else say("out_none")]
     if g.get("seen_in") or g.get("seen_out"):
         lines.append(fill(REPORT["seen_line"], lang, {"in": g["seen_in"], "out": g["seen_out"]}))
     if g.get("unsure"):

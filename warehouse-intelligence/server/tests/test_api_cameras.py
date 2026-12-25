@@ -111,6 +111,7 @@ def test_drawing_places_the_door_and_the_plan(owner, boss, world, env):
     boss.put(path, given, 403)
     out = owner.put(path, given)
     assert out["zones"][0]["name"] == "gate" and out["gate_line"]["inside"] == [0.9, 0.5] and out["fits_within_m"] == 0
+    assert next(c for c in owner.get("/api/cameras") if c["id"] == out["id"])["gate_line"] == out["gate_line"], "the live picture draws the line"
     assert out["on_plan"] is True
     [cam] = owner.get("/api/map")["cameras"]
     area = np.array(cam["area"])

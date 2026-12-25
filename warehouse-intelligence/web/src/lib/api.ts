@@ -1,5 +1,3 @@
-import { language, t } from "./say.ts";
-
 /** What the server refused, in words for the person in front of the screen. */
 export class Refused extends Error {
   code: string;
@@ -30,7 +28,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function send(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<any> {
   const file = body instanceof FormData;
-  const headers: Record<string, string> = { "X-From": "wi", "X-Lang": language() };
+  const headers: Record<string, string> = { "X-From": "wi", "X-Lang": "en" };
   if (body !== undefined && !file) headers["Content-Type"] = "application/json";
   if (method === "POST") headers["X-Request-Key"] = uuid();
   const init: RequestInit = { method, headers, signal, credentials: "same-origin", body: body === undefined ? undefined : file ? body : JSON.stringify(body) };
@@ -41,14 +39,14 @@ async function send(method: string, path: string, body?: unknown, signal?: Abort
       answer = await fetch(path, init);
     } catch (e) {
       if (signal?.aborted) throw e;
-      if (n >= (method === "GET" ? 1 : 3)) throw new Refused(LOST, t("The warehouse computer does not answer. Nothing was lost; try again.", "گودام کا کمپیوٹر جواب نہیں دے رہا۔ کچھ ضائع نہیں ہوا؛ دوبارہ کوشش کریں۔"), 0);
+      if (n >= (method === "GET" ? 1 : 3)) throw new Refused(LOST, "The warehouse computer does not answer. Nothing was lost; try again.", 0);
       await wait([400, 1500, 4000][n] ?? 4000);
       continue;
     }
     const kind = answer.headers.get("content-type") ?? "";
     const data = kind.includes("json") ? await answer.json() : null;
     if (answer.ok) return data;
-    const error = data?.error ?? { code: "broken", message: t("Something went wrong here. Please try again.", "یہاں کچھ خرابی ہوئی۔ دوبارہ کوشش کریں۔"), detail: {} };
+    const error = data?.error ?? { code: "broken", message: "Something went wrong here. Please try again.", detail: {} };
     if (answer.status === 401 && error.code === "WI001" && !path.startsWith("/api/sign-in")) for (const f of signedOut) f();
     throw new Refused(error.code, error.message, answer.status, error.detail ?? {});
   }

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { get, LOST, Refused } from "./api.ts";
-import { language } from "./say.ts";
 
 /** What the screens show, fetched once for all who need it and fetched again when the warehouse changes. */
 interface Entry {
@@ -20,12 +19,10 @@ export interface Shown<T> {
 
 const store = new Map<string, Entry>();
 const NOTHING: Shown<any> = { data: undefined, error: undefined, busy: false };
-const keyOf = (path: string) => `${language()} ${path}`;
 
 function entry(path: string): Entry {
-  const key = keyOf(path);
-  let e = store.get(key);
-  if (!e) store.set(key, (e = { at: 0, busy: false, again: false, who: new Set(), shown: { data: undefined, error: undefined, busy: true } }));
+  let e = store.get(path);
+  if (!e) store.set(path, (e = { at: 0, busy: false, again: false, who: new Set(), shown: { data: undefined, error: undefined, busy: true } }));
   return e;
 }
 
@@ -73,8 +70,7 @@ export function useData<T = any>(path: string | null): Shown<T> & { reload: () =
 
 /** After an own action the screen should not wait for the next message from the server. */
 export function refresh(part = "") {
-  for (const [key, e] of store) {
-    const path = key.slice(3);
+  for (const [path, e] of store) {
     if (!path.startsWith(part)) continue;
     if (e.who.size) void load(path);
     else e.at = 0;
@@ -117,10 +113,10 @@ export function listen() {
     // Several things often happen at once (a dispatch is closed: ten entries). One look afterwards is enough.
     clearTimeout(timer);
     timer = window.setTimeout(() => {
-      for (const [key, e] of store) {
+      for (const [path, e] of store) {
         if (!e.who.size) e.at = 0;
-        else if (Date.now() - e.at > 900) void load(key.slice(3));
-        else window.setTimeout(() => e.who.size && void load(key.slice(3)), 1200);
+        else if (Date.now() - e.at > 900) void load(path);
+        else window.setTimeout(() => e.who.size && void load(path), 1200);
       }
     }, 350);
   });

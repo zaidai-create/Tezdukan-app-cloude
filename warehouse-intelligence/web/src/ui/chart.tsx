@@ -1,6 +1,6 @@
 /** Charts: thin marks, one axis, words in ink, the numbers also in a table. */
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
-import { num, t } from "../lib/say.ts";
+import { num } from "../lib/say.ts";
 import { B } from "./bits.tsx";
 
 export interface Series {
@@ -147,7 +147,7 @@ export function Chart({
         <span className="end row">
           {tools}
           <B small look="quiet" run={() => setTable(!table)} aria-expanded={table} aria-controls={id}>
-            {table ? t("Picture", "تصویر") : t("Numbers", "اعداد")}
+            {table ? "Picture" : "Numbers"}
           </B>
         </span>
       </div>

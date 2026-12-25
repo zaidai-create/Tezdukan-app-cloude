@@ -181,9 +181,9 @@ def test_numbers_come_from_the_records(busy):
     a, text = say(w, "which bills do not match")
     assert a.title == "1 bills do not match the goods that came" and "Bill KT-77, Karachi Traders: Tea Tapal: 24 pieces missing (Rs 240)" in text
     a, text = say(w, "which cartons arrived today?")
-    assert a.title == "Today: 4 cartons arrived in 1 deliveries" and "Tea Tapal: 96 pieces (4 cartons)" in text and "does not match the bill" in text
+    assert a.title == "Today: 4 cartons arrived in 1 delivery" and "Tea Tapal: 96 pieces (4 cartons)" in text and "does not match the bill" in text
     a, text = say(w, "which cartons were dispatched today")
-    assert a.title == "Today: 2 cartons left in 1 dispatches" and "to Bismillah Store" in text
+    assert a.title == "Today: 2 cartons left in 1 dispatch" and "to Bismillah Store" in text
     a, text = say(w, "Karachi Traders ka hisab")
     assert a.title == "Karachi Traders: Rs 1,200 to pay" and "Missing or damaged goods worth Rs 240" in text
     a, text = say(w, "tea rate")
@@ -197,7 +197,7 @@ def test_numbers_come_from_the_records(busy):
     a, text = say(w, "KT-77")
     assert a.title == "Bill KT-77 from Karachi Traders: Rs 1,200" and "Goods received: 96 pieces of 120 pieces" in text
     a, text = say(w, "what happened today")
-    assert a.title == "Today" and "Came in: 4 cartons in 1 deliveries" in text and "Record seal" in text
+    assert a.title == "Today" and "Came in: 4 cartons in 1 delivery" in text and "Record seal" in text
 
 
 def test_the_same_in_urdu(busy):

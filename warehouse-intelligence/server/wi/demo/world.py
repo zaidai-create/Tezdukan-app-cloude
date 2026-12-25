@@ -50,21 +50,21 @@ class Good:
 
 
 GOODS = [
-    Good("Gulab Beauty Soap 100g", "Soap", 48, 62.0, "Rack A", True, 0, 26, "Rose Beauty Soap 100g"),
-    Good("Lemon Dish Wash Bar 200g", "Soap", 36, 48.5, "Rack A", False, 0, 18),
-    Good("Mint Toothpaste 75g", "Personal care", 72, 96.0, "Rack A", True, 0, 9),
-    Good("Herbal Shampoo 185ml", "Personal care", 12, 312.0, "Rack B", True, 1, 14),
-    Good("Almond Hair Oil 100ml", "Personal care", 48, 165.0, "Rack B", True, 1, 7, "Hair Oil Almond 100ml"),
-    Good("Baby Diapers Medium 40s", "Baby", 6, 1190.0, "Rack B", True, 1, 11),
-    Good("Black Tea Classic 190g", "Grocery", 24, 385.0, "Rack C", True, 2, 16),
-    Good("Cream Biscuits Family Pack", "Grocery", 24, 85.0, "Rack C", False, 2, 31),
-    Good("Instant Noodles Chicken 65g", "Grocery", 60, 47.5, "Rack C", False, 2, 22),
-    Good("Tomato Ketchup 800g", "Grocery", 12, 345.0, "Floor stock", True, 3, 12),
-    Good("Cooking Oil Pouch 1L", "Grocery", 12, 545.0, "Floor stock", True, 3, 24),
-    Good("Mango Juice 200ml", "Drinks", 27, 52.0, "Floor stock", False, 3, 28),
-    Good("Washing Powder 1kg", "Laundry", 12, 410.0, "Floor stock", True, 4, 19),
-    Good("Tissue Box 150s", "Paper", 48, 128.0, "Small goods", False, 4, 6),
-    Good("Mosquito Coil 10s", "Household", 60, 75.0, "Small goods", False, 4, 5),
+    Good("Gulab Beauty Soap 100g", "Soap", 48, 62.0, "Soap corner", True, 0, 26, "Rose Beauty Soap 100g"),
+    Good("Lemon Dish Wash Bar 200g", "Soap", 36, 48.5, "Soap corner", False, 0, 18),
+    Good("Mint Toothpaste 75g", "Personal care", 72, 96.0, "Soap corner", True, 0, 9),
+    Good("Herbal Shampoo 185ml", "Personal care", 12, 312.0, "Wall side", True, 1, 14),
+    Good("Almond Hair Oil 100ml", "Personal care", 48, 165.0, "Wall side", True, 1, 7, "Hair Oil Almond 100ml"),
+    Good("Baby Diapers Medium 40s", "Baby", 6, 1190.0, "Wall side", True, 1, 11),
+    Good("Black Tea Classic 190g", "Grocery", 24, 385.0, "Tea side", True, 2, 16),
+    Good("Cream Biscuits Family Pack", "Grocery", 24, 85.0, "Tea side", False, 2, 31),
+    Good("Instant Noodles Chicken 65g", "Grocery", 60, 47.5, "Tea side", False, 2, 22),
+    Good("Tomato Ketchup 800g", "Grocery", 12, 345.0, "Middle heap", True, 3, 12),
+    Good("Cooking Oil Pouch 1L", "Grocery", 12, 545.0, "Middle heap", True, 3, 24),
+    Good("Mango Juice 200ml", "Drinks", 27, 52.0, "Middle heap", False, 3, 28),
+    Good("Washing Powder 1kg", "Laundry", 12, 410.0, "Middle heap", True, 4, 19),
+    Good("Tissue Box 150s", "Paper", 48, 128.0, "By the stairs", False, 4, 6),
+    Good("Mosquito Coil 10s", "Household", 60, 75.0, "By the stairs", False, 4, 5),
 ]
 SUPPLIERS = [("Noor Distribution Co", "0301 2223344", "a"), ("Rehmat Enterprises", "0302 3334455", "d"), ("Blue River Wholesale", "0303 4445566", "e"), ("Sample Traders Karachi", "0304 5556677", "b"), ("City Star Distributors", "0305 6667788", "c")]
 CUSTOMERS = [("Bismillah General Store", "0311 1112233"), ("Al Madina Mart", "0312 2223344"), ("Faisal Karyana", "0313 3334455"), ("New City Superstore", "0314 4445566"), ("Hira Traders", "0315 5556677"), ("Corner Shop Block 5", "0316 6667788")]
@@ -72,18 +72,18 @@ ZONES = {  # metres on the floor of the hall, 24 × 16
     "Gate": ("gate", [[0, 6], [2, 6], [2, 10], [0, 10]]),
     "Receiving": ("receiving", [[2.7, 4.6], [6.9, 4.6], [6.9, 11.4], [2.7, 11.4]]),
     "Dispatch": ("dispatch", [[2.7, 12.3], [6.9, 12.3], [6.9, 15.4], [2.7, 15.4]]),
-    "Rack A": ("storage", [[8.2, 0.8], [15.2, 0.8], [15.2, 3.6], [8.2, 3.6]]),
-    "Rack B": ("storage", [[8.2, 5.1], [15.2, 5.1], [15.2, 7.9], [8.2, 7.9]]),
-    "Rack C": ("storage", [[8.2, 9.4], [15.2, 9.4], [15.2, 12.2], [8.2, 12.2]]),
-    "Floor stock": ("storage", [[16.6, 0.8], [23.3, 0.8], [23.3, 7], [16.6, 7]]),
+    "Soap corner": ("storage", [[8.2, 0.8], [15.2, 0.8], [15.2, 3.6], [8.2, 3.6]]),
+    "Wall side": ("storage", [[8.2, 5.1], [15.2, 5.1], [15.2, 7.9], [8.2, 7.9]]),
+    "Tea side": ("storage", [[8.2, 9.4], [15.2, 9.4], [15.2, 12.2], [8.2, 12.2]]),
+    "Middle heap": ("storage", [[16.6, 0.8], [23.3, 0.8], [23.3, 7], [16.6, 7]]),
     "Opening table": ("opening", [[16.6, 8.6], [20, 8.6], [20, 11.6], [16.6, 11.6]]),
-    "Small goods": ("storage", [[8.2, 13.4], [19.2, 13.4], [19.2, 15.4], [8.2, 15.4]]),
+    "By the stairs": ("storage", [[8.2, 13.4], [19.2, 13.4], [19.2, 15.4], [8.2, 15.4]]),
     "Office": ("office", [[20.8, 12.6], [23.3, 12.6], [23.3, 15.4], [20.8, 15.4]]),
 }
 # name: stands at (x, y, height), looks at (x, y), is at the gate
 CAMERAS = {
-    "Gate": ((7.2, 8.0, 3.2), (1.6, 8.0), True), "Receiving": ((1.0, 3.0, 3.3), (5.4, 8.6), False), "Dispatch": ((0.8, 11.2, 3.2), (5.2, 14.2), False), "Racks A and B": ((7.4, 0.6, 3.4), (12.6, 5.4), False),
-    "Rack C": ((15.8, 15.6, 3.3), (11.4, 11.4), False), "Floor stock": ((23.6, 7.6, 3.3), (19.0, 3.4), False), "Opening table": ((22.6, 12.0, 3.2), (18.2, 10.0), False),
+    "Gate": ((7.2, 8.0, 3.2), (1.6, 8.0), True), "Receiving": ((1.0, 3.0, 3.3), (5.4, 8.6), False), "Dispatch": ((0.8, 11.2, 3.2), (5.2, 14.2), False), "Back wall": ((7.4, 0.6, 3.4), (12.6, 5.4), False),
+    "Tea side": ((15.8, 15.6, 3.3), (11.4, 11.4), False), "Middle heap": ((23.6, 7.6, 3.3), (19.0, 3.4), False), "Opening table": ((22.6, 12.0, 3.2), (18.2, 10.0), False),
 }
 
 
@@ -298,8 +298,8 @@ class World:
             for code, g in fresh:
                 hand.do("carton_move_to", code=code, zone=self.zones[g.home])
         for home in {g.home for _, g in fresh}:
-            self.labels_read(day, hour + unload.total_seconds() / 3600 + 0.9, [c for c, g in fresh if g.home == home], {"Rack A": "Racks A and B", "Rack B": "Racks A and B"}.get(home, home), home, 0.35)
-        self._inside(day, hour + unload.total_seconds() / 3600 + 0.3, "Receiving", self.dice.choice(["Rack A", "Rack B", "Rack C", "Floor stock"]), max(2, cartons // 14))
+            self.labels_read(day, hour + unload.total_seconds() / 3600 + 0.9, [c for c, g in fresh if g.home == home], {"Soap corner": "Back wall", "Wall side": "Back wall"}.get(home, home), home, 0.35)
+        self._inside(day, hour + unload.total_seconds() / 3600 + 0.3, "Receiving", self.dice.choice(["Soap corner", "Wall side", "Tea side", "Middle heap"]), max(2, cartons // 14))
         with self.worker.tx() as tx:
             matching.gate_check(tx, "receiving", r)
         return key
@@ -343,7 +343,7 @@ class World:
                 if stop != "loading":
                     hand.do("dispatch_close", dispatch=d)
         self._gate(day, hour, load, "out", cartons, "dispatch", d)
-        self._inside(day, hour - 0.3, self.dice.choice(["Rack A", "Rack B", "Rack C", "Floor stock"]), "Dispatch", max(2, cartons // 12))
+        self._inside(day, hour - 0.3, self.dice.choice(["Soap corner", "Wall side", "Tea side", "Middle heap"]), "Dispatch", max(2, cartons // 12))
         if stop != "loading":
             with self.worker.tx() as tx:
                 matching.gate_check(tx, "dispatch", d)
@@ -353,8 +353,8 @@ class World:
 
     def _gate(self, day: dt.date, hour: float, lasts: dt.timedelta, direction: str, cartons: int, kind: str, key: str) -> None:
         """People carry one or two cartons at a time; a camera misses some and sometimes sees one too many."""
-        trips = max(1, round(cartons / 1.7))
-        shown = min(trips, 26)
+        trips = max(1, round(cartons / 1.5))
+        shown = min(trips, 60)
         start = self.at(day, hour)
         for i in range(shown):
             if self.dice.random() < 0.08:
@@ -390,10 +390,10 @@ class World:
         rows = []
         for walker in range(3):
             t = OPEN + self.dice.random() * 0.4
-            zone = self.dice.choice(["Receiving", "Rack A", "Office"])
+            zone = self.dice.choice(["Receiving", "Soap corner", "Office"])
             while t < until - 0.05:
                 stay = self.dice.expovariate(1 / 0.16) + 0.02
-                camera = {"Gate": "Gate", "Receiving": "Receiving", "Dispatch": "Dispatch", "Rack A": "Racks A and B", "Rack B": "Racks A and B", "Rack C": "Rack C", "Floor stock": "Floor stock", "Opening table": "Opening table", "Small goods": "Rack C", "Office": "Opening table"}[zone]
+                camera = {"Gate": "Gate", "Receiving": "Receiving", "Dispatch": "Dispatch", "Soap corner": "Back wall", "Wall side": "Back wall", "Tea side": "Tea side", "Middle heap": "Middle heap", "Opening table": "Opening table", "By the stairs": "Tea side", "Office": "Opening table"}[zone]
                 rows.append((self.cameras[camera], self.zones[zone], self.at(day, t), self.at(day, min(until, t + stay)), 1 + (walker == 0 and self.dice.random() < 0.2)))
                 t += stay + 0.01
                 zone = self.dice.choice([z for z in ZONES if z != zone])
@@ -405,7 +405,7 @@ class World:
         """When nobody is in view the cameras count the cartons they can see."""
         at = self.at(day, hour)
         have = {str(r["home_zone_id"]): r["n"] for r in self.app.all("select home_zone_id, sum(bulk_cartons + labelled_cartons)::int as n from wi.stock where home_zone_id is not null group by 1")}
-        sees = {"Racks A and B": ("Rack A", "Rack B"), "Rack C": ("Rack C", "Small goods"), "Floor stock": ("Floor stock",)}
+        sees = {"Back wall": ("Soap corner", "Wall side"), "Tea side": ("Tea side", "By the stairs"), "Middle heap": ("Middle heap",)}
         with self.step(at, S), self.worker.tx() as tx:
             for camera, places in sees.items():
                 for z in places:
@@ -425,7 +425,7 @@ class World:
                 hand.do("carton_move_to", code=r["code"], zone=self.zones["Opening table"])
                 hand.do("carton_open", code=r["code"])
                 hand.do("carton_take", code=r["code"], pieces=self.dice.randint(1, max(1, r["pack_size"] // 3)))
-        self.seen(self.at(day, hour) - 40 * S, "inside", self.dice.choice(["Rack A", "Rack B", "Rack C"]), "Opening table")
+        self.seen(self.at(day, hour) - 40 * S, "inside", self.dice.choice(["Soap corner", "Wall side", "Tea side"]), "Opening table")
 
     def count(self, day: dt.date, hour: float, wrong: int = 0, decide: bool = True) -> None:
         hand, owner = self.phones["Naveed"], self.phones["Kamran"]
@@ -614,13 +614,13 @@ def _today(w: World, today: dt.date, now: dt.datetime) -> None:
     g = {x.name.split()[0]: x for x in GOODS}
     # Before opening: somebody was here, and a camera was covered for a while.
     with w.step(hour(6.3), S), w.worker.tx() as tx:
-        tx.run("insert into wi.presence (camera_id, zone_id, from_at, to_at, people, after_hours) values (%s, %s, %s, %s, 1, true)", (w.cameras["Floor stock"], w.zones["Floor stock"], hour(6.21), hour(6.26)))
+        tx.run("insert into wi.presence (camera_id, zone_id, from_at, to_at, people, after_hours) values (%s, %s, %s, %s, 1, true)", (w.cameras["Middle heap"], w.zones["Middle heap"], hour(6.21), hour(6.26)))
         matching.match_presence(tx, hour(6.3))
-    w.worker.run("insert into wi.camera_gap (camera_id, status, from_at, to_at) values (%s, 'covered', %s, %s)", (w.cameras["Rack C"], hour(8.4), hour(9.05)))
+    w.worker.run("insert into wi.camera_gap (camera_id, status, from_at, to_at) values (%s, 'covered', %s, %s)", (w.cameras["Tea side"], hour(8.4), hour(9.05)))
     w.delivery(today, 10.1, 0, [(g["Gulab"], 40), (g["Lemon"], 24), (g["Mint"], 12)], short=2, photo=True)
     w.dispatch(today, 11.6, 0, [(g["Gulab"], 6), (g["Cooking"], 4), (g["Cream"], 8)])
     # Two trips through the gate that no dispatch explains.
-    stray = [w.seen(hour(12.31) + i * 50 * S, "out", "Rack B", "Gate", real=True, state="open") for i in range(2)]
+    stray = [w.seen(hour(12.31) + i * 50 * S, "out", "Wall side", "Gate", real=True, state="open") for i in range(2)]
     with w.step(hour(12.75), 5 * S), w.worker.tx() as tx:
         for m in stray:
             matching.match_movement(tx, m, hour(12.75))
@@ -633,7 +633,7 @@ def _today(w: World, today: dt.date, now: dt.datetime) -> None:
     w.count(today, 12.2, wrong=-2, decide=False)
     w.look_around(today, 14.2, ask_one=True)
     for i in range(5):
-        w.seen(hour(13 + i * 0.23), "inside", w.dice.choice(["Rack A", "Rack C"]), w.dice.choice(["Dispatch", "Opening table"]))
+        w.seen(hour(13 + i * 0.23), "inside", w.dice.choice(["Soap corner", "Tea side"]), w.dice.choice(["Dispatch", "Opening table"]))
     with w.step(hour(14.6), 5 * S), w.worker.tx() as tx:
         ask.plan(tx, hour(14.6), dice=random.Random(3))
 

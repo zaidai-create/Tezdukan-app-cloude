@@ -4,7 +4,7 @@ import { type PointerEvent, useCallback, useEffect, useRef, useState } from "rea
 import { act, get, post } from "../lib/api.ts";
 import { refresh, useData } from "../lib/data.ts";
 import { A, useTitle } from "../lib/route.tsx";
-import { many, moment, num, t } from "../lib/say.ts";
+import { many, moment, num } from "../lib/say.ts";
 import { askReason } from "../lib/words.ts";
 import { B, complain, Empty, Head, say, Trouble, Wait } from "../ui/bits.tsx";
 import { type Frame, MarkedPicture, MarkEditor, shownMarks } from "../ui/boxes.tsx";
@@ -31,7 +31,7 @@ interface Questions {
 type Answer = "yes" | "no" | "unsure";
 
 export function ReviewScreen() {
-  useTitle(t("Yes or no", "ہاں یا نہیں"));
+  useTitle("Yes or no");
   const { data, error, reload } = useData<Questions>("/api/questions?limit=20");
   const done = useRef(new Set<string>());
   const [extra, setExtra] = useState<Question[]>([]);
@@ -62,8 +62,8 @@ export function ReviewScreen() {
         .then(async () => {
           const guess = q.score == null ? null : q.score >= 0.5 ? "yes" : "no";
           const surprise = q.kind === "is_movement" && guess && a !== "unsure" && a !== guess;
-          say(surprise ? t("Saved. The AI had it wrong: this answer helps most.", "محفوظ۔ اے آئی غلط تھا: یہی جواب سب سے زیادہ کام کا ہے۔") : t("Saved", "محفوظ"), {
-            undo: q.movement ? { label: t("Change", "بدلیں"), run: () => setExtra((x) => [{ ...q, extra: "again" }, ...x]) } : undefined,
+          say(surprise ? "Saved. The AI had it wrong: this answer helps most." : "Saved", {
+            undo: q.movement ? { label: "Change", run: () => setExtra((x) => [{ ...q, extra: "again" }, ...x]) } : undefined,
           });
           if (surprise && q.movement && q.extra !== "alike") {
             const rows = await get<Carried[]>(`/api/movement/${q.movement.id}/alike`);
@@ -98,7 +98,7 @@ export function ReviewScreen() {
   const left = (data?.waiting ?? 0) + extra.length;
   return (
     <div className="page slim review">
-      <Head title={t("Yes or no", "ہاں یا نہیں")} under={data && (now ? t(`${num(Math.max(1, left))} waiting. You answered ${num(data.answered.month)} this month.`, `${num(Math.max(1, left))} باقی۔ اس مہینے آپ نے ${num(data.answered.month)} جواب دیے۔`) : undefined)} />
+      <Head title="Yes or no" under={data && (now ? `${num(Math.max(1, left))} waiting. You answered ${num(data.answered.month)} this month.` : undefined)} />
       {now ? (
         now.kind === "boxes_right" && now.frame && fix ? (
           <div className="card">
@@ -110,7 +110,7 @@ export function ReviewScreen() {
                 done.current.add(now.id);
                 setGiven((n) => n + 1);
                 setNow(null);
-                say(t("Saved. Corrected pictures teach the most.", "محفوظ۔ درست کی ہوئی تصویریں سب سے زیادہ سکھاتی ہیں۔"));
+                say("Saved. Corrected pictures teach the most.");
               }}
             />
           </div>
@@ -123,14 +123,14 @@ export function ReviewScreen() {
         <Wait />
       ) : (
         <div className="card">
-          <Empty icon={given ? Check : CircleHelp} title={given ? t(`Done. ${many(given, "answer", "answers", "جواب")} given`, `مکمل۔ ${num(given)} جواب دیے`) : t("No questions now", "ابھی کوئی سوال نہیں")}>
-            <p>{t("The system asks only when an answer helps it, or when goods are at stake.", "سسٹم صرف تب پوچھتا ہے جب جواب سے اسے فائدہ ہو یا مال کا معاملہ ہو۔")}</p>
+          <Empty icon={given ? Check : CircleHelp} title={given ? `Done. ${many(given, "answer", "answers")} given` : "No questions now"}>
+            <p>The system asks only when an answer helps it, or when goods are at stake.</p>
             <div className="row wrap">
-              <B icon={Sparkles} run={() => post("/api/questions/more").then(() => refresh("/api/questions"))} done={t("Looking for useful ones", "کام کے سوال ڈھونڈے جا رہے ہیں")}>
-                {t("Give me ten more", "دس اور دیں")}
+              <B icon={Sparkles} run={() => post("/api/questions/more").then(() => refresh("/api/questions"))} done="Looking for useful ones">
+                Give me ten more
               </B>
               <A to="/learning" className="b quiet">
-                {t("What has it learned?", "اس نے کیا سیکھا؟")}
+                What has it learned?
               </A>
             </div>
           </Empty>
@@ -186,7 +186,7 @@ function QuestionCard({ q, onAnswer }: { q: Question; onAnswer: (a: Answer) => v
         <div className="ask-text">
           <h2>{q.text}</h2>
           <p className="soft">
-            {q.extra === "alike" ? t("Looks like the one the AI had wrong", "ویسا ہی منظر جس میں اے آئی غلط تھا") : q.extra === "again" ? t("Answer again", "دوبارہ جواب دیں") : askReason(q.reason)} · {moment(at)}
+            {q.extra === "alike" ? "Looks like the one the AI had wrong" : q.extra === "again" ? "Answer again" : askReason(q.reason)} · {moment(at)}
             {m && (
               <>
                 {" "}
@@ -199,15 +199,15 @@ function QuestionCard({ q, onAnswer }: { q: Question; onAnswer: (a: Answer) => v
       <div className="answers" dir="ltr">
         <button type="button" className="no" onClick={() => onAnswer("no")}>
           <X size={34} strokeWidth={3} aria-hidden />
-          {t("NO", "نہیں")}
+          NO
         </button>
         <button type="button" className="unsure" onClick={() => onAnswer("unsure")}>
           <CircleHelp size={24} aria-hidden />
-          {t("Can't tell", "پتہ نہیں")}
+          Can't tell
         </button>
         <button type="button" className="yes" onClick={() => onAnswer("yes")}>
           <Check size={34} strokeWidth={3} aria-hidden />
-          {t("YES", "ہاں")}
+          YES
         </button>
       </div>
       {m && m.views.length > 1 && (
@@ -217,7 +217,7 @@ function QuestionCard({ q, onAnswer }: { q: Question; onAnswer: (a: Answer) => v
           ))}
         </div>
       )}
-      <p className="small soft keys">{t("Keyboard: ← no, → yes, ↓ can't tell. On a phone: swipe the picture.", "کی بورڈ: ← نہیں، → ہاں، ↓ پتہ نہیں۔ فون پر تصویر کو سرکائیں۔")}</p>
+      <p className="small soft keys">Keyboard: ← no, → yes, ↓ can't tell. On a phone: swipe the picture.</p>
     </>
   );
 }

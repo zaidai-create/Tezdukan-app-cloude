@@ -2,7 +2,7 @@
 import { CameraOff, LoaderCircle, Play, SquareDashed } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useNews } from "../lib/data.ts";
-import { clock, clockSeconds, date, t } from "../lib/say.ts";
+import { clock, clockSeconds, date } from "../lib/say.ts";
 
 export interface View {
   camera_id: string;
@@ -74,13 +74,13 @@ export function MovementFilm({ view, auto = true, children }: { view: View; auto
           <video key={view.clip_id} ref={video} src={`/api/evidence/${view.clip_id}`} poster={still ?? undefined} autoPlay={auto} loop muted playsInline controls={!auto} preload={auto ? "auto" : "metadata"} onError={() => setBroken(true)} />
           {boxed && view.track.length > 0 && <Follow video={video} view={view} />}
           {view.track.length > 0 && (
-            <button type="button" className="film-tool" onClick={() => setBoxed(!boxed)} aria-pressed={boxed} aria-label={t("Show the box", "خانہ دکھائیں")}>
+            <button type="button" className="film-tool" onClick={() => setBoxed(!boxed)} aria-pressed={boxed} aria-label="Show the box">
               <SquareDashed size={18} aria-hidden />
             </button>
           )}
         </>
       ) : still ? (
-        <img src={still} alt={t(`Picture from ${view.camera}`, `${view.camera} کی تصویر`)} />
+        <img src={still} alt={`Picture from ${view.camera}`} />
       ) : (
         <Missing waiting={view.clip === "wanted"} />
       )}
@@ -97,7 +97,7 @@ function Missing({ waiting }: { waiting?: boolean }) {
   return (
     <div className="film-none">
       {waiting ? <LoaderCircle className="spin" aria-hidden /> : <CameraOff aria-hidden />}
-      <span>{waiting ? t("The film is being fetched", "فلم لائی جا رہی ہے") : t("There is no film of this moment", "اس لمحے کی فلم موجود نہیں")}</span>
+      <span>{waiting ? "The film is being fetched" : "There is no film of this moment"}</span>
     </div>
   );
 }
@@ -133,7 +133,7 @@ export function ProofFilm({ of }: { of: Proof }) {
         ) : (
           <>
             <video src={`/api/evidence/${of.id}#t=1.5`} preload="metadata" muted playsInline tabIndex={-1} />
-            <button type="button" className="play" onClick={() => setPlay(true)} aria-label={t("Play", "چلائیں")}>
+            <button type="button" className="play" onClick={() => setPlay(true)} aria-label="Play">
               <span>
                 <Play aria-hidden />
               </span>

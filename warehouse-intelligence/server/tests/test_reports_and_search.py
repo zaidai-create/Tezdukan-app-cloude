@@ -74,7 +74,7 @@ def test_the_day_adds_up(w):
     assert (r["inside"]["opened_cartons"], r["inside"]["taken_pieces"]) == (1, 5)
     assert (r["gate"]["seen_in"], r["gate"]["seen_out"]) == (3, 2)
     lines = reports.day_text(r, "en")
-    assert lines[0] == "Came in: 4 cartons in 1 deliveries" and lines[1] == "Went out: 2 cartons in 1 dispatches"
+    assert lines[0] == "Came in: 4 cartons in 1 delivery" and lines[1] == "Went out: 2 cartons in 1 dispatch"
     text = "\n".join(lines)
     assert "12 minutes" in text or "11 minutes" in text, "the report admits when nobody was watching"
     assert "Rs 1,200" in text and "Rs" not in "\n".join(reports.day_text(r, "en", money=False))

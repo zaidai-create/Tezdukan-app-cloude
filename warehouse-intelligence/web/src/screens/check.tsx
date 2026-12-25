@@ -5,7 +5,7 @@ import { act } from "../lib/api.ts";
 import { refresh } from "../lib/data.ts";
 import { addressOf, useMay } from "../lib/me.tsx";
 import { A, useTitle } from "../lib/route.tsx";
-import { clock, date, lasting, moment, num, rupees, t } from "../lib/say.ts";
+import { clock, date, lasting, moment, num, rupees } from "../lib/say.ts";
 import { cameraStatus } from "../lib/words.ts";
 import { B, Card, Cell, Chips, Empty, Field, Head, In, L, Load, More, Note, Status } from "../ui/bits.tsx";
 import { Films, type Proof } from "../ui/film.tsx";
@@ -59,20 +59,20 @@ interface CasePage extends Case {
 }
 
 export function CheckScreen() {
-  useTitle(t("To check", "چیک کریں"));
+  useTitle("To check");
   const may = useMay();
   const [view, setView] = useState<"open" | "closed">("open");
   return (
     <div className="page slim">
-      <Head title={t("To check", "چیک کریں")} under={t("Points where cameras, papers and counts do not agree. Nothing here says who did something wrong.", "وہ باتیں جہاں کیمرے، کاغذ اور گنتی ایک نہیں۔ یہاں یہ نہیں لکھا کہ کسی نے کچھ غلط کیا۔")} />
+      <Head title="To check" under="Points where cameras, papers and counts do not agree. Nothing here says who did something wrong." />
       {may("case.resolve") && (
         <Chips
-          name={t("Show", "دکھائیں")}
+          name="Show"
           value={view}
           onPick={setView}
           of={[
-            { value: "open", label: t("Open", "کھلے") },
-            { value: "closed", label: t("Settled", "طے شدہ") },
+            { value: "open", label: "Open" },
+            { value: "closed", label: "Settled" },
           ]}
         />
       )}
@@ -87,8 +87,8 @@ export function CheckScreen() {
               </div>
             ) : (
               <div className="card">
-                <Empty icon={CheckCheck} title={t("Everything is settled", "سب کچھ طے ہے")}>
-                  <p>{t("Cameras, papers and counts agree. New points appear here by themselves.", "کیمرے، کاغذ اور گنتی ایک ہیں۔ نئی باتیں خود یہاں آ جائیں گی۔")}</p>
+                <Empty icon={CheckCheck} title="Everything is settled">
+                  <p>Cameras, papers and counts agree. New points appear here by themselves.</p>
                 </Empty>
               </div>
             )
@@ -118,14 +118,14 @@ function Closed() {
                       <span className="soft">{c.text}</span>
                       <br />
                       <span className="small">
-                        {c.outcome} · {c.closed_by ?? t("by itself", "خود بخود")}, {moment(c.closed_at)}
+                        {c.outcome} · {c.closed_by ?? "by itself"}, {moment(c.closed_at)}
                       </span>
                     </span>
                   </A>
                 ))}
               </div>
               {i === pages.length - 1 && rows.length === 40 && <More onMore={() => setPages([...pages, rows[rows.length - 1].opened_at])} />}
-              {!rows.length && i === 0 && <Empty title={t("Nothing was settled yet", "ابھی کچھ طے نہیں ہوا")} />}
+              {!rows.length && i === 0 && <Empty title="Nothing was settled yet" />}
             </>
           )}
         </Load>
@@ -135,7 +135,7 @@ function Closed() {
 }
 
 export function CaseScreen({ id }: { id: string }) {
-  useTitle(t("To check", "چیک کریں"));
+  useTitle("To check");
   return (
     <div className="page">
       <Load<CasePage> path={`/api/case/${id}`} lines={7}>
@@ -155,14 +155,14 @@ function One({ c }: { c: CasePage }) {
       <Head to="/check" title={c.title} under={c.text} />
       {!open && (
         <Note tone="good" icon={CheckCheck}>
-          <b>{c.outcome}</b> · {c.closed_by ?? t("settled by itself", "خود بخود طے ہوا")}, {moment(c.closed_at)}
+          <b>{c.outcome}</b> · {c.closed_by ?? "settled by itself"}, {moment(c.closed_at)}
           {c.note && <p>“{c.note}”</p>}
         </Note>
       )}
       <div className="two">
         <div className="stack wide">
           {pictures.length > 0 && <Films of={pictures} />}
-          {!pictures.length && ["after_hours", "out_without_dispatch", "in_without_delivery", "opening_without_record"].includes(c.kind) && <Note icon={Video}>{t("There is no film of this moment.", "اس لمحے کی کوئی فلم موجود نہیں۔")}</Note>}
+          {!pictures.length && ["after_hours", "out_without_dispatch", "in_without_delivery", "opening_without_record"].includes(c.kind) && <Note icon={Video}>There is no film of this moment.</Note>}
           {c.compare && c.kind === "delivery_difference" && <BillCompare rows={c.compare as BillLine[]} />}
           {c.compare && c.subject.type === "dispatch" && <LoadCompare rows={c.compare as LoadLine[]} />}
           {c.count && <CountOf c={c.count} open={open} />}
@@ -170,7 +170,7 @@ function One({ c }: { c: CasePage }) {
           {c.kind === "gate_difference" && <GateNumbers d={c.data} />}
           {c.gaps && <Gaps of={c.gaps} />}
           {c.movements.length > 0 && (
-            <Card title={t("What the cameras saw", "کیمروں نے کیا دیکھا")} flush>
+            <Card title="What the cameras saw" flush>
               <div className="list">
                 {c.movements.map((m) => (
                   <CarriedCard key={m.id} of={m} />
@@ -178,9 +178,9 @@ function One({ c }: { c: CasePage }) {
               </div>
               {open && waiting.length > 0 && (
                 <div className="card-foot row wrap">
-                  <span className="soft small grow">{t("Is nobody carrying goods in these films?", "کیا ان فلموں میں کوئی مال نہیں لے جا رہا؟")}</span>
-                  <B small run={async () => { for (const m of waiting) await answerMovement(m.id, "no"); }} done={t("Saved", "محفوظ")}>
-                    {t("No goods here", "یہاں مال نہیں")}
+                  <span className="soft small grow">Is nobody carrying goods in these films?</span>
+                  <B small run={async () => { for (const m of waiting) await answerMovement(m.id, "no"); }} done="Saved">
+                    No goods here
                   </B>
                 </div>
               )}
@@ -191,7 +191,7 @@ function One({ c }: { c: CasePage }) {
           {open && c.choices.length > 0 && <Settle c={c} />}
           {open && c.near && waiting.length > 0 && <Explain movements={waiting.map((m) => m.id)} near={c.near} />}
           <Links of={c} />
-          <Card title={t("What happened with it", "اس پر کیا ہوا")} flush>
+          <Card title="What happened with it" flush>
             <Feed of={c.events} days />
           </Card>
         </div>
@@ -220,7 +220,7 @@ function Settle({ c }: { c: CasePage }) {
   const [note, setNote] = useState("");
   return (
     <section className="stack">
-      <h2>{t("What was it?", "کیا معاملہ تھا؟")}</h2>
+      <h2>What was it?</h2>
       <div className="choices">
         {c.choices.map((x) => (
           <button key={x.code} type="button" className="b" aria-pressed={pick === x.code} onClick={() => setPick(pick === x.code ? null : x.code)}>
@@ -230,15 +230,15 @@ function Settle({ c }: { c: CasePage }) {
       </div>
       {pick && (
         <>
-          <Field name={t("A note, if you like", "چاہیں تو کچھ لکھیں")}>
+          <Field name="A note, if you like">
             <In value={note} onText={setNote} maxLength={300} />
           </Field>
-          <B look="go" done={t("Settled", "طے ہو گیا")} run={() => act("case_close", { case: c.id, outcome: pick, note: note.trim() || null }).then(() => refresh())}>
-            {t("Settle this", "طے کر دیں")}
+          <B look="go" done="Settled" run={() => act("case_close", { case: c.id, outcome: pick, note: note.trim() || null }).then(() => refresh())}>
+            Settle this
           </B>
         </>
       )}
-      <p className="small soft">{t("This only settles the question. Stock changes only through a delivery, a dispatch, a return or an approved count.", "اس سے صرف سوال طے ہوتا ہے۔ اسٹاک صرف ڈیلیوری، ڈسپیچ، واپسی یا منظور شدہ گنتی سے بدلتا ہے۔")}</p>
+      <p className="small soft">This only settles the question. Stock changes only through a delivery, a dispatch, a return or an approved count.</p>
     </section>
   );
 }
@@ -249,16 +249,16 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
   const total = rows.reduce((a, r) => a + (r.difference_paisa ?? 0), 0);
   const sum = (k: "invoiced_pieces" | "received_pieces") => rows.reduce((a, r) => a + r[k], 0);
   return (
-    <Card title={t("Bill and goods side by side", "بل اور مال آمنے سامنے")} flush>
+    <Card title="Bill and goods side by side" flush>
       <div className="scroll">
         <table>
           <thead>
             <tr>
-              <th>{t("Product", "پروڈکٹ")}</th>
-              <th className="r">{t("On the bill", "بل پر")}</th>
-              <th className="r">{t("Arrived", "آیا")}</th>
-              <th className="r">{t("Difference", "فرق")}</th>
-              {show && <th className="r">{t("Worth", "مالیت")}</th>}
+              <th>Product</th>
+              <th className="r">On the bill</th>
+              <th className="r">Arrived</th>
+              <th className="r">Difference</th>
+              {show && <th className="r">Worth</th>}
             </tr>
           </thead>
           <tbody>
@@ -271,7 +271,7 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
                   {r.damaged_pieces > 0 && (
                     <>
                       <br />
-                      <Status tone="warn">{t(`${num(r.damaged_pieces)} damaged`, `${num(r.damaged_pieces)} خراب`)}</Status>
+                      <Status tone="warn">{`${num(r.damaged_pieces)} damaged`}</Status>
                     </>
                   )}
                 </td>
@@ -297,7 +297,7 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
           </tbody>
           <tfoot>
             <tr>
-              <td>{t("Pieces", "پیس")}</td>
+              <td>Pieces</td>
               <td className="r">{num(sum("invoiced_pieces"))}</td>
               <td className="r">{num(sum("received_pieces"))}</td>
               <td className="r">
@@ -318,15 +318,15 @@ export function BillCompare({ rows, money = true }: { rows: BillLine[]; money?: 
 
 export function LoadCompare({ rows }: { rows: LoadLine[] }) {
   return (
-    <Card title={t("Approved and loaded side by side", "منظور شدہ اور لوڈ کیا ہوا آمنے سامنے")} flush>
+    <Card title="Approved and loaded side by side" flush>
       <div className="scroll">
         <table>
           <thead>
             <tr>
-              <th>{t("Product", "پروڈکٹ")}</th>
-              <th className="r">{t("Approved", "منظور")}</th>
-              <th className="r">{t("Loaded", "لوڈ کیا")}</th>
-              <th className="r">{t("Difference", "فرق")}</th>
+              <th>Product</th>
+              <th className="r">Approved</th>
+              <th className="r">Loaded</th>
+              <th className="r">Difference</th>
             </tr>
           </thead>
           <tbody>
@@ -367,11 +367,11 @@ function CountOf({ c, open }: { c: NonNullable<CasePage["count"]>; open: boolean
           {c.carton && <L>{c.carton}</L>}
         </div>
         <div className="cells">
-          <Cell name={t("The record says", "ریکارڈ میں")}>{num(c.expected)}</Cell>
-          <Cell name={t("Counted", "گنا گیا")} under={`${c.counted_by_name ?? ""}, ${moment(c.counted_at)}`}>
+          <Cell name="The record says">{num(c.expected)}</Cell>
+          <Cell name="Counted" under={`${c.counted_by_name ?? ""}, ${moment(c.counted_at)}`}>
             {num(c.counted)}
           </Cell>
-          <Cell name={t("Difference", "فرق")} under={t("pieces", "پیس")}>
+          <Cell name="Difference" under="pieces">
             <L>
               {by > 0 ? "+" : by < 0 ? "−" : ""}
               {num(Math.abs(by))}
@@ -381,18 +381,18 @@ function CountOf({ c, open }: { c: NonNullable<CasePage["count"]>; open: boolean
       </div>
       {open && c.state === "counted" && may("stock.adjust") && (
         <>
-          <Field name={t("Reason, if known", "وجہ، اگر معلوم ہو")}>
+          <Field name="Reason, if known">
             <In value={note} onText={setNote} maxLength={300} />
           </Field>
           <div className="row wrap">
-            <B look="go" run={() => act("count_decide", { count: c.id, approve: true, note: note.trim() || null }).then(() => refresh())} done={t("The record was corrected", "ریکارڈ درست ہو گیا")}>
-              {t(`Correct the record to ${num(c.counted)}`, `ریکارڈ ${num(c.counted)} کر دیں`)}
+            <B look="go" run={() => act("count_decide", { count: c.id, approve: true, note: note.trim() || null }).then(() => refresh())} done="The record was corrected">
+              {`Correct the record to ${num(c.counted)}`}
             </B>
-            <B run={() => act("count_decide", { count: c.id, approve: false, note: note.trim() || null }).then(() => refresh())} done={t("The record stays", "ریکارڈ وہی رہا")}>
-              {t(`Keep ${num(c.expected)}`, `${num(c.expected)} رہنے دیں`)}
+            <B run={() => act("count_decide", { count: c.id, approve: false, note: note.trim() || null }).then(() => refresh())} done="The record stays">
+              {`Keep ${num(c.expected)}`}
             </B>
           </div>
-          <p className="small soft">{t("Not sure? Keep the record and ask for a second count on the product's page.", "یقین نہیں؟ ریکارڈ رہنے دیں اور پروڈکٹ کے صفحے سے دوبارہ گنتی کروائیں۔")}</p>
+          <p className="small soft">Not sure? Keep the record and ask for a second count on the product's page.</p>
         </>
       )}
     </section>
@@ -405,19 +405,19 @@ function CartonOf({ c }: { c: CasePage }) {
   return (
     <div className="label">
       <div className="cells">
-        <Cell long name={t("Carton", "کارٹن")} to={`/carton/${x.id}`}>
+        <Cell long name="Carton" to={`/carton/${x.id}`}>
           <L>{x.code}</L>
         </Cell>
-        <Cell long name={t("Product", "پروڈکٹ")}>
+        <Cell long name="Product">
           {x.product_name}
         </Cell>
       </div>
       <div className="cells">
-        <Cell long name={t("Place on record", "ریکارڈ میں جگہ")}>
+        <Cell long name="Place on record">
           {x.recorded_place ?? "–"}
         </Cell>
-        <Cell long name={t("Last seen by a camera", "کیمرے نے آخری بار دیکھا")}>
-          {x.seen_place ?? t("never", "کبھی نہیں")}
+        <Cell long name="Last seen by a camera">
+          {x.seen_place ?? "never"}
         </Cell>
       </div>
     </div>
@@ -428,14 +428,14 @@ export function GateNumbers({ d }: { d: Record<string, any> }) {
   return (
     <div className="label">
       <div className="cells">
-        <Cell name={t("On record", "ریکارڈ میں")} under={t("cartons", "کارٹن")}>
+        <Cell name="On record" under="cartons">
           {num(d.recorded)}
         </Cell>
-        <Cell name={t("Seen at the gate", "گیٹ پر نظر آئے")} under={t("cartons", "کارٹن")}>
+        <Cell name="Seen at the gate" under="cartons">
           {num(d.seen)}
         </Cell>
         {d.usual != null && (
-          <Cell name={t("Usually seen", "عموماً نظر آتے ہیں")} under={t("of 100", "100 میں سے")}>
+          <Cell name="Usually seen" under="of 100">
             {num(Math.round((d.usual as number) * 100))}
           </Cell>
         )}
@@ -446,7 +446,7 @@ export function GateNumbers({ d }: { d: Record<string, any> }) {
 
 function Gaps({ of }: { of: NonNullable<CasePage["gaps"]> }) {
   return (
-    <Card title={t("When this camera could not see", "یہ کیمرا کب نہیں دیکھ سکا")} flush>
+    <Card title="When this camera could not see" flush>
       <ul className="list">
         {of.map((g) => {
           const s = cameraStatus(g.status);
@@ -454,7 +454,7 @@ function Gaps({ of }: { of: NonNullable<CasePage["gaps"]> }) {
             <li key={g.from_at}>
               <CircleAlert size={18} aria-hidden />
               <span className="grow">
-                {date(g.from_at)}, {clock(g.from_at)} – {g.to_at ? clock(g.to_at) : t("now", "اب تک")}
+                {date(g.from_at)}, {clock(g.from_at)} – {g.to_at ? clock(g.to_at) : "now"}
               </span>
               <span className="soft small">{lasting((Date.parse(g.to_at ?? new Date().toISOString()) - Date.parse(g.from_at)) / 60_000)}</span>
               <Status tone={s.tone}>{s.text}</Status>

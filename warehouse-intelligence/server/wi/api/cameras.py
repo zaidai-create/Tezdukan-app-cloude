@@ -38,7 +38,7 @@ COLUMNS = "c.id, c.name, c.channel, c.kind, c.is_gate, c.enabled, c.read_tags, c
 @router.get("/api/cameras")
 def cameras(c: C) -> Answer:
     c.need("evidence.view", "camera.manage")
-    return Answer(c.db.all(f"""select {COLUMNS}, coalesce((select jsonb_agg(z.name order by z.name) from wi.camera_zone v join wi.zone z on z.id = v.zone_id where v.camera_id = c.id), '[]') as places
+    return Answer(c.db.all(f"""select {COLUMNS}, c.gate_line, coalesce((select jsonb_agg(z.name order by z.name) from wi.camera_zone v join wi.zone z on z.id = v.zone_id where v.camera_id = c.id), '[]') as places
                                  from wi.camera c join wi.camera_state h on h.camera_id = c.id order by c.enabled desc, c.is_gate desc, c.name"""))
 
 

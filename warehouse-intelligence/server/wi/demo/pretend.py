@@ -113,7 +113,7 @@ class Pretend:
     def _plan(self, zones: dict[str, str]) -> None:
         middle = {name: (sum(x for x, _ in floor) / len(floor), sum(y for _, y in floor) / len(floor)) for name, (_, floor) in ZONES.items()}
         lane = 7.5  # people walk along the aisle, not through the racks
-        people = [Walker(i + 1, *middle[z], middle[z], z) for i, z in enumerate(("Receiving", "Rack A", "Dispatch"))]
+        people = [Walker(i + 1, *middle[z], middle[z], z) for i, z in enumerate(("Receiving", "Soap corner", "Dispatch"))]
         path: dict[int, list[tuple[float, float]]] = {p.id: [] for p in people}
         folder, last = self.s.quick("live"), time.time()
         while not self._stop.wait(0.35):

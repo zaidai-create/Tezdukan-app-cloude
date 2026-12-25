@@ -215,6 +215,8 @@ def test_one_command_and_a_phone_becomes_a_camera(window):
             assert probe.connect_ex((outside.split("/")[2].split(":")[0], s.port)) != 0, "the door without a lock is only for this computer"
         r = httpx.post(f"{outside}/api/setup", json={"site": "x", "name": "x", "pin": "482913"}, headers={"X-From": "wi"}, verify=False, trust_env=False)
         assert r.status_code == 403
+        assert httpx.get(f"{outside}/api/door", verify=False, trust_env=False).json()["code"] is True, "from outside the page asks for the setup code"
+    assert httpx.get(f"{plain}/api/door", trust_env=False).json()["code"] is False, "on this computer it does not"
 
     got = visit(plain, FILM)
     assert got["movement"]["direction"] in ("in", "out", "inside") and got["movement"]["score"] > 0.5

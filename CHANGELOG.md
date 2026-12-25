@@ -11,6 +11,13 @@ All notable changes, newest first. Dates are Asia/Karachi.
 - So far: the database with its stock ledger, reading supplier bills, watching cameras, matching what
   they saw with the records, learning from yes/no answers, the web server, a demo with a pretend
   warehouse, and the first screens of the app (sign-in, now, to check, yes or no, one movement).
+- One command (`START-WINDOWS.bat` or `start.sh`) starts everything on one computer: its own database,
+  the web server, the cameras and the learning. The computer's own camera, any phone on the same Wi-Fi
+  (by a code to scan) and films exported from a recorder can be cameras (2026-12-24).
+- The app has a new look, after the owner's own earlier designs, and is in English only. The live
+  picture with its boxes and the door line is the centre. All owner screens exist: stock, goods in and
+  out, bills beside their paper, suppliers, cameras, search, map, learning, reports, people, settings
+  (2026-12-25).
 
 ### Design your store, the Shopify way (2026-11-29)
 

@@ -20,11 +20,12 @@ DAYS = 30
 
 
 @router.get("/api/door")
-def door(box: B) -> Answer:
+def door(request: Request, box: B) -> Answer:
     """What a phone needs before anybody signed in: the name of the warehouse and whose turn it is to tap."""
     site = box.db.one("select name, language from wi.site")
     people = box.db.all("select id, name, role::text as role, language from wi.person where active order by role, name") if site else []
-    return Answer({"ready": bool(site), "site": site and site["name"], "language": site["language"] if site else "en", "people": people, "demo": box.s.demo or None})
+    return Answer({"ready": bool(site), "site": site and site["name"], "language": site["language"] if site else "en", "people": people, "demo": box.s.demo or None,
+                   "code": not site and (bool(box.s.setup_code.get_secret_value()) or not _here(request))})
 
 
 class Setup(BaseModel):

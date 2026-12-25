@@ -2,11 +2,11 @@ import { createContext, useContext } from "react";
 import { today } from "./say.ts";
 
 export interface Me {
-  person: { id: string; name: string; role: "owner" | "supervisor" | "worker" | "viewer"; language: "en" | "ur"; badge_tag: number | null };
+  person: { id: string; name: string; role: "owner" | "supervisor" | "worker" | "viewer"; badge_tag: number | null };
   can: string[];
   site: { name: string; timezone: string; language: string; work_start: string; work_end: string; work_days: number[] };
   here: { started_at: string } | null;
-  on: { whatsapp: boolean; cloud: boolean; push: string | null; recorder: boolean };
+  on: { whatsapp: boolean; cloud: boolean; push: string | null; recorder: boolean; laptop: boolean };
   demo?: boolean;
 }
 

@@ -2,7 +2,7 @@ import { Eye, Pause, Play, Radio } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Floor, useData, useLine, useNews } from "../lib/data.ts";
 import { A } from "../lib/route.tsx";
-import { clock, date, many, moment, num, t, today } from "../lib/say.ts";
+import { clock, date, many, moment, num, today } from "../lib/say.ts";
 import { cameraStatus, placeKind } from "../lib/words.ts";
 import { B, Load, Note, Sheet } from "./bits.tsx";
 import { boxUnit, type Day, type Eye as Camera, Hall, hallAt, middle, type Point, type Spot, type Trip, useReplay, type Walker } from "./hall.tsx";
@@ -44,9 +44,9 @@ export function LiveHall({ feed, day }: { feed?: (Happening | Carried)[]; day?: 
   if (!spots.some((s) => s.floor))
     return (
       <Note>
-        <b>{t("There is no plan of the warehouse yet.", "گودام کا نقشہ ابھی نہیں بنا۔")}</b> {t("Draw the places once and you see here where everything is.", "ایک بار جگہیں بنا دیں، پھر یہاں سب کچھ نظر آئے گا۔")}{" "}
+        <b>There is no plan of the warehouse yet.</b> Draw the places once and you see here where everything is.{" "}
         <A to="/map" className="link">
-          {t("Draw the plan", "نقشہ بنائیں")}
+          Draw the plan
         </A>
       </Note>
     );
@@ -61,25 +61,25 @@ export function LiveHall({ feed, day }: { feed?: (Happening | Carried)[]; day?: 
           ) : (
             <span className={`live-dot${good ? "" : " off"}`}>
               <i aria-hidden />
-              {good ? (live.people ? many(live.people, "person moving", "people moving", "لوگ حرکت میں") : t("Live", "براہ راست")) : t("Not connected", "رابطہ نہیں")}
+              {good ? (live.people ? many(live.people, "person moving", "people moving") : "Live") : "Not connected"}
             </span>
           )}
           <span className="row">
-            <B small icon={Eye} aria-label={t("What cameras see", "کیمروں کی نظر")} aria-pressed={eyes} look={eyes ? "go" : undefined} run={() => setEyes(!eyes)}>
-              <span className="wide-only">{t("What cameras see", "کیمروں کی نظر")}</span>
+            <B small icon={Eye} aria-label="What cameras see" aria-pressed={eyes} look={eyes ? "go" : undefined} run={() => setEyes(!eyes)}>
+              <span className="wide-only">What cameras see</span>
             </B>
             {!day && (
               <B
                 small
                 icon={past ? Radio : Play}
-                aria-label={past ? t("Live", "براہ راست") : t("Play the day", "پورا دن چلائیں")}
+                aria-label={past ? "Live" : "Play the day"}
                 run={() => {
                   started.current = null;
                   film.pause();
                   setPast(past ? null : today());
                 }}
               >
-                <span className="wide-only">{past ? t("Live", "براہ راست") : t("Play the day", "پورا دن چلائیں")}</span>
+                <span className="wide-only">{past ? "Live" : "Play the day"}</span>
               </B>
             )}
           </span>
@@ -87,10 +87,10 @@ export function LiveHall({ feed, day }: { feed?: (Happening | Carried)[]; day?: 
       </Hall>
       {past && story && (
         <div className="replay">
-          <B small icon={film.running ? Pause : Play} look="go" run={film.running ? film.pause : film.play} aria-label={film.running ? t("Stop", "روکیں") : t("Play", "چلائیں")} />
+          <B small icon={film.running ? Pause : Play} look="go" run={film.running ? film.pause : film.play} aria-label={film.running ? "Stop" : "Play"} />
           <span className="grow stack tight">
             <Ribbon day={story} first={film.first} last={film.last} />
-            <input type="range" min={film.first} max={film.last} step={30_000} value={film.now} onChange={(e) => film.seek(Number(e.target.value))} aria-label={t("Time of day", "دن کا وقت")} aria-valuetext={clock(film.now)} />
+            <input type="range" min={film.first} max={film.last} step={30_000} value={film.now} onChange={(e) => film.seek(Number(e.target.value))} aria-label="Time of day" aria-valuetext={clock(film.now)} />
             <span className="small cut" dir="auto">
               {lastRecord(story, film.now)}
             </span>
@@ -98,8 +98,8 @@ export function LiveHall({ feed, day }: { feed?: (Happening | Carried)[]; day?: 
         </div>
       )}
       <p className="hall-foot small soft">
-        {t(`1 box = ${num(boxUnit(spots))} cartons on record.`, `1 ڈبہ = ریکارڈ کے ${num(boxUnit(spots))} کارٹن۔`)}{" "}
-        {plan.counting && t("Numbers are hidden while you count.", "گنتی کے دوران اعداد چھپے ہیں۔")} {then ? t("People stand roughly where they were.", "لوگ تقریباً اسی جگہ دکھائے گئے ہیں جہاں وہ تھے۔") : t("People are shown without names.", "لوگ بغیر نام کے دکھائے جاتے ہیں۔")}{" "}
+        {`1 box = ${num(boxUnit(spots))} cartons on record.`}{" "}
+        {plan.counting && "Numbers are hidden while you count."} {then ? "People stand roughly where they were." : "People are shown without names."}{" "}
         {!then && blind.length > 0 && (
           <A to="/cameras" className="link">
             {blind.map((c) => `${c.name}: ${cameraStatus(c.status).text}`).join(", ")}
@@ -202,12 +202,12 @@ function PlaceSheet({ of: z, onClose }: { of: Plan["zones"][number]; onClose: ()
       <div className="label">
         <div className="cells">
           <div className="cell">
-            <span className="name">{t("Cartons on record", "ریکارڈ میں کارٹن")}</span>
+            <span className="name">Cartons on record</span>
             <span className="value big">{num(all)}</span>
           </div>
           {z.seen && (
             <div className="cell">
-              <span className="name">{t("In view of the camera", "کیمرے کو نظر آتے")}</span>
+              <span className="name">In view of the camera</span>
               <span>
                 <span className="value big">{num(z.seen.cartons)}</span>
                 <span className="under"> {moment(z.seen.at)}</span>
@@ -216,13 +216,13 @@ function PlaceSheet({ of: z, onClose }: { of: Plan["zones"][number]; onClose: ()
           )}
           {z.open > 0 && (
             <div className="cell">
-              <span className="name">{t("Open cartons", "کھلے کارٹن")}</span>
+              <span className="name">Open cartons</span>
               <span className="value big">{num(z.open)}</span>
             </div>
           )}
         </div>
       </div>
-      {z.seen && <p className="small soft">{t("The camera counts only what it can see from its side. Its number is a hint, never the stock.", "کیمرا صرف وہی گنتا ہے جو اسے سامنے نظر آئے۔ اس کی گنتی اشارہ ہے، اسٹاک نہیں۔")}</p>}
+      {z.seen && <p className="small soft">The camera counts only what it can see from its side. Its number is a hint, never the stock.</p>}
       {z.products.length > 0 && (
         <ul className="stack tight">
           {z.products.map((p) => (
@@ -233,10 +233,10 @@ function PlaceSheet({ of: z, onClose }: { of: Plan["zones"][number]; onClose: ()
           ))}
         </ul>
       )}
-      {z.usual > 0 && <p className="small soft">{t(`${num(z.usual)} of them have no label; this is their usual place.`, `ان میں سے ${num(z.usual)} پر لیبل نہیں؛ یہ ان کی عام جگہ ہے۔`)}</p>}
+      {z.usual > 0 && <p className="small soft">{`${num(z.usual)} of them have no label; this is their usual place.`}</p>}
       <div className="row wrap">
         <A to={`/stock?place=${z.id}`} className="b">
-          {t("Cartons here", "یہاں کے کارٹن")}
+          Cartons here
         </A>
       </div>
     </Sheet>

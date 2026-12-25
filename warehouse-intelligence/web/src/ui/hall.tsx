@@ -1,6 +1,6 @@
 /** The warehouse as a small model: places, cartons, what the cameras can see, and who moves right now. */
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { num, t } from "../lib/say.ts";
+import { num } from "../lib/say.ts";
 
 export type Point = [number, number];
 export interface Spot {
@@ -255,7 +255,7 @@ export function Hall({
           </svg>
           {plates.map(({ s, x, y }) => {
             const people = crowd[s.id] ?? 0;
-            const what = `${s.name}${s.cartons ? `, ${num(s.cartons)} ${t("cartons", "کارٹن")}` : ""}`;
+            const what = `${s.name}${s.cartons ? `, ${num(s.cartons)} ${"cartons"}` : ""}`;
             return (
               <button key={s.id} type="button" className={`plate${chosen === s.id ? " on" : ""}${g.k < 15 ? " tiny" : ""}`} style={{ left: x, top: y }} onClick={() => onSpot?.(s.id)} disabled={!onSpot} aria-label={what}>
                 <span className="plate-name">{s.name}</span>

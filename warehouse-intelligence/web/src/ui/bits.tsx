@@ -4,7 +4,6 @@ import { type ButtonHTMLAttributes, type ComponentType, type InputHTMLAttributes
 import { Refused } from "../lib/api.ts";
 import { useData } from "../lib/data.ts";
 import { A, back } from "../lib/route.tsx";
-import { t } from "../lib/say.ts";
 
 export type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
 
@@ -152,7 +151,7 @@ export function Field({ name, hint, wrong, children }: { name: ReactNode; hint?:
   );
 }
 
-/** Digits typed on an Urdu keyboard are digits too. */
+/** Digits typed on an Urdu or Arabic keyboard are digits too. */
 export const digits = (s: string) => s.replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660));
 
 type InProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & { value: string; onText: (s: string) => void };
@@ -236,7 +235,7 @@ export function Stepper({ value, onNum, name, least = 0, most = 100_000 }: { val
   const put = (n: number) => onNum(Math.min(most, Math.max(least, n)));
   return (
     <div className="stepper" dir="ltr">
-      <button type="button" onClick={() => put(value - 1)} aria-label={`${name}: ${t("one less", "ایک کم")}`} disabled={value <= least}>
+      <button type="button" onClick={() => put(value - 1)} aria-label={`${name}: ${"one less"}`} disabled={value <= least}>
         <Minus aria-hidden />
       </button>
       <input
@@ -246,7 +245,7 @@ export function Stepper({ value, onNum, name, least = 0, most = 100_000 }: { val
         onFocus={(e) => e.target.select()}
         onChange={(e) => put(Number.parseInt(digits(e.target.value).replace(/\D/g, "") || "0", 10))}
       />
-      <button type="button" onClick={() => put(value + 1)} aria-label={`${name}: ${t("one more", "ایک زیادہ")}`} disabled={value >= most}>
+      <button type="button" onClick={() => put(value + 1)} aria-label={`${name}: ${"one more"}`} disabled={value >= most}>
         <Plus aria-hidden />
       </button>
     </div>
@@ -257,7 +256,7 @@ export function Stepper({ value, onNum, name, least = 0, most = 100_000 }: { val
 
 export function Wait({ lines = 4 }: { lines?: number }) {
   return (
-    <div className="wait" aria-busy="true" aria-label={t("Loading", "لوڈ ہو رہا ہے")}>
+    <div className="wait" aria-busy="true" aria-label="Loading">
       {Array.from({ length: lines }, (_, i) => (
         <i key={i} style={{ width: `${[92, 70, 84, 58, 78, 64][i % 6]}%` }} />
       ))}
@@ -271,7 +270,7 @@ export function Trouble({ error, again }: { error: Refused; again?: () => void }
       <b>{error.message}</b>
       {again && (
         <B icon={RefreshCw} small run={again}>
-          {t("Try again", "دوبارہ کوشش کریں")}
+          Try again
         </B>
       )}
     </div>
@@ -343,7 +342,7 @@ export function Sheet({ title, onClose, children, wide }: { title: ReactNode; on
         <h2 id={id} className="grow">
           {title}
         </h2>
-        <B look="quiet" icon={X} aria-label={t("Close", "بند کریں")} run={onClose} />
+        <B look="quiet" icon={X} aria-label="Close" run={onClose} />
       </div>
       <div className="sheet-body">{children}</div>
     </dialog>
@@ -366,7 +365,7 @@ export function Sure({ title, text, yes, look = "go", reason, onClose, run, done
           {yes}
         </B>
         <B look="quiet" run={onClose}>
-          {t("Not now", "ابھی نہیں")}
+          Not now
         </B>
       </div>
     </Sheet>
@@ -380,7 +379,7 @@ export function Head({ title, under, to, children }: { title: ReactNode; under?:
     <>
       {to && (
         <button type="button" className="back" onClick={() => back(to)}>
-          <ArrowLeft size={18} className="flip" aria-hidden /> {t("Back", "واپس")}
+          <ArrowLeft size={18} className="flip" aria-hidden /> Back
         </button>
       )}
       <header className="page-head">
@@ -429,18 +428,46 @@ export function Cell({ name, children, under, to, long }: { name: ReactNode; chi
   );
 }
 
-/** Numbers and codes read from left to right, in Urdu too. */
-export const L = ({ children }: { children: ReactNode }) => <bdi dir="ltr">{children}</bdi>;
+/** One number that matters, with its sign. */
+export function Tile({ name, icon: I, tone, to, under, children }: { name: ReactNode; icon?: Icon; tone?: "in" | "out" | "warn" | "bad"; to?: string; under?: ReactNode; children: ReactNode }) {
+  const inside = (
+    <>
+      <span className="name">
+        {I && (
+          <span className={`sign${tone ? ` t-${tone}` : ""}`}>
+            <I size={17} aria-hidden />
+          </span>
+        )}
+        {name}
+      </span>
+      <span>
+        <span className="value big">{children}</span>
+        <br />
+        <span className="under">{under ?? " "}</span>
+      </span>
+    </>
+  );
+  return to ? (
+    <A to={to} className="tile">
+      {inside}
+    </A>
+  ) : (
+    <div className="tile">{inside}</div>
+  );
+}
+
+/** Codes are never broken over two lines. */
+export const L = ({ children }: { children: ReactNode }) => <span className="code">{children}</span>;
 
 /** The real square pattern of a carton or a badge. */
 export const Tag = ({ of, number, side = 96 }: { of: "carton" | "badge"; number: number; side?: number }) => (
-  <img src={`/api/tag/${of}/${number}`} width={side} height={side} alt={t(`Square pattern ${number}`, `مربع نشان ${number}`)} className="tag" />
+  <img src={`/api/tag/${of}/${number}`} width={side} height={side} alt={`Square pattern ${number}`} className="tag" />
 );
 
 export function More({ onMore, busy }: { onMore: () => void; busy?: boolean }) {
   return (
     <B wide look="quiet" run={onMore} disabled={busy}>
-      {t("Show older", "پرانے دکھائیں")}
+      Show older
     </B>
   );
 }

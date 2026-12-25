@@ -3,7 +3,7 @@ import { ArrowRight, Bot, Camera, ChevronRight, Hand } from "lucide-react";
 import type { ReactNode } from "react";
 import { addressOf, useMay } from "../lib/me.tsx";
 import { A } from "../lib/route.tsx";
-import { ago, clock, date, many, moment, num, t } from "../lib/say.ts";
+import { ago, clock, date, dayAdd, dayOf, many, moment, num, today } from "../lib/say.ts";
 import { matchState, verdict, wayName } from "../lib/words.ts";
 import { L, Status } from "./bits.tsx";
 import { type Proof, Thumb, type View } from "./film.tsx";
@@ -65,18 +65,22 @@ export function Linked({ text, links = [] }: { text: string; links?: Happening["
 }
 
 export function Feed({ of, days, fresh }: { of: (Happening | Carried)[]; days?: boolean; fresh?: Set<string | number> }) {
+  let day = days ? today() : "";
   return (
     <ul className="feed">
       {of.map((e) => {
+        const its = days ? dayOf(e.at) : "";
+        const next = its !== day;
+        day = its;
         const seen = e.type === "movement" ? (e as Carried) : null;
         const proof = seen ? null : (e as Happening).proof?.find((p) => p.state === "ready" && p.kind !== "clip");
-        const when = days ? moment(e.at) : clock(e.at);
         return (
           <li key={`${e.type}${e.id}`} className={fresh?.has(e.id) ? "fresh" : undefined}>
-            <time dateTime={e.at}>{when}</time>
+            {next && <h4>{its === dayAdd(today(), -1) ? "Yesterday" : date(e.at)}</h4>}
+            <time dateTime={e.at}>{clock(e.at)}</time>
             {seen ? <CarriedLine of={seen} /> : <span><Linked text={e.text} links={(e as Happening).links} /></span>}
             {seen ? (
-              <A to={`/movement/${seen.id}`} aria-label={t("Open the film", "فلم کھولیں")}>
+              <A to={`/movement/${seen.id}`} aria-label="Open the film">
                 <Thumb id={seen.views[0]?.snapshot_id} ready={seen.views[0]?.snapshot === "ready"} />
               </A>
             ) : proof ? (
@@ -93,7 +97,7 @@ export function Feed({ of, days, fresh }: { of: (Happening | Carried)[]; days?: 
 
 export const Way = ({ of }: { of: Pick<Carried, "from_zone" | "to_zone"> }) => (
   <span className="way" dir="ltr">
-    {of.from_zone ?? "?"} <ArrowRight size={14} aria-hidden /> <span className="hidden">{t("to", "سے")}</span>
+    {of.from_zone ?? "?"} <ArrowRight size={14} aria-hidden /> <span className="hidden">to</span>
     {of.to_zone ?? "?"}
   </span>
 );
@@ -104,16 +108,16 @@ export function CarriedLine({ of: m }: { of: Carried }) {
   return (
     <span>
       <A to={`/movement/${m.id}`} className="link">
-        {t("Cameras saw", "کیمروں نے دیکھا")} {many(m.cartons, "carton", "cartons", "کارٹن")}
+        Cameras saw {many(m.cartons, "carton", "cartons")}
       </A>
       {m.person && ` · ${m.person}`}
       {m.carton && <> · <L>{m.carton}</L></>}
       <br />
       <span className="row wrap small soft">
         <Way of={m} />
-        {m.verdict === "pending" && <Status tone="warn">{t("not sure yet", "ابھی یقین نہیں")}</Status>}
+        {m.verdict === "pending" && <Status tone="warn">not sure yet</Status>}
         {loose && <Status tone="warn">{matchState(m.match_state).text}</Status>}
-        {m.after_hours && <Status tone="warn">{t("outside working hours", "کام کے اوقات کے بعد")}</Status>}
+        {m.after_hours && <Status tone="warn">outside working hours</Status>}
       </span>
     </span>
   );
@@ -128,7 +132,7 @@ export function CarriedCard({ of: m, days }: { of: Carried; days?: boolean }) {
       <span className="grow stack tight">
         <span className="row wrap">
           <b>
-            {wayName(m.direction)} · {many(m.cartons, "carton", "cartons", "کارٹن")}
+            {wayName(m.direction)} · {many(m.cartons, "carton", "cartons")}
           </b>
           <span className="small soft n">{days ? moment(m.at) : clock(m.at)}</span>
         </span>
@@ -183,7 +187,7 @@ export const ActorIcon = ({ of }: { of: string | undefined }) => (of === "camera
 
 export const Pieces = ({ n, pack }: { n: number; pack?: number | null }) => (
   <>
-    <span className="n">{num(n)}</span> {n === 1 ? t("piece", "پیس") : t("pieces", "پیس")}
+    <span className="n">{num(n)}</span> {n === 1 ? "piece" : "pieces"}
     {pack ? <span className="soft small"> ({inCartons(n, pack)})</span> : null}
   </>
 );
@@ -191,6 +195,6 @@ export const Pieces = ({ n, pack }: { n: number; pack?: number | null }) => (
 export function inCartons(n: number, pack: number): string {
   const c = Math.trunc(n / pack);
   const rest = n - c * pack;
-  return [c ? many(c, "carton", "cartons", "کارٹن") : "", rest ? `${num(rest)} ${t("loose", "کھلے")}` : ""].filter(Boolean).join(" + ") || "0";
+  return [c ? many(c, "carton", "cartons") : "", rest ? `${num(rest)} ${"loose"}` : ""].filter(Boolean).join(" + ") || "0";
 }
 export const DayLine = ({ at }: { at: string }) => <span className="n">{date(at)}</span>;

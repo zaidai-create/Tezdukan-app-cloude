@@ -268,9 +268,9 @@ LEARNING: dict[str, tuple[str, str]] = {
 # Lines of the daily report and short facts in answers.
 REPORT: dict[str, tuple[str, str]] = {
     "day_title": ("{site}, {day}", "{site}، {day}"),
-    "in_line": ("Came in: {cartons} in {n} deliveries", "آیا: {n} ڈیلیوریوں میں {cartons}"),
+    "in_line": ("Came in: {cartons} in {deliveries}", "آیا: {deliveries} میں {cartons}"),
     "in_none": ("No delivery was recorded", "کوئی ڈیلیوری درج نہیں ہوئی"),
-    "out_line": ("Went out: {cartons} in {n} dispatches", "گیا: {n} ڈسپیچ میں {cartons}"),
+    "out_line": ("Went out: {cartons} in {dispatches}", "گیا: {dispatches} میں {cartons}"),
     "out_none": ("No dispatch was recorded", "کوئی ڈسپیچ درج نہیں ہوا"),
     "seen_line": ("Seen by the cameras at the gate: {in} in, {out} out", "گیٹ پر کیمروں نے دیکھا: {in} اندر، {out} باہر"),
     "unsure_line": ("{n} gate movements are still waiting for an answer", "گیٹ کی {n} حرکتیں ابھی جواب کی منتظر ہیں"),
@@ -338,6 +338,14 @@ def cartons(n: int | None, lang: str) -> str:
 
 def pieces(n: int | None, lang: str) -> str:
     return f"{n or 0:,} پیس" if lang == "ur" else f"{n} piece" if n == 1 else f"{n or 0:,} pieces"
+
+
+def deliveries_n(n: int, lang: str) -> str:
+    return f"{n} ڈیلیوری" if lang == "ur" else "1 delivery" if n == 1 else f"{n} deliveries"
+
+
+def dispatches_n(n: int, lang: str) -> str:
+    return f"{n} ڈسپیچ" if lang == "ur" else "1 dispatch" if n == 1 else f"{n} dispatches"
 
 
 def people(n: int, lang: str) -> str:

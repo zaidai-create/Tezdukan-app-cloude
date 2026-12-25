@@ -1,7 +1,7 @@
 /** A part of a camera picture with the cartons the detector marked. A person can take marks away and draw new ones. */
 import { Undo2 } from "lucide-react";
 import { type PointerEvent, useRef, useState } from "react";
-import { num, t } from "../lib/say.ts";
+import { num } from "../lib/say.ts";
 import { B } from "./bits.tsx";
 
 export type Mark = [kind: string, score: number, x0: number, y0: number, x1: number, y1: number];
@@ -39,7 +39,7 @@ export function MarkedPicture({ frame, marks, onChange }: { frame: Frame; marks:
       className={`marks${onChange ? " edit" : ""}`}
       viewBox={`${x0 * w} ${y0 * h} ${(x1 - x0) * w} ${(y1 - y0) * h}`}
       role="img"
-      aria-label={t(`Picture with ${marks.length} marked cartons`, `تصویر، ${marks.length} کارٹن پر نشان`)}
+      aria-label={`Picture with ${marks.length} marked cartons`}
       onPointerDown={(e) => {
         if (!onChange) return;
         svg.current?.setPointerCapture(e.pointerId);
@@ -75,18 +75,18 @@ export function MarkEditor({ frame, onSave, onCancel }: { frame: Frame; onSave: 
   return (
     <div className="stack">
       <p>
-        <b>{t("Tap a wrong mark to remove it. Draw a box around a carton that was missed.", "غلط نشان کو چھو کر ہٹائیں۔ جو کارٹن رہ گیا اس کے گرد خانہ بنائیں۔")}</b>
+        <b>Tap a wrong mark to remove it. Draw a box around a carton that was missed.</b>
       </p>
       <MarkedPicture frame={frame} marks={marks} onChange={(m) => setSteps([...steps, m])} />
       <div className="row wrap">
         <B look="go" run={() => onSave(marks)}>
-          {t(`These ${num(cartons)} are right`, `یہ ${num(cartons)} درست ہیں`)}
+          {`These ${num(cartons)} are right`}
         </B>
         <B icon={Undo2} disabled={steps.length < 2} run={() => setSteps(steps.slice(0, -1))}>
-          {t("One step back", "ایک قدم واپس")}
+          One step back
         </B>
         <B look="quiet" run={onCancel}>
-          {t("Leave it", "رہنے دیں")}
+          Leave it
         </B>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { act } from "../lib/api.ts";
 import { refresh } from "../lib/data.ts";
 import { useMay } from "../lib/me.tsx";
 import { A, useTitle } from "../lib/route.tsx";
-import { clock, dayOf, dayName, many, moment, num, t } from "../lib/say.ts";
+import { clock, dayOf, dayName, many, moment, num } from "../lib/say.ts";
 import { deliveryState, dispatchState, matchState, verdict, wayName } from "../lib/words.ts";
 import { B, Card, Cell, Field, Head, In, L, Load, Note, Sheet, Status } from "../ui/bits.tsx";
 import { MovementFilm } from "../ui/film.tsx";
@@ -36,7 +36,7 @@ export interface MovementPage extends Carried {
 export const answerMovement = (movement: string, answer: "yes" | "no" | "unsure") => act("movement_review", { movement, answer }).then(() => refresh());
 
 export function MovementScreen({ id }: { id: string }) {
-  useTitle(t("A movement", "ایک نقل و حرکت"));
+  useTitle("A movement");
   return (
     <div className="page">
       <Load<MovementPage> path={`/api/movement/${id}`} lines={7}>
@@ -53,43 +53,43 @@ function Movement({ m }: { m: MovementPage }) {
   const seconds = Math.max(1, Math.round((Date.parse(m.ended_at) - Date.parse(m.at)) / 1000));
   return (
     <>
-      <Head to="/search" title={`${wayName(m.direction)}: ${many(m.cartons, "carton", "cartons", "کارٹن")}`} under={`${dayName(dayOf(m.at))}, ${clock(m.at)}`} />
+      <Head to="/search" title={`${wayName(m.direction)}: ${many(m.cartons, "carton", "cartons")}`} under={`${dayName(dayOf(m.at))}, ${clock(m.at)}`} />
       <div className="two">
         <div className="stack">
-          {m.views.length ? m.views.map((x) => <MovementFilm key={x.camera_id} view={x} />) : <Note>{t("The films of this moment are no longer kept.", "اس لمحے کی فلمیں اب محفوظ نہیں۔")}</Note>}
+          {m.views.length ? m.views.map((x) => <MovementFilm key={x.camera_id} view={x} />) : <Note>The films of this moment are no longer kept.</Note>}
         </div>
         <div className="stack wide">
           {may("review.answer") && (
             <section className="stack">
-              <h2>{t("Is somebody really carrying goods here?", "کیا یہاں واقعی کوئی مال لے جا رہا ہے؟")}</h2>
+              <h2>Is somebody really carrying goods here?</h2>
               <div className="row wrap">
-                <B icon={X} aria-pressed={m.verdict === "no"} look={m.verdict === "no" ? "go" : undefined} run={() => answerMovement(m.id, "no")} done={t("Saved", "محفوظ")}>
-                  {t("No", "نہیں")}
+                <B icon={X} aria-pressed={m.verdict === "no"} look={m.verdict === "no" ? "go" : undefined} run={() => answerMovement(m.id, "no")} done="Saved">
+                  No
                 </B>
-                <B icon={Check} aria-pressed={m.verdict === "yes"} look={m.verdict === "yes" ? "go" : undefined} run={() => answerMovement(m.id, "yes")} done={t("Saved", "محفوظ")}>
-                  {t("Yes", "ہاں")}
+                <B icon={Check} aria-pressed={m.verdict === "yes"} look={m.verdict === "yes" ? "go" : undefined} run={() => answerMovement(m.id, "yes")} done="Saved">
+                  Yes
                 </B>
-                <B icon={CircleHelp} aria-pressed={m.verdict === "unsure"} look={m.verdict === "unsure" ? "go" : "quiet"} run={() => answerMovement(m.id, "unsure")} done={t("Saved", "محفوظ")}>
-                  {t("Can't tell", "پتہ نہیں")}
+                <B icon={CircleHelp} aria-pressed={m.verdict === "unsure"} look={m.verdict === "unsure" ? "go" : "quiet"} run={() => answerMovement(m.id, "unsure")} done="Saved">
+                  Can't tell
                 </B>
               </div>
             </section>
           )}
           <div className="label">
             <div className="cells">
-              <Cell long name={t("Way", "راستہ")}>
+              <Cell long name="Way">
                 <Way of={m} />
               </Cell>
-              <Cell long name={t("Time", "وقت")} under={t(`${num(seconds)} seconds`, `${num(seconds)} سیکنڈ`)}>
+              <Cell long name="Time" under={`${num(seconds)} seconds`}>
                 {clock(m.at)}
               </Cell>
             </div>
             <div className="cells">
-              <Cell long name={t("Who", "کون")} under={m.person_from === "badge" ? t("read from the badge", "بیج سے پڑھا") : undefined}>
-                {m.person ?? t("Not known", "معلوم نہیں")}
+              <Cell long name="Who" under={m.person_from === "badge" ? "read from the badge" : undefined}>
+                {m.person ?? "Not known"}
               </Cell>
-              <Cell long name={t("Carton label", "کارٹن کا لیبل")} to={m.carton_id ? `/carton/${m.carton_id}` : undefined}>
-                {m.carton ? <L>{m.carton}</L> : t("Not read", "نہیں پڑھا گیا")}
+              <Cell long name="Carton label" to={m.carton_id ? `/carton/${m.carton_id}` : undefined}>
+                {m.carton ? <L>{m.carton}</L> : "Not read"}
               </Cell>
             </div>
             <div className="row wrap">
@@ -109,13 +109,13 @@ function Movement({ m }: { m: MovementPage }) {
             </div>
           </div>
           {m.near && <Explain movements={[m.id]} near={m.near} />}
-          <Card title={t("Its story", "اس کی کہانی")} flush>
+          <Card title="Its story" flush>
             <Feed of={m.events} days />
             <p className="ai-line small soft">
               <Bot size={16} aria-hidden />{" "}
               {m.model
-                ? t(`The AI (version ${m.model.version}) gave it ${num(Math.round(m.score * 100))} of 100 for “carrying”.`, `اے آئی (ورژن ${m.model.version}) نے "اٹھا کر لے جانے" کو 100 میں سے ${num(Math.round(m.score * 100))} دیے۔`)
-                : t("Marked by a person.", "انسان نے درج کیا۔")}
+                ? `The AI (version ${m.model.version}) gave it ${num(Math.round(m.score * 100))} of 100 for “carrying”.`
+                : "Marked by a person."}
             </p>
           </Card>
         </div>
@@ -137,7 +137,7 @@ export function Explain({ movements, near }: { movements: string[]; near: Near }
   };
   return (
     <section className="stack">
-      <h2>{t("Which record belongs to this?", "یہ کس ریکارڈ کا مال ہے؟")}</h2>
+      <h2>Which record belongs to this?</h2>
       {rows.length ? (
         <ul className="card flush list">
           {rows.map((r) => {
@@ -148,32 +148,32 @@ export function Explain({ movements, near }: { movements: string[]; near: Near }
                   <A to={`/${r.type === "dispatch" ? "out" : "in"}/${r.id}`} className="link code">
                     <b>{r.code}</b>
                   </A>{" "}
-                  {r.customer ?? r.supplier} · {many(r.cartons, "carton", "cartons", "کارٹن")}
+                  {r.customer ?? r.supplier} · {many(r.cartons, "carton", "cartons")}
                   <br />
                   <span className="small soft">
                     {moment(r.created_at ?? r.opened_at ?? r.at)} · {s.text}
                   </span>
                 </span>
-                <B small icon={Link2} run={() => explain(r.type, r.id)} done={t("Connected", "جوڑ دیا")}>
-                  {t("This one", "یہی")}
+                <B small icon={Link2} run={() => explain(r.type, r.id)} done="Connected">
+                  This one
                 </B>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="soft">{t("No delivery or dispatch was recorded within three hours.", "تین گھنٹے کے اندر کوئی ڈیلیوری یا ڈسپیچ درج نہیں ہوئی۔")}</p>
+        <p className="soft">No delivery or dispatch was recorded within three hours.</p>
       )}
       <B look="quiet" run={() => setOwn(true)}>
-        {t("Something else: write it down", "کچھ اور: لکھ دیں")}
+        Something else: write it down
       </B>
       {own && (
-        <Sheet title={t("What was it?", "یہ کیا تھا؟")} onClose={() => setOwn(false)}>
-          <Field name={t("In your words", "اپنے الفاظ میں")} hint={t("This is kept in the book of the warehouse.", "یہ گودام کی کتاب میں محفوظ رہے گا۔")}>
+        <Sheet title="What was it?" onClose={() => setOwn(false)}>
+          <Field name="In your words" hint="This is kept in the book of the warehouse.">
             <In value={note} onText={setNote} autoFocus maxLength={300} />
           </Field>
-          <B look="go" disabled={!note.trim()} run={() => explain(null, null, note.trim()).then(() => setOwn(false))} done={t("Saved", "محفوظ")}>
-            {t("Save", "محفوظ کریں")}
+          <B look="go" disabled={!note.trim()} run={() => explain(null, null, note.trim()).then(() => setOwn(false))} done="Saved">
+            Save
           </B>
         </Sheet>
       )}
