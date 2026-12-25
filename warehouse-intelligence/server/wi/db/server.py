@@ -99,8 +99,27 @@ class Server:
                     raise SystemExit(f"The records in {self.data} need PostgreSQL {need}, which is not on this computer.")
             if not have:
                 raise SystemExit("The programs of PostgreSQL are missing. Install them with: uv sync --extra try   (or, on Ubuntu: sudo apt install postgresql)")
-            self._programs = have[0]
+            self._programs = self._within_reach(have[0])
         return self._programs
+
+    def _within_reach(self, folder: Path) -> Path:
+        """Started by root, the server runs as another user, who may not enter root's folders. Then it gets a copy."""
+        if not self.user:
+            return folder
+        with contextlib.suppress(PermissionError):
+            subprocess.run([_program(folder, "postgres"), "--version"], capture_output=True, check=False, cwd="/", **self.user)
+            return folder
+        # The libraries lie beside the package and are found by their place relative to the programs.
+        package = folder.parent.parent
+        own = self.home / f"programs-{version(folder)}"
+        if not own.exists():
+            part = self.home / "programs.part"
+            shutil.rmtree(part, ignore_errors=True)
+            shutil.copytree(folder.parent, part / package.name / folder.parent.name, symlinks=True)
+            if (libraries := package.with_name(f"{package.name}.libs")).exists():
+                shutil.copytree(libraries, part / libraries.name, symlinks=True)
+            part.rename(own)
+        return own / package.name / folder.parent.name / folder.name
 
     def _run(self, name: str, *words: Any, seconds: float = 120) -> int:
         """Nothing is read through a pipe: the server would keep its end open, and on Windows this would wait for ever."""
@@ -126,6 +145,8 @@ class Server:
         raise RuntimeError(f"The database did not start. Its last words, from {self.home / 'log'}:\n{self.last_words()}")
 
     def stop(self) -> None:
+        if not (self.data / "postmaster.pid").exists():
+            return  # it never came up
         if self._run("pg_ctl", "-D", self.data, "-m", "fast", "-w", "-t", "30", "stop") != 0:
             self._run("pg_ctl", "-D", self.data, "-m", "immediate", "-w", "-t", "20", "stop")
 

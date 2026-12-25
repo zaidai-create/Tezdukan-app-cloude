@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import signal
@@ -64,12 +65,27 @@ class Window:
         if WINDOWS:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.run.pid)], capture_output=True, check=False)
         else:
-            os.killpg(self.run.pid, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):  # it ended by itself
+                os.killpg(self.run.pid, signal.SIGKILL)
         self.run.wait(30)
         time.sleep(5)
 
 
+def tell_logs() -> None:
+    for log in sorted((home() / "logs").glob("*.log")):
+        words = log.read_text(encoding="utf-8", errors="replace").strip().split("\n")
+        print(f"--- {log.name}", *words[-40:], sep="\n", flush=True)
+
+
 def main() -> int:
+    try:
+        return trial()
+    except BaseException:
+        tell_logs()
+        raise
+
+
+def trial() -> int:
     window = Window()
     try:
         address, door = window.wait(FIRST)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import http.server
+import os
 import re
 import shutil
 import socket
@@ -67,6 +68,24 @@ def test_it_comes_up_again_after_a_window_was_killed_and_after_a_power_cut(serve
     again.start()
     with psycopg.connect(again.address()) as db:
         assert db.execute("select n from kept").fetchone()[0] == 7
+
+
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() != 0, reason="only root starts it as another user")
+def test_root_may_keep_the_programs_in_a_closed_folder(tmp_path, monkeypatch):
+    programs, closed = folders()[0], tmp_path / "closed"
+    package = programs.parents[1]
+    for part in (package, package.with_name(f"{package.name}.libs")):
+        if part.exists():
+            shutil.copytree(part, closed / part.name, symlinks=True)
+    closed.chmod(0o700)
+    monkeypatch.setattr("wi.db.server.folders", lambda: [closed / programs.relative_to(package.parent)])
+    s = Server(tmp_path / "database")
+    s.stop()  # nothing runs yet: nothing happens
+    try:
+        with s, psycopg.connect(s.address()) as db:
+            assert db.execute("select 1").fetchone() == (1,)
+    finally:
+        shutil.rmtree(s.home, ignore_errors=True)
 
 
 def test_an_empty_setting_is_no_setting(tmp_path):

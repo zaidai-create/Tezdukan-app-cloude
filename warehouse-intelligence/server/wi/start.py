@@ -153,6 +153,11 @@ class Program:
     def log(self) -> Path:
         return self.home / "logs" / f"{self.name}.log"
 
+    def last_words(self, lines: int = 8) -> list[str]:
+        with contextlib.suppress(OSError):
+            return self.log.read_text(encoding="utf-8", errors="replace").strip().split("\n")[-lines:]
+        return ["(nothing)"]
+
     def run(self) -> None:
         self.log.parent.mkdir(exist_ok=True)
         with contextlib.suppress(OSError):
@@ -316,7 +321,8 @@ def start(folder: Path | None = None, port: int | None = None, browser: bool = T
         for p in programs:
             p.run()
         if not _answers(s, programs, stop):
-            say(f"\nThe screens did not come up. What went wrong is in {programs[0].log}")
+            say(f"\nThe screens did not come up. These are the last words, from {programs[0].log}:\n")
+            say("\n".join(f"    {line}" for line in programs[0].last_words()))
             return 1
         _welcome(s)
         if browser:
