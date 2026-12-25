@@ -1,6 +1,7 @@
 import type { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { formatRs } from "@/lib/money";
+import { riderReasonOf } from "@/features/riders/schemas";
 import type { AppNotification } from "./schemas";
 
 type NotificationsT = ReturnType<typeof useTranslations<"notifications">>;
@@ -30,6 +31,12 @@ const couponWords = {
   "coupon.thanks": "events.couponThanksBody",
 } as const;
 type RuleCoupon = keyof typeof couponWords;
+
+/** A rider's reason is a word of the app, not a sentence somebody typed. */
+const riderReason = (t: NotificationsT, d: AppNotification["data"]): string | null => {
+  const reason = riderReasonOf(str(d.reason));
+  return reason ? t(`events.riderReasons.${reason}`) : str(d.reason) || null;
+};
 
 const taskRules = ["dukan_new", "dukan_quiet", "dukan_missed", "review_bad"] as const;
 
@@ -163,6 +170,53 @@ export function notificationText(
     case "customer_order.moved_by_team":
     case "order.moved_by_team":
       return { title: t("events.movedByTeam", { number }), body: n.body };
+    case "rider.welcome":
+      return { title: t("events.riderWelcome"), body: t("events.riderWelcomeBody") };
+    case "rider.job":
+      return {
+        title: t("events.riderJob"),
+        body: t("events.riderJobBody", { shop: str(d.shop_name), number }),
+      };
+    case "rider.gone":
+      return { title: t("events.riderGone"), body: null };
+    case "rider.off":
+      return { title: t("events.riderOff", { number }), body: str(d.shop_name) || null };
+    case "rider.take_back":
+      return { title: t("events.riderTakeBack", { number }), body: str(d.shop_name) || null };
+    case "rider.needed":
+      return { title: t("events.riderNeeded"), body: `${str(d.shop_name)}, ${number}` };
+    case "rider.coming":
+      return { title: t("events.riderComing", { name: str(d.name), number }), body: null };
+    case "rider.delivered":
+      return { title: t("events.riderDelivered", { name: str(d.name), number }), body: null };
+    case "rider.none":
+      return { title: t("events.riderNone", { number }), body: t("events.riderNoneBody") };
+    case "rider.problem":
+      return {
+        title: t("events.riderProblem", { name: str(d.name), number }),
+        body: riderReason(t, d),
+      };
+    case "rider.gave_back":
+      return {
+        title: t("events.riderGaveBack", { name: str(d.name), number }),
+        body: riderReason(t, d),
+      };
+    case "rider.handed":
+      return {
+        title: t("events.riderHanded", { amount: formatRs(num(d.amount_paisa)) }),
+        body: null,
+      };
+    case "rider.paid":
+      return {
+        title: t("events.riderPaid", { amount: formatRs(num(d.amount_paisa)) }),
+        body: null,
+      };
+    case "rider.cash_fix":
+    case "rider.pay_fix":
+      return {
+        title: t("events.riderFixed", { amount: formatRs(num(d.amount_paisa)) }),
+        body: null,
+      };
     case "area.paused":
       return { title: t("events.areaPaused", { area: str(d.area) }), body: str(d.reason) || null };
     case "area.resumed":

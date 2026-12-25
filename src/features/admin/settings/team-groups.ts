@@ -150,6 +150,18 @@ export function teamSpecs(t: T, { areas = [] }: { areas?: Option[] } = {}) {
           label: t(`settings.options.assign.${value}`),
         })),
       },
+      {
+        kind: "choice",
+        name: "which",
+        label: f("riders.which"),
+        required: true,
+        options: (["asked", "all"] as const).map((value) => ({
+          value,
+          label: t(`settings.options.which.${value}`),
+        })),
+      },
+      number("riders", "accept_minutes", minutes, 1, 30),
+      number("riders", "jobs", orders, 1, 6),
       number("riders", "reach_m", t("units.km"), 0.5, 50, { scale: 1000, decimals: 1 }),
       rupees("riders", "pay_paisa"),
       rupees("riders", "cash_limit_paisa"),

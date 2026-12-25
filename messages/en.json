@@ -830,7 +830,35 @@
       "couponBackBody": "We miss you. Type {code} in the cart, until {date}.",
       "couponThanksBody": "Thank you for ordering again and again. Type {code} in the cart, until {date}.",
       "duesReminder": "{amount} to pay to TezDukan",
-      "duesReminderBody": "You see what it is for under Hisab. Already paid? Then tell us in the chat."
+      "duesReminderBody": "You see what it is for under Hisab. Already paid? Then tell us in the chat.",
+      "riderReasons": {
+        "bike": "Bike broke down",
+        "far": "Too far",
+        "sick": "Not well",
+        "shop_closed": "The dukan is closed",
+        "not_ready": "The goods are not ready",
+        "no_answer": "Nobody opens or answers",
+        "wrong_address": "The address is wrong",
+        "no_money": "The customer will not pay",
+        "accident": "An accident"
+      },
+      "riderWelcome": "You are a TezDukan rider",
+      "riderWelcomeBody": "Open the app and turn duty on to get orders.",
+      "riderJob": "New order for you",
+      "riderJobBody": "{shop}, {number}. Open it and say yes.",
+      "riderGone": "The order went to another rider",
+      "riderOff": "Order {number} is off. You need not go.",
+      "riderTakeBack": "Order {number} is off. Take the goods back.",
+      "riderNeeded": "An order needs a rider",
+      "riderComing": "{name} is coming for order {number}",
+      "riderDelivered": "{name} delivered order {number}",
+      "riderNone": "No rider for order {number}",
+      "riderNoneBody": "Please bring it yourself.",
+      "riderProblem": "{name} has a problem with order {number}",
+      "riderGaveBack": "{name} gave back order {number}",
+      "riderHanded": "TezDukan received {amount} cash from you",
+      "riderPaid": "TezDukan paid you {amount}",
+      "riderFixed": "Your account was corrected by {amount}"
     },
     "push": {
       "title": "Phone notifications",
@@ -850,7 +878,8 @@
       "hint": {
         "dukandar": "Get a sound and a notification the moment a customer orders.",
         "distributor": "Hear new orders from dukans instantly, even when the app is closed.",
-        "customer": "Know when your order is accepted and on the way."
+        "customer": "Know when your order is accepted and on the way.",
+        "rider": "Your phone rings the moment an order is for you."
       },
       "action": "Turn on",
       "blockedTitle": "Notifications are blocked",
@@ -2271,7 +2300,8 @@
         "coupon": "Coupon paid by TezDukan",
         "payment": "You paid",
         "payout": "TezDukan paid you",
-        "adjustment": "Correction"
+        "adjustment": "Correction",
+        "rider": "Order brought by a TezDukan rider"
       }
     },
     "score": {
@@ -2963,9 +2993,12 @@
         "riders": {
           "on": "TezDukan riders",
           "assign": "Who picks the rider",
-          "reach_m": "Rider at most this far from the dukan",
-          "pay_paisa": "Rider earns per delivery",
-          "cash_limit_paisa": "Cash a rider may hold"
+          "reach_m": "At most this far from the dukan",
+          "pay_paisa": "Pay per delivery",
+          "cash_limit_paisa": "Cash a rider may hold",
+          "which": "Which orders",
+          "accept_minutes": "Time to say yes",
+          "jobs": "Orders at once"
         },
         "quality": {
           "good_score": "Good from",
@@ -3094,7 +3127,7 @@
         },
         "assign": {
           "team": "Our team",
-          "auto": "The app, by itself"
+          "auto": "The app, nearest first"
         },
         "share": {
           "open": "Whoever takes it",
@@ -3103,6 +3136,10 @@
         "files": {
           "owners": "Only owners",
           "desks": "Each desk its own lists"
+        },
+        "which": {
+          "asked": "When a dukan asks",
+          "all": "Every delivery"
         }
       },
       "tongue": "Language of these words",
@@ -3280,7 +3317,8 @@
         "quality": "Quality",
         "mywork": "My work",
         "security": "Security",
-        "automatic": "Automatic"
+        "automatic": "Automatic",
+        "riders": "Riders"
       },
       "hints": {
         "overview": "Sales, orders and what is waiting",
@@ -3305,7 +3343,8 @@
         "live": "Every order on its way, minute by minute",
         "quality": "How well each dukan serves",
         "security": "Your PIN, devices and the lock",
-        "automatic": "Coupons, calls and reminders that run by themselves"
+        "automatic": "Coupons, calls and reminders that run by themselves",
+        "riders": "Who is on duty, who carries what, and their cash"
       }
     },
     "jumps": {
@@ -3464,6 +3503,18 @@
       "busyHours": {
         "label": "Busiest hours",
         "words": "report heat map weekday hour peak time orders"
+      },
+      "riderMap": {
+        "label": "Where are the riders?",
+        "words": "rider map live location duty delivery boy"
+      },
+      "riderCash": {
+        "label": "Cash with riders",
+        "words": "rider cash collect pay salary earnings hand in"
+      },
+      "riderRules": {
+        "label": "Rider rules and pay",
+        "words": "rider settings automatic assign pay per delivery cash limit"
       }
     },
     "noDesk": {
@@ -3506,7 +3557,11 @@
       "nobody_there": "Nobody is in this group now.",
       "panel_locked": "The panel has locked itself. Enter your PIN to go on.",
       "pin_needed": "This needs your PIN.",
-      "files_for_owners": "Only owners may take files out of the panel."
+      "files_for_owners": "Only owners may take files out of the panel.",
+      "rider_has_it": "The rider has the goods already.",
+      "rider_not_ready": "This rider cannot take orders now. They may be stopped or without an account.",
+      "job_gone": "This order needs no rider any more.",
+      "too_much": "That is more than there is on the account."
     },
     "reason": {
       "label": "Why?",
@@ -3725,7 +3780,11 @@
       "topic_id": "Topic",
       "body_ur": "Message in Urdu",
       "body_roman": "Message in Roman Urdu",
-      "made_for": "Why"
+      "made_for": "Why",
+      "vehicle": "Rides",
+      "plate": "Number plate",
+      "pay_paisa": "Pay per delivery",
+      "rider": "Rider"
     },
     "places": {
       "none": "Nothing",
@@ -3831,7 +3890,8 @@
         "money": "Commission",
         "care": "Customer care rules",
         "security": "Panel lock rules",
-        "rules": "Automatic work"
+        "rules": "Automatic work",
+        "riders": "Rider rules"
       },
       "actions": {
         "flag_saved": "App switch changed",
@@ -3932,7 +3992,13 @@
         "security_device_approved": "Device let in",
         "security_device_ended": "Device signed out",
         "security_device_refused": "Device shut out",
-        "coupon_by_rule": "Coupon made by itself"
+        "coupon_by_rule": "Coupon made by itself",
+        "rider_added": "Rider added",
+        "rider_saved": "Rider changed",
+        "rider_given": "Order given to a rider",
+        "rider_taken_off": "Rider taken off an order",
+        "rider_money": "Rider's account changed",
+        "rider_money_voided": "Rider's entry taken out"
       },
       "recent": "Recent changes",
       "recentHint": "One tap takes a change back.",
@@ -4244,6 +4310,12 @@
         "welcome": "Welcome",
         "back": "Come back",
         "thanks": "Thank you"
+      },
+      "vehicle": {
+        "bike": "Motorbike",
+        "cycle": "Bicycle",
+        "car": "Car or rickshaw",
+        "foot": "On foot"
       }
     },
     "shops": {
@@ -4833,7 +4905,8 @@
         "payout": "TezDukan paid",
         "adjustment": "Correction",
         "share": "{percent, number}% of {base}",
-        "crossedOut": "Taken out, does not count"
+        "crossedOut": "Taken out, does not count",
+        "rider": "Order brought by our rider"
       },
       "crossOut": {
         "label": "Take out {amount}",
@@ -5793,7 +5866,10 @@
       "lateCount": "{count, plural, one {# late} other {# late}}",
       "more": "More for order {number}",
       "chatDukan": "WhatsApp to the dukan",
-      "openDukan": "Open the dukan"
+      "openDukan": "Open the dukan",
+      "rider": "Rider: {name}",
+      "riderWanted": "Needs a rider",
+      "callRider": "Call the rider"
     },
     "quality": {
       "title": "Quality",
@@ -6053,6 +6129,152 @@
       "orders": "{count, plural, one {# order} other {# orders}}",
       "calls": "{count, plural, one {# call} other {# calls}}",
       "reminders": "{count, plural, one {# reminder} other {# reminders}}"
+    },
+    "riders": {
+      "title": "Riders",
+      "hints": {
+        "now": "Who is on duty, where they are, and who carries which order.",
+        "riders": "Everybody who delivers for TezDukan, their cash and their pay.",
+        "rules": "When our riders go, what they earn and how much cash they may hold."
+      },
+      "tabs": {
+        "now": "Now",
+        "riders": "Riders",
+        "rules": "Rules"
+      },
+      "add": "Add a rider",
+      "addHint": "They sign in with this number and find their work in the app.",
+      "edit": "Edit",
+      "open": "Open riders",
+      "openRules": "Open the rules",
+      "anywhere": "Anywhere",
+      "phoneHint": "The number they sign in with.",
+      "payHint": "Empty: the same as everybody.",
+      "none": "No riders yet",
+      "noneHint": "Add your first rider with a name and a phone number.",
+      "offTitle": "TezDukan riders are off",
+      "offBody": "Dukans bring their orders themselves. Turn riders on in the rules, and dukans can ask for one.",
+      "stats": {
+        "duty": "On duty",
+        "of": "{some} of {all}",
+        "wanted": "Need a rider",
+        "cash": "Cash they hold",
+        "done": "Done today",
+        "month": "Last 30 days",
+        "time": "Time per order"
+      },
+      "columns": {
+        "rider": "Rider",
+        "now": "Now",
+        "month": "Last 30 days",
+        "cash": "Holds cash",
+        "owed": "We owe"
+      },
+      "state": {
+        "on": "On duty",
+        "off": "Off duty",
+        "stopped": "Stopped",
+        "waiting": "Has not signed in"
+      },
+      "job": {
+        "wanted": "Needs a rider",
+        "given": "Asked",
+        "going": "To the dukan",
+        "picked": "To the customer",
+        "delivered": "Delivered",
+        "cancelled": "Off"
+      },
+      "jobs": "{count, plural, =0 {Free} one {# order} other {# orders}}",
+      "done": "{count, plural, one {# delivery} other {# deliveries}}",
+      "minutes": "{count, number} min",
+      "away": "{km} km away",
+      "holds": "holds {amount}",
+      "cash": "{amount} cash",
+      "paidOnline": "Paid",
+      "saidNo": "said no",
+      "refused": "{count, plural, one {Said no once} other {Said no # times}}",
+      "refusedBy": "{count, plural, one {One rider could not take it} other {# riders could not take it}}",
+      "callOne": "Call {name}",
+      "change": "Change",
+      "mapLabel": "Riders on duty and the orders they carry",
+      "noJobs": "Nothing to carry now",
+      "noJobsHint": "An order shows here as soon as a dukan asks for a rider.",
+      "noJobsHere": "Nothing here now",
+      "jobsTitle": "Orders",
+      "noDone": "No orders yet",
+      "account": "Account",
+      "accountHint": "Customers' cash they hold, and what we owe for the work.",
+      "noAccount": "Nothing yet",
+      "noAccountHint": "Every delivery writes itself here.",
+      "tooMuchCash": "At the limit. No new cash orders until some is handed in.",
+      "cashWord": "Cash",
+      "payWord": "Pay",
+      "stop": "Stop",
+      "stopTitle": "Stop {name}?",
+      "stopBody": "They get no more orders. Their account and past deliveries stay.",
+      "stopped": "Stopped",
+      "start": "Start again",
+      "started": "May work again",
+      "lines": {
+        "took": "Took from the customer",
+        "handed": "Handed in",
+        "cash_fix": "Cash corrected",
+        "earned": "Earned",
+        "paid": "Paid out",
+        "pay_fix": "Pay corrected"
+      },
+      "give": {
+        "title": "Who takes it?",
+        "short": "Give to a rider",
+        "done": "Given to {name}",
+        "back": "The dukan delivers it",
+        "has": "Has it",
+        "dukan": "Back to the dukan",
+        "dukanHint": "Nobody free? The dukan brings it itself, and is told so."
+      },
+      "money": {
+        "title": "Rider's account",
+        "take": "Cash in",
+        "pay": "Pay out",
+        "fix": "Correct",
+        "kind": "What happened",
+        "kinds": {
+          "handed": "Cash handed in",
+          "paid": "Pay given",
+          "cash_fix": "Correct cash",
+          "pay_fix": "Correct pay"
+        },
+        "kindHint": {
+          "handed": "The rider gave you customers' cash.",
+          "paid": "You paid the rider for the work.",
+          "cash_fix": "The cash figure is wrong. Say why.",
+          "pay_fix": "A bonus or a deduction. Say why."
+        },
+        "side": "The figure goes",
+        "less": "Down",
+        "more": "Up",
+        "cashAfter": "Cash with the rider",
+        "payAfter": "What we owe",
+        "told": "The rider is told at once.",
+        "done": {
+          "handed": "Cash from {name} written down",
+          "paid": "Pay for {name} written down",
+          "cash_fix": "Cash of {name} corrected",
+          "pay_fix": "Pay of {name} corrected"
+        },
+        "crossOutBody": "It stops counting at once. The line stays in the account, struck through."
+      },
+      "rules": {
+        "on": "Dukans can ask for a rider, and your riders get orders.",
+        "off": "Dukans bring their orders themselves.",
+        "work": "Who goes, and when",
+        "workHint": "No answer in time: the next rider is asked. Nobody free: your team hears of it.",
+        "money": "Pay and cash",
+        "moneyHint": "A rider at the limit gets only orders that are paid already."
+      },
+      "onOrder": "Rider",
+      "onOrderHint": "Where TezDukan's rider is with this order.",
+      "onOrderNone": "No rider. The dukan brings it."
     }
   },
   "map": {
@@ -6336,5 +6558,118 @@
     "call": "Call us",
     "email": "Email",
     "hours": "Our team answers {hours}"
+  },
+  "riders": {
+    "title": "Salam, {name}",
+    "offline": "No network. The newest orders may be missing.",
+    "stopped": "Your work is stopped for now. Call TezDukan.",
+    "onDuty": "On duty",
+    "offDuty": "Off duty",
+    "oneMoment": "One moment",
+    "since": "Since {time}",
+    "startHint": "Turn on to get orders",
+    "dutyOn": "You are on duty",
+    "dutyOff": "You are off duty",
+    "placeDenied": "Your location is off, so orders near you cannot find you. Allow location for TezDukan in your phone's settings.",
+    "placeFailed": "We cannot find your location. Go outside for a moment.",
+    "waiting": "No order yet",
+    "waitingHint": "Your phone rings when one comes.",
+    "offTitle": "You are off duty",
+    "offHint": "Turn duty on above to get orders.",
+    "account": "Your account",
+    "cash": "Cash with you",
+    "cashLimit": "At most {amount}",
+    "cashFull": "Hand in some cash to get new cash orders.",
+    "earned": "Your earnings",
+    "todayDone": "{count, plural, one {# delivered today} other {# delivered today}}",
+    "todayEarned": "{amount} earned today",
+    "history": "Done",
+    "tookCash": "Took {amount}",
+    "entries": {
+      "handed": "You handed in cash",
+      "paid": "TezDukan paid you",
+      "cash_fix": "Cash corrected",
+      "pay_fix": "Pay corrected"
+    },
+    "newJob": "New order",
+    "toShop": "Go to the dukan",
+    "toDoor": "Go to the customer",
+    "read": "Read it to me",
+    "timeLeft": "{time} left to say yes",
+    "timeUp": "Another rider is being asked",
+    "away": "{km} km to the dukan",
+    "trip": "then {km} km to the customer",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "packed": "Packed",
+    "notPacked": "Being packed",
+    "customer": "Customer",
+    "cashAtDoor": "Take from the customer",
+    "takeCash": "Take {amount}",
+    "noCash": "Paid already. Take nothing.",
+    "youEarn": "You earn",
+    "yes": "Take it",
+    "no": "No",
+    "picked": "I have the goods",
+    "delivered": "Delivered",
+    "problem": "Problem",
+    "giveBack": "Cannot go",
+    "problemTitle": "What is wrong?",
+    "problemHint": "TezDukan's team sees it at once and calls you.",
+    "problemSent": "TezDukan knows: {problem}",
+    "tellTeam": "Tell TezDukan",
+    "backTitle": "Why can you not go?",
+    "backHint": "Another rider is asked.",
+    "cashAsk": "Did you take {amount}?",
+    "cashAskHint": "It is added to the cash with you.",
+    "cashYes": "Yes, I have it",
+    "cashNo": "The customer will not pay",
+    "call": "Call {name}",
+    "showWay": "Way to {name}",
+    "did": {
+      "accept": "Yours. Go to the dukan.",
+      "refuse": "Given back",
+      "pick": "Good. Now to the customer.",
+      "deliver": "Delivered. Well done.",
+      "problem": "TezDukan has been told"
+    },
+    "errors": {
+      "generic": "That did not work. Try again.",
+      "riders_off": "TezDukan has no riders right now.",
+      "rider_has_it": "The rider has the goods already.",
+      "rider_busy": "Finish your orders first.",
+      "not_a_rider": "Your rider account is not active. Call TezDukan.",
+      "job_gone": "This order went to somebody else.",
+      "invalid_transition": "This order has moved on. Look again.",
+      "order_not_found": "This order is not there any more."
+    },
+    "askTitle": "Nobody to send?",
+    "askHint": "A TezDukan rider brings it for you.",
+    "ask": "Send a rider",
+    "asked": "Asked. We are finding a rider.",
+    "unask": "I will bring it myself",
+    "unasked": "Fine. You bring it yourself.",
+    "finding": "Finding a rider",
+    "forDukan": {
+      "wanted": "Keep packing. We tell you who comes.",
+      "given": "Asked, waiting for a yes",
+      "going": "Coming to your dukan",
+      "picked": "On the way to the customer",
+      "delivered": "Delivered it"
+    },
+    "forCustomer": {
+      "going": "Fetching your order from the dukan",
+      "picked": "Bringing your order",
+      "delivered": "Brought your order"
+    },
+    "vehicle": {
+      "bike": "Motorbike",
+      "cycle": "Bicycle",
+      "car": "Car or rickshaw",
+      "foot": "On foot"
+    },
+    "mapLabel": "Where the rider is",
+    "door": "Your door",
+    "yourDukan": "Your dukan",
+    "seen": "Here {ago}"
   }
 }

@@ -24,12 +24,14 @@ import { storageUrl } from "@/features/ordering/images";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRs } from "@/lib/money";
+import { getOrderRider } from "@/features/riders/data";
 import { getAdminAccess, hasDesk, mayLookUp } from "../access";
 import { RecentChanges } from "../activity/list";
 import { idOf } from "../core/params";
 import { GiftButton } from "../crm/gift-sheet";
 import { mayGive } from "../crm/may-give";
 import { RemindButton } from "../live/remind-button";
+import { OrderRiderPanel } from "../riders/order-panel";
 import type { T } from "../shops/fields";
 import { ActionButton } from "../ui/action-button";
 import { Ago } from "../ui/ago";
@@ -59,7 +61,13 @@ async function Order({ params }: { params: PageParams }) {
   const access = await getAdminAccess(`/admin/orders/${kind}/${id}`);
   if (!mayLookUp(access)) return <NotYourDesk />;
   if (!idOf(id) || (kind !== "customer" && kind !== "b2b")) notFound();
-  const [t, order] = await Promise.all([getTranslations("admin"), getOrder(kind, id)]);
+  const [t, order, rider] = await Promise.all([
+    getTranslations("admin"),
+    getOrder(kind, id),
+    kind === "customer" && hasDesk(access, "orders", "delivery", "support")
+      ? getOrderRider(id)
+      : null,
+  ]);
   if (!order) notFound();
   const mayMove = hasDesk(access, "orders");
   const next = mayMove ? nextStep(kind, order.status) : null;
@@ -185,6 +193,18 @@ async function Order({ params }: { params: PageParams }) {
             ) : null}
           </Side>
           <Address t={t} order={order} />
+          {rider ? (
+            <OrderRiderPanel
+              order={{
+                id: order.id,
+                number: order.number,
+                shop: order.seller.name ?? "",
+                status: order.status,
+              }}
+              info={rider}
+              mayGive={hasDesk(access, "delivery", "orders")}
+            />
+          ) : null}
           <Side
             t={t}
             title={t("orders.seller")}

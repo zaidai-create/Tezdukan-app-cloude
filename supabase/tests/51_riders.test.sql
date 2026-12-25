@@ -1,7 +1,7 @@
 -- TezDukan's own riders: who gets an order, what each side sees, and whose money it is.
 begin;
 \ir helpers/setup.psql
-select plan(68);
+select plan(70);
 
 select tests.make_admin('boss');
 select tests.create_user('mover', '+923120002211', 'Mover Sahib');
@@ -127,6 +127,11 @@ select is((public.order_rider(tests.id('one')) #>> '{spot,lat}')::numeric, 33.60
 select tests.authenticate_as('near');
 select throws_ok($$ select public.update_customer_order_status(tests.id('one'), 'delivered') $$, '42501', null, 'only through the step, not by itself');
 select lives_ok($$ select public.rider_step(tests.open_job('near'), 'problem', 'Nobody opens') $$, 'a problem is told to the team');
+select tests.authenticate_as('mover');
+select is(public.order_rider(tests.id('one')) ->> 'problem', 'Nobody opens', 'which sees it on the order');
+select tests.authenticate_as('ali');
+select is((public.order_rider(tests.id('one')) ->> 'problem') || (public.order_rider(tests.id('one')) #>> '{rider,id}'), null, 'and the customer does not');
+select tests.authenticate_as('near');
 select is(public.rider_step(tests.open_job('near'), 'deliver') #>> '{today,done}', '1', 'delivered');
 
 -- Whose money it is ----------------------------------------------------------------------------------------

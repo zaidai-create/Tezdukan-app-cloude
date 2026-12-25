@@ -496,7 +496,9 @@ begin
     'can_unask', v_dukan and v_job.status in ('wanted', 'given', 'going'),
     'status', case when v_dukan or v_job.status in ('going', 'picked', 'delivered') then v_job.status end,
     'asked_at', v_job.asked_at,
+    'problem', case when private.has_desk('orders', 'delivery', 'support') then v_job.problem end,
     'rider', case when v_shows then jsonb_build_object(
+      'id', case when private.has_desk('orders', 'delivery', 'support') then v_rider.id end,
       'name', v_rider.name, 'vehicle', v_rider.vehicle, 'plate', v_rider.plate,
       -- Afterwards the number is nobody's business any more.
       'phone', case when v_job.status <> 'delivered' then v_rider.phone end) end,
@@ -725,8 +727,8 @@ begin
     raise exception 'not_found' using errcode = 'P0002';
   end if;
   return private.rider_json(v_rider) || jsonb_build_object(
-    'list', coalesce((select jsonb_agg(private.job_json(j) order by j.created_at desc)
-                        from (select * from public.rider_jobs x where x.rider_id = p_id order by x.created_at desc limit 50) j), '[]'::jsonb),
+    'list', coalesce((select jsonb_agg(private.job_json(j) order by j.asked_at desc)
+                        from (select * from public.rider_jobs x where x.rider_id = p_id order by x.asked_at desc limit 50) j), '[]'::jsonb),
     'entries', coalesce((
       select jsonb_agg(jsonb_build_object('id', l.id, 'kind', l.kind, 'amount_paisa', l.amount_paisa, 'note', l.note, 'on', l.happened_on, 'at', l.created_at,
                                           'number', o.order_number, 'by', private.actor_name(l.created_by), 'voided', l.deleted_at is not null) order by l.created_at desc)
@@ -884,3 +886,6 @@ begin
   end loop;
 end;
 $$;
+
+-- An open panel shows a new job at once; places are read again every few seconds.
+alter publication supabase_realtime add table public.rider_jobs;

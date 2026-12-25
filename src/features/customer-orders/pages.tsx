@@ -9,6 +9,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { NotificationPrompt } from "@/features/notifications/components/notification-prompt";
 import { getNearbyShops } from "@/features/storefront/data";
 import { Link } from "@/i18n/navigation";
+import { OrderRiderCard } from "@/features/riders/order-rider";
+import { getOrderRider } from "@/features/riders/data";
 import { requireRole } from "@/lib/auth/session";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { formatDateTime } from "@/lib/format";
@@ -148,12 +150,13 @@ async function MyOrderContent({
   }
   const justPlaced = query.placed === "1" && order.status === "placed";
   const delivered = order.status === "delivered";
-  const [shops, myRating, itemRatings, changes, reported] = await Promise.all([
+  const [shops, myRating, itemRatings, changes, reported, rider] = await Promise.all([
     getNearbyShops().catch(() => []),
     delivered ? getMyOrderRating(order.id) : Promise.resolve(null),
     delivered ? getMyItemRatings(order.id) : Promise.resolve({}),
     getOrderChanges(order.id),
     hasOpenProblem(order.id),
+    getOrderRider(order.id),
   ]);
   const shop = shops.find((s) => s.id === order.shop_id);
   const call = telHref(shop?.phone);
@@ -181,6 +184,7 @@ async function MyOrderContent({
         <OrderMenu order={order} callHref={call} reported={reported} />
       </header>
       <OrderHero order={order} etaMinutes={shop?.eta_minutes ?? null} />
+      {rider ? <OrderRiderCard key={order.status} orderId={order.id} initial={rider} /> : null}
       {call || whatsapp ? (
         <div className="grid grid-cols-2 gap-3">
           {call ? (
@@ -317,10 +321,11 @@ async function ShopOrderContent({ params }: { params: Promise<{ id: string }> })
   await connection();
   const { id } = await params;
   await requireRole("dukandar", `/dukan/customer-orders/${id}`);
-  const [t, order, changes] = await Promise.all([
+  const [t, order, changes, rider] = await Promise.all([
     getTranslations("customerOrders"),
     getCustomerOrder(id),
     getOrderChanges(id),
+    getOrderRider(id),
   ]);
   const history = order ? await getCustomerHistoryAtShop(order) : null;
   if (!order) {
@@ -397,6 +402,9 @@ async function ShopOrderContent({ params }: { params: Promise<{ id: string }> })
       <section className="rounded-lg border border-border/60 bg-surface p-4 shadow-card">
         <OrderProgress order={order} />
       </section>
+      {rider ? (
+        <OrderRiderCard key={order.status} orderId={order.id} initial={rider} forShop />
+      ) : null}
       <OrderChanges changes={changes} />
       <OrderSummary order={order} forShop />
       <UnavailableItems order={order} />

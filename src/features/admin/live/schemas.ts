@@ -44,6 +44,16 @@ export const liveOrderSchema = clockSchema.extend({
     phone: z.string().nullable(),
   }),
   to: z.object({ text: z.string().nullable(), ...placeSchema }),
+  /** Only when one of TezDukan's own riders was asked for. */
+  rider: z
+    .object({
+      status: z.enum(["wanted", "given", "going", "picked"]),
+      id: z.uuid().nullable(),
+      name: z.string().nullable(),
+      phone: z.string().nullable(),
+      problem: z.string().nullable(),
+    })
+    .nullable(),
 });
 export type LiveOrder = z.infer<typeof liveOrderSchema>;
 

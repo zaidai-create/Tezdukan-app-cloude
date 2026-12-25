@@ -28,6 +28,11 @@ All notable changes, newest first. Dates are Asia/Karachi.
   the map, opening hours, fees or a deal of its own, words and colour, photos, prices and stock. The
   team can add a dukan itself, fill its shelf from the master list, show it first, pause it with a
   reason and start it again.
+- Riders of TezDukan's own: a dukan with nobody to send taps "Send a rider". The nearest free rider
+  is asked on their phone, says yes or no, picks up and delivers; no answer in time and the next one
+  is asked. The panel shows riders and orders on a map, who holds how much cash, what each is owed,
+  and gives any order to anybody. The customer sees who comes and where they are. Off until you
+  switch it on under Riders, Rules.
 - CRM: every dukan and distributor on its way to TezDukan, from the first call to the first order.
   A board to drag cards on, a list, what was said and what comes next. When they sign up with the
   same number the card moves on by itself, and one that says no is asked why, so the results page can

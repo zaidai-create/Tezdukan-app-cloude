@@ -41,6 +41,7 @@ describe("statementOf", () => {
       coupon: -1000,
       payment: -5000,
       payout: 0,
+      rider: 0,
       adjustment: 0,
     });
   });

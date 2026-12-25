@@ -4,7 +4,7 @@
  */
 export const wordParts = {
   customer: ["storefront", "product", "cart", "addresses", "map"],
-  orders: ["customerOrders"],
+  orders: ["customerOrders", "riders"],
   dukan: ["home", "shopDash", "shopProducts", "shopReport", "onlineDukan", "storeDesign", "udhaar"],
   wholesale: ["ordering"],
   distributor: ["distributor", "catalog"],

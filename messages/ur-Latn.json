@@ -830,7 +830,35 @@
       "couponBackBody": "Aap yaad aate hain. Cart mein {code} likhein, {date} tak.",
       "couponThanksBody": "Baar baar order karne ka shukriya. Cart mein {code} likhein, {date} tak.",
       "duesReminder": "TezDukan ko {amount} ada karne hain",
-      "duesReminderBody": "Tafseel Hisab mein hai. Ada kar chuke hain? To chat mein bata dein."
+      "duesReminderBody": "Tafseel Hisab mein hai. Ada kar chuke hain? To chat mein bata dein.",
+      "riderReasons": {
+        "bike": "Sawari kharab ho gayi",
+        "far": "Bohat door hai",
+        "sick": "Tabiyat theek nahi",
+        "shop_closed": "Dukan band hai",
+        "not_ready": "Saman tayyar nahi",
+        "no_answer": "Koi darwaza ya phone nahi utha raha",
+        "wrong_address": "Pata ghalat hai",
+        "no_money": "Gahak raqam nahi de raha",
+        "accident": "Hadsa ho gaya"
+      },
+      "riderWelcome": "Aap TezDukan ke rider hain",
+      "riderWelcomeBody": "App kholein aur order lene ke liye duty on karein.",
+      "riderJob": "Aap ke liye naya order",
+      "riderJobBody": "{shop}, {number}. Kholein aur haan kahein.",
+      "riderGone": "Order kisi aur rider ko chala gaya",
+      "riderOff": "Order {number} khatam hua. Aap ko nahi jana.",
+      "riderTakeBack": "Order {number} khatam hua. Saman dukan ko wapas karein.",
+      "riderNeeded": "Aik order ko rider chahiye",
+      "riderComing": "{name} order {number} lene aa raha hai",
+      "riderDelivered": "{name} ne order {number} pohancha diya",
+      "riderNone": "Order {number} ke liye rider nahi mila",
+      "riderNoneBody": "Barah-e-karam khud pohancha dein.",
+      "riderProblem": "{name} ko order {number} mein masla hai",
+      "riderGaveBack": "{name} ne order {number} wapas kar diya",
+      "riderHanded": "TezDukan ko aap se {amount} cash mil gaye",
+      "riderPaid": "TezDukan ne aap ko {amount} ada kiye",
+      "riderFixed": "Aap ke hisaab mein {amount} ki durusti hui"
     },
     "push": {
       "title": "Phone par notifications",
@@ -850,7 +878,8 @@
       "hint": {
         "dukandar": "Customer ke order karte hi awaz aur notification milegi.",
         "distributor": "Dukanon ke naye orders foran sunein, app band ho tab bhi.",
-        "customer": "Janein kab aap ka order accept hua aur raste mein hai."
+        "customer": "Janein kab aap ka order accept hua aur raste mein hai.",
+        "rider": "Aap ka order aate hi phone bajega."
       },
       "action": "On karein",
       "blockedTitle": "Notifications band hain",
@@ -2271,7 +2300,8 @@
         "coupon": "Coupon ki raqam TezDukan ki taraf se",
         "payment": "Aap ne ada kiya",
         "payout": "TezDukan ne ada kiya",
-        "adjustment": "Durusti"
+        "adjustment": "Durusti",
+        "rider": "TezDukan ke rider ne pohanchaya"
       }
     },
     "score": {
@@ -2951,11 +2981,7 @@
           "review_stars": "Naraz gahak: itne ya kam sitare"
         },
         "riders": {
-          "on": "TezDukan ke rider",
-          "assign": "Rider kaun chune",
-          "reach_m": "Rider dukan se zyada se zyada itni door",
-          "pay_paisa": "Fi delivery rider ki kamai",
-          "cash_limit_paisa": "Rider ke paas zyada se zyada cash"
+          "on": "TezDukan ke rider"
         },
         "quality": {
           "good_score": "Achi kahan se",
@@ -3050,10 +3076,7 @@
           "dukan": "Har dukan khud",
           "platform": "TezDukan"
         },
-        "assign": {
-          "team": "Hamari team",
-          "auto": "App khud"
-        }
+        "assign": {}
       },
       "tongue": "In alfaz ki zaban",
       "noLimit": "Koi hadd nahi",
@@ -5791,5 +5814,118 @@
     "call": "Call karein",
     "email": "Email",
     "hours": "Hamari team jawab deti hai: {hours}"
+  },
+  "riders": {
+    "title": "Salam, {name}",
+    "offline": "Network nahi hai. Naye order shayad nazar na aayen.",
+    "stopped": "Aap ka kaam abhi ruka hua hai. TezDukan ko phone karein.",
+    "onDuty": "Duty par",
+    "offDuty": "Chutti par",
+    "oneMoment": "Aik lamha",
+    "since": "{time} se",
+    "startHint": "Order lene ke liye on karein",
+    "dutyOn": "Aap duty par hain",
+    "dutyOff": "Aap ki chutti hui",
+    "placeDenied": "Aap ki location band hai, is liye qareeb ke order aap ko nahi mil sakte. Phone ki settings mein TezDukan ko location ki ijazat dein.",
+    "placeFailed": "Aap ki jagah nahi mil rahi. Zara bahar khuli jagah par jayen.",
+    "waiting": "Abhi koi order nahi",
+    "waitingHint": "Order aate hi phone bajega.",
+    "offTitle": "Aap chutti par hain",
+    "offHint": "Order lene ke liye upar duty on karein.",
+    "account": "Aap ka hisaab",
+    "cash": "Aap ke paas cash",
+    "cashLimit": "Zyada se zyada {amount}",
+    "cashFull": "Naye cash order ke liye kuch raqam jama karwayen.",
+    "earned": "Aap ki kamai",
+    "todayDone": "{count, plural, one {Aaj # delivery} other {Aaj # deliveriyan}}",
+    "todayEarned": "Aaj {amount} kamaye",
+    "history": "Ho chuka",
+    "tookCash": "{amount} liye",
+    "entries": {
+      "handed": "Aap ne cash jama karwaya",
+      "paid": "TezDukan ne aap ko ada kiya",
+      "cash_fix": "Cash ka hisaab durust hua",
+      "pay_fix": "Kamai ka hisaab durust hua"
+    },
+    "newJob": "Naya order",
+    "toShop": "Dukan par jayen",
+    "toDoor": "Gahak ke paas jayen",
+    "read": "Parh kar sunayen",
+    "timeLeft": "Haan kehne ke liye {time} baqi",
+    "timeUp": "Ab kisi aur rider se poocha ja raha hai",
+    "away": "Dukan {km} km door",
+    "trip": "phir gahak {km} km",
+    "items": "{count, plural, one {# cheez} other {# cheezen}}",
+    "packed": "Pack ho chuka",
+    "notPacked": "Pack ho raha hai",
+    "customer": "Gahak",
+    "cashAtDoor": "Gahak se lene hain",
+    "takeCash": "{amount} lene hain",
+    "noCash": "Raqam ada ho chuki. Kuch nahi lena.",
+    "youEarn": "Aap ki kamai",
+    "yes": "Le lein",
+    "no": "Nahi",
+    "picked": "Saman mil gaya",
+    "delivered": "Pohancha diya",
+    "problem": "Masla",
+    "giveBack": "Nahi ja sakta",
+    "problemTitle": "Kya masla hai?",
+    "problemHint": "TezDukan ki team foran dekhegi aur aap ko phone karegi.",
+    "problemSent": "TezDukan ko bata diya: {problem}",
+    "tellTeam": "TezDukan ko batayen",
+    "backTitle": "Aap kyun nahi ja sakte?",
+    "backHint": "Kisi aur rider se poocha jayega.",
+    "cashAsk": "Kya aap ne {amount} le liye?",
+    "cashAskHint": "Yeh raqam aap ke paas cash mein likhi jayegi.",
+    "cashYes": "Ji, le liye",
+    "cashNo": "Gahak raqam nahi de raha",
+    "call": "{name} ko phone karein",
+    "showWay": "{name} ka rasta",
+    "did": {
+      "accept": "Order aap ka hua. Dukan par jayen.",
+      "refuse": "Order wapas kar diya",
+      "pick": "Shabash. Ab gahak ke paas.",
+      "deliver": "Pohanch gaya. Bohat khoob.",
+      "problem": "TezDukan ko bata diya"
+    },
+    "errors": {
+      "generic": "Kaam nahi hua. Dobara koshish karein.",
+      "riders_off": "TezDukan ke rider abhi dastiyab nahi.",
+      "rider_has_it": "Saman rider ke paas hai.",
+      "rider_busy": "Pehle apne order poore karein.",
+      "not_a_rider": "Aap ka rider account chalu nahi. TezDukan ko phone karein.",
+      "job_gone": "Yeh order kisi aur ko chala gaya.",
+      "invalid_transition": "Yeh order aage barh chuka hai. Dobara dekhein.",
+      "order_not_found": "Yeh order ab maujood nahi."
+    },
+    "askTitle": "Bhejne ko koi nahi?",
+    "askHint": "TezDukan ka rider pohancha dega.",
+    "ask": "Rider bulayen",
+    "asked": "Bata diya. Rider dhoond rahe hain.",
+    "unask": "Main khud pohanchaunga",
+    "unasked": "Theek hai. Aap khud pohanchayen.",
+    "finding": "Rider dhoond rahe hain",
+    "forDukan": {
+      "wanted": "Aap pack karein. Hum batayenge kaun aa raha hai.",
+      "given": "Poocha hai, jawab ka intezar hai",
+      "going": "Aap ki dukan par aa raha hai",
+      "picked": "Gahak ke paas ja raha hai",
+      "delivered": "Pohancha diya"
+    },
+    "forCustomer": {
+      "going": "Dukan se aap ka order lene ja raha hai",
+      "picked": "Aap ka order la raha hai",
+      "delivered": "Aap ka order pohancha diya"
+    },
+    "vehicle": {
+      "bike": "Motorcycle",
+      "cycle": "Cycle",
+      "car": "Gaari ya rickshaw",
+      "foot": "Paidal"
+    },
+    "mapLabel": "Rider kahan hai",
+    "door": "Aap ka ghar",
+    "yourDukan": "Aap ki dukan",
+    "seen": "{ago} yahan tha"
   }
 }

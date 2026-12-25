@@ -568,3 +568,21 @@ section. Format: **decision** — reason (date).
   pg_cron + pg_net job calls `/api/push/flush` every minute (secret in Supabase Vault, set up by
   `hosted:setup` when CRON_SECRET is given); it also keeps the server warm. (2026-11-05)
 
+## TezDukan's own riders
+
+- **Off by default, and the dukan still delivers** — a dukan's own boy is faster and costs nothing;
+  TezDukan's rider is for a dukan with nobody to send. The team chooses "when a dukan asks" or
+  "every delivery", and whether the app or a person picks the rider. (2026-12-25)
+- **New tables, not the distributors' `riders` and `trips`** — those belong to a company and carry
+  planned rounds; a rider of the platform has one or two orders, a duty switch and cash of many
+  dukans. `fleet_riders`, `rider_jobs` and `rider_ledger` are closed to everybody but the team's
+  desks; riders, dukans and customers get functions that say only what each needs. (2026-12-25)
+- **Only the last place is kept, and only on duty** — no trail of anybody's day. The dukan sees the
+  rider coming; the customer sees the place once the goods are on the way, and the phone number is
+  gone after delivery. The buyer's name, number and door reach a rider only after "yes". (2026-12-25)
+- **Whose money it is** — cash taken at a door is the rider's debt to TezDukan (`took`), pay for the
+  order is TezDukan's debt to the rider (`earned`), and the dukan's share goes into its dues as
+  `rider` (delivery fee kept, goods owed). Entries are crossed out, never deleted; a rider at the
+  cash limit gets only orders that are paid already. (2026-12-25)
+- **Riders poll instead of Realtime** — they have no right to read the tables, so there is nothing
+  for Realtime to send. Twelve seconds on duty, plus a push for every new order. (2026-12-25)

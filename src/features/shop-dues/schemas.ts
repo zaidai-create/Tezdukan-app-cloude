@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export const dueKinds = ["commission", "coupon", "payment", "payout", "adjustment"] as const;
+export const dueKinds = [
+  "commission",
+  "coupon",
+  "rider",
+  "payment",
+  "payout",
+  "adjustment",
+] as const;
 export type DueKind = (typeof dueKinds)[number];
 
 /** One line in the book between TezDukan and a dukan. Plus = the dukan owes TezDukan. */

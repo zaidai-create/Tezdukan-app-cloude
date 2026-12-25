@@ -53,6 +53,10 @@ export const adminErrors = [
   "panel_locked",
   "pin_needed",
   "files_for_owners",
+  "rider_has_it",
+  "rider_not_ready",
+  "job_gone",
+  "too_much",
 ] as const;
 export type AdminErrorKey = (typeof adminErrors)[number];
 

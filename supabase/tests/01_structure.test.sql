@@ -173,8 +173,8 @@ select is_empty(
 select set_eq(
   $$ select tablename::text from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' $$,
   array['orders', 'order_status_history', 'notifications', 'conversations', 'chat_messages', 'customer_orders',
-        'platform_settings', 'crm_leads', 'crm_tasks', 'order_alerts', 'support_cases'],
-  'realtime publishes orders, order events, order alerts, notifications, chat and its cases, customer orders, platform settings and the CRM board'
+        'platform_settings', 'crm_leads', 'crm_tasks', 'order_alerts', 'support_cases', 'rider_jobs'],
+  'realtime publishes orders, order events, order alerts, notifications, chat and its cases, customer orders and their riders, platform settings and the CRM board'
 );
 
 select ok(

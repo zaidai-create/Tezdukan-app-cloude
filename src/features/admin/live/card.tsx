@@ -4,6 +4,7 @@ import { cn } from "cn";
 import {
   ArrowRight,
   BellRing,
+  Bike,
   Ellipsis,
   MapPin,
   MessageSquareShare,
@@ -64,6 +65,8 @@ export function LiveCard({
   const tel = telHref(shop.phone);
   const chat = whatsappHref(shop.whatsapp ?? shop.phone);
   const callBuyer = telHref(buyer.phone);
+  const { rider } = order;
+  const callRider = telHref(rider?.phone);
   const next = mayMove ? nextStep("customer", order.status) : null;
   const to = (["accepted", "packed", "out_for_delivery", "delivered"] as const).find(
     (item) => item === next,
@@ -136,6 +139,25 @@ export function LiveCard({
             {t("live.reminded", { count: order.reminders })}
           </span>
         ) : null}
+        {rider ? (
+          <span
+            className={cn(
+              "inline-flex min-w-0 items-center gap-1",
+              rider.problem
+                ? "text-danger-ink"
+                : rider.status === "wanted"
+                  ? "text-awning-ink"
+                  : "text-primary-strong",
+            )}
+          >
+            <Bike aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+            <span dir="auto" className="truncate">
+              {rider.status === "wanted" || !rider.name
+                ? t("live.riderWanted")
+                : t("live.rider", { name: `\u2068${rider.name}\u2069` })}
+            </span>
+          </span>
+        ) : null}
       </div>
       <div className="relative z-10 -mx-2 flex items-center border-t border-glass-line pt-1">
         {tel ? (
@@ -178,6 +200,14 @@ export function LiveCard({
                 <a href={callBuyer}>
                   <UserRound aria-hidden strokeWidth={1.75} />
                   {t("live.callBuyer")}
+                </a>
+              </DropdownMenuItem>
+            ) : null}
+            {callRider ? (
+              <DropdownMenuItem asChild>
+                <a href={callRider}>
+                  <Bike aria-hidden strokeWidth={1.75} />
+                  {t("live.callRider")}
                 </a>
               </DropdownMenuItem>
             ) : null}

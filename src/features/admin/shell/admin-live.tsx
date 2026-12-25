@@ -14,6 +14,7 @@ const tables = [
   "crm_tasks",
   "order_alerts",
   "support_cases",
+  "rider_jobs",
 ] as const;
 
 /**

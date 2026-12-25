@@ -27,6 +27,7 @@ export function statementOf(
   const sums: Statement["sums"] = {
     commission: 0,
     coupon: 0,
+    rider: 0,
     payment: 0,
     payout: 0,
     adjustment: 0,

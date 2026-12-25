@@ -59,6 +59,7 @@ async function Statement({
     { label: t("money.statement.opening"), value: opening, plain: true },
     { label: t("money.lines.commission"), value: sums.commission },
     { label: t("money.lines.coupon"), value: sums.coupon },
+    { label: t("money.lines.rider"), value: sums.rider },
     { label: t("money.lines.payment"), value: sums.payment },
     { label: t("money.lines.payout"), value: sums.payout },
     { label: t("money.lines.adjustment"), value: sums.adjustment },

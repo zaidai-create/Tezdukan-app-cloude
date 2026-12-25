@@ -2,6 +2,7 @@ import { cn } from "cn";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Bike,
   type LucideIcon,
   Percent,
   Scale,
@@ -22,6 +23,7 @@ type T = Awaited<ReturnType<typeof getTranslations<"admin">>>;
 const looks: Record<DueKind, { icon: LucideIcon; colour: TileColour }> = {
   commission: { icon: Percent, colour: "green" },
   coupon: { icon: TicketPercent, colour: "plum" },
+  rider: { icon: Bike, colour: "ocean" },
   payment: { icon: ArrowDownLeft, colour: "teal" },
   payout: { icon: ArrowUpRight, colour: "ocean" },
   adjustment: { icon: Scale, colour: "brick" },
